@@ -20,7 +20,7 @@ namespace GamingCenterManagementSystem
         {
             if (string.Equals(method?.Trim(), DepositPromotionEngine.BonusPaymentMethod, StringComparison.OrdinalIgnoreCase))
                 return new DepositRevenue(createdAt, 0m, amount);
-            if (legacyCash.HasValue && legacyBonus.HasValue && legacyCash.Value + legacyBonus.Value == amount)
+            if (legacyCash >= 0m && legacyBonus >= 0m && legacyCash.Value + legacyBonus.Value == amount)
                 return new DepositRevenue(createdAt, legacyCash.Value, legacyBonus.Value);
             return new DepositRevenue(createdAt, amount, 0m);
         }
@@ -68,12 +68,15 @@ namespace GamingCenterManagementSystem
             refresh.Click += (_, _) => Reload();
             combo.SelectedIndexChanged += (_, _) => LoadIngredients();
             order.Click += (_, _) => OrderCombo();
-            sessions.SelectedIndexChanged += (_, _) =>
-                order.Enabled = food.SelectedItem != null && drink.SelectedItem != null && sessions.SelectedItem != null;
+            sessions.SelectedIndexChanged += (_, _) => UpdateOrderAvailability();
+            food.SelectedIndexChanged += (_, _) => UpdateOrderAvailability();
+            drink.SelectedIndexChanged += (_, _) => UpdateOrderAvailability();
+            quantity.ValueChanged += (_, _) => UpdateOrderAvailability();
         }
 
         public void Reload()
         {
+            order.Enabled = false;
             revenue.DataSource = null;
             chartRows.Clear();
             chart.Invalidate();
@@ -103,7 +106,13 @@ namespace GamingCenterManagementSystem
                     deposits.Text = "Không tải được tiền nạp / thưởng: " + ex.Message;
                 }
             }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Không tải được dữ liệu"); }
+            catch (Exception ex)
+            {
+                sessions.DataSource = null;
+                order.Enabled = false;
+                ingredients.Text = "Chưa tải được phiên đang chơi. Bấm Lọc / làm mới để thử lại.";
+                MessageBox.Show(this, ex.Message, "Không tải được dữ liệu");
+            }
         }
 
         private List<GamingSession> LoadRevenueSessions()
@@ -195,12 +204,25 @@ namespace GamingCenterManagementSystem
                     food.SelectedValue = previousFood.Value;
                 if (previousDrink.HasValue && ((List<ServiceItem>)drink.DataSource).Any(i => i.ServiceId == previousDrink.Value))
                     drink.SelectedValue = previousDrink.Value;
-                order.Enabled = food.SelectedItem != null && drink.SelectedItem != null && sessions.SelectedItem != null;
+                UpdateOrderAvailability();
                 var selected = ServiceComboManager.Combos[combo.SelectedIndex];
                 ingredients.Text = sessions.Items.Count == 0 ? "Chưa có máy nào đang mở. Hãy mở phiên chơi trước khi gọi combo."
                     : $"{selected.Name}: {selected.Price:N0}đ. Chọn 1 món ăn và 1 đồ uống trong danh mục.";
             }
-            catch (Exception ex) { order.Enabled = false; MessageBox.Show(this, ex.Message, "Không tải được món"); }
+            catch (Exception ex)
+            {
+                food.DataSource = null;
+                drink.DataSource = null;
+                order.Enabled = false;
+                MessageBox.Show(this, ex.Message, "Không tải được món");
+            }
+        }
+
+        private void UpdateOrderAvailability()
+        {
+            order.Enabled = sessions.SelectedItem is SessionChoice
+                && food.SelectedItem is ServiceItem meal && meal.IsAvailableForOrder((int)quantity.Value)
+                && drink.SelectedItem is ServiceItem beverage && beverage.IsAvailableForOrder((int)quantity.Value);
         }
 
         private void OrderCombo()

@@ -105,5 +105,15 @@ namespace GamingCenterManagementSystem.Tests
             Assert.Equal(0m, bonus.Cash);
             Assert.Equal(100000m, bonus.Bonus);
         }
+
+        [Fact]
+        public void InvalidLegacyDepositAmountsUseActualTransactionAmount()
+        {
+            var date = new DateTime(2026, 11, 29);
+            var negative = HappyHourRevenueAnalysis.ClassifyDeposit(date, 100m, "Tiền mặt", 200m, -100m);
+            var incomplete = HappyHourRevenueAnalysis.ClassifyDeposit(date, 100m, "Tiền mặt", 50m, null);
+            Assert.Equal(new DepositRevenue(date, 100m, 0m), negative);
+            Assert.Equal(new DepositRevenue(date, 100m, 0m), incomplete);
+        }
     }
 }
