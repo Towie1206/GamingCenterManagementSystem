@@ -19,24 +19,26 @@ namespace GamingCenterManagementSystem
             List<ReceiptItem> items, decimal vatPercent = 8m)
         {
             string receipt = ThermalReceiptFormatter.FormatReceipt(
-                "CYBER GAMING LOUNGE", invoiceNumber, customerOrStation, cashierName, items, vatPercent);
+                "MASTER GAME — 165 HOÀNG CÔNG CHẤT", invoiceNumber, customerOrStation, cashierName, items, vatPercent);
             string fileNumber = string.Join("_", (invoiceNumber ?? string.Empty).Split(Path.GetInvalidFileNameChars()));
             _defaultFileName = $"HoaDon_{fileNumber}.txt";
 
             Text = $"Hóa đơn nhiệt POS 80 mm - {invoiceNumber}";
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(460, 540);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
-            BackColor = Color.FromArgb(15, 23, 42);
-            ForeColor = Color.White;
+            BackColor = UiThemeHelper.CanvasLight;
+            ForeColor = UiThemeHelper.TextPrimary;
 
             var title = new Label
             {
                 Text = "MẪU IN HÓA ĐƠN NHIỆT POS 80 MM",
                 Font = new Font("Segoe UI", 11f, FontStyle.Bold),
-                ForeColor = Color.FromArgb(56, 189, 248),
+                ForeColor = UiThemeHelper.AccentBlue,
                 Dock = DockStyle.Top,
                 Height = 36,
                 TextAlign = ContentAlignment.MiddleCenter
@@ -70,7 +72,7 @@ namespace GamingCenterManagementSystem
                 Text = "Đóng",
                 AutoSize = true,
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(51, 65, 85),
+                BackColor = UiThemeHelper.SurfaceWhite,
                 DialogResult = DialogResult.Cancel
             };
             var save = new Button
@@ -89,6 +91,7 @@ namespace GamingCenterManagementSystem
             Controls.Add(_txtReceipt);
             Controls.Add(title);
             Controls.Add(actions);
+            UiThemeHelper.StyleSecondaryForm(this);
         }
 
         private void SaveReceipt(object? sender, EventArgs e)

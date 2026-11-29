@@ -16,17 +16,20 @@ namespace GamingCenterManagementSystem
             new ServiceCombo("Combo Năng Lượng", 50000m, "Cơm chiên dưa bò", "Cà phê sữa đá")
         });
 
-        public static bool MatchesIngredient(int comboIndex, bool food, string name)
+        public static bool MatchesIngredient(int comboIndex, bool food, string? name, string? category = null)
         {
-            string[] names = (comboIndex, food) switch
+            if (string.IsNullOrWhiteSpace(name) || comboIndex < 0 || comboIndex >= Combos.Count) return false;
+            string expected = food ? "Đồ ăn" : "Đồ uống";
+            if (!string.IsNullOrWhiteSpace(category))
+                return string.Equals(category.Trim(), expected, StringComparison.OrdinalIgnoreCase);
+            string[] keywords = (comboIndex, food) switch
             {
-                (0, true) => new[] { "Mì tôm bò trứng" },
-                (0, false) => new[] { "Bò húc", "Red Bull", "Sting", "Sting Dâu" },
-                (1, true) => new[] { "Cơm chiên dưa bò" },
-                (1, false) => new[] { "Cà phê sữa đá" },
-                _ => Array.Empty<string>()
+                (0, true) => new[] { "Mì" },
+                (1, true) => new[] { "Cơm" },
+                (0, false) => new[] { "Bò húc", "Red Bull", "Sting" },
+                _ => new[] { "Cà phê" }
             };
-            return names.Any(n => string.Equals(n, name.Trim(), StringComparison.OrdinalIgnoreCase));
+            return keywords.Any(keyword => name.Contains(keyword, StringComparison.OrdinalIgnoreCase));
         }
 
         private readonly Func<SqlConnection> connectionFactory;
@@ -70,13 +73,13 @@ namespace GamingCenterManagementSystem
             foreach (int id in new[] { foodId, drinkId }.OrderBy(id => id))
             {
                 using var command = new SqlCommand(
-                    "SELECT UnitPrice,StockQuantity,IsActive,ServiceName FROM dbo.ServiceItem WITH (UPDLOCK,HOLDLOCK) WHERE ServiceId=@Id",
+                    "SELECT UnitPrice,StockQuantity,IsActive,ServiceName,Category FROM dbo.ServiceItem WITH (UPDLOCK,HOLDLOCK) WHERE ServiceId=@Id",
                     connection, transaction);
                 command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
                 using var reader = command.ExecuteReader();
                 if (!reader.Read() || !reader.GetBoolean(2) || reader.GetInt32(1) < quantity)
                     throw new InvalidOperationException("Một thành phần đã ngừng bán hoặc không đủ tồn kho.");
-                if (!MatchesIngredient(comboIndex, id == foodId, reader.GetString(3)))
+                if (!MatchesIngredient(comboIndex, id == foodId, reader.GetString(3), reader.IsDBNull(4) ? null : reader.GetString(4)))
                     throw new InvalidOperationException("Món được chọn không thuộc combo.");
                 prices.Add(id, reader.GetDecimal(0));
             }

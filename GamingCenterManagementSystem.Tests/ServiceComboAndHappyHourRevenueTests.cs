@@ -70,5 +70,40 @@ namespace GamingCenterManagementSystem.Tests
             Assert.Throws<ArgumentException>(() => manager.Order(0, 1, 2, 3, 0));
             Assert.Throws<ArgumentOutOfRangeException>(() => ServiceComboManager.AllocatePrice(-1, 1, 2));
         }
+
+        [Theory]
+        [InlineData(0, true, "Mì Tôm Trứng Xúc Xích", "Đồ ăn")]
+        [InlineData(1, true, "Cơm Gà Xối Mỡ", "Đồ ăn")]
+        [InlineData(0, false, "Sting Dâu", "Đồ uống")]
+        [InlineData(1, false, "Coca-Cola Lon", "Đồ uống")]
+        public void DefaultMenuCategoriesProvideComboIngredients(int comboIndex, bool food, string name, string category)
+        {
+            Assert.True(ServiceComboManager.MatchesIngredient(comboIndex, food, name, category));
+            Assert.False(ServiceComboManager.MatchesIngredient(comboIndex, !food, name, category));
+        }
+
+        [Fact]
+        public void SeparateDepositRowsNeverCountBonusAsCash()
+        {
+            var date = new DateTime(2026, 11, 29, 23, 30, 0);
+            var rows = new[]
+            {
+                HappyHourRevenueAnalysis.ClassifyDeposit(date, 500000m, "Tiền mặt tại quầy"),
+                HappyHourRevenueAnalysis.ClassifyDeposit(date, 100000m, " Khuyến mãi nạp ví ")
+            };
+            Assert.Equal((500000m, 100000m), HappyHourRevenueAnalysis.SumDeposits(rows, date, date, true));
+        }
+
+        [Fact]
+        public void LegacyCombinedDepositSupportsSplitColumns()
+        {
+            var date = new DateTime(2026, 11, 29);
+            var row = HappyHourRevenueAnalysis.ClassifyDeposit(date, 600000m, "Tiền mặt", 500000m, 100000m);
+            Assert.Equal(500000m, row.Cash);
+            Assert.Equal(100000m, row.Bonus);
+            var bonus = HappyHourRevenueAnalysis.ClassifyDeposit(date, 100000m, "Khuyến mãi nạp ví", 100000m, 0m);
+            Assert.Equal(0m, bonus.Cash);
+            Assert.Equal(100000m, bonus.Bonus);
+        }
     }
 }

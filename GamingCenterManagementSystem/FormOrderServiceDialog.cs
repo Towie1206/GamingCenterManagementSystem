@@ -30,6 +30,9 @@ namespace GamingCenterManagementSystem
             _stationName = string.IsNullOrWhiteSpace(stationName) ? "Máy" : stationName;
 
             InitializeComponent();
+            UiThemeHelper.StyleSecondaryForm(this);
+            pnlHeader.BackColor = UiThemeHelper.HeaderDark;
+            pnlSummary.BackColor = UiThemeHelper.SurfaceWhite;
             SetupForm();
             LoadFoodItems();
         }
