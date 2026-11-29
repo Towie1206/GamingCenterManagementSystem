@@ -121,6 +121,7 @@ namespace GamingCenterManagementSystem
 
             btnChatHub.Click += (s, e) => OpenChatHub(_selectedStation?.StationId);
             btnChatStation.Click += (s, e) => OpenChatHub(_selectedStation?.StationId ?? 1);
+            btnAiAdvisor.Click += (s, e) => OpenAiAdvisorDialog();
 
             _onChatMessageSentHandler = msg =>
             {
@@ -279,6 +280,19 @@ namespace GamingCenterManagementSystem
             cboGoiCuoc.SelectedIndex = 0;
         }
 
+        public void OpenAiAdvisorDialog()
+        {
+            if (!EnsureStaffOrAdminAccess("Trợ lý AI quản trị phòng máy")) return;
+
+            using var dlg = new FormAiAdvisorDialog(
+                new CyberAiAdvisorService(),
+                _dbStation,
+                _dbBilling,
+                _dbUser,
+                new DBTournament());
+            dlg.ShowDialog(this);
+        }
+
         public void OpenRemoteControlDialog(int? stationId = null)
         {
             if (!EnsureStaffOrAdminAccess("Điều khiển máy trạm từ xa")) return;
@@ -348,6 +362,7 @@ namespace GamingCenterManagementSystem
                 btnChatHub.Enabled = true;
                 btnChatStation.Enabled = true;
                 btnDieuKhienMay.Enabled = true;
+                btnAiAdvisor.Enabled = true;
                 cboKhachHang.Enabled = true;
                 cboGoiCuoc.Enabled = true;
                 return;
@@ -368,6 +383,7 @@ namespace GamingCenterManagementSystem
                 btnChatHub.Enabled = true;
                 btnChatStation.Enabled = true;
                 btnDieuKhienMay.Enabled = true;
+                btnAiAdvisor.Enabled = true;
                 cboKhachHang.Enabled = true;
                 cboGoiCuoc.Enabled = true;
             }
@@ -384,6 +400,7 @@ namespace GamingCenterManagementSystem
                 btnChatHub.Enabled = true;
                 btnChatStation.Enabled = true;
                 btnDieuKhienMay.Enabled = true;
+                btnAiAdvisor.Enabled = true;
                 cboKhachHang.Enabled = true;
                 cboGoiCuoc.Enabled = true;
             }
@@ -400,6 +417,7 @@ namespace GamingCenterManagementSystem
                 btnChatHub.Enabled = false;
                 btnChatStation.Enabled = false;
                 btnDieuKhienMay.Enabled = false;
+                btnAiAdvisor.Enabled = false;
                 btnMoMay.Enabled = false;
                 btnGoiMon.Enabled = false;
                 btnDongMay.Enabled = false;

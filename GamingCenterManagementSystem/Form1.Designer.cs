@@ -28,6 +28,7 @@ namespace GamingCenterManagementSystem
             lblMainTitle = new Label();
             pnlNav = new Panel();
             btnLamMoiSoDo = new Button();
+            btnAiAdvisor = new Button();
             btnChatHub = new Button();
             btnClientMode = new Button();
             btnNavBilling = new Button();
@@ -138,6 +139,7 @@ namespace GamingCenterManagementSystem
             // 
             pnlNav.BackColor = Color.White;
             pnlNav.Controls.Add(btnLamMoiSoDo);
+            pnlNav.Controls.Add(btnAiAdvisor);
             pnlNav.Controls.Add(btnChatHub);
             pnlNav.Controls.Add(btnClientMode);
             pnlNav.Controls.Add(btnNavBilling);
@@ -161,12 +163,28 @@ namespace GamingCenterManagementSystem
             btnLamMoiSoDo.FlatStyle = FlatStyle.Flat;
             btnLamMoiSoDo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnLamMoiSoDo.ForeColor = Color.White;
-            btnLamMoiSoDo.Location = new Point(1206, 8);
+            btnLamMoiSoDo.Location = new Point(1224, 8);
             btnLamMoiSoDo.Name = "btnLamMoiSoDo";
-            btnLamMoiSoDo.Size = new Size(118, 38);
-            btnLamMoiSoDo.TabIndex = 5;
+            btnLamMoiSoDo.Size = new Size(104, 38);
+            btnLamMoiSoDo.TabIndex = 7;
             btnLamMoiSoDo.Text = "🔄 Làm Mới";
             btnLamMoiSoDo.UseVisualStyleBackColor = false;
+            // 
+            // btnAiAdvisor
+            // 
+            btnAiAdvisor.BackColor = Color.FromArgb(124, 58, 237);
+            btnAiAdvisor.Cursor = Cursors.Hand;
+            btnAiAdvisor.FlatAppearance.BorderSize = 0;
+            btnAiAdvisor.FlatAppearance.MouseOverBackColor = Color.FromArgb(109, 40, 217);
+            btnAiAdvisor.FlatStyle = FlatStyle.Flat;
+            btnAiAdvisor.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnAiAdvisor.ForeColor = Color.White;
+            btnAiAdvisor.Location = new Point(908, 8);
+            btnAiAdvisor.Name = "btnAiAdvisor";
+            btnAiAdvisor.Size = new Size(118, 38);
+            btnAiAdvisor.TabIndex = 6;
+            btnAiAdvisor.Text = "🤖 Trợ Lý AI";
+            btnAiAdvisor.UseVisualStyleBackColor = false;
             // 
             // btnChatHub
             // 
@@ -177,10 +195,10 @@ namespace GamingCenterManagementSystem
             btnChatHub.FlatStyle = FlatStyle.Flat;
             btnChatHub.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnChatHub.ForeColor = Color.White;
-            btnChatHub.Location = new Point(888, 8);
+            btnChatHub.Location = new Point(784, 8);
             btnChatHub.Name = "btnChatHub";
-            btnChatHub.Size = new Size(132, 38);
-            btnChatHub.TabIndex = 6;
+            btnChatHub.Size = new Size(118, 38);
+            btnChatHub.TabIndex = 5;
             btnChatHub.Text = "💬 Chat Quầy";
             btnChatHub.UseVisualStyleBackColor = false;
             // 
@@ -193,11 +211,11 @@ namespace GamingCenterManagementSystem
             btnClientMode.FlatStyle = FlatStyle.Flat;
             btnClientMode.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnClientMode.ForeColor = Color.White;
-            btnClientMode.Location = new Point(734, 8);
+            btnClientMode.Location = new Point(644, 8);
             btnClientMode.Name = "btnClientMode";
-            btnClientMode.Size = new Size(146, 38);
+            btnClientMode.Size = new Size(134, 38);
             btnClientMode.TabIndex = 4;
-            btnClientMode.Text = "🖥️ Máy Trạm Client";
+            btnClientMode.Text = "🖥️ Máy Trạm";
             btnClientMode.UseVisualStyleBackColor = false;
             // 
             // btnNavBilling
@@ -210,9 +228,9 @@ namespace GamingCenterManagementSystem
             btnNavBilling.FlatStyle = FlatStyle.Flat;
             btnNavBilling.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnNavBilling.ForeColor = Color.FromArgb(15, 23, 42);
-            btnNavBilling.Location = new Point(544, 8);
+            btnNavBilling.Location = new Point(474, 8);
             btnNavBilling.Name = "btnNavBilling";
-            btnNavBilling.Size = new Size(180, 38);
+            btnNavBilling.Size = new Size(164, 38);
             btnNavBilling.TabIndex = 3;
             btnNavBilling.Text = "💰 Dịch Vụ & Doanh Thu";
             btnNavBilling.UseVisualStyleBackColor = false;
@@ -227,9 +245,9 @@ namespace GamingCenterManagementSystem
             btnNavTournament.FlatStyle = FlatStyle.Flat;
             btnNavTournament.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnNavTournament.ForeColor = Color.FromArgb(15, 23, 42);
-            btnNavTournament.Location = new Point(386, 8);
+            btnNavTournament.Location = new Point(334, 8);
             btnNavTournament.Name = "btnNavTournament";
-            btnNavTournament.Size = new Size(150, 38);
+            btnNavTournament.Size = new Size(134, 38);
             btnNavTournament.TabIndex = 2;
             btnNavTournament.Text = "🏆 Giải Đấu Quán";
             btnNavTournament.UseVisualStyleBackColor = false;
@@ -244,9 +262,9 @@ namespace GamingCenterManagementSystem
             btnNavMember.FlatStyle = FlatStyle.Flat;
             btnNavMember.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnNavMember.ForeColor = Color.FromArgb(15, 23, 42);
-            btnNavMember.Location = new Point(206, 8);
+            btnNavMember.Location = new Point(178, 8);
             btnNavMember.Name = "btnNavMember";
-            btnNavMember.Size = new Size(172, 38);
+            btnNavMember.Size = new Size(150, 38);
             btnNavMember.TabIndex = 1;
             btnNavMember.Text = "👤 Hội Viên & Nạp Ví";
             btnNavMember.UseVisualStyleBackColor = false;
@@ -261,11 +279,11 @@ namespace GamingCenterManagementSystem
             btnNavStation.FlatStyle = FlatStyle.Flat;
             btnNavStation.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnNavStation.ForeColor = Color.FromArgb(15, 23, 42);
-            btnNavStation.Location = new Point(16, 8);
+            btnNavStation.Location = new Point(12, 8);
             btnNavStation.Name = "btnNavStation";
-            btnNavStation.Size = new Size(182, 38);
+            btnNavStation.Size = new Size(160, 38);
             btnNavStation.TabIndex = 0;
-            btnNavStation.Text = "🖥️ Máy Trạm & Dàn Máy";
+            btnNavStation.Text = "🖥️ Máy Trạm & Dàn";
             btnNavStation.UseVisualStyleBackColor = false;
             // 
             // pnlLegend
@@ -661,6 +679,7 @@ namespace GamingCenterManagementSystem
         private Button btnNavBilling;
         private Button btnClientMode;
         public Button btnChatHub;
+        public Button btnAiAdvisor;
         private Button btnLamMoiSoDo;
         private Panel pnlLegend;
         private Label lblLegendTitle;
