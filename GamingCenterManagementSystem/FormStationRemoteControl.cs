@@ -103,7 +103,7 @@ namespace GamingCenterManagementSystem
             bool isLocked = StationRemoteControlService.IsStationLocked(_station.StationId, out string? reason);
             if (isLocked)
             {
-                lblStationStatusBadge.Text = "⛔ ĐANG BỊ KHÓA BỞI MÁY TỔNG";
+                lblStationStatusBadge.Text = "ĐANG BỊ KHÓA BỞI MÁY TỔNG";
                 lblStationStatusBadge.BackColor = Color.FromArgb(220, 38, 38);
                 lblStatusFooter.Text = $"Máy {_station.StationName} đang bị máy tổng khóa cưỡng chế. Lý do: {reason}";
                 lblStatusFooter.ForeColor = Color.FromArgb(220, 38, 38);

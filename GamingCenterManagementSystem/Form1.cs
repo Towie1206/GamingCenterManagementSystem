@@ -24,15 +24,32 @@ namespace GamingCenterManagementSystem
         private readonly Dictionary<int, GamingSession> _activeSessions = new();
         private readonly Dictionary<int, Button> _stationButtons = new();
         private readonly System.Windows.Forms.Timer _realtimeTimer = new();
+        private readonly System.Windows.Forms.Timer _toastTimer = new();
         private readonly Font _stationButtonFont = new("Segoe UI", 8.5F, FontStyle.Bold);
         private readonly ToolTip _stationToolTip = new();
         private int? _selectedZoneFilterId = null;
+        private string _selectedStatusFilter = "All";
+        private string _searchQuery = string.Empty;
+        private int? _hoveredStationId = null;
+        private bool _isSyncingTableSelection = false;
+
+        private Button _btnViewFloorplan = null!;
+        private Button _btnViewTable = null!;
+        private ComboBox _cboStatusFilter = null!;
+        private TextBox _txtStationSearch = null!;
+        private Button _btnClearFilter = null!;
+        private DataGridView _dgvStationTable = null!;
+        private Panel _pnlToast = null!;
+        private Label _lblToastMessage = null!;
+
         private Func<string, string, MessageBoxButtons, MessageBoxIcon, DialogResult>? _promptHandler;
         private Action<ChatMessage>? _onChatMessageSentHandler;
         private Action<int>? _onChatUnreadChangedHandler;
         private FormCashierChatHub? _activeChatHub;
 
         public bool IsLogoutRequested { get; private set; }
+        public bool IsTableViewMode { get; private set; }
+        public string LastToastMessage { get; private set; } = string.Empty;
 
         public Form1() : this(new DBStation(), new DBUser(), new DBBilling())
         {
@@ -50,6 +67,9 @@ namespace GamingCenterManagementSystem
 
             InitializeComponent();
             DoubleBuffered = true;
+            KeyPreview = true;
+            SetupCenterToolbarAndTableView();
+            SetupToastBanner();
             SetupNavigation();
             SetupStationControls();
             SetupRealtimeTimer();
@@ -109,7 +129,11 @@ namespace GamingCenterManagementSystem
                 form.Show(this);
             };
 
-            btnLamMoiSoDo.Click += (s, e) => LoadDashboardData();
+            btnLamMoiSoDo.Click += (s, e) =>
+            {
+                LoadDashboardData();
+                ShowToast("Đã làm mới dữ liệu phòng máy.");
+            };
 
             btnClientMode.Click += (s, e) =>
             {
@@ -130,17 +154,12 @@ namespace GamingCenterManagementSystem
                 {
                     BeginInvoke(new Action(() =>
                     {
+                        UpdateChatHubBadge();
                         int unread = StationChatService.GetUnreadCountForStaff();
                         if (unread > 0)
                         {
-                            btnChatHub.Text = $"💬 Chat Quầy ({unread})";
-                            btnChatHub.BackColor = Color.FromArgb(234, 88, 12);
-                            lblRealtimeSummary.Text = $"💬 [{msg.StationName}] {msg.SenderDisplayName}: {msg.MessageText} [Click để Chat]";
-                        }
-                        else
-                        {
-                            btnChatHub.Text = "💬 Chat Quầy";
-                            btnChatHub.BackColor = Color.FromArgb(13, 148, 136);
+                            lblRealtimeSummary.Text = $"[{msg.StationName}] {msg.SenderDisplayName}: {msg.MessageText} (Nhấn để xem)";
+                            ShowToast($"Tin nhắn mới từ {msg.StationName}: {msg.MessageText}");
                         }
                     }));
                 }
@@ -152,20 +171,7 @@ namespace GamingCenterManagementSystem
                 if (IsDisposed || !IsHandleCreated) return;
                 try
                 {
-                    BeginInvoke(new Action(() =>
-                    {
-                        int unread = StationChatService.GetUnreadCountForStaff();
-                        if (unread > 0)
-                        {
-                            btnChatHub.Text = $"💬 Chat Quầy ({unread})";
-                            btnChatHub.BackColor = Color.FromArgb(234, 88, 12);
-                        }
-                        else
-                        {
-                            btnChatHub.Text = "💬 Chat Quầy";
-                            btnChatHub.BackColor = Color.FromArgb(13, 148, 136);
-                        }
-                    }));
+                    BeginInvoke(new Action(UpdateChatHubBadge));
                 }
                 catch { }
             };
@@ -180,7 +186,8 @@ namespace GamingCenterManagementSystem
                 {
                     BeginInvoke(new Action(() =>
                     {
-                        lblRealtimeSummary.Text = $"🔔 Máy {call.StationName} gọi quầy: {call.Reason} ({call.Timestamp:HH:mm:ss}) [Click để xử lý]";
+                        lblRealtimeSummary.Text = $"Máy {call.StationName} gọi quầy: {call.Reason} ({call.Timestamp:HH:mm:ss}) [Nhấn xử lý]";
+                        ShowToast($"Yêu cầu hỗ trợ từ {call.StationName}: {call.Reason}", isWarning: true);
                     }));
                 }
                 catch { }
@@ -193,7 +200,7 @@ namespace GamingCenterManagementSystem
                 {
                     BeginInvoke(new Action(() =>
                     {
-                        lblRealtimeSummary.Text = $"✅ Đã xử lý yêu cầu từ {call.StationName} ({call.ResolvedBy} lúc {call.ResolvedAt:HH:mm:ss})";
+                        lblRealtimeSummary.Text = $"Đã xử lý yêu cầu từ {call.StationName} ({call.ResolvedBy} lúc {call.ResolvedAt:HH:mm:ss})";
                     }));
                 }
                 catch { }
@@ -211,7 +218,7 @@ namespace GamingCenterManagementSystem
                 var pending = StaffCallQueue.GetPendingCalls();
                 if (pending.Count == 0)
                 {
-                    ShowNotification("Hiện không có cuộc gọi máy trạm nào đang chờ xử lý.", "Trạng thái hỗ trợ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ShowToast("Hiện không có yêu cầu hỗ trợ nào đang chờ xử lý.");
                     return;
                 }
 
@@ -317,6 +324,509 @@ namespace GamingCenterManagementSystem
             }
         }
 
+        private void SetupCenterToolbarAndTableView()
+        {
+            var pnlToolbar = new Panel
+            {
+                Name = "pnlCenterToolbar",
+                Dock = DockStyle.Top,
+                Height = 44,
+                BackColor = UiThemeHelper.SurfaceWhite,
+                Padding = new Padding(10, 7, 10, 7)
+            };
+            pnlToolbar.Paint += (s, e) =>
+            {
+                using var pen = new Pen(UiThemeHelper.BorderLight, 1);
+                e.Graphics.DrawLine(pen, 0, pnlToolbar.Height - 1, pnlToolbar.Width, pnlToolbar.Height - 1);
+            };
+
+            _btnViewFloorplan = new Button
+            {
+                Name = "btnViewFloorplan",
+                Text = "Sơ đồ",
+                Location = new Point(10, 7),
+                Size = new Size(76, 30),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
+            };
+            _btnViewTable = new Button
+            {
+                Name = "btnViewTable",
+                Text = "Danh sách",
+                Location = new Point(88, 7),
+                Size = new Size(88, 30),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
+            };
+            _btnViewFloorplan.Click += (s, e) => SwitchViewMode(false);
+            _btnViewTable.Click += (s, e) => SwitchViewMode(true);
+
+            _cboStatusFilter = new ComboBox
+            {
+                Name = "cboStatusFilter",
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("Segoe UI", 8.5F),
+                Location = new Point(190, 9),
+                Size = new Size(142, 24)
+            };
+            _cboStatusFilter.Items.AddRange(new object[]
+            {
+                "Tất cả trạng thái",
+                "Sẵn sàng",
+                "Đang chơi",
+                "Bảo trì",
+                "Khóa giải đấu"
+            });
+            _cboStatusFilter.SelectedIndex = 0;
+            _cboStatusFilter.SelectedIndexChanged += (s, e) =>
+            {
+                _selectedStatusFilter = _cboStatusFilter.SelectedIndex switch
+                {
+                    1 => "Available",
+                    2 => "InUse",
+                    3 => "Maintenance",
+                    4 => "TournamentLocked",
+                    _ => "All"
+                };
+                UpdateClearFilterVisibility();
+                RenderStationGrid();
+            };
+
+            _txtStationSearch = new TextBox
+            {
+                Name = "txtStationSearch",
+                Font = new Font("Segoe UI", 9F),
+                BorderStyle = BorderStyle.FixedSingle,
+                PlaceholderText = "Tìm máy, IP hoặc khách (Ctrl+F)...",
+                Location = new Point(342, 9),
+                Size = new Size(230, 24)
+            };
+            _txtStationSearch.TextChanged += (s, e) =>
+            {
+                _searchQuery = _txtStationSearch.Text.Trim();
+                UpdateClearFilterVisibility();
+                RenderStationGrid();
+            };
+
+            _btnClearFilter = new Button
+            {
+                Name = "btnClearFilter",
+                Text = "Xóa lọc",
+                Location = new Point(580, 8),
+                Size = new Size(72, 28),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                Visible = false
+            };
+            UiThemeHelper.StyleSecondaryButton(_btnClearFilter);
+            _btnClearFilter.Click += (s, e) => ClearFilters();
+
+            pnlToolbar.Controls.AddRange(new Control[]
+            {
+                _btnViewFloorplan, _btnViewTable, _cboStatusFilter, _txtStationSearch, _btnClearFilter
+            });
+
+            _dgvStationTable = new DataGridView
+            {
+                Name = "dgvStationTable",
+                Dock = DockStyle.Fill,
+                ReadOnly = true,
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                AllowUserToResizeRows = false,
+                MultiSelect = false,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                Visible = false
+            };
+            UiThemeHelper.StyleDataGridView(_dgvStationTable);
+
+            _dgvStationTable.Columns.Add("StationId", "ID");
+            _dgvStationTable.Columns["StationId"]!.Visible = false;
+            _dgvStationTable.Columns.Add("StationName", "Mã máy");
+            _dgvStationTable.Columns.Add("ZoneName", "Dàn máy");
+            _dgvStationTable.Columns.Add("HourlyRate", "Đơn giá");
+            _dgvStationTable.Columns.Add("StatusText", "Trạng thái");
+            _dgvStationTable.Columns.Add("Customer", "Khách đang chơi");
+            _dgvStationTable.Columns.Add("Elapsed", "Thời gian");
+            _dgvStationTable.Columns.Add("TempCost", "Tạm tính");
+            _dgvStationTable.Columns.Add("IpAddress", "IP");
+
+            _dgvStationTable.Columns["StationName"]!.FillWeight = 65;
+            _dgvStationTable.Columns["ZoneName"]!.FillWeight = 115;
+            _dgvStationTable.Columns["HourlyRate"]!.FillWeight = 75;
+            _dgvStationTable.Columns["StatusText"]!.FillWeight = 85;
+            _dgvStationTable.Columns["Customer"]!.FillWeight = 115;
+            _dgvStationTable.Columns["Elapsed"]!.FillWeight = 75;
+            _dgvStationTable.Columns["TempCost"]!.FillWeight = 85;
+            _dgvStationTable.Columns["IpAddress"]!.FillWeight = 95;
+            _dgvStationTable.Columns["HourlyRate"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            _dgvStationTable.Columns["TempCost"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+
+            _dgvStationTable.SelectionChanged += (s, e) =>
+            {
+                if (_isSyncingTableSelection || _dgvStationTable.SelectedRows.Count == 0) return;
+                if (_dgvStationTable.SelectedRows[0].Tag is ComputerStation st)
+                {
+                    SelectStation(st);
+                }
+            };
+            _dgvStationTable.CellDoubleClick += (s, e) =>
+            {
+                if (e.RowIndex < 0) return;
+                if (_dgvStationTable.Rows[e.RowIndex].Tag is ComputerStation st)
+                {
+                    SelectStation(st);
+                    HandleStationDoubleClick(st);
+                }
+            };
+            _dgvStationTable.CellMouseDown += (s, e) =>
+            {
+                if (e.Button == MouseButtons.Right && e.RowIndex >= 0)
+                {
+                    _dgvStationTable.ClearSelection();
+                    _dgvStationTable.Rows[e.RowIndex].Selected = true;
+                    if (_dgvStationTable.Rows[e.RowIndex].Tag is ComputerStation st)
+                    {
+                        SelectStation(st);
+                        var menu = BuildStationContextMenu(st);
+                        menu.Show(Cursor.Position);
+                    }
+                }
+            };
+
+            pnlCenter.Controls.Add(_dgvStationTable);
+            pnlCenter.Controls.Add(pnlToolbar);
+            pnlToolbar.SendToBack();
+            flpDanhSachMay.BringToFront();
+
+            ApplyViewToggleVisual();
+        }
+
+        private void SetupToastBanner()
+        {
+            _pnlToast = new Panel
+            {
+                Name = "pnlToastBanner",
+                Dock = DockStyle.Bottom,
+                Height = 34,
+                BackColor = UiThemeHelper.SubHeaderDark,
+                Padding = new Padding(16, 0, 12, 0),
+                Visible = false
+            };
+
+            _lblToastMessage = new Label
+            {
+                Dock = DockStyle.Fill,
+                Font = new Font("Segoe UI", 8.75F, FontStyle.Bold),
+                ForeColor = Color.White,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+
+            var btnCloseToast = new Button
+            {
+                Text = "×",
+                Dock = DockStyle.Right,
+                Width = 30,
+                FlatStyle = FlatStyle.Flat,
+                ForeColor = Color.FromArgb(203, 213, 225),
+                BackColor = Color.Transparent,
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnCloseToast.FlatAppearance.BorderSize = 0;
+            btnCloseToast.Click += (s, e) => _pnlToast.Visible = false;
+
+            _pnlToast.Controls.Add(_lblToastMessage);
+            _pnlToast.Controls.Add(btnCloseToast);
+            Controls.Add(_pnlToast);
+
+            _toastTimer.Interval = 4000;
+            _toastTimer.Tick += (s, e) =>
+            {
+                _toastTimer.Stop();
+                if (!IsDisposed) _pnlToast.Visible = false;
+            };
+        }
+
+        public void ShowToast(string message, bool isWarning = false)
+        {
+            if (IsDisposed || string.IsNullOrWhiteSpace(message)) return;
+            LastToastMessage = message;
+            _pnlToast.BackColor = isWarning ? Color.FromArgb(180, 83, 9) : UiThemeHelper.SubHeaderDark;
+            _lblToastMessage.Text = message;
+            _pnlToast.Visible = true;
+            _toastTimer.Stop();
+            _toastTimer.Start();
+        }
+
+        private void UpdateChatHubBadge()
+        {
+            int unread = StationChatService.GetUnreadCountForStaff();
+            if (unread > 0)
+            {
+                btnChatHub.Text = $"Chat quầy ({unread})";
+                btnChatHub.BackColor = Color.FromArgb(234, 88, 12);
+                btnChatHub.ForeColor = Color.White;
+                btnChatHub.FlatAppearance.BorderSize = 0;
+            }
+            else
+            {
+                btnChatHub.Text = "Chat quầy";
+                btnChatHub.BackColor = Color.White;
+                btnChatHub.ForeColor = UiThemeHelper.TextPrimary;
+                btnChatHub.FlatAppearance.BorderSize = 1;
+                btnChatHub.FlatAppearance.BorderColor = UiThemeHelper.BorderSubtle;
+            }
+        }
+
+        public void SwitchViewMode(bool tableView)
+        {
+            IsTableViewMode = tableView;
+            ApplyViewToggleVisual();
+
+            flpDanhSachMay.Visible = !tableView;
+            _dgvStationTable.Visible = tableView;
+            if (tableView)
+            {
+                _dgvStationTable.BringToFront();
+                BindStationTable();
+            }
+            else
+            {
+                flpDanhSachMay.BringToFront();
+                AdjustFloorplanCardWidths();
+            }
+        }
+
+        private void ApplyViewToggleVisual()
+        {
+            if (IsTableViewMode)
+            {
+                UiThemeHelper.StyleSecondaryButton(_btnViewFloorplan);
+                UiThemeHelper.StylePrimaryButton(_btnViewTable);
+            }
+            else
+            {
+                UiThemeHelper.StylePrimaryButton(_btnViewFloorplan);
+                UiThemeHelper.StyleSecondaryButton(_btnViewTable);
+            }
+        }
+
+        public void ClearFilters()
+        {
+            _selectedZoneFilterId = null;
+            _selectedStatusFilter = "All";
+            _searchQuery = string.Empty;
+            if (_cboStatusFilter.SelectedIndex != 0) _cboStatusFilter.SelectedIndex = 0;
+            if (!string.IsNullOrEmpty(_txtStationSearch.Text)) _txtStationSearch.Text = string.Empty;
+            UpdateClearFilterVisibility();
+            RenderStationGrid();
+            ShowToast("Đã xóa bộ lọc tìm kiếm.");
+        }
+
+        private void UpdateClearFilterVisibility()
+        {
+            _btnClearFilter.Visible = _selectedZoneFilterId.HasValue
+                || !string.Equals(_selectedStatusFilter, "All", StringComparison.OrdinalIgnoreCase)
+                || !string.IsNullOrWhiteSpace(_searchQuery);
+        }
+
+        private List<ComputerStation> GetFilteredStations()
+        {
+            IEnumerable<ComputerStation> query = _stations;
+
+            if (_selectedZoneFilterId.HasValue)
+            {
+                query = query.Where(s => s.ZoneId == _selectedZoneFilterId.Value);
+            }
+
+            if (!string.Equals(_selectedStatusFilter, "All", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(s => string.Equals(s.Status, _selectedStatusFilter, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (!string.IsNullOrWhiteSpace(_searchQuery))
+            {
+                string kw = _searchQuery;
+                query = query.Where(s =>
+                {
+                    if (s.StationName.Contains(kw, StringComparison.OrdinalIgnoreCase)) return true;
+                    if (!string.IsNullOrWhiteSpace(s.IpAddress) && s.IpAddress.Contains(kw, StringComparison.OrdinalIgnoreCase)) return true;
+                    var z = _zones.FirstOrDefault(x => x.ZoneId == s.ZoneId);
+                    if (z != null && z.ZoneName.Contains(kw, StringComparison.OrdinalIgnoreCase)) return true;
+                    if (_activeSessions.TryGetValue(s.StationId, out var sess) && sess.UserId.HasValue)
+                    {
+                        var u = _users.FirstOrDefault(x => x.UserId == sess.UserId.Value);
+                        if (u != null && (u.Username.Contains(kw, StringComparison.OrdinalIgnoreCase)
+                            || u.FullName.Contains(kw, StringComparison.OrdinalIgnoreCase)))
+                            return true;
+                    }
+                    return false;
+                });
+            }
+
+            return query.OrderBy(s => s.StationId).ToList();
+        }
+
+        private string GetActiveCustomerShortName(ComputerStation station)
+        {
+            if (!_activeSessions.TryGetValue(station.StationId, out var sess))
+                return "—";
+            if (!sess.UserId.HasValue)
+                return "Khách vãng lai";
+            if (CurrentUserSession.IsMember && sess.UserId != CurrentUserSession.UserId)
+                return "Đang sử dụng";
+            var u = _users.FirstOrDefault(x => x.UserId == sess.UserId.Value);
+            return u != null ? u.Username : "Hội viên";
+        }
+
+        private static string GetVietnameseStatusLabel(ComputerStation station)
+        {
+            if (StationRemoteControlService.IsStationLocked(station.StationId, out _))
+                return "Bị khóa từ xa";
+
+            return station.Status switch
+            {
+                "InUse" => "Đang chơi",
+                "Maintenance" => "Bảo trì",
+                "TournamentLocked" => "Khóa giải đấu",
+                _ => "Sẵn sàng"
+            };
+        }
+
+        private void BindStationTable()
+        {
+            if (_dgvStationTable == null || _dgvStationTable.IsDisposed) return;
+
+            _isSyncingTableSelection = true;
+            try
+            {
+                var filtered = GetFilteredStations();
+                _dgvStationTable.Rows.Clear();
+                DateTime now = DateTime.Now;
+
+                foreach (var st in filtered)
+                {
+                    var zone = _zones.FirstOrDefault(z => z.ZoneId == st.ZoneId);
+                    decimal price = zone?.BasePricePerHour ?? 10000m;
+                    string zoneName = zone?.ZoneName ?? $"Khu {st.ZoneId}";
+                    string statusLabel = GetVietnameseStatusLabel(st);
+                    string customer = "—";
+                    string elapsedText = "—";
+                    string tempCostText = "—";
+
+                    if (string.Equals(st.Status, "InUse", StringComparison.OrdinalIgnoreCase)
+                        && _activeSessions.TryGetValue(st.StationId, out var active))
+                    {
+                        customer = GetActiveCustomerShortName(st);
+                        TimeSpan elapsed = now - active.StartTime;
+                        if (elapsed < TimeSpan.Zero) elapsed = TimeSpan.Zero;
+                        elapsedText = $"{(int)elapsed.TotalHours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2}";
+
+                        string tier = "Standard";
+                        if (active.UserId.HasValue)
+                        {
+                            var u = _users.FirstOrDefault(x => x.UserId == active.UserId.Value);
+                            if (u != null) tier = u.MemberTier;
+                        }
+                        var calc = DBBilling.CreateTariffCalculator(active.TariffType, tier);
+                        decimal totalEst = calc.CalculateCost(active.StartTime, now, price) + active.ServiceCost;
+                        tempCostText = $"{totalEst:N0} đ";
+                    }
+
+                    int idx = _dgvStationTable.Rows.Add(
+                        st.StationId,
+                        st.StationName,
+                        zoneName,
+                        $"{price:N0} đ/h",
+                        statusLabel,
+                        customer,
+                        elapsedText,
+                        tempCostText,
+                        st.IpAddress);
+
+                    var row = _dgvStationTable.Rows[idx];
+                    row.Tag = st;
+
+                    Color statusColor = StationRemoteControlService.IsStationLocked(st.StationId, out _)
+                        ? UiThemeHelper.StatusLocked
+                        : st.Status switch
+                        {
+                            "InUse" => UiThemeHelper.StatusInUse,
+                            "Maintenance" => UiThemeHelper.StatusMaintenance,
+                            "TournamentLocked" => UiThemeHelper.StatusTournament,
+                            _ => UiThemeHelper.StatusAvailable
+                        };
+                    row.Cells["StatusText"].Style.ForeColor = statusColor;
+                    row.Cells["StatusText"].Style.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+
+                    if (_selectedStation != null && st.StationId == _selectedStation.StationId)
+                    {
+                        row.Selected = true;
+                    }
+                }
+            }
+            finally
+            {
+                _isSyncingTableSelection = false;
+            }
+        }
+
+        private void HandleStationDoubleClick(ComputerStation station)
+        {
+            if (CurrentUserSession.IsLoggedIn && !CurrentUserSession.CanManageOperations)
+                return;
+
+            if (string.Equals(station.Status, "Available", StringComparison.OrdinalIgnoreCase) && btnMoMay.Enabled)
+            {
+                BtnMoMay_Click(this, EventArgs.Empty);
+            }
+            else if (string.Equals(station.Status, "InUse", StringComparison.OrdinalIgnoreCase) && btnGoiMon.Enabled)
+            {
+                BtnGoiMon_Click(this, EventArgs.Empty);
+            }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == (Keys.Control | Keys.F))
+            {
+                _txtStationSearch.Focus();
+                _txtStationSearch.SelectAll();
+                return true;
+            }
+
+            if (keyData == Keys.F5)
+            {
+                LoadDashboardData();
+                ShowToast("Đã làm mới dữ liệu phòng máy (F5).");
+                return true;
+            }
+
+            if (keyData == Keys.F2 && btnMoMay.Enabled)
+            {
+                BtnMoMay_Click(this, EventArgs.Empty);
+                return true;
+            }
+
+            if (keyData == Keys.F3 && btnGoiMon.Enabled)
+            {
+                BtnGoiMon_Click(this, EventArgs.Empty);
+                return true;
+            }
+
+            if (keyData == Keys.F4 && btnDongMay.Enabled)
+            {
+                BtnDongMay_Click(this, EventArgs.Empty);
+                return true;
+            }
+
+            if (keyData == Keys.Escape && _btnClearFilter.Visible)
+            {
+                ClearFilters();
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
         private void SetupRealtimeTimer()
         {
             _realtimeTimer.Interval = 1000;
@@ -332,6 +842,8 @@ namespace GamingCenterManagementSystem
 
                 _realtimeTimer.Stop();
                 _realtimeTimer.Dispose();
+                _toastTimer.Stop();
+                _toastTimer.Dispose();
             };
         }
 
@@ -352,13 +864,13 @@ namespace GamingCenterManagementSystem
         {
             if (!CurrentUserSession.IsLoggedIn)
             {
-                lblCurrentUser.Text = "👤 Chế độ xem trước\n(Chưa đăng nhập)";
+                lblCurrentUser.Text = "Chế độ xem trước\n(Chưa đăng nhập)";
                 btnDangXuat.Visible = false;
                 btnNavStation.Enabled = true;
                 btnNavMember.Enabled = true;
                 btnNavTournament.Enabled = true;
                 btnNavBilling.Enabled = true;
-                btnNavBilling.Text = "💰 Dịch Vụ & Doanh Thu";
+                btnNavBilling.Text = "Dịch vụ & Doanh thu";
                 btnChatHub.Enabled = true;
                 btnChatStation.Enabled = true;
                 btnDieuKhienMay.Enabled = true;
@@ -372,13 +884,13 @@ namespace GamingCenterManagementSystem
 
             if (CurrentUserSession.IsAdmin)
             {
-                lblCurrentUser.Text = $"👤 {CurrentUserSession.FullName} ({CurrentUserSession.Username})\nVai trò: Admin | Toàn quyền hệ thống";
-                lblCurrentUser.ForeColor = Color.FromArgb(120, 255, 180);
+                lblCurrentUser.Text = $"{CurrentUserSession.FullName} ({CurrentUserSession.Username})\nVai trò: Admin | Toàn quyền";
+                lblCurrentUser.ForeColor = Color.FromArgb(134, 239, 172);
                 btnNavStation.Enabled = true;
                 btnNavMember.Enabled = true;
                 btnNavTournament.Enabled = true;
                 btnNavBilling.Enabled = true;
-                btnNavBilling.Text = "💰 Dịch Vụ & Doanh Thu";
+                btnNavBilling.Text = "Dịch vụ & Doanh thu";
                 btnClientMode.Enabled = true;
                 btnChatHub.Enabled = true;
                 btnChatStation.Enabled = true;
@@ -389,13 +901,13 @@ namespace GamingCenterManagementSystem
             }
             else if (CurrentUserSession.IsStaff)
             {
-                lblCurrentUser.Text = $"👤 {CurrentUserSession.FullName} ({CurrentUserSession.Username})\nVai trò: Staff | Vận hành quầy máy";
-                lblCurrentUser.ForeColor = Color.FromArgb(0, 210, 255);
+                lblCurrentUser.Text = $"{CurrentUserSession.FullName} ({CurrentUserSession.Username})\nVai trò: Staff | Vận hành quầy";
+                lblCurrentUser.ForeColor = Color.FromArgb(125, 211, 252);
                 btnNavStation.Enabled = true;
                 btnNavMember.Enabled = true;
                 btnNavTournament.Enabled = true;
                 btnNavBilling.Enabled = false;
-                btnNavBilling.Text = "🔒 Doanh Thu (Chỉ Admin)";
+                btnNavBilling.Text = "Doanh thu (Chỉ Admin)";
                 btnClientMode.Enabled = true;
                 btnChatHub.Enabled = true;
                 btnChatStation.Enabled = true;
@@ -406,13 +918,13 @@ namespace GamingCenterManagementSystem
             }
             else
             {
-                lblCurrentUser.Text = $"👤 {CurrentUserSession.FullName} ({CurrentUserSession.Username})\nHội viên {CurrentUserSession.MemberTier} | Ví: {CurrentUserSession.Balance:N0} VNĐ";
-                lblCurrentUser.ForeColor = Color.FromArgb(255, 215, 100);
+                lblCurrentUser.Text = $"{CurrentUserSession.FullName} ({CurrentUserSession.Username})\nHội viên {CurrentUserSession.MemberTier} | Ví: {CurrentUserSession.Balance:N0} VNĐ";
+                lblCurrentUser.ForeColor = Color.FromArgb(253, 224, 71);
                 btnNavStation.Enabled = false;
                 btnNavMember.Enabled = false;
                 btnNavTournament.Enabled = false;
                 btnNavBilling.Enabled = false;
-                btnNavBilling.Text = "💰 Dịch Vụ & Doanh Thu";
+                btnNavBilling.Text = "Dịch vụ & Doanh thu";
                 btnClientMode.Enabled = true;
                 btnChatHub.Enabled = false;
                 btnChatStation.Enabled = false;
@@ -518,9 +1030,11 @@ namespace GamingCenterManagementSystem
             }
         }
 
-        // Sơ đồ phòng máy Master Game trực quan theo 3 dàn máy (Maximum / Master / Standard) & đổi màu Realtime
+        // Sơ đồ phòng máy Master Game trực quan theo 3 dàn máy (Maximum / Master / Standard) & đồng bộ chế độ Bảng
         private void RenderStationGrid()
         {
+            var filteredStations = GetFilteredStations();
+
             flpDanhSachMay.SuspendLayout();
             var oldControls = flpDanhSachMay.Controls.Cast<Control>().ToList();
             flpDanhSachMay.Controls.Clear();
@@ -532,11 +1046,10 @@ namespace GamingCenterManagementSystem
 
             int cardWidth = GetFloorplanCardWidth();
 
-            // 1. Thanh lọc dàn máy & bảng khuyến mãi Master Game
+            // 1. Thanh chọn nhanh dàn máy & thông tin khung giờ
             flpDanhSachMay.Controls.Add(BuildFilterAndPromoCard(cardWidth));
 
-            // 2. Sắp xếp các dàn máy đúng theo sơ đồ Master Game:
-            //    Cánh trái: Dàn Maximum (15K) -> Dàn Master (13K) -> Quầy Lễ Tân (Reception) -> Cánh phải: Dàn Standard (10K) -> Các khu thêm mới
+            // 2. Sắp xếp các dàn máy: Maximum (15K) -> Master (13K) -> Standard (10K) -> Khu khác
             var orderedZones = _zones
                 .OrderBy(z => GetZoneDisplayOrder(z.ZoneName))
                 .ThenBy(z => z.ZoneId)
@@ -546,30 +1059,26 @@ namespace GamingCenterManagementSystem
                 ? orderedZones.Where(z => z.ZoneId == _selectedZoneFilterId.Value).ToList()
                 : orderedZones;
 
-            bool receptionInserted = false;
-            bool showReceptionDivider = !_selectedZoneFilterId.HasValue && filteredZones.Count >= 2;
+            bool hasActiveFilter = !string.Equals(_selectedStatusFilter, "All", StringComparison.OrdinalIgnoreCase)
+                                   || !string.IsNullOrWhiteSpace(_searchQuery);
 
             foreach (var zone in filteredZones)
             {
-                var zoneStations = _stations
+                var zoneStations = filteredStations
                     .Where(s => s.ZoneId == zone.ZoneId)
                     .OrderBy(s => s.StationId)
                     .ToList();
 
-                if (showReceptionDivider && !receptionInserted && zone.ZoneName.Contains("Standard", StringComparison.OrdinalIgnoreCase))
-                {
-                    flpDanhSachMay.Controls.Add(BuildReceptionDivider(cardWidth));
-                    receptionInserted = true;
-                }
+                if (hasActiveFilter && zoneStations.Count == 0)
+                    continue;
 
                 flpDanhSachMay.Controls.Add(BuildZoneSectionCard(zone, zoneStations, cardWidth));
             }
 
-            // Hiển thị các máy có ZoneId không khớp danh mục (nếu có)
             if (!_selectedZoneFilterId.HasValue)
             {
                 var knownZoneIds = new HashSet<int>(_zones.Select(z => z.ZoneId));
-                var orphanStations = _stations.Where(s => !knownZoneIds.Contains(s.ZoneId)).OrderBy(s => s.StationId).ToList();
+                var orphanStations = filteredStations.Where(s => !knownZoneIds.Contains(s.ZoneId)).OrderBy(s => s.StationId).ToList();
                 if (orphanStations.Count > 0)
                 {
                     var fallbackZone = new StationZone { ZoneId = 0, ZoneName = "Khu vực khác", BasePricePerHour = 10000m };
@@ -577,7 +1086,25 @@ namespace GamingCenterManagementSystem
                 }
             }
 
+            if (hasActiveFilter && filteredStations.Count == 0)
+            {
+                flpDanhSachMay.Controls.Add(new Label
+                {
+                    Width = cardWidth,
+                    Height = 60,
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Font = new Font("Segoe UI", 9.5F, FontStyle.Italic),
+                    ForeColor = UiThemeHelper.TextSecondary,
+                    Text = "Không tìm thấy máy trạm nào khớp bộ lọc hiện tại. Nhấn Esc hoặc Xóa lọc để xem toàn bộ."
+                });
+            }
+
             flpDanhSachMay.ResumeLayout(true);
+
+            if (IsTableViewMode)
+            {
+                BindStationTable();
+            }
 
             // Reselect current station if still present
             if (_selectedStation != null)
@@ -731,13 +1258,13 @@ namespace GamingCenterManagementSystem
             {
                 Dock = DockStyle.Bottom,
                 AutoSize = false,
-                Height = 24,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(180, 83, 9),
-                BackColor = Color.FromArgb(255, 251, 235),
+                Height = 22,
+                Font = new Font("Segoe UI", 8.25F, FontStyle.Regular),
+                ForeColor = UiThemeHelper.TextSecondary,
+                BackColor = UiThemeHelper.SurfaceMuted,
                 TextAlign = ContentAlignment.MiddleLeft,
                 Padding = new Padding(8, 2, 8, 2),
-                Text = "⚡ Happy Hours 23h-11h (-40%): Standard 6K • Master 8K • Maximum 9K  |  🎁 Nạp 500K +20% • 1M +50% • 2M +100%"
+                Text = "Happy Hours 23:00-11:00 (-40%): Standard 6K • Master 8K • Maximum 9K   |   Thưởng nạp: 500K +20% • 1M +50% • 2M +100%"
             };
 
             card.Controls.Add(lblPromo);
@@ -768,6 +1295,7 @@ namespace GamingCenterManagementSystem
             btn.Click += (s, e) =>
             {
                 _selectedZoneFilterId = zoneId;
+                UpdateClearFilterVisibility();
                 RenderStationGrid();
             };
             return btn;
@@ -892,6 +1420,36 @@ namespace GamingCenterManagementSystem
             return card;
         }
 
+        private ContextMenuStrip BuildStationContextMenu(ComputerStation station)
+        {
+            var cms = new ContextMenuStrip();
+            var itemRemote = new ToolStripMenuItem("Điều khiển máy từ xa...", null, (s, e) => OpenRemoteControlDialog(station.StationId));
+            var itemChat = new ToolStripMenuItem("Chat với máy này", null, (s, e) => OpenChatHub(station.StationId));
+            var itemForceLock = new ToolStripMenuItem("Khóa cưỡng chế máy này", null, (s, e) =>
+            {
+                string op = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "Admin";
+                StationRemoteControlService.SendForceLock(station.StationId, station.StationName, "Khóa nhanh từ sơ đồ quầy", op);
+                LoadDashboardData();
+                ShowToast($"Đã khóa cưỡng chế máy {station.StationName}.", isWarning: true);
+            });
+            var itemUnlock = new ToolStripMenuItem("Mở khóa máy", null, (s, e) =>
+            {
+                string op = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "Admin";
+                StationRemoteControlService.SendUnlock(station.StationId, station.StationName, op);
+                LoadDashboardData();
+                ShowToast($"Đã mở khóa máy {station.StationName}.");
+            });
+            var itemKillApp = new ToolStripMenuItem("Tắt ứng dụng / game đang chạy", null, (s, e) =>
+            {
+                string op = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "Admin";
+                StationRemoteControlService.SendKillApp(station.StationId, station.StationName, "all", op);
+                ShowToast($"Đã gửi lệnh đóng ứng dụng đến {station.StationName}.");
+            });
+
+            cms.Items.AddRange(new ToolStripItem[] { itemRemote, itemChat, new ToolStripSeparator(), itemForceLock, itemUnlock, itemKillApp });
+            return cms;
+        }
+
         private Button CreateStationTileButton(ComputerStation station, StationZone zone, string specSummary)
         {
             Button btn = new Button
@@ -906,38 +1464,97 @@ namespace GamingCenterManagementSystem
                 ForeColor = UiThemeHelper.TextPrimary,
                 TextAlign = ContentAlignment.MiddleCenter
             };
-
-            var cms = new ContextMenuStrip();
-            var itemRemote = new ToolStripMenuItem("🕹️ Điều khiển máy từ xa...", null, (s, e) => OpenRemoteControlDialog(station.StationId));
-            var itemChat = new ToolStripMenuItem("💬 Chat với máy này", null, (s, e) => OpenChatHub(station.StationId));
-            var itemForceLock = new ToolStripMenuItem("🔒 Khóa cưỡng chế máy này", null, (s, e) =>
-            {
-                string op = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "Admin";
-                StationRemoteControlService.SendForceLock(station.StationId, station.StationName, "Khóa nhanh từ sơ đồ quầy", op);
-                LoadDashboardData();
-            });
-            var itemUnlock = new ToolStripMenuItem("🔓 Mở khóa máy", null, (s, e) =>
-            {
-                string op = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "Admin";
-                StationRemoteControlService.SendUnlock(station.StationId, station.StationName, op);
-                LoadDashboardData();
-            });
-            var itemKillApp = new ToolStripMenuItem("❌ Tắt ứng dụng / game", null, (s, e) =>
-            {
-                string op = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "Admin";
-                StationRemoteControlService.SendKillApp(station.StationId, station.StationName, "all", op);
-                ShowNotification($"Đã gửi lệnh tắt ứng dụng đến {station.StationName}!", "Lệnh hoàn tất", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            });
-
-            cms.Items.AddRange(new ToolStripItem[] { itemRemote, itemChat, new ToolStripSeparator(), itemForceLock, itemUnlock, itemKillApp });
-            btn.ContextMenuStrip = cms;
+            btn.FlatAppearance.BorderSize = 0;
+            btn.ContextMenuStrip = BuildStationContextMenu(station);
 
             ApplyStationTileVisual(btn, station, zone.ZoneName, isSelected: _selectedStation?.StationId == station.StationId);
 
-            string tooltipText = $"{station.StationName} ({zone.ZoneName})\nIP: {station.IpAddress} | Giá: {zone.BasePricePerHour:N0}đ/h\nCấu hình: {specSummary}\n(Bấm chuột phải để mở menu Điều Khiển Máy Từ Xa)";
+            btn.Paint += (s, e) =>
+            {
+                if (btn.Tag is not ComputerStation st) return;
+                bool isSel = _selectedStation?.StationId == st.StationId;
+                bool isHover = _hoveredStationId == st.StationId;
+                bool isRemoteLocked = StationRemoteControlService.IsStationLocked(st.StationId, out _);
+
+                Color accent;
+                Color fill;
+                string statusText;
+                string subLine = zone.ZoneName.Replace("Dàn Máy ", "", StringComparison.OrdinalIgnoreCase);
+                string liveMetric = string.Empty;
+
+                if (isRemoteLocked)
+                {
+                    accent = UiThemeHelper.StatusLocked;
+                    fill = Color.FromArgb(254, 242, 242);
+                    statusText = "Bị khóa";
+                }
+                else
+                {
+                    switch (st.Status)
+                    {
+                        case "InUse":
+                            accent = UiThemeHelper.StatusInUse;
+                            fill = isSel ? Color.FromArgb(255, 237, 213) : Color.FromArgb(255, 247, 237);
+                            statusText = "Đang chơi";
+                            subLine = GetActiveCustomerShortName(st);
+                            if (_activeSessions.TryGetValue(st.StationId, out var act))
+                            {
+                                var el = DateTime.Now - act.StartTime;
+                                if (el < TimeSpan.Zero) el = TimeSpan.Zero;
+                                liveMetric = $"{(int)el.TotalHours:D2}:{el.Minutes:D2}:{el.Seconds:D2}";
+                            }
+                            break;
+                        case "Maintenance":
+                            accent = UiThemeHelper.StatusMaintenance;
+                            fill = Color.FromArgb(254, 242, 242);
+                            statusText = "Bảo trì";
+                            break;
+                        case "TournamentLocked":
+                            accent = UiThemeHelper.StatusTournament;
+                            fill = Color.FromArgb(254, 252, 232);
+                            statusText = "Giải đấu";
+                            break;
+                        default:
+                            accent = UiThemeHelper.StatusAvailable;
+                            fill = isSel ? Color.FromArgb(239, 246, 255) : UiThemeHelper.SurfaceWhite;
+                            statusText = "Sẵn sàng";
+                            break;
+                    }
+                }
+
+                UiThemeHelper.DrawStationPosCard(
+                    e.Graphics,
+                    btn.ClientRectangle,
+                    st.StationName,
+                    subLine,
+                    statusText,
+                    liveMetric,
+                    accent,
+                    fill,
+                    isSel,
+                    isHover);
+            };
+
+            btn.MouseEnter += (s, e) =>
+            {
+                _hoveredStationId = station.StationId;
+                btn.Invalidate();
+            };
+            btn.MouseLeave += (s, e) =>
+            {
+                if (_hoveredStationId == station.StationId) _hoveredStationId = null;
+                btn.Invalidate();
+            };
+
+            string tooltipText = $"{station.StationName} ({zone.ZoneName})\nIP: {station.IpAddress} | Giá: {zone.BasePricePerHour:N0}đ/h\nCấu hình: {specSummary}\nClick đúp: Thao tác nhanh | Chuột phải: Điều khiển từ xa";
             _stationToolTip.SetToolTip(btn, tooltipText);
 
             btn.Click += StationButton_Click;
+            btn.DoubleClick += (s, e) =>
+            {
+                SelectStation(station);
+                HandleStationDoubleClick(station);
+            };
             return btn;
         }
 
@@ -1028,10 +1645,10 @@ namespace GamingCenterManagementSystem
             decimal estimatedPlay = calculator.CalculateCost(active.StartTime, now, basePrice);
             decimal estimatedTotal = estimatedPlay + active.ServiceCost;
 
-            return $"🖥️ Phiên đang chạy | Bắt đầu: {active.StartTime:HH:mm:ss}\n" +
-                   $"⏱️ Thời lượng: {(int)elapsed.TotalHours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2} | Gói: {active.TariffType}\n" +
-                   $"👤 Khách: {cust}\n" +
-                   $"💵 Tạm tính: Giờ {estimatedPlay:N0}đ + DV {active.ServiceCost:N0}đ = {estimatedTotal:N0}đ";
+            return $"Phiên đang chạy | Bắt đầu: {active.StartTime:HH:mm:ss}\n" +
+                   $"Thời lượng: {(int)elapsed.TotalHours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2} | Gói: {active.TariffType}\n" +
+                   $"Khách: {cust}\n" +
+                   $"Tạm tính: Giờ {estimatedPlay:N0}đ + DV {active.ServiceCost:N0}đ = {estimatedTotal:N0}đ";
         }
 
         private void UpdateRealtimeDisplay()
@@ -1041,7 +1658,7 @@ namespace GamingCenterManagementSystem
 
             int availableCount = _stations.Count(s => string.Equals(s.Status, "Available", StringComparison.OrdinalIgnoreCase));
             int inUseCount = _stations.Count(s => string.Equals(s.Status, "InUse", StringComparison.OrdinalIgnoreCase));
-            lblRealtimeSummary.Text = $"🟢 Trống: {availableCount} | 🟠 Đang chơi: {inUseCount} | 🕒 {DateTime.Now:HH:mm:ss}";
+            lblRealtimeSummary.Text = $"Trống: {availableCount}  |  Đang chơi: {inUseCount}  |  {DateTime.Now:HH:mm:ss}";
 
             foreach (var station in _stations)
             {
@@ -1056,6 +1673,25 @@ namespace GamingCenterManagementSystem
                     if (btn.Text != updatedText)
                     {
                         btn.Text = updatedText;
+                        btn.Invalidate();
+                    }
+                }
+            }
+
+            if (IsTableViewMode && _dgvStationTable != null && !_dgvStationTable.IsDisposed && _dgvStationTable.Rows.Count > 0)
+            {
+                DateTime now = DateTime.Now;
+                foreach (DataGridViewRow row in _dgvStationTable.Rows)
+                {
+                    if (row.Tag is ComputerStation st
+                        && string.Equals(st.Status, "InUse", StringComparison.OrdinalIgnoreCase)
+                        && _activeSessions.TryGetValue(st.StationId, out var active))
+                    {
+                        TimeSpan elapsed = now - active.StartTime;
+                        if (elapsed < TimeSpan.Zero) elapsed = TimeSpan.Zero;
+                        string elStr = $"{(int)elapsed.TotalHours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2}";
+                        if (!Equals(row.Cells["Elapsed"].Value, elStr))
+                            row.Cells["Elapsed"].Value = elStr;
                     }
                 }
             }
@@ -1097,21 +1733,23 @@ namespace GamingCenterManagementSystem
             {
                 var prevZone = _zones.FirstOrDefault(z => z.ZoneId == previousStation.ZoneId);
                 ApplyStationTileVisual(prevBtn, previousStation, prevZone?.ZoneName ?? $"Khu {previousStation.ZoneId}", isSelected: false);
+                prevBtn.Invalidate();
             }
 
             if (_stationButtons.TryGetValue(station.StationId, out var curBtn))
             {
                 ApplyStationTileVisual(curBtn, station, zone?.ZoneName ?? $"Khu {station.ZoneId}", isSelected: true);
+                curBtn.Invalidate();
             }
 
-            lblMayDangChon.Text = $"🖥️ Máy Trạm: {station.StationName}";
-            lblTrangThaiMay.Text = $"Trạng thái: {station.Status}";
+            lblMayDangChon.Text = $"Máy trạm: {station.StationName}";
+            lblTrangThaiMay.Text = $"Trạng thái: {GetVietnameseStatusLabel(station)}";
             lblKhuVucMay.Text = $"Dàn máy: {zone?.ZoneName ?? "Mặc định"}";
             lblGiaGio.Text = $"Đơn giá: {price:N0}đ/h  (Happy Hours: {meta.HappyHourPriceText})";
             string specText = !string.IsNullOrWhiteSpace(zone?.Description) ? zone!.Description! : meta.ShortSpec;
             lblCauHinhMay.Text = string.IsNullOrWhiteSpace(specText)
-                ? $"⚙️ IP: {station.IpAddress}"
-                : $"⚙️ {specText}";
+                ? $"IP: {station.IpAddress}"
+                : specText;
 
             switch (station.Status)
             {
@@ -1369,9 +2007,13 @@ namespace GamingCenterManagementSystem
 
             try
             {
+                string stationName = _selectedStation.StationName;
                 string nextStatus = _dbBilling.ToggleStationMaintenance(_selectedStation.StationId);
                 _selectedStation.Status = nextStatus;
                 LoadDashboardData();
+                ShowToast(nextStatus == "Maintenance"
+                    ? $"Đã chuyển {stationName} sang chế độ Bảo trì."
+                    : $"Đã mở lại {stationName} (Sẵn sàng).");
             }
             catch (StationInUseException ex)
             {

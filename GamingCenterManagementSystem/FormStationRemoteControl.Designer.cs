@@ -87,7 +87,7 @@ namespace GamingCenterManagementSystem
             this.lblHeaderTitle.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblHeaderTitle.Font = new System.Drawing.Font("Segoe UI", 13.5F, System.Drawing.FontStyle.Bold);
             this.lblHeaderTitle.ForeColor = System.Drawing.Color.White;
-            this.lblHeaderTitle.Text = "🕹️ TRUNG TÂM ĐIỀU KHIỂN & CƯỠNG CHẾ MÁY TRẠM TỪ XA";
+            this.lblHeaderTitle.Text = "TRUNG TÂM ĐIỀU KHIỂN & QUẢN TRỊ MÁY TRẠM TỪ XA";
             this.lblHeaderTitle.Height = 26;
 
             // lblHeaderSub
@@ -133,7 +133,7 @@ namespace GamingCenterManagementSystem
             this.tabMain.Controls.Add(this.tabScreenshot);
 
             // tabForceLock
-            this.tabForceLock.Text = "🔒 Khóa Cưỡng Chế & Nguồn";
+            this.tabForceLock.Text = "Khóa máy & Nguồn";
             this.tabForceLock.BackColor = System.Drawing.Color.White;
             this.tabForceLock.Padding = new System.Windows.Forms.Padding(16);
             this.tabForceLock.Controls.Add(this.grpAlert);
@@ -164,7 +164,7 @@ namespace GamingCenterManagementSystem
 
             this.btnForceLock.Location = new System.Drawing.Point(16, 106);
             this.btnForceLock.Size = new System.Drawing.Size(240, 32);
-            this.btnForceLock.Text = "🔒 KHÓA CƯỠNG CHẾ MÁY NÀY";
+            this.btnForceLock.Text = "Khóa cưỡng chế máy này";
             this.btnForceLock.BackColor = System.Drawing.Color.FromArgb(220, 38, 38);
             this.btnForceLock.ForeColor = System.Drawing.Color.White;
             this.btnForceLock.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -173,8 +173,8 @@ namespace GamingCenterManagementSystem
 
             this.btnUnlock.Location = new System.Drawing.Point(265, 106);
             this.btnUnlock.Size = new System.Drawing.Size(220, 32);
-            this.btnUnlock.Text = "🔓 MỞ KHÓA MÁY TRẠM";
-            this.btnUnlock.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            this.btnUnlock.Text = "Mở khóa máy trạm";
+            this.btnUnlock.BackColor = System.Drawing.Color.FromArgb(22, 163, 74);
             this.btnUnlock.ForeColor = System.Drawing.Color.White;
             this.btnUnlock.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnUnlock.FlatAppearance.BorderSize = 0;
@@ -196,7 +196,7 @@ namespace GamingCenterManagementSystem
 
             this.btnShutdown.Location = new System.Drawing.Point(16, 32);
             this.btnShutdown.Size = new System.Drawing.Size(240, 34);
-            this.btnShutdown.Text = "⚡ TẮT MÁY TỪ XA (10s Countdown)";
+            this.btnShutdown.Text = "Tắt máy từ xa (10s)";
             this.btnShutdown.BackColor = System.Drawing.Color.FromArgb(71, 85, 105);
             this.btnShutdown.ForeColor = System.Drawing.Color.White;
             this.btnShutdown.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -205,11 +205,12 @@ namespace GamingCenterManagementSystem
 
             this.btnRestart.Location = new System.Drawing.Point(265, 32);
             this.btnRestart.Size = new System.Drawing.Size(220, 34);
-            this.btnRestart.Text = "🔄 KHỞI ĐỘNG LẠI (Reboot)";
-            this.btnRestart.BackColor = System.Drawing.Color.FromArgb(13, 148, 136);
-            this.btnRestart.ForeColor = System.Drawing.Color.White;
+            this.btnRestart.Text = "Khởi động lại (Reboot)";
+            this.btnRestart.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
+            this.btnRestart.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             this.btnRestart.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRestart.FlatAppearance.BorderSize = 0;
+            this.btnRestart.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            this.btnRestart.FlatAppearance.BorderSize = 1;
             this.btnRestart.Cursor = System.Windows.Forms.Cursors.Hand;
 
             this.grpPowerControls.Controls.Add(this.btnShutdown);
@@ -217,7 +218,7 @@ namespace GamingCenterManagementSystem
 
             // grpAlert
             this.grpAlert.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpAlert.Text = "Bắn Cảnh Báo Trực Tiếp Giữa Màn Hình (Direct Screen Popup Alert)";
+            this.grpAlert.Text = "Gửi Thông Báo Trực Tiếp Lên Màn Hình (Screen Popup Alert)";
             this.grpAlert.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             this.grpAlert.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.grpAlert.Padding = new System.Windows.Forms.Padding(12);
@@ -225,7 +226,7 @@ namespace GamingCenterManagementSystem
             this.lblAlertMsg.Location = new System.Drawing.Point(14, 25);
             this.lblAlertMsg.Size = new System.Drawing.Size(350, 18);
             this.lblAlertMsg.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.lblAlertMsg.Text = "Nội dung cảnh báo đập thẳng vào mắt người chơi:";
+            this.lblAlertMsg.Text = "Nội dung thông báo hiển thị trực tiếp cho người chơi:";
 
             this.cboAlertTemplates.Location = new System.Drawing.Point(16, 45);
             this.cboAlertTemplates.Size = new System.Drawing.Size(520, 23);
@@ -238,15 +239,15 @@ namespace GamingCenterManagementSystem
             this.txtAlertMessage.PlaceholderText = "Nhập nội dung cảnh báo / nhắc nhở gửi riêng hoặc toàn quán...";
 
             this.chkBroadcast.Location = new System.Drawing.Point(16, 132);
-            this.chkBroadcast.Size = new System.Drawing.Size(300, 22);
-            this.chkBroadcast.Text = "📢 Gửi cho TOÀN BỘ 30 MÁY trong quán (Broadcast)";
+            this.chkBroadcast.Size = new System.Drawing.Size(320, 22);
+            this.chkBroadcast.Text = "Gửi cho toàn bộ 30 máy trong quán (Broadcast)";
             this.chkBroadcast.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.chkBroadcast.ForeColor = System.Drawing.Color.FromArgb(180, 83, 9);
 
             this.btnSendAlert.Location = new System.Drawing.Point(16, 160);
             this.btnSendAlert.Size = new System.Drawing.Size(260, 34);
-            this.btnSendAlert.Text = "📢 BẮN CẢNH BÁO POP-UP NGAY";
-            this.btnSendAlert.BackColor = System.Drawing.Color.FromArgb(234, 88, 12);
+            this.btnSendAlert.Text = "Gửi thông báo pop-up ngay";
+            this.btnSendAlert.BackColor = System.Drawing.Color.FromArgb(29, 78, 216);
             this.btnSendAlert.ForeColor = System.Drawing.Color.White;
             this.btnSendAlert.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSendAlert.FlatAppearance.BorderSize = 0;
@@ -259,7 +260,7 @@ namespace GamingCenterManagementSystem
             this.grpAlert.Controls.Add(this.btnSendAlert);
 
             // tabProcessManager
-            this.tabProcessManager.Text = "❌ Tắt Game & Quản Lý App";
+            this.tabProcessManager.Text = "Tắt game & Quản lý App";
             this.tabProcessManager.BackColor = System.Drawing.Color.White;
             this.tabProcessManager.Padding = new System.Windows.Forms.Padding(12);
 
@@ -280,7 +281,7 @@ namespace GamingCenterManagementSystem
 
             this.btnKillApp.Dock = System.Windows.Forms.DockStyle.Left;
             this.btnKillApp.Width = 260;
-            this.btnKillApp.Text = "❌ TẮT ỨNG DỤNG / GAME NÀY NGAY";
+            this.btnKillApp.Text = "Đóng ứng dụng / game đã chọn";
             this.btnKillApp.BackColor = System.Drawing.Color.FromArgb(220, 38, 38);
             this.btnKillApp.ForeColor = System.Drawing.Color.White;
             this.btnKillApp.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -289,10 +290,12 @@ namespace GamingCenterManagementSystem
 
             this.btnRefreshApps.Dock = System.Windows.Forms.DockStyle.Left;
             this.btnRefreshApps.Width = 140;
-            this.btnRefreshApps.Text = "🔄 Làm mới";
+            this.btnRefreshApps.Text = "Làm mới";
             this.btnRefreshApps.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
             this.btnRefreshApps.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             this.btnRefreshApps.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnRefreshApps.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            this.btnRefreshApps.FlatAppearance.BorderSize = 1;
             this.btnRefreshApps.Cursor = System.Windows.Forms.Cursors.Hand;
 
             this.lblAppNotice.Dock = System.Windows.Forms.DockStyle.Right;
@@ -310,7 +313,7 @@ namespace GamingCenterManagementSystem
             this.tabProcessManager.Controls.Add(this.pnlAppToolbar);
 
             // tabTransfer
-            this.tabTransfer.Text = "🔄 Chuyển Trạm Chơi";
+            this.tabTransfer.Text = "Chuyển trạm chơi";
             this.tabTransfer.BackColor = System.Drawing.Color.White;
             this.tabTransfer.Padding = new System.Windows.Forms.Padding(18);
 
@@ -344,8 +347,8 @@ namespace GamingCenterManagementSystem
 
             this.btnTransferStation.Location = new System.Drawing.Point(16, 210);
             this.btnTransferStation.Size = new System.Drawing.Size(260, 36);
-            this.btnTransferStation.Text = "🚀 XÁC NHẬN CHUYỂN MÁY NGAY";
-            this.btnTransferStation.BackColor = System.Drawing.Color.FromArgb(13, 148, 136);
+            this.btnTransferStation.Text = "Xác nhận chuyển máy";
+            this.btnTransferStation.BackColor = System.Drawing.Color.FromArgb(29, 78, 216);
             this.btnTransferStation.ForeColor = System.Drawing.Color.White;
             this.btnTransferStation.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnTransferStation.FlatAppearance.BorderSize = 0;
@@ -360,7 +363,7 @@ namespace GamingCenterManagementSystem
             this.tabTransfer.Controls.Add(this.grpTransfer);
 
             // tabScreenshot
-            this.tabScreenshot.Text = "📸 Chụp Màn Hình Từ Xa";
+            this.tabScreenshot.Text = "Chụp màn hình từ xa";
             this.tabScreenshot.BackColor = System.Drawing.Color.White;
             this.tabScreenshot.Padding = new System.Windows.Forms.Padding(12);
 
@@ -375,8 +378,8 @@ namespace GamingCenterManagementSystem
 
             this.btnCaptureScreen.Dock = System.Windows.Forms.DockStyle.Left;
             this.btnCaptureScreen.Width = 200;
-            this.btnCaptureScreen.Text = "📸 CHỤP MÀN HÌNH NGAY";
-            this.btnCaptureScreen.BackColor = System.Drawing.Color.FromArgb(2, 132, 199);
+            this.btnCaptureScreen.Text = "Chụp màn hình ngay";
+            this.btnCaptureScreen.BackColor = System.Drawing.Color.FromArgb(29, 78, 216);
             this.btnCaptureScreen.ForeColor = System.Drawing.Color.White;
             this.btnCaptureScreen.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCaptureScreen.FlatAppearance.BorderSize = 0;
@@ -384,10 +387,12 @@ namespace GamingCenterManagementSystem
 
             this.btnSaveScreenshot.Dock = System.Windows.Forms.DockStyle.Left;
             this.btnSaveScreenshot.Width = 140;
-            this.btnSaveScreenshot.Text = "💾 Lưu File Ảnh";
+            this.btnSaveScreenshot.Text = "Lưu file ảnh";
             this.btnSaveScreenshot.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
             this.btnSaveScreenshot.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             this.btnSaveScreenshot.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSaveScreenshot.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            this.btnSaveScreenshot.FlatAppearance.BorderSize = 1;
             this.btnSaveScreenshot.Cursor = System.Windows.Forms.Cursors.Hand;
 
             this.lblScreenshotMeta.Dock = System.Windows.Forms.DockStyle.Right;

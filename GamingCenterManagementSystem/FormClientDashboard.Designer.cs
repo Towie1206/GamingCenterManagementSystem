@@ -192,18 +192,18 @@ namespace GamingCenterManagementSystem
             lblStationInfo.Name = "lblStationInfo";
             lblStationInfo.Size = new System.Drawing.Size(235, 68);
             lblStationInfo.TabIndex = 1;
-            lblStationInfo.Text = "🖥️ Máy: PC-02\nKhu: VIP (12,000đ/h)\nIP: 192.168.1.102";
+            lblStationInfo.Text = "Máy: PC-02\nKhu: Master (13,000đ/h)\nIP: 192.168.1.102";
             // 
             // lblCenterBranding
             // 
             lblCenterBranding.AutoSize = true;
             lblCenterBranding.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
-            lblCenterBranding.ForeColor = System.Drawing.Color.FromArgb(0, 210, 255);
+            lblCenterBranding.ForeColor = System.Drawing.Color.FromArgb(56, 189, 248);
             lblCenterBranding.Location = new System.Drawing.Point(12, 12);
             lblCenterBranding.Name = "lblCenterBranding";
             lblCenterBranding.Size = new System.Drawing.Size(230, 28);
             lblCenterBranding.TabIndex = 0;
-            lblCenterBranding.Text = "⚡ CYBER CLIENT HUD";
+            lblCenterBranding.Text = "MASTER GAME CLIENT";
             // 
             // pnlSessionTimers
             // 
@@ -223,56 +223,56 @@ namespace GamingCenterManagementSystem
             // 
             lblRemainingBalance.AutoSize = true;
             lblRemainingBalance.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            lblRemainingBalance.ForeColor = System.Drawing.Color.FromArgb(170, 200, 230);
+            lblRemainingBalance.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
             lblRemainingBalance.Location = new System.Drawing.Point(20, 92);
             lblRemainingBalance.Name = "lblRemainingBalance";
             lblRemainingBalance.Size = new System.Drawing.Size(262, 20);
             lblRemainingBalance.TabIndex = 4;
-            lblRemainingBalance.Text = "💵 Số dư khả dụng tạm tính: 0 VNĐ";
+            lblRemainingBalance.Text = "Số dư khả dụng tạm tính: 0 VNĐ";
             // 
             // lblServiceCost
             // 
             lblServiceCost.AutoSize = true;
             lblServiceCost.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            lblServiceCost.ForeColor = System.Drawing.Color.FromArgb(255, 170, 50);
+            lblServiceCost.ForeColor = System.Drawing.Color.FromArgb(251, 191, 36);
             lblServiceCost.Location = new System.Drawing.Point(290, 55);
             lblServiceCost.Name = "lblServiceCost";
             lblServiceCost.Size = new System.Drawing.Size(206, 23);
             lblServiceCost.TabIndex = 3;
-            lblServiceCost.Text = "🥤 Dịch vụ F&B: 0 VNĐ";
+            lblServiceCost.Text = "Dịch vụ F&B: 0 VNĐ";
             // 
             // lblPlayCost
             // 
             lblPlayCost.AutoSize = true;
             lblPlayCost.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            lblPlayCost.ForeColor = System.Drawing.Color.FromArgb(230, 240, 255);
+            lblPlayCost.ForeColor = System.Drawing.Color.FromArgb(226, 232, 240);
             lblPlayCost.Location = new System.Drawing.Point(290, 16);
             lblPlayCost.Name = "lblPlayCost";
             lblPlayCost.Size = new System.Drawing.Size(186, 23);
             lblPlayCost.TabIndex = 2;
-            lblPlayCost.Text = "💰 Tiền giờ: 0 VNĐ";
+            lblPlayCost.Text = "Tiền giờ: 0 VNĐ";
             // 
             // lblRemainingTime
             // 
             lblRemainingTime.AutoSize = true;
             lblRemainingTime.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
-            lblRemainingTime.ForeColor = System.Drawing.Color.FromArgb(0, 220, 255);
+            lblRemainingTime.ForeColor = System.Drawing.Color.FromArgb(56, 189, 248);
             lblRemainingTime.Location = new System.Drawing.Point(18, 51);
             lblRemainingTime.Name = "lblRemainingTime";
             lblRemainingTime.Size = new System.Drawing.Size(208, 28);
             lblRemainingTime.TabIndex = 1;
-            lblRemainingTime.Text = "⏳ Còn lại: 00:00:00";
+            lblRemainingTime.Text = "Còn lại: 00:00:00";
             // 
             // lblPlayedTime
             // 
             lblPlayedTime.AutoSize = true;
             lblPlayedTime.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
-            lblPlayedTime.ForeColor = System.Drawing.Color.FromArgb(255, 215, 0);
+            lblPlayedTime.ForeColor = System.Drawing.Color.FromArgb(248, 250, 252);
             lblPlayedTime.Location = new System.Drawing.Point(18, 12);
             lblPlayedTime.Name = "lblPlayedTime";
             lblPlayedTime.Size = new System.Drawing.Size(212, 28);
             lblPlayedTime.TabIndex = 0;
-            lblPlayedTime.Text = "⏱️ Đã chơi: 00:00:00";
+            lblPlayedTime.Text = "Đã chơi: 00:00:00";
             // 
             // pnlAccountActions
             // 
@@ -292,7 +292,8 @@ namespace GamingCenterManagementSystem
             // 
             // btnLogoutSession
             // 
-            btnLogoutSession.BackColor = System.Drawing.Color.FromArgb(220, 53, 69);
+            btnLogoutSession.BackColor = System.Drawing.Color.FromArgb(220, 38, 38);
+            btnLogoutSession.FlatAppearance.BorderSize = 0;
             btnLogoutSession.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnLogoutSession.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             btnLogoutSession.ForeColor = System.Drawing.Color.White;
@@ -300,69 +301,75 @@ namespace GamingCenterManagementSystem
             btnLogoutSession.Name = "btnLogoutSession";
             btnLogoutSession.Size = new System.Drawing.Size(120, 42);
             btnLogoutSession.TabIndex = 6;
-            btnLogoutSession.Text = "🚪 Đăng xuất";
+            btnLogoutSession.Text = "Đăng xuất";
             btnLogoutSession.UseVisualStyleBackColor = false;
             // 
             // btnCallStaff
             // 
-            btnCallStaff.BackColor = System.Drawing.Color.FromArgb(217, 119, 6);
+            btnCallStaff.BackColor = System.Drawing.Color.FromArgb(30, 41, 59);
+            btnCallStaff.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            btnCallStaff.FlatAppearance.BorderSize = 1;
             btnCallStaff.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnCallStaff.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            btnCallStaff.ForeColor = System.Drawing.Color.White;
+            btnCallStaff.ForeColor = System.Drawing.Color.FromArgb(251, 191, 36);
             btnCallStaff.Location = new System.Drawing.Point(232, 72);
             btnCallStaff.Name = "btnCallStaff";
             btnCallStaff.Size = new System.Drawing.Size(110, 42);
             btnCallStaff.TabIndex = 5;
-            btnCallStaff.Text = "🔔 Gọi quầy";
+            btnCallStaff.Text = "Gọi quầy";
             btnCallStaff.UseVisualStyleBackColor = false;
             // 
             // btnChangePassword
             // 
-            btnChangePassword.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnChangePassword.BackColor = System.Drawing.Color.FromArgb(30, 41, 59);
+            btnChangePassword.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            btnChangePassword.FlatAppearance.BorderSize = 1;
             btnChangePassword.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnChangePassword.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            btnChangePassword.ForeColor = System.Drawing.Color.White;
+            btnChangePassword.ForeColor = System.Drawing.Color.FromArgb(226, 232, 240);
             btnChangePassword.Location = new System.Drawing.Point(116, 72);
             btnChangePassword.Name = "btnChangePassword";
             btnChangePassword.Size = new System.Drawing.Size(110, 42);
             btnChangePassword.TabIndex = 4;
-            btnChangePassword.Text = "🔑 Mật khẩu";
+            btnChangePassword.Text = "Đổi mật khẩu";
             btnChangePassword.UseVisualStyleBackColor = false;
             // 
             // btnLockScreen
             // 
-            btnLockScreen.BackColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            btnLockScreen.BackColor = System.Drawing.Color.FromArgb(30, 41, 59);
+            btnLockScreen.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            btnLockScreen.FlatAppearance.BorderSize = 1;
             btnLockScreen.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnLockScreen.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            btnLockScreen.ForeColor = System.Drawing.Color.White;
+            btnLockScreen.ForeColor = System.Drawing.Color.FromArgb(226, 232, 240);
             btnLockScreen.Location = new System.Drawing.Point(12, 72);
             btnLockScreen.Name = "btnLockScreen";
             btnLockScreen.Size = new System.Drawing.Size(98, 42);
             btnLockScreen.TabIndex = 3;
-            btnLockScreen.Text = "🔒 Khóa máy";
+            btnLockScreen.Text = "Khóa máy";
             btnLockScreen.UseVisualStyleBackColor = false;
             // 
             // lblWalletBalance
             // 
             lblWalletBalance.AutoSize = true;
             lblWalletBalance.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
-            lblWalletBalance.ForeColor = System.Drawing.Color.FromArgb(46, 204, 113);
+            lblWalletBalance.ForeColor = System.Drawing.Color.FromArgb(74, 222, 128);
             lblWalletBalance.Location = new System.Drawing.Point(12, 38);
             lblWalletBalance.Name = "lblWalletBalance";
             lblWalletBalance.Size = new System.Drawing.Size(183, 25);
             lblWalletBalance.TabIndex = 2;
-            lblWalletBalance.Text = "💵 Ví: 120,000 VNĐ";
+            lblWalletBalance.Text = "Ví: 120,000 VNĐ";
             // 
             // lblMemberTier
             // 
             lblMemberTier.AutoSize = true;
             lblMemberTier.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            lblMemberTier.ForeColor = System.Drawing.Color.FromArgb(255, 215, 0);
+            lblMemberTier.ForeColor = System.Drawing.Color.FromArgb(250, 204, 21);
             lblMemberTier.Location = new System.Drawing.Point(310, 12);
             lblMemberTier.Name = "lblMemberTier";
             lblMemberTier.Size = new System.Drawing.Size(147, 21);
             lblMemberTier.TabIndex = 1;
-            lblMemberTier.Text = "🥇 Vàng (Giảm 15%)";
+            lblMemberTier.Text = "Hạng Vàng (Giảm 15%)";
             // 
             // lblAccountInfo
             // 
@@ -373,7 +380,7 @@ namespace GamingCenterManagementSystem
             lblAccountInfo.Name = "lblAccountInfo";
             lblAccountInfo.Size = new System.Drawing.Size(217, 23);
             lblAccountInfo.TabIndex = 0;
-            lblAccountInfo.Text = "👤 gamer01 - Nguyễn Văn A";
+            lblAccountInfo.Text = "gamer01 - Nguyễn Văn A";
             // 
             // tabMain
             // 
@@ -399,7 +406,7 @@ namespace GamingCenterManagementSystem
             tabGameHub.Padding = new System.Windows.Forms.Padding(3);
             tabGameHub.Size = new System.Drawing.Size(1292, 689);
             tabGameHub.TabIndex = 0;
-            tabGameHub.Text = "🎮 KHO GAME (GAME HUB)";
+            tabGameHub.Text = "KHO GAME";
             // 
             // pnlGameTop
             // 
@@ -420,13 +427,13 @@ namespace GamingCenterManagementSystem
             // 
             // lblLauncherStatus
             // 
-            lblLauncherStatus.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Italic);
-            lblLauncherStatus.ForeColor = System.Drawing.Color.FromArgb(0, 210, 255);
+            lblLauncherStatus.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular);
+            lblLauncherStatus.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
             lblLauncherStatus.Location = new System.Drawing.Point(12, 58);
             lblLauncherStatus.Name = "lblLauncherStatus";
             lblLauncherStatus.Size = new System.Drawing.Size(1260, 26);
             lblLauncherStatus.TabIndex = 7;
-            lblLauncherStatus.Text = "🚀 Trạng thái máy trạm: Kết nối mạng Gigabit LAN ổn định | Sẵn sàng leo rank!";
+            lblLauncherStatus.Text = "Trạng thái máy trạm: Kết nối mạng ổn định | Sẵn sàng chơi game.";
             // 
             // txtSearchGame
             // 
@@ -448,7 +455,7 @@ namespace GamingCenterManagementSystem
             lblSearchGame.Name = "lblSearchGame";
             lblSearchGame.Size = new System.Drawing.Size(86, 20);
             lblSearchGame.TabIndex = 5;
-            lblSearchGame.Text = "🔍 Tìm kiếm:";
+            lblSearchGame.Text = "Tìm game:";
             // 
             // btnCatSports
             // 
@@ -460,7 +467,7 @@ namespace GamingCenterManagementSystem
             btnCatSports.Name = "btnCatSports";
             btnCatSports.Size = new System.Drawing.Size(140, 38);
             btnCatSports.TabIndex = 4;
-            btnCatSports.Text = "⚽ Thể thao";
+            btnCatSports.Text = "Thể thao";
             btnCatSports.UseVisualStyleBackColor = false;
             // 
             // btnCatRpg
@@ -473,7 +480,7 @@ namespace GamingCenterManagementSystem
             btnCatRpg.Name = "btnCatRpg";
             btnCatRpg.Size = new System.Drawing.Size(182, 38);
             btnCatRpg.TabIndex = 3;
-            btnCatRpg.Text = "🗡️ Sinh tồn / Nhập vai";
+            btnCatRpg.Text = "Sinh tồn / Nhập vai";
             btnCatRpg.UseVisualStyleBackColor = false;
             // 
             // btnCatFps
@@ -486,7 +493,7 @@ namespace GamingCenterManagementSystem
             btnCatFps.Name = "btnCatFps";
             btnCatFps.Size = new System.Drawing.Size(140, 38);
             btnCatFps.TabIndex = 2;
-            btnCatFps.Text = "🎯 Bắn súng FPS";
+            btnCatFps.Text = "Bắn súng FPS";
             btnCatFps.UseVisualStyleBackColor = false;
             // 
             // btnCatMoba
@@ -499,12 +506,12 @@ namespace GamingCenterManagementSystem
             btnCatMoba.Name = "btnCatMoba";
             btnCatMoba.Size = new System.Drawing.Size(150, 38);
             btnCatMoba.TabIndex = 1;
-            btnCatMoba.Text = "⚔️ Esports / MOBA";
+            btnCatMoba.Text = "Esports / MOBA";
             btnCatMoba.UseVisualStyleBackColor = false;
             // 
             // btnCatAll
             // 
-            btnCatAll.BackColor = System.Drawing.Color.FromArgb(0, 180, 136);
+            btnCatAll.BackColor = System.Drawing.Color.FromArgb(29, 78, 216);
             btnCatAll.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnCatAll.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             btnCatAll.ForeColor = System.Drawing.Color.White;
@@ -512,7 +519,7 @@ namespace GamingCenterManagementSystem
             btnCatAll.Name = "btnCatAll";
             btnCatAll.Size = new System.Drawing.Size(128, 38);
             btnCatAll.TabIndex = 0;
-            btnCatAll.Text = "⭐ Tất cả game";
+            btnCatAll.Text = "Tất cả game";
             btnCatAll.UseVisualStyleBackColor = false;
             // 
             // flpGameCards

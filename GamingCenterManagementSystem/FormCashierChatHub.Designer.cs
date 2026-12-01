@@ -47,7 +47,7 @@ namespace GamingCenterManagementSystem
             // 
             // pnlHeader
             // 
-            pnlHeader.BackColor = System.Drawing.Color.FromArgb(18, 24, 38);
+            pnlHeader.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
             pnlHeader.Controls.Add(lblUnreadTotal);
             pnlHeader.Controls.Add(lblSubtitle);
             pnlHeader.Controls.Add(lblTitle);
@@ -61,40 +61,40 @@ namespace GamingCenterManagementSystem
             // 
             lblTitle.AutoSize = true;
             lblTitle.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
-            lblTitle.ForeColor = System.Drawing.Color.FromArgb(0, 210, 255);
+            lblTitle.ForeColor = System.Drawing.Color.White;
             lblTitle.Location = new System.Drawing.Point(15, 10);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new System.Drawing.Size(430, 25);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "💬 TRUNG TÂM CHAT & HỖ TRỢ TRẠM MÁY (CASHIER)";
+            lblTitle.Text = "TRUNG TÂM CHAT & HỖ TRỢ MÁY TRẠM";
             // 
             // lblSubtitle
             // 
             lblSubtitle.AutoSize = true;
             lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 9F);
-            lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(160, 180, 210);
+            lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
             lblSubtitle.Location = new System.Drawing.Point(17, 37);
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new System.Drawing.Size(415, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Kênh tương tác trực tiếp 2 chiều giữa Thu ngân quầy và Khách hàng chơi máy";
+            lblSubtitle.Text = "Tương tác trực tiếp 2 chiều giữa quầy thu ngân và khách hàng tại máy";
             // 
             // lblUnreadTotal
             // 
             lblUnreadTotal.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            lblUnreadTotal.BackColor = System.Drawing.Color.FromArgb(220, 53, 69);
+            lblUnreadTotal.BackColor = System.Drawing.Color.FromArgb(220, 38, 38);
             lblUnreadTotal.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             lblUnreadTotal.ForeColor = System.Drawing.Color.White;
             lblUnreadTotal.Location = new System.Drawing.Point(680, 16);
             lblUnreadTotal.Name = "lblUnreadTotal";
             lblUnreadTotal.Size = new System.Drawing.Size(165, 32);
             lblUnreadTotal.TabIndex = 2;
-            lblUnreadTotal.Text = "🔔 0 tin chưa đọc";
+            lblUnreadTotal.Text = "0 tin chưa đọc";
             lblUnreadTotal.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // pnlStationSelect
             // 
-            pnlStationSelect.BackColor = System.Drawing.Color.FromArgb(24, 32, 48);
+            pnlStationSelect.BackColor = System.Drawing.Color.FromArgb(30, 41, 59);
             pnlStationSelect.Controls.Add(btnQuickQr);
             pnlStationSelect.Controls.Add(lblSelectedStationDetails);
             pnlStationSelect.Controls.Add(btnRefresh);
@@ -115,7 +115,7 @@ namespace GamingCenterManagementSystem
             lblSelectPrompt.Name = "lblSelectPrompt";
             lblSelectPrompt.Size = new System.Drawing.Size(107, 17);
             lblSelectPrompt.TabIndex = 0;
-            lblSelectPrompt.Text = "🖥️ Chọn trạm:";
+            lblSelectPrompt.Text = "Chọn máy trạm:";
             // 
             // cboStation
             // 

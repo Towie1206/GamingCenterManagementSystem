@@ -86,18 +86,19 @@ namespace GamingCenterManagementSystem
             // btnDangXuat
             // 
             btnDangXuat.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnDangXuat.BackColor = Color.FromArgb(220, 38, 38);
+            btnDangXuat.BackColor = Color.FromArgb(30, 41, 59);
             btnDangXuat.Cursor = Cursors.Hand;
-            btnDangXuat.FlatAppearance.BorderSize = 0;
-            btnDangXuat.FlatAppearance.MouseOverBackColor = Color.FromArgb(185, 28, 28);
+            btnDangXuat.FlatAppearance.BorderColor = Color.FromArgb(71, 85, 105);
+            btnDangXuat.FlatAppearance.BorderSize = 1;
+            btnDangXuat.FlatAppearance.MouseOverBackColor = Color.FromArgb(220, 38, 38);
             btnDangXuat.FlatStyle = FlatStyle.Flat;
             btnDangXuat.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnDangXuat.ForeColor = Color.White;
-            btnDangXuat.Location = new Point(1206, 19);
+            btnDangXuat.Location = new Point(1214, 20);
             btnDangXuat.Name = "btnDangXuat";
-            btnDangXuat.Size = new Size(118, 38);
+            btnDangXuat.Size = new Size(110, 36);
             btnDangXuat.TabIndex = 3;
-            btnDangXuat.Text = "🚪 Đăng xuất";
+            btnDangXuat.Text = "Đăng xuất";
             btnDangXuat.UseVisualStyleBackColor = false;
             // 
             // lblCurrentUser
@@ -105,24 +106,24 @@ namespace GamingCenterManagementSystem
             lblCurrentUser.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblCurrentUser.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblCurrentUser.ForeColor = Color.FromArgb(226, 232, 240);
-            lblCurrentUser.Location = new Point(880, 10);
+            lblCurrentUser.Location = new Point(888, 10);
             lblCurrentUser.Name = "lblCurrentUser";
             lblCurrentUser.Size = new Size(316, 56);
             lblCurrentUser.TabIndex = 2;
-            lblCurrentUser.Text = "👤 Chưa đăng nhập";
+            lblCurrentUser.Text = "Chưa đăng nhập";
             lblCurrentUser.TextAlign = ContentAlignment.MiddleRight;
             // 
             // lblLeaderRole
             // 
             lblLeaderRole.AutoSize = true;
-            lblLeaderRole.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
-            lblLeaderRole.ForeColor = Color.FromArgb(56, 189, 248);
+            lblLeaderRole.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+            lblLeaderRole.ForeColor = Color.FromArgb(148, 163, 184);
             lblLeaderRole.Location = new Point(20, 46);
             lblLeaderRole.MaximumSize = new Size(580, 0);
             lblLeaderRole.Name = "lblLeaderRole";
             lblLeaderRole.Size = new Size(490, 18);
             lblLeaderRole.TabIndex = 1;
-            lblLeaderRole.Text = "📍 165 Hoàng Công Chất, Bắc Từ Liêm, Hà Nội  •  ⚡ Happy Hours 23h-11h (-40%)";
+            lblLeaderRole.Text = "165 Hoàng Công Chất, Bắc Từ Liêm, Hà Nội  |  Happy Hours 23:00 - 11:00 (-40%)";
             // 
             // lblMainTitle
             // 
@@ -156,134 +157,137 @@ namespace GamingCenterManagementSystem
             // btnLamMoiSoDo
             // 
             btnLamMoiSoDo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnLamMoiSoDo.BackColor = Color.FromArgb(71, 85, 105);
+            btnLamMoiSoDo.BackColor = Color.White;
             btnLamMoiSoDo.Cursor = Cursors.Hand;
-            btnLamMoiSoDo.FlatAppearance.BorderSize = 0;
-            btnLamMoiSoDo.FlatAppearance.MouseOverBackColor = Color.FromArgb(51, 65, 85);
+            btnLamMoiSoDo.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnLamMoiSoDo.FlatAppearance.BorderSize = 1;
+            btnLamMoiSoDo.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
             btnLamMoiSoDo.FlatStyle = FlatStyle.Flat;
             btnLamMoiSoDo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnLamMoiSoDo.ForeColor = Color.White;
-            btnLamMoiSoDo.Location = new Point(1224, 8);
+            btnLamMoiSoDo.ForeColor = Color.FromArgb(51, 65, 85);
+            btnLamMoiSoDo.Location = new Point(1214, 9);
             btnLamMoiSoDo.Name = "btnLamMoiSoDo";
-            btnLamMoiSoDo.Size = new Size(104, 38);
+            btnLamMoiSoDo.Size = new Size(114, 36);
             btnLamMoiSoDo.TabIndex = 7;
-            btnLamMoiSoDo.Text = "🔄 Làm Mới";
+            btnLamMoiSoDo.Text = "Làm mới (F5)";
             btnLamMoiSoDo.UseVisualStyleBackColor = false;
             // 
             // btnAiAdvisor
             // 
-            btnAiAdvisor.BackColor = Color.FromArgb(124, 58, 237);
+            btnAiAdvisor.BackColor = Color.FromArgb(238, 242, 255);
             btnAiAdvisor.Cursor = Cursors.Hand;
-            btnAiAdvisor.FlatAppearance.BorderSize = 0;
-            btnAiAdvisor.FlatAppearance.MouseOverBackColor = Color.FromArgb(109, 40, 217);
+            btnAiAdvisor.FlatAppearance.BorderColor = Color.FromArgb(199, 210, 254);
+            btnAiAdvisor.FlatAppearance.BorderSize = 1;
+            btnAiAdvisor.FlatAppearance.MouseOverBackColor = Color.FromArgb(224, 231, 255);
             btnAiAdvisor.FlatStyle = FlatStyle.Flat;
             btnAiAdvisor.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnAiAdvisor.ForeColor = Color.White;
-            btnAiAdvisor.Location = new Point(908, 8);
+            btnAiAdvisor.ForeColor = Color.FromArgb(55, 48, 163);
+            btnAiAdvisor.Location = new Point(888, 9);
             btnAiAdvisor.Name = "btnAiAdvisor";
-            btnAiAdvisor.Size = new Size(118, 38);
+            btnAiAdvisor.Size = new Size(106, 36);
             btnAiAdvisor.TabIndex = 6;
-            btnAiAdvisor.Text = "🤖 Trợ Lý AI";
+            btnAiAdvisor.Text = "Trợ Lý AI";
             btnAiAdvisor.UseVisualStyleBackColor = false;
             // 
             // btnChatHub
             // 
-            btnChatHub.BackColor = Color.FromArgb(13, 148, 136);
+            btnChatHub.BackColor = Color.White;
             btnChatHub.Cursor = Cursors.Hand;
-            btnChatHub.FlatAppearance.BorderSize = 0;
-            btnChatHub.FlatAppearance.MouseOverBackColor = Color.FromArgb(15, 118, 110);
+            btnChatHub.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnChatHub.FlatAppearance.BorderSize = 1;
+            btnChatHub.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
             btnChatHub.FlatStyle = FlatStyle.Flat;
             btnChatHub.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnChatHub.ForeColor = Color.White;
-            btnChatHub.Location = new Point(784, 8);
+            btnChatHub.ForeColor = Color.FromArgb(15, 23, 42);
+            btnChatHub.Location = new Point(770, 9);
             btnChatHub.Name = "btnChatHub";
-            btnChatHub.Size = new Size(118, 38);
+            btnChatHub.Size = new Size(112, 36);
             btnChatHub.TabIndex = 5;
-            btnChatHub.Text = "💬 Chat Quầy";
+            btnChatHub.Text = "Chat quầy";
             btnChatHub.UseVisualStyleBackColor = false;
             // 
             // btnClientMode
             // 
-            btnClientMode.BackColor = Color.FromArgb(37, 99, 235);
+            btnClientMode.BackColor = Color.FromArgb(29, 78, 216);
             btnClientMode.Cursor = Cursors.Hand;
             btnClientMode.FlatAppearance.BorderSize = 0;
-            btnClientMode.FlatAppearance.MouseOverBackColor = Color.FromArgb(29, 78, 216);
+            btnClientMode.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 64, 175);
             btnClientMode.FlatStyle = FlatStyle.Flat;
             btnClientMode.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnClientMode.ForeColor = Color.White;
-            btnClientMode.Location = new Point(644, 8);
+            btnClientMode.Location = new Point(628, 9);
             btnClientMode.Name = "btnClientMode";
-            btnClientMode.Size = new Size(134, 38);
+            btnClientMode.Size = new Size(134, 36);
             btnClientMode.TabIndex = 4;
-            btnClientMode.Text = "🖥️ Máy Trạm";
+            btnClientMode.Text = "Máy Trạm Client";
             btnClientMode.UseVisualStyleBackColor = false;
             // 
             // btnNavBilling
             // 
             btnNavBilling.BackColor = Color.FromArgb(248, 250, 252);
             btnNavBilling.Cursor = Cursors.Hand;
-            btnNavBilling.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnNavBilling.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
             btnNavBilling.FlatAppearance.BorderSize = 1;
             btnNavBilling.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
             btnNavBilling.FlatStyle = FlatStyle.Flat;
             btnNavBilling.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnNavBilling.ForeColor = Color.FromArgb(15, 23, 42);
-            btnNavBilling.Location = new Point(474, 8);
+            btnNavBilling.Location = new Point(458, 9);
             btnNavBilling.Name = "btnNavBilling";
-            btnNavBilling.Size = new Size(164, 38);
+            btnNavBilling.Size = new Size(162, 36);
             btnNavBilling.TabIndex = 3;
-            btnNavBilling.Text = "💰 Dịch Vụ & Doanh Thu";
+            btnNavBilling.Text = "Dịch vụ & Doanh thu";
             btnNavBilling.UseVisualStyleBackColor = false;
             // 
             // btnNavTournament
             // 
             btnNavTournament.BackColor = Color.FromArgb(248, 250, 252);
             btnNavTournament.Cursor = Cursors.Hand;
-            btnNavTournament.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnNavTournament.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
             btnNavTournament.FlatAppearance.BorderSize = 1;
             btnNavTournament.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
             btnNavTournament.FlatStyle = FlatStyle.Flat;
             btnNavTournament.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnNavTournament.ForeColor = Color.FromArgb(15, 23, 42);
-            btnNavTournament.Location = new Point(334, 8);
+            btnNavTournament.Location = new Point(328, 9);
             btnNavTournament.Name = "btnNavTournament";
-            btnNavTournament.Size = new Size(134, 38);
+            btnNavTournament.Size = new Size(124, 36);
             btnNavTournament.TabIndex = 2;
-            btnNavTournament.Text = "🏆 Giải Đấu Quán";
+            btnNavTournament.Text = "Giải đấu";
             btnNavTournament.UseVisualStyleBackColor = false;
             // 
             // btnNavMember
             // 
             btnNavMember.BackColor = Color.FromArgb(248, 250, 252);
             btnNavMember.Cursor = Cursors.Hand;
-            btnNavMember.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnNavMember.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
             btnNavMember.FlatAppearance.BorderSize = 1;
             btnNavMember.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
             btnNavMember.FlatStyle = FlatStyle.Flat;
             btnNavMember.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnNavMember.ForeColor = Color.FromArgb(15, 23, 42);
-            btnNavMember.Location = new Point(178, 8);
+            btnNavMember.Location = new Point(176, 9);
             btnNavMember.Name = "btnNavMember";
-            btnNavMember.Size = new Size(150, 38);
+            btnNavMember.Size = new Size(146, 36);
             btnNavMember.TabIndex = 1;
-            btnNavMember.Text = "👤 Hội Viên & Nạp Ví";
+            btnNavMember.Text = "Hội viên & Ví";
             btnNavMember.UseVisualStyleBackColor = false;
             // 
             // btnNavStation
             // 
             btnNavStation.BackColor = Color.FromArgb(248, 250, 252);
             btnNavStation.Cursor = Cursors.Hand;
-            btnNavStation.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnNavStation.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
             btnNavStation.FlatAppearance.BorderSize = 1;
             btnNavStation.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
             btnNavStation.FlatStyle = FlatStyle.Flat;
             btnNavStation.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnNavStation.ForeColor = Color.FromArgb(15, 23, 42);
-            btnNavStation.Location = new Point(12, 8);
+            btnNavStation.Location = new Point(12, 9);
             btnNavStation.Name = "btnNavStation";
-            btnNavStation.Size = new Size(160, 38);
+            btnNavStation.Size = new Size(158, 36);
             btnNavStation.TabIndex = 0;
-            btnNavStation.Text = "🖥️ Máy Trạm & Dàn";
+            btnNavStation.Text = "Máy trạm & Dàn";
             btnNavStation.UseVisualStyleBackColor = false;
             // 
             // pnlLegend
@@ -310,52 +314,52 @@ namespace GamingCenterManagementSystem
             lblRealtimeSummary.Name = "lblRealtimeSummary";
             lblRealtimeSummary.Size = new Size(364, 30);
             lblRealtimeSummary.TabIndex = 5;
-            lblRealtimeSummary.Text = "🟢 Trống: 0 | 🟠 Đang chơi: 0 | 🕒 --:--:--";
+            lblRealtimeSummary.Text = "Trống: 0  |  Đang chơi: 0  |  --:--:--";
             lblRealtimeSummary.TextAlign = ContentAlignment.MiddleRight;
             // 
             // lblLegendTournament
             // 
             lblLegendTournament.AutoSize = true;
-            lblLegendTournament.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblLegendTournament.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblLegendTournament.ForeColor = Color.FromArgb(161, 98, 7);
-            lblLegendTournament.Location = new Point(458, 10);
+            lblLegendTournament.Location = new Point(404, 11);
             lblLegendTournament.Name = "lblLegendTournament";
-            lblLegendTournament.Size = new Size(118, 18);
+            lblLegendTournament.Size = new Size(100, 18);
             lblLegendTournament.TabIndex = 4;
-            lblLegendTournament.Text = "🟡 Khóa Giải Đấu";
+            lblLegendTournament.Text = "● Khóa giải đấu";
             // 
             // lblLegendMaintenance
             // 
             lblLegendMaintenance.AutoSize = true;
-            lblLegendMaintenance.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblLegendMaintenance.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblLegendMaintenance.ForeColor = Color.FromArgb(185, 28, 28);
-            lblLegendMaintenance.Location = new Point(342, 10);
+            lblLegendMaintenance.Location = new Point(304, 11);
             lblLegendMaintenance.Name = "lblLegendMaintenance";
-            lblLegendMaintenance.Size = new Size(105, 18);
+            lblLegendMaintenance.Size = new Size(88, 18);
             lblLegendMaintenance.TabIndex = 3;
-            lblLegendMaintenance.Text = "🔴 Đang Bảo Trì";
+            lblLegendMaintenance.Text = "● Bảo trì";
             // 
             // lblLegendInUse
             // 
             lblLegendInUse.AutoSize = true;
-            lblLegendInUse.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblLegendInUse.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblLegendInUse.ForeColor = Color.FromArgb(194, 65, 12);
-            lblLegendInUse.Location = new Point(220, 10);
+            lblLegendInUse.Location = new Point(198, 11);
             lblLegendInUse.Name = "lblLegendInUse";
-            lblLegendInUse.Size = new Size(108, 18);
+            lblLegendInUse.Size = new Size(92, 18);
             lblLegendInUse.TabIndex = 2;
-            lblLegendInUse.Text = "🟠 Đang Chơi";
+            lblLegendInUse.Text = "● Đang chơi";
             // 
             // lblLegendAvailable
             // 
             lblLegendAvailable.AutoSize = true;
-            lblLegendAvailable.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblLegendAvailable.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblLegendAvailable.ForeColor = Color.FromArgb(21, 128, 61);
-            lblLegendAvailable.Location = new Point(100, 10);
+            lblLegendAvailable.Location = new Point(98, 11);
             lblLegendAvailable.Name = "lblLegendAvailable";
-            lblLegendAvailable.Size = new Size(108, 18);
+            lblLegendAvailable.Size = new Size(88, 18);
             lblLegendAvailable.TabIndex = 1;
-            lblLegendAvailable.Text = "🟢 Sẵn Sàng";
+            lblLegendAvailable.Text = "● Sẵn sàng";
             // 
             // lblLegendTitle
             // 
@@ -425,24 +429,27 @@ namespace GamingCenterManagementSystem
             // 
             // btnChatStation
             // 
-            btnChatStation.BackColor = Color.FromArgb(13, 148, 136);
+            btnChatStation.BackColor = Color.White;
             btnChatStation.Cursor = Cursors.Hand;
-            btnChatStation.FlatAppearance.BorderSize = 0;
+            btnChatStation.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnChatStation.FlatAppearance.BorderSize = 1;
+            btnChatStation.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
             btnChatStation.FlatStyle = FlatStyle.Flat;
-            btnChatStation.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnChatStation.ForeColor = Color.White;
+            btnChatStation.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnChatStation.ForeColor = Color.FromArgb(15, 23, 42);
             btnChatStation.Location = new Point(14, 338);
             btnChatStation.Name = "btnChatStation";
             btnChatStation.Size = new Size(163, 34);
             btnChatStation.TabIndex = 12;
-            btnChatStation.Text = "💬 CHAT MÁY";
+            btnChatStation.Text = "Chat máy";
             btnChatStation.UseVisualStyleBackColor = false;
             // 
             // btnDieuKhienMay
             // 
-            btnDieuKhienMay.BackColor = Color.FromArgb(79, 70, 229);
+            btnDieuKhienMay.BackColor = Color.FromArgb(29, 78, 216);
             btnDieuKhienMay.Cursor = Cursors.Hand;
             btnDieuKhienMay.FlatAppearance.BorderSize = 0;
+            btnDieuKhienMay.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 64, 175);
             btnDieuKhienMay.FlatStyle = FlatStyle.Flat;
             btnDieuKhienMay.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             btnDieuKhienMay.ForeColor = Color.White;
@@ -450,22 +457,24 @@ namespace GamingCenterManagementSystem
             btnDieuKhienMay.Name = "btnDieuKhienMay";
             btnDieuKhienMay.Size = new Size(163, 34);
             btnDieuKhienMay.TabIndex = 14;
-            btnDieuKhienMay.Text = "🕹️ ĐIỀU KHIỂN";
+            btnDieuKhienMay.Text = "Điều khiển từ xa";
             btnDieuKhienMay.UseVisualStyleBackColor = false;
             // 
             // btnBaoTri
             // 
-            btnBaoTri.BackColor = Color.FromArgb(71, 85, 105);
+            btnBaoTri.BackColor = Color.White;
             btnBaoTri.Cursor = Cursors.Hand;
-            btnBaoTri.FlatAppearance.BorderSize = 0;
+            btnBaoTri.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnBaoTri.FlatAppearance.BorderSize = 1;
+            btnBaoTri.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
             btnBaoTri.FlatStyle = FlatStyle.Flat;
             btnBaoTri.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnBaoTri.ForeColor = Color.White;
+            btnBaoTri.ForeColor = Color.FromArgb(51, 65, 85);
             btnBaoTri.Location = new Point(185, 296);
             btnBaoTri.Name = "btnBaoTri";
             btnBaoTri.Size = new Size(163, 34);
             btnBaoTri.TabIndex = 11;
-            btnBaoTri.Text = "🛠️ BẢO TRÌ / MỞ LẠI";
+            btnBaoTri.Text = "Bảo trì / Mở lại";
             btnBaoTri.UseVisualStyleBackColor = false;
             // 
             // btnDongMay
@@ -473,6 +482,7 @@ namespace GamingCenterManagementSystem
             btnDongMay.BackColor = Color.FromArgb(220, 38, 38);
             btnDongMay.Cursor = Cursors.Hand;
             btnDongMay.FlatAppearance.BorderSize = 0;
+            btnDongMay.FlatAppearance.MouseOverBackColor = Color.FromArgb(185, 28, 28);
             btnDongMay.FlatStyle = FlatStyle.Flat;
             btnDongMay.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             btnDongMay.ForeColor = Color.White;
@@ -480,7 +490,7 @@ namespace GamingCenterManagementSystem
             btnDongMay.Name = "btnDongMay";
             btnDongMay.Size = new Size(163, 36);
             btnDongMay.TabIndex = 10;
-            btnDongMay.Text = "🔴 ĐÓNG & TÍNH TIỀN";
+            btnDongMay.Text = "Tính tiền (F4)";
             btnDongMay.UseVisualStyleBackColor = false;
             // 
             // btnGoiMon
@@ -495,7 +505,7 @@ namespace GamingCenterManagementSystem
             btnGoiMon.Name = "btnGoiMon";
             btnGoiMon.Size = new Size(163, 34);
             btnGoiMon.TabIndex = 9;
-            btnGoiMon.Text = "🛒 GỌI MÓN F&B";
+            btnGoiMon.Text = "Gọi món F&B (F3)";
             btnGoiMon.UseVisualStyleBackColor = false;
             // 
             // btnMoMay
@@ -503,6 +513,7 @@ namespace GamingCenterManagementSystem
             btnMoMay.BackColor = Color.FromArgb(22, 163, 74);
             btnMoMay.Cursor = Cursors.Hand;
             btnMoMay.FlatAppearance.BorderSize = 0;
+            btnMoMay.FlatAppearance.MouseOverBackColor = Color.FromArgb(21, 128, 61);
             btnMoMay.FlatStyle = FlatStyle.Flat;
             btnMoMay.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnMoMay.ForeColor = Color.White;
@@ -510,7 +521,7 @@ namespace GamingCenterManagementSystem
             btnMoMay.Name = "btnMoMay";
             btnMoMay.Size = new Size(163, 36);
             btnMoMay.TabIndex = 8;
-            btnMoMay.Text = "🟢 MỞ MÁY";
+            btnMoMay.Text = "Mở máy (F2)";
             btnMoMay.UseVisualStyleBackColor = false;
             // 
             // cboGoiCuoc
@@ -567,7 +578,7 @@ namespace GamingCenterManagementSystem
             lblCauHinhMay.Padding = new Padding(6, 4, 6, 4);
             lblCauHinhMay.Size = new Size(334, 52);
             lblCauHinhMay.TabIndex = 14;
-            lblCauHinhMay.Text = "⚙️ Cấu hình dàn máy sẽ hiển thị tại đây.";
+            lblCauHinhMay.Text = "Cấu hình dàn máy sẽ hiển thị tại đây.";
             // 
             // lblGiaGio
             // 
@@ -611,7 +622,7 @@ namespace GamingCenterManagementSystem
             lblMayDangChon.Name = "lblMayDangChon";
             lblMayDangChon.Size = new Size(334, 25);
             lblMayDangChon.TabIndex = 0;
-            lblMayDangChon.Text = "🖥️ Máy Trạm: PC-01";
+            lblMayDangChon.Text = "Máy Trạm: PC-01";
             // 
             // pnlCenter
             // 
@@ -652,7 +663,7 @@ namespace GamingCenterManagementSystem
             MinimumSize = new Size(1180, 760);
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Master Game - Hệ Thống Quản Lý Phòng Máy (Cyber Matrix)";
+            Text = "Master Game — Quản lý phòng máy (Cyber Matrix)";
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlNav.ResumeLayout(false);

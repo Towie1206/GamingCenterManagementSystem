@@ -25,6 +25,14 @@ namespace GamingCenterManagementSystem
 
         private void SetupEvents()
         {
+            pnlCard.Paint += (s, e) =>
+            {
+                using var pen = new System.Drawing.Pen(UiThemeHelper.BorderLight, 1);
+                e.Graphics.DrawRectangle(pen, 0, 0, pnlCard.Width - 1, pnlCard.Height - 1);
+            };
+
+            AddQuickDemoRoleButtons();
+
             chkShowPassword.CheckedChanged += (s, e) =>
             {
                 txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
@@ -47,6 +55,39 @@ namespace GamingCenterManagementSystem
             };
 
             Shown += (s, e) => txtUsername.Focus();
+        }
+
+        private void AddQuickDemoRoleButtons()
+        {
+            var roles = new (string Name, string Label, string User, string Pass, int Left)[]
+            {
+                ("btnQuickAdmin", "Admin", "admin", "123456", 24),
+                ("btnQuickStaff", "Nhân viên", "staff01", "123456", 146),
+                ("btnQuickMember", "Hội viên", "gamer01", "123456", 268)
+            };
+
+            foreach (var r in roles)
+            {
+                var btn = new Button
+                {
+                    Name = r.Name,
+                    Text = r.Label,
+                    Location = new System.Drawing.Point(r.Left, 314),
+                    Size = new System.Drawing.Size(112, 28),
+                    Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold)
+                };
+                UiThemeHelper.StyleSecondaryButton(btn);
+                string u = r.User;
+                string p = r.Pass;
+                btn.Click += (s, e) =>
+                {
+                    txtUsername.Text = u;
+                    txtPassword.Text = p;
+                    ClearError();
+                    btnLogin.Focus();
+                };
+                pnlCard.Controls.Add(btn);
+            }
         }
 
         private void ClearError()

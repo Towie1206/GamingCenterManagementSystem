@@ -85,19 +85,19 @@ namespace GamingCenterManagementSystem
             pnlCard.Controls.Add(lblLoginTitle);
             pnlCard.Location = new Point(28, 108);
             pnlCard.Name = "pnlCard";
-            pnlCard.Size = new Size(404, 330);
+            pnlCard.Size = new Size(404, 358);
             pnlCard.TabIndex = 1;
             // 
             // lblRoleHint
             // 
             lblRoleHint.AutoSize = true;
-            lblRoleHint.Font = new Font("Segoe UI", 8.25F, FontStyle.Italic, GraphicsUnit.Point);
+            lblRoleHint.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point);
             lblRoleHint.ForeColor = Color.FromArgb(100, 116, 139);
-            lblRoleHint.Location = new Point(24, 298);
+            lblRoleHint.Location = new Point(24, 294);
             lblRoleHint.Name = "lblRoleHint";
-            lblRoleHint.Size = new Size(274, 13);
+            lblRoleHint.Size = new Size(160, 13);
             lblRoleHint.TabIndex = 9;
-            lblRoleHint.Text = "Tài khoản mẫu: admin / 123456 (hoặc SĐT: 0981000001)";
+            lblRoleHint.Text = "Điền nhanh tài khoản thử nghiệm:";
             // 
             // btnExit
             // 
@@ -117,18 +117,18 @@ namespace GamingCenterManagementSystem
             // 
             // btnLogin
             // 
-            btnLogin.BackColor = Color.FromArgb(37, 99, 235);
+            btnLogin.BackColor = Color.FromArgb(29, 78, 216);
             btnLogin.Cursor = Cursors.Hand;
             btnLogin.FlatAppearance.BorderSize = 0;
-            btnLogin.FlatAppearance.MouseOverBackColor = Color.FromArgb(29, 78, 216);
+            btnLogin.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 64, 175);
             btnLogin.FlatStyle = FlatStyle.Flat;
-            btnLogin.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold, GraphicsUnit.Point);
+            btnLogin.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
             btnLogin.ForeColor = Color.White;
             btnLogin.Location = new Point(24, 240);
             btnLogin.Name = "btnLogin";
             btnLogin.Size = new Size(240, 42);
             btnLogin.TabIndex = 7;
-            btnLogin.Text = "🔐 ĐĂNG NHẬP";
+            btnLogin.Text = "Đăng nhập";
             btnLogin.UseVisualStyleBackColor = false;
             // 
             // lblError
@@ -232,7 +232,7 @@ namespace GamingCenterManagementSystem
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(241, 245, 249);
             CancelButton = btnExit;
-            ClientSize = new Size(460, 462);
+            ClientSize = new Size(460, 490);
             Controls.Add(pnlCard);
             Controls.Add(pnlBanner);
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -240,7 +240,7 @@ namespace GamingCenterManagementSystem
             MinimizeBox = false;
             Name = "FormLogin";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Đăng Nhập - Master Game (Cyber Matrix)";
+            Text = "Đăng nhập - Master Game (Cyber Matrix)";
             pnlBanner.ResumeLayout(false);
             pnlBanner.PerformLayout();
             pnlCard.ResumeLayout(false);
