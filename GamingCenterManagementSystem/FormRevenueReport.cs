@@ -170,21 +170,59 @@ namespace GamingCenterManagementSystem
 
         private void DrawChart(object? sender, PaintEventArgs e)
         {
+            var g = e.Graphics;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            g.Clear(UiThemeHelper.SurfaceWhite);
+
             decimal happy = chartRows.Where(r => r.Period == "Happy Hours").Sum(r => r.Revenue);
             decimal normal = chartRows.Where(r => r.Period == "Giờ tiêu chuẩn").Sum(r => r.Revenue);
+            decimal total = happy + normal;
             decimal max = Math.Max(1m, Math.Max(happy, normal));
-            int height = Math.Max(1, chart.ClientSize.Height - 60);
-            int width = Math.Max(1, chart.ClientSize.Width / 5);
+
+            int topPad = 28;
+            int bottomPad = 36;
+            int chartHeight = Math.Max(20, chart.ClientSize.Height - topPad - bottomPad);
+            int baseLineY = topPad + chartHeight;
+            int barWidth = Math.Clamp(chart.ClientSize.Width / 5, 70, 180);
+            int centerGap = Math.Max(40, chart.ClientSize.Width / 8);
+            int startX = Math.Max(24, (chart.ClientSize.Width - (barWidth * 2 + centerGap)) / 2);
+
+            using var titleFont = new Font("Segoe UI", 9F, FontStyle.Bold);
+            using var valueFont = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            using var labelFont = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+            using var axisPen = new Pen(UiThemeHelper.BorderSubtle, 1);
+            using var gridPen = new Pen(Color.FromArgb(241, 245, 249), 1);
+            using var titleBrush = new SolidBrush(UiThemeHelper.TextSecondary);
+            using var textBrush = new SolidBrush(UiThemeHelper.TextPrimary);
             using var blue = new SolidBrush(UiThemeHelper.AccentBlue);
-            using var green = new SolidBrush(Color.SeaGreen);
+            using var green = new SolidBrush(Color.FromArgb(16, 185, 129));
+            using var centerFmt = new StringFormat { Alignment = StringAlignment.Center };
+
+            g.DrawString("Biểu đồ so sánh Doanh thu theo khung giờ", titleFont, titleBrush, 12, 6);
+            g.DrawLine(gridPen, 16, topPad + chartHeight / 2, chart.ClientSize.Width - 16, topPad + chartHeight / 2);
+            g.DrawLine(axisPen, 16, baseLineY, chart.ClientSize.Width - 16, baseLineY);
+
             var values = new[] { happy, normal };
-            var names = new[] { "Happy Hours", "Giờ tiêu chuẩn" };
+            var names = new[] { "Happy Hours (23h–11h)", "Giờ tiêu chuẩn (11h–23h)" };
+            var brushes = new[] { blue, green };
+
             for (int i = 0; i < 2; i++)
             {
-                int x = width * (1 + 2 * i);
-                int barHeight = (int)(values[i] / max * height);
-                e.Graphics.FillRectangle(i == 0 ? blue : green, x, height + 25 - barHeight, width, barHeight);
-                e.Graphics.DrawString($"{names[i]}: {values[i]:N0}đ", Font, Brushes.Black, x, height + 28);
+                int x = startX + i * (barWidth + centerGap);
+                int barHeight = values[i] > 0 ? Math.Max(6, (int)(values[i] / max * (chartHeight - 20))) : 0;
+                int barTop = baseLineY - barHeight;
+
+                if (barHeight > 0)
+                {
+                    g.FillRectangle(brushes[i], x, barTop, barWidth, barHeight);
+                }
+
+                string pct = total > 0 ? $" ({values[i] * 100m / total:0.#}%)" : string.Empty;
+                var valRect = new RectangleF(x - 30, Math.Max(topPad - 2, barTop - 18), barWidth + 60, 18);
+                g.DrawString($"{values[i]:N0}đ{pct}", valueFont, textBrush, valRect, centerFmt);
+
+                var lblRect = new RectangleF(x - 35, baseLineY + 6, barWidth + 70, 22);
+                g.DrawString(names[i], labelFont, titleBrush, lblRect, centerFmt);
             }
         }
 

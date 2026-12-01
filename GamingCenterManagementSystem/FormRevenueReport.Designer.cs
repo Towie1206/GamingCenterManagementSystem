@@ -27,15 +27,17 @@ namespace GamingCenterManagementSystem
             var bundles = new TabPage("Gọi combo F&B") { AutoScroll = true };
             tabs.TabPages.AddRange(new[] { report, bundles });
             Controls.Add(tabs);
-            var filters = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 100, AutoScroll = true };
-            from = new DateTimePicker { Value = System.DateTime.Today.AddDays(-7), Width = 180 };
-            to = new DateTimePicker { Width = 180 };
-            shift = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 190 };
+            var filters = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(10, 12, 10, 6), WrapContents = true, AutoScroll = true };
+            from = new DateTimePicker { Value = System.DateTime.Today.AddDays(-7), Width = 170 };
+            to = new DateTimePicker { Width = 170 };
+            shift = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 175 };
             shift.Items.AddRange(new object[] { "Tất cả", "Happy Hours", "Giờ tiêu chuẩn" });
             shift.SelectedIndex = 0;
-            refresh = new Button { Text = "Lọc / làm mới", AutoSize = true };
-            filters.Controls.AddRange(new Control[] { new Label { Text = "Từ ngày", AutoSize = true }, from,
-                new Label { Text = "Đến ngày", AutoSize = true }, to, shift, refresh });
+            refresh = new Button { Text = "Lọc / làm mới", AutoSize = true, Height = 28 };
+            filters.Controls.AddRange(new Control[] {
+                new Label { Text = "Từ ngày:", AutoSize = true, Padding = new Padding(0, 5, 2, 0) }, from,
+                new Label { Text = "Đến ngày:", AutoSize = true, Padding = new Padding(8, 5, 2, 0) }, to,
+                shift, refresh });
             revenue = new DataGridView { Dock = DockStyle.Fill, ReadOnly = true, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 AllowUserToAddRows = false, AllowUserToDeleteRows = false };
             var cards = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1 };
@@ -51,11 +53,11 @@ namespace GamingCenterManagementSystem
             var rule = new Label { Dock = DockStyle.Bottom, Height = 65,
                 Text = "Doanh thu phiên được xếp ca theo lúc thanh toán: Happy Hours [23:00–11:00), giờ thường [11:00–23:00).\nTiền nạp và tiền thưởng được thống kê riêng theo thời điểm nạp." };
             var reportLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 5, ColumnCount = 1, AutoScroll = true };
-            reportLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100));
-            reportLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100));
-            reportLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 170));
+            reportLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
+            reportLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 96));
+            reportLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 185));
             reportLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            reportLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 65));
+            reportLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
             reportLayout.Controls.Add(filters, 0, 0); reportLayout.Controls.Add(cards, 0, 1);
             reportLayout.Controls.Add(chart, 0, 2); reportLayout.Controls.Add(revenue, 0, 3);
             reportLayout.Controls.Add(rule, 0, 4);

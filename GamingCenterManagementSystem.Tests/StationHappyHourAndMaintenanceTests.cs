@@ -1,4 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using System.Threading;
 using GamingCenterManagementSystem.DAL;
 using GamingCenterManagementSystem.Models;
@@ -6,6 +9,7 @@ using Xunit;
 
 namespace GamingCenterManagementSystem.Tests
 {
+    [Collection("GamingCenterSequential")]
     public class StationHappyHourAndMaintenanceTests
     {
         private static void RunOnSTA(Action action)
@@ -101,8 +105,77 @@ namespace GamingCenterManagementSystem.Tests
                 Assert.Equal("Đang bảo trì", form.GearLogs[1].ConditionStatus);
 
                 // Trả lại trạng thái Available để tránh ảnh hưởng dữ liệu fallback cho test khác
-                form.ApplyGearMaintenanceStatus(1, "Logitech G102", "Dareu EK87", "Somic G941", "Bình thường", "", out _);
+                form.ApplyGearMaintenanceStatus(1, "Endgamegear XM1R", "FL-Esport GP 108", "Somic G936 Pro", "Bình thường", "", out _);
             });
+        }
+
+        [Fact]
+        public void FormStationMaintenance_BlocksMaintenanceOnTournamentLockedStationOnSTA()
+        {
+            RunOnSTA(() =>
+            {
+                var db = new DBStation();
+                using var form = new FormStationMaintenance(db);
+
+                var stationsField = typeof(FormStationMaintenance).GetField("_stations", BindingFlags.NonPublic | BindingFlags.Instance);
+                var stations = stationsField?.GetValue(form) as List<ComputerStation>;
+                Assert.NotNull(stations);
+                var target = stations!.First();
+                string originalStatus = target.Status;
+                target.Status = "TournamentLocked";
+
+                try
+                {
+                    bool allowed = form.ApplyGearMaintenanceStatus(
+                        target.StationId,
+                        "Razer DA V3 Ultra 8K",
+                        "DrunkDeer A75 Pro",
+                        "HyperX Cloud 2",
+                        "Đang bảo trì",
+                        "Test block",
+                        out string error);
+
+                    Assert.False(allowed);
+                    Assert.Contains("TournamentLocked", error);
+                }
+                finally
+                {
+                    target.Status = originalStatus;
+                }
+            });
+        }
+
+        [Fact]
+        public void FormStationMaintenance_UsesMasterGamePosterGearPresetsOnSTA()
+        {
+            RunOnSTA(() =>
+            {
+                var db = new DBStation();
+                using var form = new FormStationMaintenance(db);
+
+                var cboMouse = typeof(FormStationMaintenance).GetField("_cboMouse", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(form) as System.Windows.Forms.ComboBox;
+                var cboKeyboard = typeof(FormStationMaintenance).GetField("_cboKeyboard", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(form) as System.Windows.Forms.ComboBox;
+                var cboHeadset = typeof(FormStationMaintenance).GetField("_cboHeadset", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(form) as System.Windows.Forms.ComboBox;
+
+                Assert.NotNull(cboMouse);
+                Assert.NotNull(cboKeyboard);
+                Assert.NotNull(cboHeadset);
+                Assert.Contains("Endgamegear XM1R", cboMouse!.Items.Cast<string>());
+                Assert.Contains("Endgamegear OP1", cboMouse.Items.Cast<string>());
+                Assert.Contains("Razer DA V3 Ultra 8K", cboMouse.Items.Cast<string>());
+                Assert.Contains("DrunkDeer A75 Pro", cboKeyboard!.Items.Cast<string>());
+                Assert.Contains("HyperX Cloud 2", cboHeadset!.Items.Cast<string>());
+            });
+        }
+
+        [Fact]
+        public void DBStation_HybridPing_SimulationModeReturnsValidResults()
+        {
+            var db = new DBStation();
+            var list = db.CheckAllStationsNetworkHealth(true);
+            Assert.NotNull(list);
+            Assert.NotEmpty(list);
+            Assert.All(list, item => Assert.False(string.IsNullOrWhiteSpace(item.StationName)));
         }
     }
 }
