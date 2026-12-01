@@ -143,7 +143,7 @@ namespace GamingCenterManagementSystem
             lblHoiVienVip.Name = "lblHoiVienVip";
             lblHoiVienVip.Size = new Size(207, 17);
             lblHoiVienVip.TabIndex = 2;
-            lblHoiVienVip.Text = "⭐ Hội viên VIP (Gold/Silver): 0";
+            lblHoiVienVip.Text = "Hội viên VIP (Gold/Silver): 0";
             // 
             // lblTongSoDuVi
             // 
@@ -154,7 +154,7 @@ namespace GamingCenterManagementSystem
             lblTongSoDuVi.Name = "lblTongSoDuVi";
             lblTongSoDuVi.Size = new Size(183, 17);
             lblTongSoDuVi.TabIndex = 1;
-            lblTongSoDuVi.Text = "💰 Tổng quỹ ví: 0 VNĐ";
+            lblTongSoDuVi.Text = "Tổng quỹ ví: 0 VNĐ";
             // 
             // lblTongHoiVien
             // 
@@ -165,7 +165,7 @@ namespace GamingCenterManagementSystem
             lblTongHoiVien.Name = "lblTongHoiVien";
             lblTongHoiVien.Size = new Size(142, 17);
             lblTongHoiVien.TabIndex = 0;
-            lblTongHoiVien.Text = "👥 Tổng hội viên: 0";
+            lblTongHoiVien.Text = "Tổng hội viên: 0";
             // 
             // pnlLeft
             // 
@@ -208,7 +208,7 @@ namespace GamingCenterManagementSystem
             btnDoiMatKhau.Name = "btnDoiMatKhau";
             btnDoiMatKhau.Size = new Size(295, 34);
             btnDoiMatKhau.TabIndex = 6;
-            btnDoiMatKhau.Text = "🔑 CẬP NHẬT MẬT KHẨU";
+            btnDoiMatKhau.Text = "CẬP NHẬT MẬT KHẨU";
             btnDoiMatKhau.UseVisualStyleBackColor = false;
             // 
             // txtMatKhauMoi
@@ -303,7 +303,7 @@ namespace GamingCenterManagementSystem
             btnNapTien.Name = "btnNapTien";
             btnNapTien.Size = new Size(295, 34);
             btnNapTien.TabIndex = 9;
-            btnNapTien.Text = "💵 XÁC NHẬN NẠP TIỀN";
+            btnNapTien.Text = "XÁC NHẬN NẠP TIỀN";
             btnNapTien.UseVisualStyleBackColor = false;
             // 
             // cboHinhThucNap
@@ -432,7 +432,7 @@ namespace GamingCenterManagementSystem
             btnCongDong.Name = "btnCongDong";
             btnCongDong.Size = new Size(170, 31);
             btnCongDong.TabIndex = 3;
-            btnCongDong.Text = "📱 QR Cộng Đồng";
+            btnCongDong.Text = "QR Cộng Đồng";
             btnCongDong.UseVisualStyleBackColor = false;
             // 
             // grpThongTinHoiVien
@@ -477,7 +477,7 @@ namespace GamingCenterManagementSystem
             btnLamMoi.Name = "btnLamMoi";
             btnLamMoi.Size = new Size(140, 30);
             btnLamMoi.TabIndex = 19;
-            btnLamMoi.Text = "🔄 Làm Mới";
+            btnLamMoi.Text = "Làm Mới";
             btnLamMoi.UseVisualStyleBackColor = false;
             // 
             // btnXoaHoiVien
@@ -490,7 +490,7 @@ namespace GamingCenterManagementSystem
             btnXoaHoiVien.Name = "btnXoaHoiVien";
             btnXoaHoiVien.Size = new Size(140, 30);
             btnXoaHoiVien.TabIndex = 18;
-            btnXoaHoiVien.Text = "🔒 Khóa / Mở khóa";
+            btnXoaHoiVien.Text = "Khóa / Mở khóa";
             btnXoaHoiVien.UseVisualStyleBackColor = false;
             // 
             // btnSuaHoiVien
@@ -503,7 +503,7 @@ namespace GamingCenterManagementSystem
             btnSuaHoiVien.Name = "btnSuaHoiVien";
             btnSuaHoiVien.Size = new Size(140, 30);
             btnSuaHoiVien.TabIndex = 19;
-            btnSuaHoiVien.Text = "✏️ Cập Nhật";
+            btnSuaHoiVien.Text = "Cập Nhật";
             btnSuaHoiVien.UseVisualStyleBackColor = false;
             // 
             // btnThemHoiVien
@@ -516,7 +516,7 @@ namespace GamingCenterManagementSystem
             btnThemHoiVien.Name = "btnThemHoiVien";
             btnThemHoiVien.Size = new Size(140, 30);
             btnThemHoiVien.TabIndex = 18;
-            btnThemHoiVien.Text = "➕ Thêm Mới";
+            btnThemHoiVien.Text = "Thêm Mới";
             btnThemHoiVien.UseVisualStyleBackColor = false;
             // 
             // txtBalance
@@ -772,7 +772,7 @@ namespace GamingCenterManagementSystem
             btnTimKiem.Name = "btnTimKiem";
             btnTimKiem.Size = new Size(95, 28);
             btnTimKiem.TabIndex = 2;
-            btnTimKiem.Text = "🔍 Tìm Kiếm";
+            btnTimKiem.Text = "Tìm Kiếm";
             btnTimKiem.UseVisualStyleBackColor = false;
             // 
             // txtTimKiem

@@ -256,9 +256,9 @@ namespace GamingCenterManagementSystem
 
         public static string FormatRankLabel(int rank) => rank switch
         {
-            1 => "🥇 Top 1",
-            2 => "🥈 Top 2",
-            3 => "🥉 Top 3",
+            1 => "Top 1",
+            2 => "Top 2",
+            3 => "Top 3",
             _ => $"#{rank}"
         };
 
@@ -422,7 +422,7 @@ namespace GamingCenterManagementSystem
         {
             _service = service ?? throw new ArgumentNullException(nameof(service));
 
-            Text = "🏆 Bảng Vinh Danh Top MVP & Thành Tích Giải Đấu — Master Game";
+            Text = "Bảng Vinh Danh Top MVP & Thành Tích Giải Đấu — Master Game";
             AutoScaleMode = AutoScaleMode.Dpi;
             Size = new Size(1120, 740);
             MinimumSize = new Size(960, 650);
@@ -462,7 +462,7 @@ namespace GamingCenterManagementSystem
 
             var lblTitle = new Label
             {
-                Text = "🏆 BẢNG VINH DANH TOP MVP & THÀNH TÍCH GIẢI ĐẤU",
+                Text = "BẢNG VINH DANH TOP MVP & THÀNH TÍCH GIẢI ĐẤU",
                 Font = new Font("Segoe UI", 14f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(250, 204, 21),
                 AutoSize = true,
@@ -496,13 +496,13 @@ namespace GamingCenterManagementSystem
             tblPodium.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.34f));
 
             tblPodium.Controls.Add(
-                CreatePodiumCard("🥇 TOP 1 — QUÁN QUÂN MVP", Color.FromArgb(255, 251, 235), Color.FromArgb(217, 119, 6), _lblTop1Player, _lblTop1Details),
+                CreatePodiumCard("TOP 1 — QUÁN QUÂN MVP", Color.FromArgb(255, 251, 235), Color.FromArgb(217, 119, 6), _lblTop1Player, _lblTop1Details),
                 0, 0);
             tblPodium.Controls.Add(
-                CreatePodiumCard("🥈 TOP 2 — Á QUÂN MVP", Color.FromArgb(248, 250, 252), Color.FromArgb(71, 85, 105), _lblTop2Player, _lblTop2Details),
+                CreatePodiumCard("TOP 2 — Á QUÂN MVP", Color.FromArgb(248, 250, 252), Color.FromArgb(71, 85, 105), _lblTop2Player, _lblTop2Details),
                 1, 0);
             tblPodium.Controls.Add(
-                CreatePodiumCard("🥉 TOP 3 — HẠNG BA MVP", Color.FromArgb(255, 247, 237), Color.FromArgb(180, 83, 9), _lblTop3Player, _lblTop3Details),
+                CreatePodiumCard("TOP 3 — HẠNG BA MVP", Color.FromArgb(255, 247, 237), Color.FromArgb(180, 83, 9), _lblTop3Player, _lblTop3Details),
                 2, 0);
 
             // 3. Footer Action Bar
@@ -514,17 +514,17 @@ namespace GamingCenterManagementSystem
                 Padding = new Padding(16, 12, 16, 12)
             };
 
-            ConfigureActionButton(_btnExportTxt, "💾 Xuất Vinh Danh Top 3 (.txt)", Color.FromArgb(16, 185, 129), Color.White, 220);
+            ConfigureActionButton(_btnExportTxt, "Xuất Vinh Danh Top 3 (.txt)", Color.FromArgb(16, 185, 129), Color.White, 220);
             _btnExportTxt.Name = "btnExportTxt";
             _btnExportTxt.Location = new Point(16, 12);
             _btnExportTxt.Click += BtnExportTxt_Click;
 
-            ConfigureActionButton(_btnExportCsv, "📊 Xuất Excel (.csv)", Color.FromArgb(14, 116, 144), Color.White, 165);
+            ConfigureActionButton(_btnExportCsv, "Xuất Excel (.csv)", Color.FromArgb(14, 116, 144), Color.White, 165);
             _btnExportCsv.Name = "btnExportCsv";
             _btnExportCsv.Location = new Point(248, 12);
             _btnExportCsv.Click += BtnExportCsv_Click;
 
-            ConfigureActionButton(_btnPrintTop3, "🖨️ In Bảng Vinh Danh Top 3", Color.FromArgb(124, 58, 237), Color.White, 210);
+            ConfigureActionButton(_btnPrintTop3, "In Bảng Vinh Danh Top 3", Color.FromArgb(124, 58, 237), Color.White, 210);
             _btnPrintTop3.Name = "btnPrintTop3";
             _btnPrintTop3.Location = new Point(425, 12);
             _btnPrintTop3.Click += BtnPrintTop3_Click;
@@ -647,12 +647,12 @@ namespace GamingCenterManagementSystem
 
             y = AddLabeledControl(pnlScroll, "Thành tích / Ghi chú:", _txtAchievementNote, "txtAchievementNote", y);
 
-            ConfigureActionButton(_btnAddMvp, "➕ Ghi Nhận MVP", Color.FromArgb(37, 99, 235), Color.White, 148);
+            ConfigureActionButton(_btnAddMvp, "Ghi Nhận MVP", Color.FromArgb(37, 99, 235), Color.White, 148);
             _btnAddMvp.Name = "btnAddMvp";
             _btnAddMvp.Location = new Point(4, y + 8);
             _btnAddMvp.Click += BtnAddMvp_Click;
 
-            ConfigureActionButton(_btnDeleteMvp, "🗑️ Xóa Mục Chọn", Color.FromArgb(220, 38, 38), Color.White, 148);
+            ConfigureActionButton(_btnDeleteMvp, "Xóa Mục Chọn", Color.FromArgb(220, 38, 38), Color.White, 148);
             _btnDeleteMvp.Name = "btnDeleteMvp";
             _btnDeleteMvp.Location = new Point(160, y + 8);
             _btnDeleteMvp.Click += BtnDeleteMvp_Click;

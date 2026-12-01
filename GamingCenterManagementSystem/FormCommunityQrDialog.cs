@@ -62,13 +62,13 @@ namespace GamingCenterManagementSystem
             Controls.Add(lblSub);
             Controls.Add(BuildQrCard(
                 left: 25,
-                caption: "💬 Nhóm Zalo Master Game",
+                caption: "Nhóm Zalo Master Game",
                 url: ZaloGroupUrl,
                 qr: _zaloQr,
                 warnIfPlaceholder: true));
             Controls.Add(BuildQrCard(
                 left: 335,
-                caption: "👍 Fanpage Master Game",
+                caption: "Fanpage Master Game",
                 url: FanpageUrl,
                 qr: _fanpageQr,
                 warnIfPlaceholder: false));
@@ -134,7 +134,7 @@ namespace GamingCenterManagementSystem
 
             var btnCopy = new Button
             {
-                Text = "📋 Sao chép link",
+                Text = "Sao chép link",
                 Size = new Size(140, 28),
                 Location = new Point(70, 279),
                 FlatStyle = FlatStyle.Flat,
@@ -147,7 +147,7 @@ namespace GamingCenterManagementSystem
                 try
                 {
                     Clipboard.SetText(url);
-                    btnCopy.Text = "✔ Đã sao chép";
+                    btnCopy.Text = "Đã sao chép";
                 }
                 catch (Exception ex)
                 {

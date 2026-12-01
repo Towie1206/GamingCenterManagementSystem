@@ -143,7 +143,7 @@ namespace GamingCenterManagementSystem
             lblSoTranDau.Name = "lblSoTranDau";
             lblSoTranDau.Size = new Size(147, 17);
             lblSoTranDau.TabIndex = 2;
-            lblSoTranDau.Text = "⚔️ Tổng số trận đấu: 0";
+            lblSoTranDau.Text = "Tổng số trận đấu: 0";
             // 
             // lblGiaiDangDienRa
             // 
@@ -154,7 +154,7 @@ namespace GamingCenterManagementSystem
             lblGiaiDangDienRa.Name = "lblGiaiDangDienRa";
             lblGiaiDangDienRa.Size = new Size(139, 17);
             lblGiaiDangDienRa.TabIndex = 1;
-            lblGiaiDangDienRa.Text = "🔥 Đang diễn ra: 0";
+            lblGiaiDangDienRa.Text = "Đang diễn ra: 0";
             // 
             // lblTongSoGiai
             // 
@@ -165,7 +165,7 @@ namespace GamingCenterManagementSystem
             lblTongSoGiai.Name = "lblTongSoGiai";
             lblTongSoGiai.Size = new Size(130, 17);
             lblTongSoGiai.TabIndex = 0;
-            lblTongSoGiai.Text = "🏆 Tổng số giải: 0";
+            lblTongSoGiai.Text = "Tổng số giải: 0";
             // 
             // pnlLeft
             // 
@@ -205,7 +205,7 @@ namespace GamingCenterManagementSystem
             btnMoKhoaMay.Name = "btnMoKhoaMay";
             btnMoKhoaMay.Size = new Size(305, 34);
             btnMoKhoaMay.TabIndex = 4;
-            btnMoKhoaMay.Text = "🔓 GIẢI PHÓNG DÀN MÁY (Available)";
+            btnMoKhoaMay.Text = "GIẢI PHÓNG DÀN MÁY (Available)";
             btnMoKhoaMay.UseVisualStyleBackColor = false;
             // 
             // btnKhoaMayGiaiDau
@@ -218,7 +218,7 @@ namespace GamingCenterManagementSystem
             btnKhoaMayGiaiDau.Name = "btnKhoaMayGiaiDau";
             btnKhoaMayGiaiDau.Size = new Size(305, 34);
             btnKhoaMayGiaiDau.TabIndex = 3;
-            btnKhoaMayGiaiDau.Text = "🔒 KHÓA DÀN MÁY THI ĐẤU";
+            btnKhoaMayGiaiDau.Text = "KHÓA DÀN MÁY THI ĐẤU";
             btnKhoaMayGiaiDau.UseVisualStyleBackColor = false;
             // 
             // clbDanMay
@@ -289,7 +289,7 @@ namespace GamingCenterManagementSystem
             btnLamMoi.Name = "btnLamMoi";
             btnLamMoi.Size = new Size(145, 30);
             btnLamMoi.TabIndex = 17;
-            btnLamMoi.Text = "🔄 Làm Mới";
+            btnLamMoi.Text = "Làm Mới";
             btnLamMoi.UseVisualStyleBackColor = false;
             // 
             // btnXoaGiai
@@ -302,7 +302,7 @@ namespace GamingCenterManagementSystem
             btnXoaGiai.Name = "btnXoaGiai";
             btnXoaGiai.Size = new Size(145, 30);
             btnXoaGiai.TabIndex = 16;
-            btnXoaGiai.Text = "🗑️ Xóa Giải";
+            btnXoaGiai.Text = "Xóa Giải";
             btnXoaGiai.UseVisualStyleBackColor = false;
             // 
             // btnCapNhatGiai
@@ -315,7 +315,7 @@ namespace GamingCenterManagementSystem
             btnCapNhatGiai.Name = "btnCapNhatGiai";
             btnCapNhatGiai.Size = new Size(145, 30);
             btnCapNhatGiai.TabIndex = 15;
-            btnCapNhatGiai.Text = "✏️ Cập Nhật";
+            btnCapNhatGiai.Text = "Cập Nhật";
             btnCapNhatGiai.UseVisualStyleBackColor = false;
             // 
             // btnTaoGiai
@@ -328,7 +328,7 @@ namespace GamingCenterManagementSystem
             btnTaoGiai.Name = "btnTaoGiai";
             btnTaoGiai.Size = new Size(145, 30);
             btnTaoGiai.TabIndex = 14;
-            btnTaoGiai.Text = "➕ Tạo Giải Mới";
+            btnTaoGiai.Text = "Tạo Giải Mới";
             btnTaoGiai.UseVisualStyleBackColor = false;
             // 
             // cboTournamentStatus
@@ -589,7 +589,7 @@ namespace GamingCenterManagementSystem
             btnTaoVongSau.Name = "btnTaoVongSau";
             btnTaoVongSau.Size = new Size(255, 32);
             btnTaoVongSau.TabIndex = 14;
-            btnTaoVongSau.Text = "⚡ Tạo cặp đấu vòng sau";
+            btnTaoVongSau.Text = "Tạo cặp đấu vòng sau";
             btnTaoVongSau.UseVisualStyleBackColor = false;
             // 
             // btnCapNhatKetQua
@@ -602,7 +602,7 @@ namespace GamingCenterManagementSystem
             btnCapNhatKetQua.Name = "btnCapNhatKetQua";
             btnCapNhatKetQua.Size = new Size(145, 32);
             btnCapNhatKetQua.TabIndex = 13;
-            btnCapNhatKetQua.Text = "🏆 Cập Nhật Tỉ Số";
+            btnCapNhatKetQua.Text = "Cập Nhật Tỉ Số";
             btnCapNhatKetQua.UseVisualStyleBackColor = false;
             // 
             // btnThemTranDau
@@ -615,7 +615,7 @@ namespace GamingCenterManagementSystem
             btnThemTranDau.Name = "btnThemTranDau";
             btnThemTranDau.Size = new Size(145, 32);
             btnThemTranDau.TabIndex = 12;
-            btnThemTranDau.Text = "➕ Xếp Cặp Đấu";
+            btnThemTranDau.Text = "Xếp Cặp Đấu";
             btnThemTranDau.UseVisualStyleBackColor = false;
             // 
             // cboMatchStatus

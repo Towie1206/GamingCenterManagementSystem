@@ -170,7 +170,7 @@ namespace GamingCenterManagementSystem
             lblHardwareLatencyHud.Name = "lblHardwareLatencyHud";
             lblHardwareLatencyHud.Size = new System.Drawing.Size(1300, 33);
             lblHardwareLatencyHud.TabIndex = 0;
-            lblHardwareLatencyHud.Text = "🖥️ i7-14700K | 32GB DDR5 | RTX 4070 Ti | 240Hz Fast-IPS | 🟢 Ping 12ms";
+            lblHardwareLatencyHud.Text = "i7-14700K | 32GB DDR5 | RTX 4070 Ti | 240Hz Fast-IPS | Ping 12ms (Ổn định)";
             lblHardwareLatencyHud.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // pnlStationInfo
@@ -555,7 +555,7 @@ namespace GamingCenterManagementSystem
             btnStopGame.Name = "btnStopGame";
             btnStopGame.Size = new System.Drawing.Size(160, 36);
             btnStopGame.TabIndex = 1;
-            btnStopGame.Text = "⏹️ ĐÓNG GAME";
+            btnStopGame.Text = "ĐÓNG GAME";
             btnStopGame.UseVisualStyleBackColor = false;
             // 
             // lblActiveGameTitle
@@ -567,7 +567,7 @@ namespace GamingCenterManagementSystem
             lblActiveGameTitle.Name = "lblActiveGameTitle";
             lblActiveGameTitle.Size = new System.Drawing.Size(534, 25);
             lblActiveGameTitle.TabIndex = 0;
-            lblActiveGameTitle.Text = "🎮 Đang chạy: Liên Minh Huyền Thoại (v14.22) - Tiến trình an toàn";
+            lblActiveGameTitle.Text = "Đang chạy: Liên Minh Huyền Thoại (v14.22) - Tiến trình an toàn";
             // 
             // tabFoodMenu
             // 
@@ -579,7 +579,7 @@ namespace GamingCenterManagementSystem
             tabFoodMenu.Padding = new System.Windows.Forms.Padding(3);
             tabFoodMenu.Size = new System.Drawing.Size(1292, 689);
             tabFoodMenu.TabIndex = 1;
-            tabFoodMenu.Text = "🍔 ĐẶT MÓN F&B TẠI CHỖ";
+            tabFoodMenu.Text = "ĐẶT MÓN F&B TẠI CHỖ";
             // 
             // pnlFoodLeft
             // 
@@ -656,7 +656,7 @@ namespace GamingCenterManagementSystem
             lblSearchFood.Name = "lblSearchFood";
             lblSearchFood.Size = new System.Drawing.Size(71, 20);
             lblSearchFood.TabIndex = 4;
-            lblSearchFood.Text = "🔍 Tìm:";
+            lblSearchFood.Text = "Tìm:";
             // 
             // btnFoodSnack
             // 
@@ -668,7 +668,7 @@ namespace GamingCenterManagementSystem
             btnFoodSnack.Name = "btnFoodSnack";
             btnFoodSnack.Size = new System.Drawing.Size(108, 36);
             btnFoodSnack.TabIndex = 3;
-            btnFoodSnack.Text = "🍿 Ăn vặt";
+            btnFoodSnack.Text = "Ăn vặt";
             btnFoodSnack.UseVisualStyleBackColor = false;
             // 
             // btnFoodMeal
@@ -681,7 +681,7 @@ namespace GamingCenterManagementSystem
             btnFoodMeal.Name = "btnFoodMeal";
             btnFoodMeal.Size = new System.Drawing.Size(108, 36);
             btnFoodMeal.TabIndex = 2;
-            btnFoodMeal.Text = "🍜 Món ăn";
+            btnFoodMeal.Text = "Món ăn";
             btnFoodMeal.UseVisualStyleBackColor = false;
             // 
             // btnFoodDrink
@@ -694,7 +694,7 @@ namespace GamingCenterManagementSystem
             btnFoodDrink.Name = "btnFoodDrink";
             btnFoodDrink.Size = new System.Drawing.Size(108, 36);
             btnFoodDrink.TabIndex = 1;
-            btnFoodDrink.Text = "🥤 Đồ uống";
+            btnFoodDrink.Text = "Đồ uống";
             btnFoodDrink.UseVisualStyleBackColor = false;
             // 
             // btnFoodAll
@@ -707,7 +707,7 @@ namespace GamingCenterManagementSystem
             btnFoodAll.Name = "btnFoodAll";
             btnFoodAll.Size = new System.Drawing.Size(100, 36);
             btnFoodAll.TabIndex = 0;
-            btnFoodAll.Text = "⭐ Tất cả";
+            btnFoodAll.Text = "Tất cả";
             btnFoodAll.UseVisualStyleBackColor = false;
             // 
             // pnlFoodRight
@@ -732,7 +732,7 @@ namespace GamingCenterManagementSystem
             lblOrdersHeader.Name = "lblOrdersHeader";
             lblOrdersHeader.Size = new System.Drawing.Size(325, 23);
             lblOrdersHeader.TabIndex = 1;
-            lblOrdersHeader.Text = "📋 CÁC MÓN ĐÃ GỌI TRONG PHIÊN:";
+            lblOrdersHeader.Text = "CÁC MÓN ĐÃ GỌI TRONG PHIÊN:";
             // 
             // dgvSessionOrders
             // 
@@ -790,7 +790,7 @@ namespace GamingCenterManagementSystem
             btnOrderFood.Name = "btnOrderFood";
             btnOrderFood.Size = new System.Drawing.Size(465, 48);
             btnOrderFood.TabIndex = 7;
-            btnOrderFood.Text = "🛒 GỌI MÓN (ĐƯA VÀO PHIÊN CHƠI)";
+            btnOrderFood.Text = "GỌI MÓN (ĐƯA VÀO PHIÊN CHƠI)";
             btnOrderFood.UseVisualStyleBackColor = false;
             // 
             // lblOrderTotal
@@ -883,7 +883,7 @@ namespace GamingCenterManagementSystem
             tabChat.Padding = new System.Windows.Forms.Padding(3);
             tabChat.Size = new System.Drawing.Size(1292, 656);
             tabChat.TabIndex = 2;
-            tabChat.Text = "💬 HỖ TRỢ & CHAT QUẦY";
+            tabChat.Text = "HỖ TRỢ & CHAT QUẦY";
             // 
             // pnlChatHeader
             // 
@@ -906,7 +906,7 @@ namespace GamingCenterManagementSystem
             lblChatHeaderTitle.Name = "lblChatHeaderTitle";
             lblChatHeaderTitle.Size = new System.Drawing.Size(435, 25);
             lblChatHeaderTitle.TabIndex = 0;
-            lblChatHeaderTitle.Text = "💬 TRÒ CHUYỆN TRỰC TIẾP VỚI THU NGÂN QUẦY";
+            lblChatHeaderTitle.Text = "TRÒ CHUYỆN TRỰC TIẾP VỚI THU NGÂN QUẦY";
             // 
             // lblChatHeaderInfo
             // 
@@ -917,7 +917,7 @@ namespace GamingCenterManagementSystem
             lblChatHeaderInfo.Name = "lblChatHeaderInfo";
             lblChatHeaderInfo.Size = new System.Drawing.Size(340, 20);
             lblChatHeaderInfo.TabIndex = 1;
-            lblChatHeaderInfo.Text = "🟢 Thu ngân đang trực tuyến | Phản hồi siêu tốc 24/7";
+            lblChatHeaderInfo.Text = "Thu ngân đang trực tuyến | Phản hồi siêu tốc 24/7";
             // 
             // btnOpenVietQrTopUp
             // 
@@ -930,7 +930,7 @@ namespace GamingCenterManagementSystem
             btnOpenVietQrTopUp.Name = "btnOpenVietQrTopUp";
             btnOpenVietQrTopUp.Size = new System.Drawing.Size(205, 34);
             btnOpenVietQrTopUp.TabIndex = 2;
-            btnOpenVietQrTopUp.Text = "⚡ NẠP VÍ TỰ ĐỘNG VIETQR";
+            btnOpenVietQrTopUp.Text = "NẠP VÍ TỰ ĐỘNG VIETQR";
             btnOpenVietQrTopUp.UseVisualStyleBackColor = false;
             // 
             // pnlVietQrDrawer
@@ -960,7 +960,7 @@ namespace GamingCenterManagementSystem
             lblDrawerHeader.Name = "lblDrawerHeader";
             lblDrawerHeader.Size = new System.Drawing.Size(288, 25);
             lblDrawerHeader.TabIndex = 0;
-            lblDrawerHeader.Text = "⚡ NẠP VÍ NHANH VIETQR";
+            lblDrawerHeader.Text = "NẠP VÍ NHANH VIETQR";
             lblDrawerHeader.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // lblDrawerAmountPrompt
@@ -1068,7 +1068,7 @@ namespace GamingCenterManagementSystem
             lblQuickChipsPrompt.Name = "lblQuickChipsPrompt";
             lblQuickChipsPrompt.Size = new System.Drawing.Size(107, 19);
             lblQuickChipsPrompt.TabIndex = 0;
-            lblQuickChipsPrompt.Text = "⚡ Chọn nhanh:";
+            lblQuickChipsPrompt.Text = "Chọn nhanh:";
             // 
             // btnChipWater
             // 
@@ -1171,7 +1171,7 @@ namespace GamingCenterManagementSystem
             btnSendClientChat.Name = "btnSendClientChat";
             btnSendClientChat.Size = new System.Drawing.Size(110, 34);
             btnSendClientChat.TabIndex = 1;
-            btnSendClientChat.Text = "Gửi 📤";
+            btnSendClientChat.Text = "Gửi tin";
             btnSendClientChat.UseVisualStyleBackColor = false;
             // 
             // pnlLockOverlay
@@ -1213,7 +1213,7 @@ namespace GamingCenterManagementSystem
             btnUnlock.Name = "btnUnlock";
             btnUnlock.Size = new System.Drawing.Size(260, 48);
             btnUnlock.TabIndex = 5;
-            btnUnlock.Text = "🔓 MỞ KHÓA MÁY";
+            btnUnlock.Text = "MỞ KHÓA MÁY";
             btnUnlock.UseVisualStyleBackColor = false;
             // 
             // txtUnlockPassword
@@ -1270,7 +1270,7 @@ namespace GamingCenterManagementSystem
             lblLockIcon.Name = "lblLockIcon";
             lblLockIcon.Size = new System.Drawing.Size(200, 110);
             lblLockIcon.TabIndex = 0;
-            lblLockIcon.Text = "🔒";
+            lblLockIcon.Text = "KHÓA MÁY";
             lblLockIcon.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // tmrRealtime

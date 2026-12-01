@@ -314,16 +314,16 @@ namespace GamingCenterManagementSystem.Tests
 
                 // Initial verify matching exact prompt specs
                 Assert.Contains("i7-14700K | 32GB DDR5 | RTX 4070 Ti | 240Hz Fast-IPS", dashboard.HardwareLatencyText);
-                Assert.Contains("🟢 Ping 12ms", dashboard.HardwareLatencyText);
+                Assert.Contains("Ping 12ms (Ổn định)", dashboard.HardwareLatencyText);
 
                 // Simulate latency change
                 dashboard.NetworkPingMs = 85;
                 dashboard.UpdateRealtimeHud();
-                Assert.Contains("🔴 Ping 85ms", dashboard.HardwareLatencyText);
+                Assert.Contains("Ping 85ms (Cao)", dashboard.HardwareLatencyText);
 
                 dashboard.NetworkPingMs = 45;
                 dashboard.UpdateRealtimeHud();
-                Assert.Contains("🟡 Ping 45ms", dashboard.HardwareLatencyText);
+                Assert.Contains("Ping 45ms (Trung bình)", dashboard.HardwareLatencyText);
 
                 CurrentUserSession.Clear();
             });
@@ -440,7 +440,7 @@ namespace GamingCenterManagementSystem.Tests
                 dashboard.SwitchToChatTab();
                 System.Windows.Forms.Application.DoEvents();
                 Assert.Equal(0, StationChatService.GetUnreadCountForStation(stId));
-                Assert.Equal("💬 HỖ TRỢ & CHAT QUẦY", dashboard.tabChat.Text);
+                Assert.Equal("HỖ TRỢ & CHAT QUẦY", dashboard.tabChat.Text);
 
                 CurrentUserSession.Clear();
             });
@@ -670,7 +670,7 @@ namespace GamingCenterManagementSystem.Tests
                 var itemSt2 = hub.cboStation.Items.Cast<FormCashierChatHub.StationComboItem>().FirstOrDefault(i => i.StationId == 2);
                 Assert.NotNull(itemSt2);
                 Assert.Equal(1, itemSt2.UnreadCount);
-                Assert.Contains("🔔 1 mới", itemSt2.ToString());
+                Assert.Contains("1 mới", itemSt2.ToString());
 
                 // Now cashier selects Station 2
                 hub.SelectStation(2);

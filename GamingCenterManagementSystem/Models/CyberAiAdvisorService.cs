@@ -79,15 +79,15 @@ namespace GamingCenterManagementSystem.Models
 
         public static readonly IReadOnlyList<(string Label, string Prompt)> QuickPrompts = new List<(string, string)>
         {
-            ("📊 Phân tích tình hình quán hôm nay",
+            ("Phân tích tình hình quán hôm nay",
              "Hãy phân tích tổng quan tình hình hoạt động phòng máy Master Game hôm nay dựa trên số liệu thực tế: tỷ lệ lấp đầy từng dàn máy, doanh thu, cảnh báo vận hành và 3 hành động nên làm ngay."),
-            ("⚡ Kích cầu khung Happy Hours (23h-11h)",
+            ("Kích cầu khung Happy Hours (23h-11h)",
              "Dựa trên chính sách Happy Hours 23h-11h giảm 40% (Standard 6K, Master 8K, Maximum 9K) và tình trạng máy trống hiện tại, hãy đề xuất chiến dịch kéo khách cày đêm và tăng doanh thu F&B đi kèm."),
-            ("🍜 Cảnh báo tồn kho F&B & Combo đêm",
+            ("Cảnh báo tồn kho F&B & Combo đêm",
              "Kiểm tra danh sách mặt hàng F&B sắp hết kho hiện tại, đề xuất kế hoạch nhập hàng ưu tiên và cách đẩy mạnh các gói Combo cày đêm (Mì + Nước, Cơm + Cà phê)."),
-            ("🏆 Ý tưởng giải đấu cộng đồng cuối tuần",
+            ("Ý tưởng giải đấu cộng đồng cuối tuần",
              "Dựa trên dàn máy Maximum (540Hz) và Master (400Hz) hiện có, hãy đề xuất 1 kế hoạch tổ chức giải đấu cộng đồng cuối tuần tại 165 Hoàng Công Chất (cơ cấu giải thưởng, thể thức, cách dùng máy trống)."),
-            ("💰 Tối ưu gói nạp 500K / 1M / 2M & giữ VIP",
+            ("Tối ưu gói nạp 500K / 1M / 2M & giữ VIP",
              "Phân tích tổng số dư ví hội viên và số lượng hội viên VIP hiện tại. Đề xuất kịch bản tư vấn thu ngân chốt gói nạp 500K (+20%), 1M (+50%), 2M (+100%) hiệu quả nhất.")
         }.AsReadOnly();
 
@@ -334,7 +334,7 @@ namespace GamingCenterManagementSystem.Models
                 {
                     Success = true,
                     UsedLiveApi = false,
-                    SourceLabel = "⚡ Bộ phân tích cục bộ (Chưa cấu hình Gemini API Key)",
+                    SourceLabel = "Bộ phân tích cục bộ (Chưa cấu hình Gemini API Key)",
                     Content = BuildOfflineSmartAnalysis(userQuestion, snapshot, null),
                     DiagnosticNote = "Nhập Gemini API Key (miễn phí tại aistudio.google.com) để kích hoạt trả lời trực tiếp từ Google Gemini."
                 };
@@ -399,7 +399,7 @@ namespace GamingCenterManagementSystem.Models
                     {
                         Success = true,
                         UsedLiveApi = false,
-                        SourceLabel = "⚡ Bộ phân tích cục bộ (Fallback do lỗi Gemini API)",
+                        SourceLabel = "Bộ phân tích cục bộ (Fallback do lỗi Gemini API)",
                         Content = BuildOfflineSmartAnalysis(userQuestion, snapshot, errDetail),
                         DiagnosticNote = $"Gemini API trả lỗi: {errDetail}"
                     };
@@ -412,7 +412,7 @@ namespace GamingCenterManagementSystem.Models
                     {
                         Success = true,
                         UsedLiveApi = false,
-                        SourceLabel = "⚡ Bộ phân tích cục bộ (Fallback do phản hồi trống)",
+                        SourceLabel = "Bộ phân tích cục bộ (Fallback do phản hồi trống)",
                         Content = BuildOfflineSmartAnalysis(userQuestion, snapshot, "Phản hồi từ Gemini không có nội dung văn bản."),
                         DiagnosticNote = "Phản hồi JSON không chứa candidates text."
                     };
@@ -422,7 +422,7 @@ namespace GamingCenterManagementSystem.Models
                 {
                     Success = true,
                     UsedLiveApi = true,
-                    SourceLabel = $"☁️ Google Gemini AI ({effectiveModel})",
+                    SourceLabel = $"Google Gemini AI ({effectiveModel})",
                     Content = aiText.Trim()
                 };
             }
@@ -432,7 +432,7 @@ namespace GamingCenterManagementSystem.Models
                 {
                     Success = true,
                     UsedLiveApi = false,
-                    SourceLabel = "⚡ Bộ phân tích cục bộ (Fallback Offline)",
+                    SourceLabel = "Bộ phân tích cục bộ (Fallback Offline)",
                     Content = BuildOfflineSmartAnalysis(userQuestion, snapshot, ex.Message),
                     DiagnosticNote = $"Không thể kết nối Gemini API: {ex.Message}"
                 };
@@ -502,12 +502,12 @@ namespace GamingCenterManagementSystem.Models
             string q = (userQuestion ?? string.Empty).ToLowerInvariant();
             var sb = new StringBuilder();
 
-            sb.AppendLine($"📌 BÁO CÁO PHÂN TÍCH PHÒNG MÁY MASTER GAME ({snapshot.CapturedAt:HH:mm dd/MM/yyyy})");
+            sb.AppendLine($"BÁO CÁO PHÂN TÍCH PHÒNG MÁY MASTER GAME ({snapshot.CapturedAt:HH:mm dd/MM/yyyy})");
             sb.AppendLine(new string('─', 58));
 
             if (q.Contains("tồn kho") || q.Contains("f&b") || q.Contains("combo") || q.Contains("nhập hàng"))
             {
-                sb.AppendLine("🍜 1. TÌNH TRẠNG TỒN KHO DỊCH VỤ F&B:");
+                sb.AppendLine("1. TÌNH TRẠNG TỒN KHO DỊCH VỤ F&B:");
                 if (snapshot.LowStockItems.Count > 0)
                 {
                     sb.AppendLine($"• Cảnh báo có {snapshot.LowStockItems.Count} mặt hàng sắp hết (<= 10): {string.Join(", ", snapshot.LowStockItems)}.");
@@ -521,39 +521,39 @@ namespace GamingCenterManagementSystem.Models
             }
             else if (q.Contains("giải đấu") || q.Contains("tournament") || q.Contains("cuối tuần"))
             {
-                sb.AppendLine("🏆 1. KẾ HOẠCH GIẢI ĐẤU CỘNG ĐỒNG MASTER GAME:");
+                sb.AppendLine("1. KẾ HOẠCH GIẢI ĐẤU CỘNG ĐỒNG MASTER GAME:");
                 sb.AppendLine($"• Hiện có {snapshot.ActiveTournaments} giải đang diễn ra, {snapshot.UpcomingTournaments} giải sắp mở, {snapshot.AvailableStations} máy đang trống sẵn sàng ghép cụm.");
                 sb.AppendLine("• Đề xuất: Khóa cụm 10 máy dàn Maximum (540Hz) hoặc Master (400Hz) cho giải Valorant / LMHT 5v5 vào tối Thứ 7.");
                 sb.AppendLine("• Cơ cấu gợi ý: Lệ phí 100K/đội + quán tài trợ 50% quỹ thưởng (Top 1: 50%, Top 2: 30%, Top 3: 20%) + tặng giờ chơi vào ví hội viên để giữ chân khách quay lại.");
             }
             else if (q.Contains("nạp") || q.Contains("vip") || q.Contains("500k") || q.Contains("khuyến mãi"))
             {
-                sb.AppendLine("💰 1. PHÂN TÍCH QUỸ VÍ & GÓI NẠP KHUYẾN MÃI:");
+                sb.AppendLine("1. PHÂN TÍCH QUỸ VÍ & GÓI NẠP KHUYẾN MÃI:");
                 sb.AppendLine($"• Tổng hội viên: {snapshot.TotalMembers} tài khoản (trong đó có {snapshot.VipMembers} hội viên VIP/Gold/Silver).");
                 sb.AppendLine($"• Tổng số dư ví toàn hệ thống: {snapshot.TotalWalletBalance.ToString("N0", vi)} VNĐ.");
                 sb.AppendLine("• Chiến thuật chốt sale tại quầy: Với khách thường xuyên chơi trên 3 tiếng/ngày, thu ngân gợi ý nâng lên gói Nạp 500K (+20% = 600K) hoặc rủ nhóm bạn góp nạp mốc 1M (+50%) / 2M (+100%) để tối ưu chi phí dàn Master/Maximum.");
             }
             else if (q.Contains("happy") || q.Contains("23h") || q.Contains("đêm"))
             {
-                sb.AppendLine("⚡ 1. PHÂN TÍCH KHUNG GIỜ HAPPY HOURS (23:00 - 11:00):");
+                sb.AppendLine("1. PHÂN TÍCH KHUNG GIỜ HAPPY HOURS (23:00 - 11:00):");
                 sb.AppendLine($"• Trạng thái hiện tại: {snapshot.HappyHourBadge}.");
                 sb.AppendLine($"• Công suất hiện tại: {snapshot.InUseStations}/{snapshot.TotalStations} máy ({snapshot.OccupancyRatePercent:0.#}%), còn trống {snapshot.AvailableStations} máy.");
                 sb.AppendLine("• Đề xuất: Phát Broadcast Pop-up lúc 22:45 nhắc khách sắp vào khung giảm 40% (Standard 6K, Master 8K, Maximum 9K) kèm ưu đãi Combo Mì + Nước tăng lực để tăng tỷ lệ ở lại qua đêm.");
             }
             else
             {
-                sb.AppendLine($"📊 1. CÔNG SUẤT PHÒNG MÁY: {snapshot.InUseStations}/{snapshot.TotalStations} máy đang hoạt động ({snapshot.OccupancyRatePercent:0.#}%)");
+                sb.AppendLine($"1. CÔNG SUẤT PHÒNG MÁY: {snapshot.InUseStations}/{snapshot.TotalStations} máy đang hoạt động ({snapshot.OccupancyRatePercent:0.#}%)");
                 sb.AppendLine($"   • Trống: {snapshot.AvailableStations} máy | Bảo trì: {snapshot.MaintenanceStations} máy | Giải đấu: {snapshot.TournamentLockedStations} máy.");
                 foreach (var z in snapshot.ZoneSummaries)
                 {
                     sb.AppendLine($"   • {z.ZoneName}: {z.InUse}/{z.Total} đang chơi (Giá hiện tại: {z.AppliedPricePerHour.ToString("N0", vi)}đ/h).");
                 }
                 sb.AppendLine();
-                sb.AppendLine($"💵 2. DOANH THU & HỘI VIÊN:");
+                sb.AppendLine("2. DOANH THU & HỘI VIÊN:");
                 sb.AppendLine($"   • Doanh thu hôm nay: {snapshot.TodayRevenue.ToString("N0", vi)} VNĐ ({snapshot.CompletedSessionsToday} phiên đã chốt, {snapshot.ActiveSessionsCount} phiên đang chạy).");
                 sb.AppendLine($"   • Tổng doanh thu tích lũy: {snapshot.TotalRevenue.ToString("N0", vi)} VNĐ | Quỹ ví hội viên: {snapshot.TotalWalletBalance.ToString("N0", vi)} VNĐ.");
                 sb.AppendLine();
-                sb.AppendLine("🎯 3. HÀNH ĐỘNG ĐỀ XUẤT NGAY:");
+                sb.AppendLine("3. HÀNH ĐỘNG ĐỀ XUẤT NGAY:");
                 if (snapshot.MaintenanceStations > 0)
                     sb.AppendLine($"   • Ưu tiên kiểm tra và đưa {snapshot.MaintenanceStations} máy đang bảo trì quay lại phục vụ trước giờ cao điểm.");
                 if (snapshot.LowStockItems.Count > 0)

@@ -51,7 +51,7 @@ namespace GamingCenterManagementSystem
 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Text = "🛠️ Quản Lý Bảo Trì & Nhật Ký Linh Kiện Gear (PC-01 - PC-30)";
+            Text = "Quản Lý Bảo Trì & Nhật Ký Linh Kiện Gear (PC-01 - PC-30)";
             Size = new Size(980, 600);
             MinimumSize = new Size(880, 520);
             StartPosition = FormStartPosition.CenterParent;
@@ -229,7 +229,7 @@ namespace GamingCenterManagementSystem
 
             var btnSave = new Button
             {
-                Text = "💾 Lưu Tình Trạng Gear",
+                Text = "Lưu Tình Trạng Gear",
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
                 BackColor = Color.FromArgb(37, 99, 235),
                 ForeColor = Color.White,

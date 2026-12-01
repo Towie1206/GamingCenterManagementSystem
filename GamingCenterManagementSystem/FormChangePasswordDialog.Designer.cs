@@ -38,7 +38,7 @@ namespace GamingCenterManagementSystem
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new System.Drawing.Size(326, 28);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "🔑 ĐỔI MẬT KHẨU TÀI KHOẢN";
+            lblTitle.Text = "ĐỔI MẬT KHẨU TÀI KHOẢN";
             // 
             // lblAccount
             // 

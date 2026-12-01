@@ -382,7 +382,7 @@ namespace GamingCenterManagementSystem
                     app.ProcessName,
                     $"{app.MemoryMb:N0} MB",
                     app.StartTime.ToString("HH:mm:ss"),
-                    app.IsGame ? "🎮 Trò chơi" : "💻 Tiện ích");
+                    app.IsGame ? "Trò chơi" : "Tiện ích");
             }
         }
 

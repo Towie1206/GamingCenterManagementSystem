@@ -79,7 +79,7 @@ namespace GamingCenterManagementSystem
             var btnBaoTriGear = new Button
             {
                 Name = "btnBaoTriGear",
-                Text = "🛠️ Bảo Trì Gear & Happy Hour",
+                Text = "Bảo Trì Gear & Happy Hour",
                 Size = new Size(210, 34),
                 Location = new Point(pnlHeader.Width - 226, 26),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -104,7 +104,7 @@ namespace GamingCenterManagementSystem
                 btnPing = new Button
                 {
                     Name = "btnQuetPing",
-                    Text = "📡 Quét Ping Mạng",
+                    Text = "Quét Ping Mạng",
                     Size = new Size(155, 34),
                     Location = new Point(pnlHeader.Width - 392, 26),
                     Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -137,7 +137,7 @@ namespace GamingCenterManagementSystem
 
                 var lblSearch = new Label
                 {
-                    Text = "🔍 Tìm Tên / IP:",
+                    Text = "Tìm Tên / IP:",
                     AutoSize = true,
                     Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                     ForeColor = Color.FromArgb(30, 41, 59),
@@ -150,7 +150,7 @@ namespace GamingCenterManagementSystem
                 _txtSearchStation.Width = 200;
                 _txtSearchStation.TextChanged += (s, e) => ApplyFilter();
 
-                _chkDemoHappyHour.Text = "⚡ Demo Happy Hours (23:30 -40%)";
+                _chkDemoHappyHour.Text = "Demo Happy Hours (23:30 -40%)";
                 _chkDemoHappyHour.AutoSize = true;
                 _chkDemoHappyHour.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
                 _chkDemoHappyHour.ForeColor = Color.FromArgb(234, 88, 12);
@@ -238,7 +238,7 @@ namespace GamingCenterManagementSystem
                                    TenMay = s.StationName,
                                    KhuVuc = zg?.ZoneName ?? $"Zone {s.ZoneId}",
                                    GiaMoiGio = quote != null
-                                       ? (quote.IsHappyHourActive ? $"{quote.AppliedPricePerHour:N0} VNĐ ⚡(-40%)" : $"{quote.AppliedPricePerHour:N0} VNĐ")
+                                       ? (quote.IsHappyHourActive ? $"{quote.AppliedPricePerHour:N0} VNĐ (-40%)" : $"{quote.AppliedPricePerHour:N0} VNĐ")
                                        : "N/A",
                                    DiaChiIP = s.IpAddress,
                                    TrangThai = s.Status
@@ -292,10 +292,10 @@ namespace GamingCenterManagementSystem
             int maintenance = _stationList.Count(s => s.Status.Equals("Maintenance", StringComparison.OrdinalIgnoreCase));
             int tournament = _stationList.Count(s => s.Status.Equals("TournamentLocked", StringComparison.OrdinalIgnoreCase));
 
-            lblTongSoMay.Text = $"🖥️ Tổng: {total}";
-            lblSoMayTrong.Text = $"🟢 Sẵn sàng: {available}";
-            lblSoMayDangChoi.Text = $"🎮 Đang chơi: {inUse}";
-            lblSoMayBaoTri.Text = $"🛠️ Bảo trì: {maintenance} | 🏆 Giải: {tournament}";
+            lblTongSoMay.Text = $"Tổng: {total}";
+            lblSoMayTrong.Text = $"Sẵn sàng: {available}";
+            lblSoMayDangChoi.Text = $"Đang chơi: {inUse}";
+            lblSoMayBaoTri.Text = $"Bảo trì: {maintenance} | Giải: {tournament}";
         }
 
         private void ApplyFilter()
@@ -411,7 +411,7 @@ namespace GamingCenterManagementSystem
             {
                 var ex = new StationInUseException(station.StationId, station.StationName);
                 MessageBox.Show(
-                    $"🚫 KHÔNG THỂ {actionName.ToUpper()}!\n\n{ex.Message}\nVui lòng kết thúc phiên chơi của khách trước khi thực hiện thao tác này.",
+                    $"KHÔNG THỂ {actionName.ToUpper()}!\n\n{ex.Message}\nVui lòng kết thúc phiên chơi của khách trước khi thực hiện thao tác này.",
                     "Cảnh báo hệ thống",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -421,7 +421,7 @@ namespace GamingCenterManagementSystem
             if (station.Status.Equals("TournamentLocked", StringComparison.OrdinalIgnoreCase))
             {
                 MessageBox.Show(
-                    $"🚫 KHÔNG THỂ {actionName.ToUpper()}!\n\nMáy trạm [{station.StationName}] đang bị khóa cho giải đấu phòng máy (TournamentLocked).\nVui lòng giải phóng máy tại màn hình Giải Đấu Quán!",
+                    $"KHÔNG THỂ {actionName.ToUpper()}!\n\nMáy trạm [{station.StationName}] đang bị khóa cho giải đấu phòng máy (TournamentLocked).\nVui lòng giải phóng máy tại màn hình Giải Đấu Quán!",
                     "Cảnh báo hệ thống",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -726,7 +726,7 @@ namespace GamingCenterManagementSystem
                 {
                     var srcZone = _zoneList.FirstOrDefault(z => z.ZoneId == sourceStation.ZoneId);
                     var dstZone = _zoneList.FirstOrDefault(z => z.ZoneId == targetStation.ZoneId);
-                    confirmMessage += $"\n\n⚠️ LƯU Ý CHÊNH LỆCH ĐƠN GIÁ KHU VỰC:\n" +
+                    confirmMessage += $"\n\nLƯU Ý CHÊNH LỆCH ĐƠN GIÁ KHU VỰC:\n" +
                                       $"• Khu cũ ({srcZone?.ZoneName}): {srcZone?.BasePricePerHour:N0} VNĐ/giờ\n" +
                                       $"• Khu mới ({dstZone?.ZoneName}): {dstZone?.BasePricePerHour:N0} VNĐ/giờ\n" +
                                       $"Khi tính tiền đóng máy, hệ thống sẽ áp dụng đơn giá của khu vực mới.";

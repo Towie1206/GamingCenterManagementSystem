@@ -137,7 +137,7 @@ namespace GamingCenterManagementSystem
             lblTongSoPhien.Name = "lblTongSoPhien";
             lblTongSoPhien.Size = new Size(130, 17);
             lblTongSoPhien.TabIndex = 3;
-            lblTongSoPhien.Text = "🎮 Tổng phiên: 0";
+            lblTongSoPhien.Text = "Tổng phiên: 0";
             // 
             // lblTienDichVu
             // 
@@ -148,7 +148,7 @@ namespace GamingCenterManagementSystem
             lblTienDichVu.Name = "lblTienDichVu";
             lblTienDichVu.Size = new Size(160, 17);
             lblTienDichVu.TabIndex = 2;
-            lblTienDichVu.Text = "🍔 Dịch vụ F&B: 0 VNĐ";
+            lblTienDichVu.Text = "Dịch vụ F&B: 0 VNĐ";
             // 
             // lblTienGio
             // 
@@ -159,7 +159,7 @@ namespace GamingCenterManagementSystem
             lblTienGio.Name = "lblTienGio";
             lblTienGio.Size = new Size(174, 17);
             lblTienGio.TabIndex = 1;
-            lblTienGio.Text = "⏱️ Tiền giờ chơi: 0 VNĐ";
+            lblTienGio.Text = "Tiền giờ chơi: 0 VNĐ";
             // 
             // lblTongDoanhThu
             // 
@@ -170,7 +170,7 @@ namespace GamingCenterManagementSystem
             lblTongDoanhThu.Name = "lblTongDoanhThu";
             lblTongDoanhThu.Size = new Size(187, 17);
             lblTongDoanhThu.TabIndex = 0;
-            lblTongDoanhThu.Text = "💵 Tổng doanh thu: 0 VNĐ";
+            lblTongDoanhThu.Text = "Tổng doanh thu: 0 VNĐ";
             // 
             // pnlLeft
             // 
@@ -238,7 +238,7 @@ namespace GamingCenterManagementSystem
             btnTinhThuTien.Name = "btnTinhThuTien";
             btnTinhThuTien.Size = new Size(310, 36);
             btnTinhThuTien.TabIndex = 6;
-            btnTinhThuTien.Text = "⚙️ TÍNH CƯỚC THỬ NGHIỆM";
+            btnTinhThuTien.Text = "TÍNH CƯỚC THỬ NGHIỆM";
             btnTinhThuTien.UseVisualStyleBackColor = false;
             // 
             // txtSoGioChoi
@@ -331,7 +331,7 @@ namespace GamingCenterManagementSystem
             btnLamMoi.Name = "btnLamMoi";
             btnLamMoi.Size = new Size(145, 32);
             btnLamMoi.TabIndex = 10;
-            btnLamMoi.Text = "🔄 Làm Mới";
+            btnLamMoi.Text = "Làm Mới";
             btnLamMoi.UseVisualStyleBackColor = false;
             // 
             // btnXuatBaoCao
@@ -344,7 +344,7 @@ namespace GamingCenterManagementSystem
             btnXuatBaoCao.Name = "btnXuatBaoCao";
             btnXuatBaoCao.Size = new Size(150, 32);
             btnXuatBaoCao.TabIndex = 9;
-            btnXuatBaoCao.Text = "📊 Xuất Báo Cáo";
+            btnXuatBaoCao.Text = "Xuất Báo Cáo";
             btnXuatBaoCao.UseVisualStyleBackColor = false;
             // 
             // btnLocBaoCao
@@ -357,7 +357,7 @@ namespace GamingCenterManagementSystem
             btnLocBaoCao.Name = "btnLocBaoCao";
             btnLocBaoCao.Size = new Size(310, 34);
             btnLocBaoCao.TabIndex = 8;
-            btnLocBaoCao.Text = "🔍 LỌC DOANH THU";
+            btnLocBaoCao.Text = "LỌC DOANH THU";
             btnLocBaoCao.UseVisualStyleBackColor = false;
             // 
             // cboLocTrangThai
@@ -559,7 +559,7 @@ namespace GamingCenterManagementSystem
             btnCapNhatGoiCuoc.Name = "btnCapNhatGoiCuoc";
             btnCapNhatGoiCuoc.Size = new Size(95, 26);
             btnCapNhatGoiCuoc.TabIndex = 9;
-            btnCapNhatGoiCuoc.Text = "✏️ Cập Nhật";
+            btnCapNhatGoiCuoc.Text = "Cập Nhật";
             btnCapNhatGoiCuoc.UseVisualStyleBackColor = false;
             // 
             // btnThemGoiCuoc
@@ -572,7 +572,7 @@ namespace GamingCenterManagementSystem
             btnThemGoiCuoc.Name = "btnThemGoiCuoc";
             btnThemGoiCuoc.Size = new Size(95, 26);
             btnThemGoiCuoc.TabIndex = 8;
-            btnThemGoiCuoc.Text = "➕ Thêm Gói";
+            btnThemGoiCuoc.Text = "Thêm Gói";
             btnThemGoiCuoc.UseVisualStyleBackColor = false;
             // 
             // txtDiscountRate
@@ -803,9 +803,9 @@ namespace GamingCenterManagementSystem
                 Name = "tabControlBilling", Dock = DockStyle.Fill,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold)
             };
-            tabBaoCaoDoanhThu = new TabPage("📊 Báo Cáo Doanh Thu") { Name = "tabBaoCaoDoanhThu" };
-            tabGoiCuoc = new TabPage("⚙️ Quản Lý Gói Cước") { Name = "tabGoiCuoc", AutoScroll = true };
-            tabDichVuFnB = new TabPage("🍔 Dịch Vụ F&B & Gọi Món") { Name = "tabDichVuFnB", AutoScroll = true };
+            tabBaoCaoDoanhThu = new TabPage("Báo Cáo Doanh Thu") { Name = "tabBaoCaoDoanhThu" };
+            tabGoiCuoc = new TabPage("Quản Lý Gói Cước") { Name = "tabGoiCuoc", AutoScroll = true };
+            tabDichVuFnB = new TabPage("Dịch Vụ F&B & Gọi Món") { Name = "tabDichVuFnB", AutoScroll = true };
             tabControlBilling.TabPages.AddRange(new[] { tabBaoCaoDoanhThu, tabGoiCuoc, tabDichVuFnB });
             pnlMain.Controls.Add(tabControlBilling);
 
@@ -876,7 +876,7 @@ namespace GamingCenterManagementSystem
             btnCapNhatGoiCuoc.Location = new Point(419, 48);
             btnCapNhatGoiCuoc.Size = new Size(77, 28);
             btnXoaGoiCuoc = CreateBillingButton(
-                "btnXoaGoiCuoc", "🗑️ Xóa Gói", 500, 48, 77, Color.FromArgb(178, 34, 34));
+                "btnXoaGoiCuoc", "Xóa Gói", 500, 48, 77, Color.FromArgb(178, 34, 34));
             pnlGoiCuocInputs.Controls.AddRange(new Control[]
             {
                 chkApDungKhungGio, lblStartHour, nudStartHour,
@@ -916,10 +916,10 @@ namespace GamingCenterManagementSystem
                 Name = "nudRestockQty", Minimum = 1, Maximum = 1000,
                 Value = 10, Location = new Point(193, 42), Width = 60
             };
-            btnThemMon = CreateBillingButton("btnThemMon", "➕ Thêm Món", 8, 78, 100, Color.FromArgb(46, 139, 87));
-            btnCapNhatMon = CreateBillingButton("btnCapNhatMon", "✏️ Sửa Món", 114, 78, 101, Color.FromArgb(30, 144, 255));
-            btnBatTatMon = CreateBillingButton("btnBatTatMon", "🔄 Đổi Trạng Thái", 221, 78, 113, Color.FromArgb(204, 102, 0));
-            btnNhapKho = CreateBillingButton("btnNhapKho", "📦 Nhập Kho", 340, 78, 101, Color.FromArgb(106, 90, 205));
+            btnThemMon = CreateBillingButton("btnThemMon", "Thêm Món", 8, 78, 100, Color.FromArgb(46, 139, 87));
+            btnCapNhatMon = CreateBillingButton("btnCapNhatMon", "Sửa Món", 114, 78, 101, Color.FromArgb(30, 144, 255));
+            btnBatTatMon = CreateBillingButton("btnBatTatMon", "Đổi Trạng Thái", 221, 78, 113, Color.FromArgb(204, 102, 0));
+            btnNhapKho = CreateBillingButton("btnNhapKho", "Nhập Kho", 340, 78, 101, Color.FromArgb(106, 90, 205));
             btnLamMoiMon = CreateBillingButton("btnLamMoiMon", "Làm mới", 447, 78, 101, Color.FromArgb(70, 80, 95));
             itemPanel.Controls.AddRange(new Control[]
             {
@@ -955,7 +955,7 @@ namespace GamingCenterManagementSystem
             };
             txtGhiChuGoiMon = CreateBillingTextBox("txtGhiChuGoiMon", 448, 40, 120, 255);
             btnGoiMonVaoPhien = CreateBillingButton(
-                "btnGoiMonVaoPhien", "🛒 Gọi Món Vào Phiên", 8, 78, 175, Color.FromArgb(34, 139, 34));
+                "btnGoiMonVaoPhien", "Gọi Món Vào Phiên", 8, 78, 175, Color.FromArgb(34, 139, 34));
             lblTongDichVuPhien = new Label
             {
                 Name = "lblTongDichVuPhien", Text = "Chưa có máy nào đang chơi",

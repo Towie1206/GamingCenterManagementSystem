@@ -26,7 +26,7 @@ namespace GamingCenterManagementSystem
 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Text = "📡 Giám Sát Kết Nối Mạng & Độ Trễ Máy Trạm (Network Ping Monitor)";
+            Text = "Giám Sát Kết Nối Mạng & Độ Trễ Máy Trạm (Network Ping Monitor)";
             Size = new Size(800, 520);
             MinimumSize = new Size(700, 440);
             StartPosition = FormStartPosition.CenterParent;
@@ -106,7 +106,7 @@ namespace GamingCenterManagementSystem
                 Padding = new Padding(16, 10, 16, 10)
             };
 
-            _btnScanAgain.Text = "🔄 Quét Lại";
+            _btnScanAgain.Text = "Quét Lại";
             _btnScanAgain.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             _btnScanAgain.BackColor = Color.FromArgb(37, 99, 235);
             _btnScanAgain.ForeColor = Color.White;
@@ -154,7 +154,7 @@ namespace GamingCenterManagementSystem
         public async Task RunScanAsync()
         {
             _btnScanAgain.Enabled = false;
-            _lblSummary.Text = "⏳ Đang quét Ping mạng toàn bộ máy trạm...";
+            _lblSummary.Text = "Đang quét Ping mạng toàn bộ máy trạm...";
             try
             {
                 var results = await _dbStation.CheckAllStationsNetworkHealthAsync(_chkSimulationMode.Checked);

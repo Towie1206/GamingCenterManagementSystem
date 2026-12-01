@@ -24,7 +24,7 @@ namespace GamingCenterManagementSystem
             _tournamentId = tournamentId;
             _prizePool = prizePool;
 
-            Text = $"🏆 Biên Bản Trao Giải Đấu Cyber - Giải đấu #{tournamentId}";
+            Text = $"Biên Bản Trao Giải Đấu Cyber - Giải đấu #{tournamentId}";
             Size = new Size(600, 480);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -58,7 +58,7 @@ namespace GamingCenterManagementSystem
             _txtReport.Font = new Font("Consolas", 10f);
 
             var pnlBottom = new Panel { Dock = DockStyle.Bottom, Height = 56, Padding = new Padding(16, 10, 16, 10) };
-            _btnSaveFile.Text = "💾 Lưu Tệp Văn Bản (.txt)";
+            _btnSaveFile.Text = "Lưu Tệp Văn Bản (.txt)";
             _btnSaveFile.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             _btnSaveFile.BackColor = Color.FromArgb(16, 185, 129);
             _btnSaveFile.ForeColor = Color.White;

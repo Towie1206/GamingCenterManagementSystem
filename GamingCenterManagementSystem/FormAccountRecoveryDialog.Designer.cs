@@ -83,7 +83,7 @@ namespace GamingCenterManagementSystem
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(392, 25);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "🔍 KHÔI PHỤC TÀI KHOẢN & ĐẶT LẠI MẬT KHẨU";
+            lblTitle.Text = "KHÔI PHỤC TÀI KHOẢN & ĐẶT LẠI MẬT KHẨU";
             // 
             // grpLookup
             // 
@@ -109,7 +109,7 @@ namespace GamingCenterManagementSystem
             btnLookup.Name = "btnLookup";
             btnLookup.Size = new Size(110, 30);
             btnLookup.TabIndex = 2;
-            btnLookup.Text = "🔍 Tra Cứu";
+            btnLookup.Text = "Tra Cứu";
             btnLookup.UseVisualStyleBackColor = false;
             // 
             // txtIdentifier
@@ -311,7 +311,7 @@ namespace GamingCenterManagementSystem
             btnResetPassword.Name = "btnResetPassword";
             btnResetPassword.Size = new Size(220, 32);
             btnResetPassword.TabIndex = 7;
-            btnResetPassword.Text = "✅ Xác Nhận Đặt Lại Mật Khẩu";
+            btnResetPassword.Text = "Xác Nhận Đặt Lại Mật Khẩu";
             btnResetPassword.UseVisualStyleBackColor = false;
             // 
             // txtConfirmPassword
@@ -394,7 +394,7 @@ namespace GamingCenterManagementSystem
             btnSendOtp.Name = "btnSendOtp";
             btnSendOtp.Size = new Size(185, 28);
             btnSendOtp.TabIndex = 0;
-            btnSendOtp.Text = "📩 Gửi Mã Xác Thực OTP";
+            btnSendOtp.Text = "Gửi Mã Xác Thực OTP";
             btnSendOtp.UseVisualStyleBackColor = false;
             // 
             // btnClose

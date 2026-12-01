@@ -365,7 +365,7 @@ namespace GamingCenterManagementSystem.Models
             g.FillRectangle(gameBrush, 30, 95, 580, 200);
 
             using var gameFont = new Font("Segoe UI", 12F, FontStyle.Bold);
-            g.DrawString("🎮 RIOT GAMES - LEAGUE OF LEGENDS (IN-GAME 5v5 RANKED)", gameFont, brushWhite, 45, 115);
+            g.DrawString("RIOT GAMES - LEAGUE OF LEGENDS (IN-GAME 5v5 RANKED)", gameFont, brushWhite, 45, 115);
 
             using var hudFont = new Font("Segoe UI", 9F, FontStyle.Regular);
             g.DrawString("Ping: 9ms | FPS: 360 FPS | Anti-Cheat Vanguard: Active (Normal)", hudFont, brushSub, 45, 145);

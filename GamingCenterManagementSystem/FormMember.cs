@@ -234,7 +234,7 @@ namespace GamingCenterManagementSystem
             btnTopHoiVien = new Button
             {
                 Name = "btnTopHoiVien",
-                Text = "🏆 Top 5",
+                Text = "Top 5",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 BackColor = Color.FromArgb(41, 128, 185),
                 ForeColor = Color.White,
@@ -258,9 +258,9 @@ namespace GamingCenterManagementSystem
             pnlSearch.ResumeLayout(true);
 
             tabMain = new TabControl { Dock = DockStyle.Fill, Name = "tabMain" };
-            tabDanhSach = new TabPage("📋 Danh Sách Hội Viên") { Name = "tabDanhSach" };
-            tabLichSuVi = new TabPage("📜 Lịch Sử Giao Dịch Ví") { Name = "tabLichSuVi" };
-            tabTopHoiVien = new TabPage("🏆 Top 5 Hội Viên") { Name = "tabTopHoiVien" };
+            tabDanhSach = new TabPage("Danh Sách Hội Viên") { Name = "tabDanhSach" };
+            tabLichSuVi = new TabPage("Lịch Sử Giao Dịch Ví") { Name = "tabLichSuVi" };
+            tabTopHoiVien = new TabPage("Top 5 Hội Viên") { Name = "tabTopHoiVien" };
             tabLichSuNap = tabLichSuVi;
 
             tabDanhSach.Controls.Add(dgvHoiVien);
@@ -281,7 +281,7 @@ namespace GamingCenterManagementSystem
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 Location = new Point(615, 8),
                 Size = new Size(135, 28),
-                Text = "🔄 Tải lại lịch sử",
+                Text = "Tải lại lịch sử",
                 Name = "btnTaiLaiLichSu",
                 BackColor = Color.FromArgb(0, 122, 204),
                 ForeColor = Color.White,
@@ -312,13 +312,13 @@ namespace GamingCenterManagementSystem
             grpTopSoDu = new GroupBox
             {
                 Dock = DockStyle.Fill,
-                Text = "💰 Top 5 Hội Viên Có Số Dư Ví Cao Nhất",
+                Text = "Top 5 Hội Viên Có Số Dư Ví Cao Nhất",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold)
             };
             grpTopNapTien = new GroupBox
             {
                 Dock = DockStyle.Fill,
-                Text = "🔥 Top 5 Hội Viên Nạp Tiền Nhiều Nhất",
+                Text = "Top 5 Hội Viên Nạp Tiền Nhiều Nhất",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold)
             };
             dgvTopSoDu = CreateReadOnlyGrid("dgvTopSoDu");
@@ -333,7 +333,7 @@ namespace GamingCenterManagementSystem
             tabMain.TabPages.AddRange(new[] { tabDanhSach, tabLichSuVi, tabTopHoiVien });
             pnlMain.Controls.Clear();
             pnlMain.Controls.Add(tabMain);
-            btnXoaHoiVien.Text = "🔒 Khóa / Mở khóa";
+            btnXoaHoiVien.Text = "Khóa / Mở khóa";
             btnKhoaThe = btnXoaHoiVien;
             btnMoThe = btnXoaHoiVien;
         }
@@ -359,19 +359,19 @@ namespace GamingCenterManagementSystem
         {
             if (user == null)
             {
-                btnXoaHoiVien.Text = "🔒 Khóa / Mở khóa";
+                btnXoaHoiVien.Text = "Khóa / Mở khóa";
                 btnXoaHoiVien.BackColor = Color.FromArgb(178, 34, 34);
                 return;
             }
 
             if (user.IsActive)
             {
-                btnXoaHoiVien.Text = "🔒 Khóa Tài Khoản";
+                btnXoaHoiVien.Text = "Khóa Tài Khoản";
                 btnXoaHoiVien.BackColor = Color.FromArgb(178, 34, 34);
             }
             else
             {
-                btnXoaHoiVien.Text = "🔓 Mở Khóa TK";
+                btnXoaHoiVien.Text = "Mở Khóa TK";
                 btnXoaHoiVien.BackColor = Color.FromArgb(46, 125, 50);
             }
         }
@@ -625,9 +625,9 @@ namespace GamingCenterManagementSystem
                 u.MemberTier.Equals("Silver", StringComparison.OrdinalIgnoreCase) ||
                 u.MemberTier.Equals("Gold", StringComparison.OrdinalIgnoreCase));
 
-            lblTongHoiVien.Text = $"👥 Tổng hội viên: {total}";
-            lblTongSoDuVi.Text = $"💰 Tổng quỹ ví: {totalBalance:N0} VNĐ";
-            lblHoiVienVip.Text = $"⭐ Hội viên VIP (Gold/Silver): {vipCount}";
+            lblTongHoiVien.Text = $"Tổng hội viên: {total}";
+            lblTongSoDuVi.Text = $"Tổng quỹ ví: {totalBalance:N0} VNĐ";
+            lblHoiVienVip.Text = $"Hội viên VIP (Gold/Silver): {vipCount}";
         }
 
         private void SearchUsers(int? selectUserId = null)
@@ -761,8 +761,8 @@ namespace GamingCenterManagementSystem
                 lblDangChon.Text = "Tài khoản nhận: Chưa chọn tài khoản";
 
                 string hint = sameUsername
-                    ? $"Đang chọn tài khoản '{previousUsername}'. Hệ thống đã chuyển sang chế độ tạo mới — vui lòng nhập Username mới, mật khẩu và Số dư ban đầu rồi bấm '➕ Thêm Mới'."
-                    : "Ô Số dư ví trước đó đang khóa theo dòng đã chọn. Hệ thống đã mở khóa về mặc định 10.000 VNĐ — vui lòng kiểm tra lại số dư ban đầu rồi bấm '➕ Thêm Mới' lần nữa.";
+                    ? $"Đang chọn tài khoản '{previousUsername}'. Hệ thống đã chuyển sang chế độ tạo mới — vui lòng nhập Username mới, mật khẩu và Số dư ban đầu rồi bấm 'Thêm Mới'."
+                    : "Ô Số dư ví trước đó đang khóa theo dòng đã chọn. Hệ thống đã mở khóa về mặc định 10.000 VNĐ — vui lòng kiểm tra lại số dư ban đầu rồi bấm 'Thêm Mới' lần nữa.";
                 _messageBox(hint, "Chế độ tạo tài khoản mới", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 if (sameUsername)
                     txtUsername.Focus();
@@ -912,7 +912,7 @@ namespace GamingCenterManagementSystem
             if (!string.IsNullOrEmpty(txtPassword.Text))
             {
                 _messageBox(
-                    "Nút '✏️ Cập Nhật' không dùng để đổi mật khẩu. Vui lòng xóa ô Mật khẩu hoặc dùng khung 'Đổi Mật Khẩu Hội Viên' bên dưới.",
+                    "Nút 'Cập Nhật' không dùng để đổi mật khẩu. Vui lòng xóa ô Mật khẩu hoặc dùng khung 'Đổi Mật Khẩu Hội Viên' bên dưới.",
                     "Lưu ý bảo mật",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);

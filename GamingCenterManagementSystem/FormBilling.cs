@@ -67,7 +67,7 @@ namespace GamingCenterManagementSystem
             foreach (var grid in new[] { dgvDoanhThu, dgvGoiCuoc, dgvDoanhThuTheoMay, dgvDoanhThuTheoNgay,
                 dgvDoanhThuTheoGoiCuoc, dgvDanhMucDichVu, dgvDichVuTheoPhien })
                 grid.DataBindingComplete += (_, _) => FormRevenueReport.FormatGrid(grid);
-            var previewPos = new Button { Text = "🧾 Xem hóa đơn POS", Dock = DockStyle.Bottom, Height = 40 };
+            var previewPos = new Button { Text = "Xem hóa đơn POS", Dock = DockStyle.Bottom, Height = 40 };
             previewPos.Click += (_, _) =>
             {
                 if (cboPhienDangChoi.SelectedItem is not SessionOption session)
@@ -237,16 +237,16 @@ namespace GamingCenterManagementSystem
             decimal totalService = sessions.Sum(s => s.ServiceCost);
             int sessionCount = sessions.Count;
 
-            lblTongDoanhThu.Text = $"💵 Tổng doanh thu: {totalRevenue:N0} VNĐ";
-            lblTienGio.Text = $"⏱️ Tiền giờ chơi: {totalPlay:N0} VNĐ";
-            lblTienDichVu.Text = $"🍔 Dịch vụ F&B: {totalService:N0} VNĐ";
-            lblTongSoPhien.Text = $"🎮 Tổng phiên: {sessionCount}";
+            lblTongDoanhThu.Text = $"Tổng doanh thu: {totalRevenue:N0} VNĐ";
+            lblTienGio.Text = $"Tiền giờ chơi: {totalPlay:N0} VNĐ";
+            lblTienDichVu.Text = $"Dịch vụ F&B: {totalService:N0} VNĐ";
+            lblTongSoPhien.Text = $"Tổng phiên: {sessionCount}";
 
             // Logic 2: station income ranking for the current filtered date range.
             List<StationRevenueSummary> byStation = DBBilling.GroupRevenueByStation(sessions);
             _lblTopRevenueStation.Text = byStation.Count == 0
-                ? "🏆 Máy doanh thu cao nhất: Chưa có phiên hoàn thành"
-                : $"🏆 Máy doanh thu cao nhất: PC-{byStation[0].StationId:D2} - {byStation[0].Revenue:N0} VNĐ ({byStation[0].SessionCount} phiên)";
+                ? "Máy doanh thu cao nhất: Chưa có phiên hoàn thành"
+                : $"Máy doanh thu cao nhất: PC-{byStation[0].StationId:D2} - {byStation[0].Revenue:N0} VNĐ ({byStation[0].SessionCount} phiên)";
 
             // Phase 2: three summaries always follow the same filtered sessions.
             dgvDoanhThuTheoMay.DataSource = byStation.Select(x => new

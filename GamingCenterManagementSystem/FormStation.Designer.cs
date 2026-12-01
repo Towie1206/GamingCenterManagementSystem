@@ -150,7 +150,7 @@ namespace GamingCenterManagementSystem
             lblSoMayBaoTri.Name = "lblSoMayBaoTri";
             lblSoMayBaoTri.Size = new Size(149, 21);
             lblSoMayBaoTri.TabIndex = 3;
-            lblSoMayBaoTri.Text = "🛠️ Đang bảo trì: 0";
+            lblSoMayBaoTri.Text = "Đang bảo trì: 0";
 
             // 
             // lblSoMayDangChoi
@@ -162,7 +162,7 @@ namespace GamingCenterManagementSystem
             lblSoMayDangChoi.Name = "lblSoMayDangChoi";
             lblSoMayDangChoi.Size = new Size(161, 21);
             lblSoMayDangChoi.TabIndex = 2;
-            lblSoMayDangChoi.Text = "🎮 Đang sử dụng: 0";
+            lblSoMayDangChoi.Text = "Đang sử dụng: 0";
 
             // 
             // lblSoMayTrong
@@ -174,7 +174,7 @@ namespace GamingCenterManagementSystem
             lblSoMayTrong.Name = "lblSoMayTrong";
             lblSoMayTrong.Size = new Size(157, 21);
             lblSoMayTrong.TabIndex = 1;
-            lblSoMayTrong.Text = "🟢 Máy sẵn sàng: 0";
+            lblSoMayTrong.Text = "Máy sẵn sàng: 0";
 
             // 
             // lblTongSoMay
@@ -186,7 +186,7 @@ namespace GamingCenterManagementSystem
             lblTongSoMay.Name = "lblTongSoMay";
             lblTongSoMay.Size = new Size(151, 21);
             lblTongSoMay.TabIndex = 0;
-            lblTongSoMay.Text = "🖥️ Tổng số máy: 0";
+            lblTongSoMay.Text = "Tổng số máy: 0";
 
             // 
             // grpThongTinMay
@@ -229,7 +229,7 @@ namespace GamingCenterManagementSystem
             btnLamMoi.Name = "btnLamMoi";
             btnLamMoi.Size = new Size(154, 45);
             btnLamMoi.TabIndex = 15;
-            btnLamMoi.Text = "🔄 Làm Mới";
+            btnLamMoi.Text = "Làm Mới";
             btnLamMoi.UseVisualStyleBackColor = false;
 
             // 
@@ -243,7 +243,7 @@ namespace GamingCenterManagementSystem
             btnMoMay.Name = "btnMoMay";
             btnMoMay.Size = new Size(154, 45);
             btnMoMay.TabIndex = 14;
-            btnMoMay.Text = "🟢 Mở Sẵn Sàng";
+            btnMoMay.Text = "Mở Sẵn Sàng";
             btnMoMay.UseVisualStyleBackColor = false;
 
             // 
@@ -257,7 +257,7 @@ namespace GamingCenterManagementSystem
             btnBaoTri.Name = "btnBaoTri";
             btnBaoTri.Size = new Size(154, 45);
             btnBaoTri.TabIndex = 13;
-            btnBaoTri.Text = "🛠️ Đặt Bảo Trì";
+            btnBaoTri.Text = "Đặt Bảo Trì";
             btnBaoTri.UseVisualStyleBackColor = false;
 
             // 
@@ -271,7 +271,7 @@ namespace GamingCenterManagementSystem
             btnXoaMay.Name = "btnXoaMay";
             btnXoaMay.Size = new Size(154, 45);
             btnXoaMay.TabIndex = 12;
-            btnXoaMay.Text = "🗑️ Xóa Máy";
+            btnXoaMay.Text = "Xóa Máy";
             btnXoaMay.UseVisualStyleBackColor = false;
 
             // 
@@ -285,7 +285,7 @@ namespace GamingCenterManagementSystem
             btnSuaMay.Name = "btnSuaMay";
             btnSuaMay.Size = new Size(154, 45);
             btnSuaMay.TabIndex = 11;
-            btnSuaMay.Text = "✏️ Cập Nhật";
+            btnSuaMay.Text = "Cập Nhật";
             btnSuaMay.UseVisualStyleBackColor = false;
 
             // 
@@ -299,7 +299,7 @@ namespace GamingCenterManagementSystem
             btnThemMay.Name = "btnThemMay";
             btnThemMay.Size = new Size(154, 45);
             btnThemMay.TabIndex = 10;
-            btnThemMay.Text = "➕ Thêm Máy";
+            btnThemMay.Text = "Thêm Máy";
             btnThemMay.UseVisualStyleBackColor = false;
 
             // 
@@ -450,7 +450,7 @@ namespace GamingCenterManagementSystem
             tabMayTram.Padding = new Padding(4);
             tabMayTram.Size = new Size(756, 701);
             tabMayTram.TabIndex = 0;
-            tabMayTram.Text = "🖥️ Danh Sách Máy Trạm";
+            tabMayTram.Text = "Danh Sách Máy Trạm";
 
             // 
             // dgvMayTram (Add trước pnlFilter và pnlChuyenMay để Dock.Fill chuẩn Z-order)
@@ -502,7 +502,7 @@ namespace GamingCenterManagementSystem
             btnApDungLoc.Name = "btnApDungLoc";
             btnApDungLoc.Size = new Size(135, 38);
             btnApDungLoc.TabIndex = 4;
-            btnApDungLoc.Text = "🔍 Lọc Dữ Liệu";
+            btnApDungLoc.Text = "Lọc Dữ Liệu";
             btnApDungLoc.UseVisualStyleBackColor = false;
 
             // 
@@ -576,7 +576,7 @@ namespace GamingCenterManagementSystem
             lblChuyenMayTitle.Name = "lblChuyenMayTitle";
             lblChuyenMayTitle.Size = new Size(202, 21);
             lblChuyenMayTitle.TabIndex = 0;
-            lblChuyenMayTitle.Text = "🔀 CHUYỂN MÁY ĐANG CHƠI:";
+            lblChuyenMayTitle.Text = "CHUYỂN MÁY ĐANG CHƠI:";
 
             // 
             // lblMayNguon
@@ -624,7 +624,7 @@ namespace GamingCenterManagementSystem
             btnChuyenMay.Name = "btnChuyenMay";
             btnChuyenMay.Size = new Size(145, 32);
             btnChuyenMay.TabIndex = 4;
-            btnChuyenMay.Text = "🔀 Chuyển Máy";
+            btnChuyenMay.Text = "Chuyển Máy";
             btnChuyenMay.UseVisualStyleBackColor = false;
 
             // 
@@ -638,7 +638,7 @@ namespace GamingCenterManagementSystem
             tabKhuVuc.Padding = new Padding(4);
             tabKhuVuc.Size = new Size(756, 701);
             tabKhuVuc.TabIndex = 1;
-            tabKhuVuc.Text = "🏷️ Khu Vực & Bảng Giá";
+            tabKhuVuc.Text = "Khu Vực & Bảng Giá";
 
             // 
             // dgvKhuVuc (Add trước grpThongTinKhuVuc để Dock.Fill chuẩn)
@@ -765,7 +765,7 @@ namespace GamingCenterManagementSystem
             btnThemZone.Name = "btnThemZone";
             btnThemZone.Size = new Size(130, 38);
             btnThemZone.TabIndex = 8;
-            btnThemZone.Text = "➕ Thêm Khu";
+            btnThemZone.Text = "Thêm Khu";
             btnThemZone.UseVisualStyleBackColor = false;
 
             btnSuaZone.BackColor = Color.FromArgb(30, 144, 255);
@@ -776,7 +776,7 @@ namespace GamingCenterManagementSystem
             btnSuaZone.Name = "btnSuaZone";
             btnSuaZone.Size = new Size(130, 38);
             btnSuaZone.TabIndex = 9;
-            btnSuaZone.Text = "✏️ Cập Nhật Khu";
+            btnSuaZone.Text = "Cập Nhật Khu";
             btnSuaZone.UseVisualStyleBackColor = false;
 
             btnXoaZone.BackColor = Color.FromArgb(178, 34, 34);
@@ -787,7 +787,7 @@ namespace GamingCenterManagementSystem
             btnXoaZone.Name = "btnXoaZone";
             btnXoaZone.Size = new Size(130, 38);
             btnXoaZone.TabIndex = 10;
-            btnXoaZone.Text = "🗑️ Xóa Khu";
+            btnXoaZone.Text = "Xóa Khu";
             btnXoaZone.UseVisualStyleBackColor = false;
 
             btnLamMoiZone.BackColor = Color.FromArgb(70, 80, 95);
@@ -798,7 +798,7 @@ namespace GamingCenterManagementSystem
             btnLamMoiZone.Name = "btnLamMoiZone";
             btnLamMoiZone.Size = new Size(145, 38);
             btnLamMoiZone.TabIndex = 11;
-            btnLamMoiZone.Text = "🔄 Làm Mới";
+            btnLamMoiZone.Text = "Làm Mới";
             btnLamMoiZone.UseVisualStyleBackColor = false;
 
             // 

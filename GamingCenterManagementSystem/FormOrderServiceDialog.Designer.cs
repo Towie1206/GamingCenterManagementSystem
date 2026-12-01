@@ -70,7 +70,7 @@ namespace GamingCenterManagementSystem
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(244, 21);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "🛒 GỌI MÓN F&B CHO MÁY";
+            lblTitle.Text = "GỌI MÓN F&B CHO MÁY";
             // 
             // lblSelectFood
             // 
@@ -189,7 +189,7 @@ namespace GamingCenterManagementSystem
             lblTotalTitle.Name = "lblTotalTitle";
             lblTotalTitle.Size = new Size(137, 17);
             lblTotalTitle.TabIndex = 0;
-            lblTotalTitle.Text = "💵 TIỀN DỊCH VỤ:";
+            lblTotalTitle.Text = "TIỀN DỊCH VỤ:";
             // 
             // btnConfirm
             // 
@@ -201,7 +201,7 @@ namespace GamingCenterManagementSystem
             btnConfirm.Name = "btnConfirm";
             btnConfirm.Size = new Size(190, 42);
             btnConfirm.TabIndex = 10;
-            btnConfirm.Text = "✅ XÁC NHẬN GỌI MÓN";
+            btnConfirm.Text = "XÁC NHẬN GỌI MÓN";
             btnConfirm.UseVisualStyleBackColor = false;
             //
             // btnPreviewReceipt
@@ -228,7 +228,7 @@ namespace GamingCenterManagementSystem
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(81, 42);
             btnCancel.TabIndex = 12;
-            btnCancel.Text = "❌ Đóng";
+            btnCancel.Text = "Đóng";
             btnCancel.UseVisualStyleBackColor = false;
             // 
             // FormOrderServiceDialog

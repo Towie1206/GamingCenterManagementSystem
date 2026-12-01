@@ -1318,7 +1318,7 @@ namespace GamingCenterManagementSystem
                 TextAlign = ContentAlignment.MiddleCenter,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(226, 232, 240),
-                Text = "🏪  QUẦY LỄ TÂN (RECEPTION) — KHU TRÁI: DÀN MAXIMUM & MASTER   |   KHU PHẢI: DÀN STANDARD"
+                Text = "QUẦY LỄ TÂN (RECEPTION) — KHU TRÁI: DÀN MAXIMUM & MASTER   |   KHU PHẢI: DÀN STANDARD"
             };
             bar.Controls.Add(lbl);
             return bar;
@@ -1366,7 +1366,7 @@ namespace GamingCenterManagementSystem
                 AutoEllipsis = true,
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 ForeColor = meta.Accent,
-                Text = $"■  {zone.ZoneName.ToUpperInvariant()}  —  {zone.BasePricePerHour:N0}đ/h (Happy: {meta.HappyHourPriceText})  •  Trống {available}/{zoneStations.Count} | Đang chơi {inUse}"
+                Text = $"{zone.ZoneName.ToUpperInvariant()}  —  {zone.BasePricePerHour:N0}đ/h (Happy: {meta.HappyHourPriceText})  •  Trống {available}/{zoneStations.Count} | Đang chơi {inUse}"
             };
 
             var lblZoneSpec = new Label
@@ -1376,7 +1376,7 @@ namespace GamingCenterManagementSystem
                 Font = new Font("Segoe UI", 8F, FontStyle.Regular),
                 ForeColor = UiThemeHelper.TextSecondary,
                 AutoEllipsis = true,
-                Text = $"⚙️ {specSummary}"
+                Text = specSummary
             };
 
             pnlTop.Controls.Add(lblZoneSpec);
@@ -1785,7 +1785,7 @@ namespace GamingCenterManagementSystem
                     btnGoiMon.Enabled = false;
                     btnDongMay.Enabled = false;
                     btnBaoTri.Enabled = canOperateStations;
-                    btnBaoTri.Text = "🟢 MỞ LẠI SẴN SÀNG";
+                    btnBaoTri.Text = "Mở lại sẵn sàng";
                     lblKetQuaTinhTien.Text = $"Máy {station.StationName} đang trong chế độ BẢO TRÌ kỹ thuật.";
                     break;
 
@@ -1805,7 +1805,7 @@ namespace GamingCenterManagementSystem
                     btnGoiMon.Enabled = false;
                     btnDongMay.Enabled = false;
                     btnBaoTri.Enabled = canOperateStations;
-                    btnBaoTri.Text = "🛠️ CHUYỂN BẢO TRÌ";
+                    btnBaoTri.Text = "Chuyển bảo trì";
                     lblKetQuaTinhTien.Text = canOperateStations
                         ? $"Máy {station.StationName} đang SẴN SÀNG đón khách. Chọn khách hàng & gói cước rồi bấm MỞ MÁY."
                         : $"Máy {station.StationName} đang SẴN SÀNG. Vui lòng liên hệ nhân viên quầy để mở máy.";

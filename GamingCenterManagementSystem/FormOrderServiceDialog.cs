@@ -44,7 +44,7 @@ namespace GamingCenterManagementSystem
 
         private void SetupForm()
         {
-            lblTitle.Text = $"🛒 GỌI MÓN F&B - MÁY {_stationName.ToUpperInvariant()}";
+            lblTitle.Text = $"GỌI MÓN F&B - MÁY {_stationName.ToUpperInvariant()}";
             lblSubtitle.Text = $"Phiên chơi #{_sessionId} | Giám sát & Quản trị trực tiếp trên Dashboard";
 
             cboFood.SelectedIndexChanged += CboFood_SelectedIndexChanged;
@@ -97,7 +97,7 @@ namespace GamingCenterManagementSystem
                 cboFood.Items.Clear();
                 if (_availableItems.Count == 0)
                 {
-                    cboFood.Items.Add("⚠️ Hiện không còn món nào trong kho!");
+                    cboFood.Items.Add("Hiện không còn món nào trong kho!");
                     cboFood.SelectedIndex = 0;
                     cboFood.Enabled = false;
                     nudQuantity.Enabled = false;

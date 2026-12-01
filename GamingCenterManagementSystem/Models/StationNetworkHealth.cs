@@ -42,11 +42,11 @@ namespace GamingCenterManagementSystem.Models
         /// </summary>
         public string GetStatusBadge() => Status switch
         {
-            NetworkHealthStatus.Good => "🟢 Ổn định",
-            NetworkHealthStatus.Warning => "🟡 Chậm",
-            NetworkHealthStatus.Critical => "🔴 Lag cao",
-            NetworkHealthStatus.Offline => "⚪ Mất mạng",
-            _ => "❓ Không rõ"
+            NetworkHealthStatus.Good => "Ổn định",
+            NetworkHealthStatus.Warning => "Chậm",
+            NetworkHealthStatus.Critical => "Lag cao",
+            NetworkHealthStatus.Offline => "Mất mạng",
+            _ => "Không rõ"
         };
     }
 }

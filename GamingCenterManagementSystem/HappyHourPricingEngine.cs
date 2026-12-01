@@ -121,8 +121,8 @@ namespace GamingCenterManagementSystem
             TimeSpan remaining = GetRemainingHappyHour(checkTime);
 
             string badge = active
-                ? $"⚡ Happy Hours (-40%) | Còn lại: {(int)remaining.TotalHours:D2}h {remaining.Minutes:D2}p"
-                : "☀️ Giờ tiêu chuẩn (Happy Hours: 23:00 - 11:00)";
+                ? $"Happy Hours (-40%) | Còn lại: {(int)remaining.TotalHours:D2}h {remaining.Minutes:D2}p"
+                : "Giờ tiêu chuẩn (Happy Hours: 23:00 - 11:00)";
 
             return new HappyHourQuote
             {

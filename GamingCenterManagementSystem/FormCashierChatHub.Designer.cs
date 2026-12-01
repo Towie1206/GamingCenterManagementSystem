@@ -137,7 +137,7 @@ namespace GamingCenterManagementSystem
             btnRefresh.Name = "btnRefresh";
             btnRefresh.Size = new System.Drawing.Size(75, 27);
             btnRefresh.TabIndex = 2;
-            btnRefresh.Text = "🔄 Tải lại";
+            btnRefresh.Text = "Tải lại";
             btnRefresh.UseVisualStyleBackColor = false;
             // 
             // lblSelectedStationDetails
@@ -162,7 +162,7 @@ namespace GamingCenterManagementSystem
             btnQuickQr.Name = "btnQuickQr";
             btnQuickQr.Size = new System.Drawing.Size(140, 28);
             btnQuickQr.TabIndex = 4;
-            btnQuickQr.Text = "⚡ VietQR Nạp Ví";
+            btnQuickQr.Text = "VietQR Nạp Ví";
             btnQuickQr.UseVisualStyleBackColor = false;
             // 
             // pnlChatContainer
@@ -212,7 +212,7 @@ namespace GamingCenterManagementSystem
             lblQuickPrompt.Name = "lblQuickPrompt";
             lblQuickPrompt.Size = new System.Drawing.Size(86, 15);
             lblQuickPrompt.TabIndex = 0;
-            lblQuickPrompt.Text = "⚡ Trả lời nhanh:";
+            lblQuickPrompt.Text = "Trả lời nhanh:";
             // 
             // btnQuickBring
             // 
@@ -302,7 +302,7 @@ namespace GamingCenterManagementSystem
             btnSend.Name = "btnSend";
             btnSend.Size = new System.Drawing.Size(110, 32);
             btnSend.TabIndex = 1;
-            btnSend.Text = "Gửi 📤";
+            btnSend.Text = "Gửi tin";
             btnSend.UseVisualStyleBackColor = false;
             // 
             // FormCashierChatHub
@@ -318,7 +318,7 @@ namespace GamingCenterManagementSystem
             MinimumSize = new System.Drawing.Size(780, 480);
             Name = "FormCashierChatHub";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            Text = "💬 Trung Tâm Chat Thu Ngân & Máy Trạm";
+            Text = "Trung Tâm Chat Thu Ngân & Máy Trạm";
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlStationSelect.ResumeLayout(false);

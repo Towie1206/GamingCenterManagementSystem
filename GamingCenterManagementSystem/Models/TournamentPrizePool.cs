@@ -42,9 +42,9 @@ namespace GamingCenterManagementSystem.Models
 
             return new List<TournamentPrizeAllocation>
             {
-                new() { Placement = 1, Title = "🥇 Quán Quân (Vô Địch)", Percentage = top1Pct, Amount = a1 },
-                new() { Placement = 2, Title = "🥈 Á Quân (Hạng Nhì)", Percentage = top2Pct, Amount = a2 },
-                new() { Placement = 3, Title = "🥉 Quý Quân (Hạng Ba)", Percentage = top3Pct, Amount = a3 }
+                new() { Placement = 1, Title = "Quán Quân (Vô Địch)", Percentage = top1Pct, Amount = a1 },
+                new() { Placement = 2, Title = "Á Quân (Hạng Nhì)", Percentage = top2Pct, Amount = a2 },
+                new() { Placement = 3, Title = "Quý Quân (Hạng Ba)", Percentage = top3Pct, Amount = a3 }
             };
         }
     }

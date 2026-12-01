@@ -23,7 +23,7 @@ namespace GamingCenterManagementSystem
 
             public override string ToString()
             {
-                return UnreadCount > 0 ? $"{StationName} (🔔 {UnreadCount} mới)" : StationName;
+                return UnreadCount > 0 ? $"{StationName} ({UnreadCount} mới)" : StationName;
             }
         }
 
@@ -197,7 +197,7 @@ namespace GamingCenterManagementSystem
 
         private void UpdateStationDetails(StationComboItem item)
         {
-            lblSelectedStationDetails.Text = $"🖥️ Đang trao đổi với máy: {item.StationName} (Mã #{item.StationId}) | Thu ngân: {CurrentUserSession.Username}";
+            lblSelectedStationDetails.Text = $"Đang trao đổi với máy: {item.StationName} (Mã #{item.StationId}) | Thu ngân: {CurrentUserSession.Username}";
         }
 
         public void LoadChatHistory()
@@ -397,7 +397,7 @@ namespace GamingCenterManagementSystem
         public void UpdateUnreadHeader()
         {
             int total = StationChatService.GetUnreadCountForStaff();
-            lblUnreadTotal.Text = total > 0 ? $"🔔 {total} tin chưa đọc" : "✅ Không có tin mới";
+            lblUnreadTotal.Text = total > 0 ? $"{total} tin chưa đọc" : "Không có tin mới";
             lblUnreadTotal.BackColor = total > 0 ? Color.FromArgb(220, 53, 69) : Color.FromArgb(39, 174, 96);
         }
 
@@ -409,7 +409,7 @@ namespace GamingCenterManagementSystem
             string resolvedUser = ResolveMemberUsernameForStation(_currentStationId);
 
             using var dlg = new Form();
-            dlg.Text = $"⚡ Sinh mã VietQR nạp ví cho máy {stationName}";
+            dlg.Text = $"Sinh mã VietQR nạp ví cho máy {stationName}";
             dlg.Size = new Size(440, 530);
             dlg.StartPosition = FormStartPosition.CenterParent;
             dlg.FormBorderStyle = FormBorderStyle.FixedDialog;

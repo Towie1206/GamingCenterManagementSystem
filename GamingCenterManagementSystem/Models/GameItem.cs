@@ -11,7 +11,7 @@ namespace GamingCenterManagementSystem.Models
         public string Version { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Status { get; set; } = "Sẵn sàng"; // Sẵn sàng, Đang chạy, Đang cập nhật
-        public string IconEmoji { get; set; } = "🎮";
+        public string IconEmoji { get; set; } = "GAME";
         public string Aliases { get; set; } = string.Empty;
         public DateTime? LastPlayed { get; set; }
 

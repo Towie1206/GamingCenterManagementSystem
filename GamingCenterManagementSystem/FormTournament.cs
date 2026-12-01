@@ -74,7 +74,7 @@ namespace GamingCenterManagementSystem
             var btnVinhDanhMvp = new Button
             {
                 Name = "btnVinhDanhMvp",
-                Text = "🏆 Vinh Danh MVP",
+                Text = "Vinh Danh MVP",
                 Size = new Size(150, 34),
                 Location = new Point(pnlHeader.Width - 166, 16),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -96,7 +96,7 @@ namespace GamingCenterManagementSystem
             var btnBienBanGiai = new Button
             {
                 Name = "btnBienBanGiai",
-                Text = "📄 Biên Bản Thưởng",
+                Text = "Biên Bản Thưởng",
                 Size = new Size(160, 34),
                 Location = new Point(pnlHeader.Width - 336, 16),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -343,9 +343,9 @@ namespace GamingCenterManagementSystem
             int ongoingTourneys = _tournamentList.Count(t => t.Status.Equals("Ongoing", StringComparison.OrdinalIgnoreCase));
             int totalMatches = _matchList.Count;
 
-            lblTongSoGiai.Text = $"🏆 Tổng số giải: {totalTourneys}";
-            lblGiaiDangDienRa.Text = $"🔥 Đang diễn ra: {ongoingTourneys}";
-            lblSoTranDau.Text = $"⚔️ Tổng số trận đấu: {totalMatches}";
+            lblTongSoGiai.Text = $"Tổng số giải: {totalTourneys}";
+            lblGiaiDangDienRa.Text = $"Đang diễn ra: {ongoingTourneys}";
+            lblSoTranDau.Text = $"Tổng số trận đấu: {totalMatches}";
         }
 
         private void DgvGiaiDau_SelectionChanged(object? sender, EventArgs e)
@@ -763,7 +763,7 @@ namespace GamingCenterManagementSystem
                 string message;
                 if (result.IsTournamentFinished)
                 {
-                    message = $"🏆 CHÚC MỪNG ĐỘI '{result.ChampionTeamName}' ĐÃ VÔ ĐỊCH GIẢI ĐẤU (Vòng {result.CompletedRound})!\nTrạng thái giải đấu đã được chuyển sang 'Finished'.";
+                    message = $"CHÚC MỪNG ĐỘI '{result.ChampionTeamName}' ĐÃ VÔ ĐỊCH GIẢI ĐẤU (Vòng {result.CompletedRound})!\nTrạng thái giải đấu đã được chuyển sang 'Finished'.";
                 }
                 else
                 {
