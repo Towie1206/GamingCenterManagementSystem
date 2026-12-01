@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using Microsoft.Data.SqlClient;
@@ -14,6 +15,16 @@ namespace GamingCenterManagementSystem
 
     public static class HappyHourRevenueAnalysis
     {
+        public static DepositRevenue ClassifyDeposit(DateTime createdAt, decimal amount, string? method,
+            decimal? legacyCash = null, decimal? legacyBonus = null)
+        {
+            if (string.Equals(method?.Trim(), DepositPromotionEngine.BonusPaymentMethod, StringComparison.OrdinalIgnoreCase))
+                return new DepositRevenue(createdAt, 0m, amount);
+            if (legacyCash >= 0m && legacyBonus >= 0m && legacyCash.Value + legacyBonus.Value == amount)
+                return new DepositRevenue(createdAt, legacyCash.Value, legacyBonus.Value);
+            return new DepositRevenue(createdAt, amount, 0m);
+        }
+
         // Attribute receipts to the shift when the session was settled.
         public static bool IsHappyHour(DateTime time) => time.Hour >= 23 || time.Hour < 11;
 
@@ -43,30 +54,48 @@ namespace GamingCenterManagementSystem
     public partial class FormRevenueReport : Form
     {
         private readonly DBBilling billing = new();
+        private sealed record SessionChoice(int SessionId, string Display);
+        private List<ShiftRevenue> chartRows = new();
         public event Action? ComboOrdered;
 
         public FormRevenueReport()
         {
             InitializeComponent();
+            UiThemeHelper.StyleSecondaryForm(this);
+            revenue.DataBindingComplete += (_, _) => FormatGrid(revenue);
+            chart.Paint += DrawChart;
             Shown += (_, _) => Reload();
             refresh.Click += (_, _) => Reload();
             combo.SelectedIndexChanged += (_, _) => LoadIngredients();
             order.Click += (_, _) => OrderCombo();
-            sessions.SelectedIndexChanged += (_, _) =>
-                order.Enabled = food.SelectedItem != null && drink.SelectedItem != null && sessions.SelectedItem != null;
+            sessions.SelectedIndexChanged += (_, _) => UpdateOrderAvailability();
+            food.SelectedIndexChanged += (_, _) => UpdateOrderAvailability();
+            drink.SelectedIndexChanged += (_, _) => UpdateOrderAvailability();
+            quantity.ValueChanged += (_, _) => UpdateOrderAvailability();
         }
 
-        private void Reload()
+        public void Reload()
         {
+            order.Enabled = false;
+            revenue.DataSource = null;
+            chartRows.Clear();
+            chart.Invalidate();
+            totalKpi.Text = happyKpi.Text = normalKpi.Text = "Chưa tải dữ liệu";
+            deposits.Text = "Tiền nạp / thưởng: chưa tải dữ liệu";
             try
             {
                 if (from.Value.Date > to.Value.Date) throw new ArgumentException("Từ ngày phải trước hoặc bằng đến ngày.");
-                var summaries = HappyHourRevenueAnalysis.Summarize(billing.GetAllSessions(), from.Value, to.Value);
+                var summaries = HappyHourRevenueAnalysis.Summarize(LoadRevenueSessions(), from.Value, to.Value);
                 string? period = shift.SelectedIndex == 1 ? "Happy Hours" : shift.SelectedIndex == 2 ? "Giờ tiêu chuẩn" : null;
                 revenue.DataSource = summaries.Where(s => period == null || s.Period == period).ToList();
-                int? previousSession = (sessions.SelectedItem as GamingSession)?.SessionId;
-                sessions.DataSource = billing.GetActiveSessions();
-                sessions.DisplayMember = "SessionId";
+                chartRows = summaries;
+                totalKpi.Text = $"Tổng doanh thu\n{summaries.Sum(s => s.Revenue):N0} đ";
+                happyKpi.Text = $"Happy Hours 23h–11h\n{summaries.Where(s => s.Period == "Happy Hours").Sum(s => s.Revenue):N0} đ";
+                normalKpi.Text = $"Giờ chuẩn 11h–23h\n{summaries.Where(s => s.Period == "Giờ tiêu chuẩn").Sum(s => s.Revenue):N0} đ";
+                chart.Invalidate();
+                int? previousSession = (sessions.SelectedItem as SessionChoice)?.SessionId;
+                sessions.DataSource = LoadSessionChoices();
+                sessions.DisplayMember = "Display";
                 sessions.ValueMember = "SessionId";
                 if (previousSession.HasValue)
                     sessions.SelectedValue = previousSession.Value;
@@ -77,7 +106,86 @@ namespace GamingCenterManagementSystem
                     deposits.Text = "Không tải được tiền nạp / thưởng: " + ex.Message;
                 }
             }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Không tải được dữ liệu"); }
+            catch (Exception ex)
+            {
+                sessions.DataSource = null;
+                order.Enabled = false;
+                ingredients.Text = "Chưa tải được phiên đang chơi. Bấm Lọc / làm mới để thử lại.";
+                MessageBox.Show(this, ex.Message, "Không tải được dữ liệu");
+            }
+        }
+
+        private List<GamingSession> LoadRevenueSessions()
+        {
+            using var connection = Database.GetConnection();
+            connection.Open();
+            using var cmd = new SqlCommand(@"SELECT EndTime,PlayCost,ServiceCost,TotalCost FROM dbo.GamingSession
+                WHERE Status=N'Completed' AND EndTime>=@From AND EndTime<@Until", connection);
+            cmd.Parameters.Add("@From", SqlDbType.DateTime2).Value = from.Value.Date;
+            cmd.Parameters.Add("@Until", SqlDbType.DateTime2).Value = to.Value.Date.AddDays(1);
+            using var reader = cmd.ExecuteReader();
+            var result = new List<GamingSession>();
+            while (reader.Read()) result.Add(new GamingSession { EndTime = reader.GetDateTime(0),
+                PlayCost = reader.GetDecimal(1), ServiceCost = reader.GetDecimal(2), TotalCost = reader.GetDecimal(3), Status = "Completed" });
+            return result;
+        }
+
+        private List<SessionChoice> LoadSessionChoices()
+        {
+            using var connection = Database.GetConnection();
+            connection.Open();
+            using var cmd = new SqlCommand(@"SELECT gs.SessionId,gs.StationId,COALESCE(NULLIF(u.FullName,N''),u.Username,N'Khách vãng lai')
+                FROM dbo.GamingSession gs LEFT JOIN dbo.AppUser u ON gs.UserId=u.UserId
+                WHERE gs.Status=N'Active' ORDER BY gs.StationId", connection);
+            using var reader = cmd.ExecuteReader();
+            var result = new List<SessionChoice>();
+            while (reader.Read()) result.Add(new SessionChoice(reader.GetInt32(0),
+                $"Phiên #{reader.GetInt32(0)} — PC-{reader.GetInt32(1):D2} ({reader.GetString(2)})"));
+            return result;
+        }
+
+        internal static void FormatGrid(DataGridView grid)
+        {
+            var labels = new Dictionary<string, string>
+            {
+                ["Period"]="Khung giờ", ["Sessions"]="Số phiên", ["PlayRevenue"]="Tiền giờ",
+                ["ServiceRevenue"]="Tiền dịch vụ", ["Revenue"]="Doanh thu",
+                ["May"]="Máy", ["SoPhien"]="Số phiên", ["DoanhThu"]="Doanh thu", ["Ngay"]="Ngày",
+                ["TienGio"]="Tiền giờ", ["TienDichVu"]="Tiền dịch vụ", ["GoiCuoc"]="Gói cước",
+                ["MaDichVu"]="Mã dịch vụ", ["TenDichVu"]="Tên món", ["PhanLoai"]="Phân loại",
+                ["DonGia"]="Đơn giá", ["TonKho"]="Tồn kho", ["TrangThai"]="Trạng thái",
+                ["MaDon"]="Mã đơn", ["TenMon"]="Tên món", ["SoLuong"]="Số lượng",
+                ["ThanhTien"]="Thành tiền", ["ThoiGian"]="Thời gian", ["GhiChu"]="Ghi chú"
+            };
+            foreach (DataGridViewColumn col in grid.Columns)
+            {
+                if (labels.TryGetValue(col.Name, out var label)) col.HeaderText = label;
+                if (col.ValueType == typeof(decimal) || col.ValueType == typeof(int))
+                {
+                    col.DefaultCellStyle.Format = "N0";
+                    col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                }
+            }
+        }
+
+        private void DrawChart(object? sender, PaintEventArgs e)
+        {
+            decimal happy = chartRows.Where(r => r.Period == "Happy Hours").Sum(r => r.Revenue);
+            decimal normal = chartRows.Where(r => r.Period == "Giờ tiêu chuẩn").Sum(r => r.Revenue);
+            decimal max = Math.Max(1m, Math.Max(happy, normal));
+            int height = Math.Max(1, chart.ClientSize.Height - 60);
+            int width = Math.Max(1, chart.ClientSize.Width / 5);
+            using var blue = new SolidBrush(UiThemeHelper.AccentBlue);
+            using var green = new SolidBrush(Color.SeaGreen);
+            var values = new[] { happy, normal };
+            var names = new[] { "Happy Hours", "Giờ tiêu chuẩn" };
+            for (int i = 0; i < 2; i++)
+            {
+                int x = width * (1 + 2 * i);
+                int barHeight = (int)(values[i] / max * height);
+                e.Graphics.FillRectangle(i == 0 ? blue : green, x, height + 25 - barHeight, width, barHeight);
+                e.Graphics.DrawString($"{names[i]}: {values[i]:N0}đ", Font, Brushes.Black, x, height + 28);
+            }
         }
 
         private void LoadIngredients()
@@ -88,24 +196,38 @@ namespace GamingCenterManagementSystem
                 int? previousFood = (food.SelectedItem as ServiceItem)?.ServiceId;
                 int? previousDrink = (drink.SelectedItem as ServiceItem)?.ServiceId;
                 var items = billing.GetAllServiceItems(true);
-                food.DataSource = items.Where(i => ServiceComboManager.MatchesIngredient(combo.SelectedIndex, true, i.ServiceName)).ToList();
-                drink.DataSource = items.Where(i => ServiceComboManager.MatchesIngredient(combo.SelectedIndex, false, i.ServiceName)).ToList();
+                food.DataSource = items.Where(i => ServiceComboManager.MatchesIngredient(combo.SelectedIndex, true, i.ServiceName, i.Category)).ToList();
+                drink.DataSource = items.Where(i => ServiceComboManager.MatchesIngredient(combo.SelectedIndex, false, i.ServiceName, i.Category)).ToList();
                 food.DisplayMember = drink.DisplayMember = "ServiceName";
                 food.ValueMember = drink.ValueMember = "ServiceId";
                 if (previousFood.HasValue && ((List<ServiceItem>)food.DataSource).Any(i => i.ServiceId == previousFood.Value))
                     food.SelectedValue = previousFood.Value;
                 if (previousDrink.HasValue && ((List<ServiceItem>)drink.DataSource).Any(i => i.ServiceId == previousDrink.Value))
                     drink.SelectedValue = previousDrink.Value;
-                order.Enabled = food.SelectedItem != null && drink.SelectedItem != null && sessions.SelectedItem != null;
+                UpdateOrderAvailability();
                 var selected = ServiceComboManager.Combos[combo.SelectedIndex];
-                ingredients.Text = $"{selected.Food} + {selected.Drink} — {selected.Price:N0}đ. Thêm món còn thiếu tại danh mục F&B.";
+                ingredients.Text = sessions.Items.Count == 0 ? "Chưa có máy nào đang mở. Hãy mở phiên chơi trước khi gọi combo."
+                    : $"{selected.Name}: {selected.Price:N0}đ. Chọn 1 món ăn và 1 đồ uống trong danh mục.";
             }
-            catch (Exception ex) { order.Enabled = false; MessageBox.Show(this, ex.Message, "Không tải được món"); }
+            catch (Exception ex)
+            {
+                food.DataSource = null;
+                drink.DataSource = null;
+                order.Enabled = false;
+                MessageBox.Show(this, ex.Message, "Không tải được món");
+            }
+        }
+
+        private void UpdateOrderAvailability()
+        {
+            order.Enabled = sessions.SelectedItem is SessionChoice
+                && food.SelectedItem is ServiceItem meal && meal.IsAvailableForOrder((int)quantity.Value)
+                && drink.SelectedItem is ServiceItem beverage && beverage.IsAvailableForOrder((int)quantity.Value);
         }
 
         private void OrderCombo()
         {
-            if (sessions.SelectedItem is not GamingSession session || food.SelectedItem is not ServiceItem meal
+            if (sessions.SelectedItem is not SessionChoice session || food.SelectedItem is not ServiceItem meal
                 || drink.SelectedItem is not ServiceItem beverage) return;
             order.Enabled = false;
             try
@@ -132,8 +254,9 @@ namespace GamingCenterManagementSystem
             connection.Open();
             using var schema = new SqlCommand(@"SELECT COUNT(*) FROM sys.columns
                 WHERE object_id=OBJECT_ID('dbo.WalletTransaction') AND name IN ('GiaTriNap','TienKhuyenMai')", connection);
-            if (Convert.ToInt32(schema.ExecuteScalar()) != 2) return;
-            using var command = new SqlCommand(@"SELECT CreatedAt,GiaTriNap,TienKhuyenMai
+            bool legacy = Convert.ToInt32(schema.ExecuteScalar()) == 2;
+            using var command = new SqlCommand(@"SELECT CreatedAt,Amount,PaymentMethod," +
+                (legacy ? "GiaTriNap,TienKhuyenMai" : "CAST(NULL AS decimal(18,2)),CAST(NULL AS decimal(18,2))") + @"
                 FROM dbo.WalletTransaction WHERE TransactionType=N'TopUp'
                 AND CreatedAt>=@From AND CreatedAt<@Until", connection);
             command.Parameters.Add("@From", SqlDbType.DateTime2).Value = from.Value.Date;
@@ -145,12 +268,10 @@ namespace GamingCenterManagementSystem
             {
                 if (happy.HasValue && HappyHourRevenueAnalysis.IsHappyHour(reader.GetDateTime(0)) != happy.Value)
                     continue;
-                if (reader.IsDBNull(1) || reader.IsDBNull(2))
-                {
-                    deposits.Text = "Tiền nạp thực thu / thưởng: có giao dịch chưa được tách số liệu.";
-                    return;
-                }
-                rows.Add(new DepositRevenue(reader.GetDateTime(0), reader.GetDecimal(1), reader.GetDecimal(2)));
+                rows.Add(HappyHourRevenueAnalysis.ClassifyDeposit(reader.GetDateTime(0), reader.GetDecimal(1),
+                    reader.IsDBNull(2) ? null : reader.GetString(2),
+                    reader.IsDBNull(3) ? null : reader.GetDecimal(3),
+                    reader.IsDBNull(4) ? null : reader.GetDecimal(4)));
             }
             var totals = HappyHourRevenueAnalysis.SumDeposits(rows, from.Value, to.Value, happy);
             deposits.Text = $"Tiền nạp thực thu: {totals.Cash:N0}đ | Thưởng vào ví: {totals.Bonus:N0}đ";

@@ -46,20 +46,48 @@ namespace GamingCenterManagementSystem
         {
             InitializeComponent();
             var comboTab = new TabPage("Combo & doanh thu ca");
-            var openReport = new Button { Text = "Mở combo F&B và báo cáo theo ca", Dock = DockStyle.Top, Height = 44 };
-            openReport.Click += (_, _) =>
+            var report = new FormRevenueReport { TopLevel = false, FormBorderStyle = FormBorderStyle.None,
+                Dock = DockStyle.Fill, MinimumSize = Size.Empty };
+            report.ComboOrdered += () =>
             {
-                using var report = new FormRevenueReport();
-                report.ComboOrdered += () =>
-                {
-                    LoadData();
-                    OnBillingNotification?.Invoke("Đã gọi combo F&B");
-                };
-                report.ShowDialog(this);
+                LoadData();
+                OnBillingNotification?.Invoke("Đã gọi combo F&B");
             };
-            comboTab.Controls.Add(openReport);
+            comboTab.Controls.Add(report);
+            tabControlBilling.SelectedIndexChanged += (_, _) =>
+            {
+                if (tabControlBilling.SelectedTab == comboTab)
+                {
+                    if (!report.Visible) report.Show();
+                    else report.Reload();
+                }
+            };
             tabControlBilling.TabPages.Add(comboTab);
             UiThemeHelper.StyleSecondaryForm(this);
+            foreach (var grid in new[] { dgvDoanhThu, dgvGoiCuoc, dgvDoanhThuTheoMay, dgvDoanhThuTheoNgay,
+                dgvDoanhThuTheoGoiCuoc, dgvDanhMucDichVu, dgvDichVuTheoPhien })
+                grid.DataBindingComplete += (_, _) => FormRevenueReport.FormatGrid(grid);
+            var previewPos = new Button { Text = "🧾 Xem hóa đơn POS", Dock = DockStyle.Bottom, Height = 40 };
+            previewPos.Click += (_, _) =>
+            {
+                if (cboPhienDangChoi.SelectedItem is not SessionOption session)
+                {
+                    MessageBox.Show("Chọn phiên đang chơi để xem hóa đơn.");
+                    return;
+                }
+                try
+                {
+                    var items = _dbBilling.GetSessionServices(session.SessionId).Select(x => new ReceiptItem
+                    { ItemName = x.ServiceName, Quantity = x.Quantity, UnitPrice = x.UnitPrice }).ToList();
+                    if (items.Count == 0) { MessageBox.Show("Phiên chưa có món đã gọi."); return; }
+                    using var receipt = new FormPosThermalReceiptDialog($"FB-{session.SessionId}",
+                        session.Display, CurrentUserSession.Username, items);
+                    receipt.ShowDialog(this);
+                }
+                catch (Exception ex) { MessageBox.Show("Không thể tải hóa đơn: " + ex.Message); }
+            };
+            tabDichVuFnB.Controls.Add(previewPos);
+            previewPos.BringToFront();
             SetupEvents();
             InitDefaults();
         }
