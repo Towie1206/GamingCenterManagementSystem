@@ -12,9 +12,9 @@ namespace GamingCenterManagementSystem
     {
         public int StationId { get; set; }
         public string StationName { get; set; } = string.Empty;
-        public string MouseGear { get; set; } = "Razer DeathAdder V3";
-        public string KeyboardGear { get; set; } = "DrunkDeer A75";
-        public string HeadsetGear { get; set; } = "HyperX Cloud II";
+        public string MouseGear { get; set; } = "Razer DA V3 Ultra 8K";
+        public string KeyboardGear { get; set; } = "DrunkDeer A75 Pro";
+        public string HeadsetGear { get; set; } = "HyperX Cloud 2";
         public string ConditionStatus { get; set; } = "Bình thường";
         public string Notes { get; set; } = string.Empty;
         public DateTime UpdatedAt { get; set; } = DateTime.Now;
@@ -49,13 +49,17 @@ namespace GamingCenterManagementSystem
         {
             _dbStation = dbStation ?? throw new ArgumentNullException(nameof(dbStation));
 
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
             Text = "🛠️ Quản Lý Bảo Trì & Nhật Ký Linh Kiện Gear (PC-01 - PC-30)";
-            Size = new Size(920, 580);
+            Size = new Size(980, 600);
+            MinimumSize = new Size(880, 520);
             StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
+            FormBorderStyle = FormBorderStyle.Sizable;
+            MaximizeBox = true;
             MinimizeBox = false;
-            BackColor = Color.FromArgb(245, 247, 250);
+            BackColor = Color.FromArgb(248, 250, 252); // Light Slate
+            ForeColor = Color.FromArgb(15, 23, 42);
 
             InitializeStations();
             InitializeLayout();
@@ -88,35 +92,66 @@ namespace GamingCenterManagementSystem
                 }
             }
 
+            // Đọc nhật ký Gear thật từ SQL Server (nếu có)
+            var savedLogs = _dbStation.GetAllMaintenanceLogs();
+
             foreach (var st in _stations)
             {
-                _gearLogs[st.StationId] = new StationGearAuditRecord
+                if (savedLogs.TryGetValue(st.StationId, out var dbLog))
                 {
-                    StationId = st.StationId,
-                    StationName = st.StationName,
-                    MouseGear = st.ZoneId == 3 ? "Razer DeathAdder V3" : (st.ZoneId == 2 ? "Endgame Gear XM1r" : "Logitech G102"),
-                    KeyboardGear = st.ZoneId == 3 ? "DrunkDeer A75 Rapid Trigger" : (st.ZoneId == 2 ? "Dareu EK87 Pro" : "Dareu EK87"),
-                    HeadsetGear = st.ZoneId == 3 ? "HyperX Cloud II" : "Somic G941",
-                    ConditionStatus = st.Status.Equals("Maintenance", StringComparison.OrdinalIgnoreCase) ? "Đang bảo trì" : "Bình thường"
-                };
+                    _gearLogs[st.StationId] = new StationGearAuditRecord
+                    {
+                        StationId = dbLog.StationId,
+                        StationName = st.StationName,
+                        MouseGear = dbLog.MouseGear,
+                        KeyboardGear = dbLog.KeyboardGear,
+                        HeadsetGear = dbLog.HeadsetGear,
+                        ConditionStatus = dbLog.ConditionStatus,
+                        Notes = dbLog.Notes,
+                        UpdatedAt = dbLog.UpdatedAt
+                    };
+                }
+                else
+                {
+                    // Cấu hình mặc định chuẩn Poster Master Game
+                    string defaultMouse = st.ZoneId == 3 ? "Razer DA V3 Ultra 8K" : (st.ZoneId == 2 ? "Endgamegear OP1" : "Endgamegear XM1R");
+                    string defaultKeyboard = st.ZoneId == 3 ? "DrunkDeer A75 Pro" : (st.ZoneId == 2 ? "Dareu EK108RT" : "FL-Esport GP 108");
+                    string defaultHeadset = st.ZoneId == 1 ? "Somic G936 Pro" : "HyperX Cloud 2";
+
+                    _gearLogs[st.StationId] = new StationGearAuditRecord
+                    {
+                        StationId = st.StationId,
+                        StationName = st.StationName,
+                        MouseGear = defaultMouse,
+                        KeyboardGear = defaultKeyboard,
+                        HeadsetGear = defaultHeadset,
+                        ConditionStatus = st.Status.Equals("Maintenance", StringComparison.OrdinalIgnoreCase) ? "Đang bảo trì" : "Bình thường"
+                    };
+                }
             }
         }
 
         private void InitializeLayout()
         {
-            var pnlHeader = new Panel { Dock = DockStyle.Top, Height = 68, BackColor = Color.FromArgb(24, 30, 54), Padding = new Padding(16, 10, 16, 8) };
+            var pnlHeader = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 68,
+                BackColor = Color.FromArgb(241, 245, 249),
+                Padding = new Padding(16, 10, 16, 8)
+            };
             var lblTitle = new Label
             {
                 Text = "NHẬT KÝ KIỂM TRA GEAR & KHÓA BẢO TRÌ MÁY TRẠM MASTER GAME",
-                Font = new Font("Segoe UI", 12.5f, FontStyle.Bold),
-                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 12f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(15, 23, 42),
                 AutoSize = true,
                 Location = new Point(16, 10)
             };
             _lblHappyHourBanner.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-            _lblHappyHourBanner.ForeColor = Color.FromArgb(56, 189, 248);
+            _lblHappyHourBanner.ForeColor = Color.FromArgb(2, 132, 199);
             _lblHappyHourBanner.AutoSize = true;
-            _lblHappyHourBanner.Location = new Point(16, 39);
+            _lblHappyHourBanner.Location = new Point(16, 38);
 
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Controls.Add(_lblHappyHourBanner);
@@ -125,61 +160,85 @@ namespace GamingCenterManagementSystem
             {
                 Text = "Cập Nhật Tình Trạng Gear & Trạng Thái Máy",
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(30, 41, 59),
+                BackColor = Color.White,
                 Dock = DockStyle.Left,
-                Width = 330,
-                Padding = new Padding(10)
+                Width = 340,
+                Padding = new Padding(12)
             };
 
-            AddFieldLabel(grpForm, "Chọn máy trạm:", 32);
+            AddFieldLabel(grpForm, "Chọn máy trạm:", 36);
             _cboStation.DropDownStyle = ComboBoxStyle.DropDownList;
             _cboStation.Font = new Font("Segoe UI", 9.5f);
-            _cboStation.Location = new Point(130, 28);
-            _cboStation.Width = 180;
+            _cboStation.Location = new Point(135, 32);
+            _cboStation.Width = 185;
             _cboStation.SelectedIndexChanged += (s, e) => LoadSelectedStationGear();
 
-            AddFieldLabel(grpForm, "Chuột (Mouse):", 72);
+            AddFieldLabel(grpForm, "Chuột (Mouse):", 76);
             _cboMouse.DropDownStyle = ComboBoxStyle.DropDownList;
             _cboMouse.Font = new Font("Segoe UI", 9.5f);
-            _cboMouse.Items.AddRange(new object[] { "Razer DeathAdder V3", "Endgame Gear XM1r", "Logitech G Pro X", "Logitech G102" });
-            _cboMouse.Location = new Point(130, 68);
-            _cboMouse.Width = 180;
+            _cboMouse.Items.AddRange(new object[]
+            {
+                "Endgamegear XM1R",
+                "Endgamegear OP1",
+                "Razer DA V3 Ultra 8K"
+            });
+            _cboMouse.Location = new Point(135, 72);
+            _cboMouse.Width = 185;
 
-            AddFieldLabel(grpForm, "Bàn phím:", 112);
+            AddFieldLabel(grpForm, "Bàn phím:", 116);
             _cboKeyboard.DropDownStyle = ComboBoxStyle.DropDownList;
             _cboKeyboard.Font = new Font("Segoe UI", 9.5f);
-            _cboKeyboard.Items.AddRange(new object[] { "DrunkDeer A75 Rapid Trigger", "Dareu EK87 Pro", "Dareu EK87", "Akko 3068B" });
-            _cboKeyboard.Location = new Point(130, 108);
-            _cboKeyboard.Width = 180;
+            _cboKeyboard.Items.AddRange(new object[]
+            {
+                "FL-Esport GP 108",
+                "Dareu EK108RT",
+                "DrunkDeer A75 Pro"
+            });
+            _cboKeyboard.Location = new Point(135, 112);
+            _cboKeyboard.Width = 185;
 
-            AddFieldLabel(grpForm, "Tai nghe:", 152);
+            AddFieldLabel(grpForm, "Tai nghe:", 156);
             _cboHeadset.DropDownStyle = ComboBoxStyle.DropDownList;
             _cboHeadset.Font = new Font("Segoe UI", 9.5f);
-            _cboHeadset.Items.AddRange(new object[] { "HyperX Cloud II", "HyperX Cloud Alpha", "Somic G941", "Dareu EH722X" });
-            _cboHeadset.Location = new Point(130, 148);
-            _cboHeadset.Width = 180;
+            _cboHeadset.Items.AddRange(new object[]
+            {
+                "Somic G936 Pro",
+                "HyperX Cloud 2"
+            });
+            _cboHeadset.Location = new Point(135, 152);
+            _cboHeadset.Width = 185;
 
-            AddFieldLabel(grpForm, "Trạng thái máy:", 192);
+            AddFieldLabel(grpForm, "Trạng thái máy:", 196);
             _cboCondition.DropDownStyle = ComboBoxStyle.DropDownList;
             _cboCondition.Font = new Font("Segoe UI", 9.5f);
-            _cboCondition.Items.AddRange(new object[] { "Bình thường", "Cần vệ sinh", "Hỏng gear chờ thay", "Đang bảo trì" });
-            _cboCondition.Location = new Point(130, 188);
-            _cboCondition.Width = 180;
+            _cboCondition.Items.AddRange(new object[]
+            {
+                "Bình thường",
+                "Cần vệ sinh",
+                "Hỏng gear chờ thay",
+                "Đang bảo trì"
+            });
+            _cboCondition.Location = new Point(135, 192);
+            _cboCondition.Width = 185;
 
-            AddFieldLabel(grpForm, "Ghi chú lỗi:", 232);
+            AddFieldLabel(grpForm, "Ghi chú lỗi:", 236);
             _txtNote.Font = new Font("Segoe UI", 9.5f);
-            _txtNote.Location = new Point(130, 228);
-            _txtNote.Width = 180;
+            _txtNote.Location = new Point(135, 232);
+            _txtNote.Width = 185;
 
             var btnSave = new Button
             {
                 Text = "💾 Lưu Tình Trạng Gear",
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                BackColor = Color.FromArgb(30, 144, 255),
+                BackColor = Color.FromArgb(37, 99, 235),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Location = new Point(16, 280),
-                Size = new Size(294, 42)
+                Location = new Point(16, 286),
+                Size = new Size(304, 40),
+                Cursor = Cursors.Hand
             };
+            btnSave.FlatAppearance.BorderSize = 0;
             btnSave.Click += (s, e) => SaveCurrentStationGear();
 
             grpForm.Controls.AddRange(new Control[]
@@ -188,15 +247,24 @@ namespace GamingCenterManagementSystem
             });
 
             _dgvLogs.Dock = DockStyle.Fill;
-            _dgvLogs.BackgroundColor = Color.WhiteSmoke;
+            _dgvLogs.BackgroundColor = Color.White;
+            _dgvLogs.BorderStyle = BorderStyle.None;
+            _dgvLogs.GridColor = Color.FromArgb(226, 232, 240);
             _dgvLogs.ReadOnly = true;
             _dgvLogs.AllowUserToAddRows = false;
             _dgvLogs.AllowUserToDeleteRows = false;
-            _dgvLogs.AllowUserToResizeColumns = false;
             _dgvLogs.AllowUserToResizeRows = false;
             _dgvLogs.RowHeadersVisible = false;
             _dgvLogs.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             _dgvLogs.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            _dgvLogs.EnableHeadersVisualStyles = false;
+            _dgvLogs.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
+            _dgvLogs.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(30, 41, 59);
+            _dgvLogs.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+            _dgvLogs.DefaultCellStyle.Font = new Font("Segoe UI", 9.25f);
+            _dgvLogs.DefaultCellStyle.ForeColor = Color.FromArgb(15, 23, 42);
+            _dgvLogs.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            _dgvLogs.DefaultCellStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
 
             Controls.Add(_dgvLogs);
             Controls.Add(grpForm);
@@ -209,6 +277,7 @@ namespace GamingCenterManagementSystem
             {
                 Text = text,
                 Font = new Font("Segoe UI", 9f, FontStyle.Regular),
+                ForeColor = Color.FromArgb(51, 65, 85),
                 AutoSize = true,
                 Location = new Point(16, top)
             });
@@ -253,18 +322,24 @@ namespace GamingCenterManagementSystem
                 return false;
             }
 
-            if (conditionStatus == "Đang bảo trì" && station.Status.Equals("InUse", StringComparison.OrdinalIgnoreCase))
+            bool isBusyOrLocked = station.Status.Equals("InUse", StringComparison.OrdinalIgnoreCase) ||
+                                  station.Status.Equals("TournamentLocked", StringComparison.OrdinalIgnoreCase);
+
+            if (conditionStatus == "Đang bảo trì" && isBusyOrLocked)
             {
-                errorMessage = $"Máy {station.StationName} đang có khách sử dụng (InUse), không thể khóa bảo trì!";
+                errorMessage = $"Máy {station.StationName} đang ở trạng thái [{station.Status}], không thể khóa bảo trì!";
                 return false;
             }
 
-            string targetDbStatus = conditionStatus == "Đang bảo trì" ? "Maintenance" : "Available";
-            if (!station.Status.Equals("InUse", StringComparison.OrdinalIgnoreCase))
+            if (!isBusyOrLocked)
             {
+                string targetDbStatus = conditionStatus == "Đang bảo trì" ? "Maintenance" : "Available";
                 _dbStation.UpdateStatus(stationId, targetDbStatus);
                 station.Status = targetDbStatus;
             }
+
+            var updatedAt = DateTime.Now;
+            var cleanNotes = notes.Trim();
 
             _gearLogs[stationId] = new StationGearAuditRecord
             {
@@ -274,9 +349,21 @@ namespace GamingCenterManagementSystem
                 KeyboardGear = keyboard,
                 HeadsetGear = headset,
                 ConditionStatus = conditionStatus,
-                Notes = notes.Trim(),
-                UpdatedAt = DateTime.Now
+                Notes = cleanNotes,
+                UpdatedAt = updatedAt
             };
+
+            _dbStation.SaveMaintenanceLog(new DBStation.StationMaintenanceLogRecord
+            {
+                StationId = stationId,
+                StationName = station.StationName,
+                MouseGear = mouse,
+                KeyboardGear = keyboard,
+                HeadsetGear = headset,
+                ConditionStatus = conditionStatus,
+                Notes = cleanNotes,
+                UpdatedAt = updatedAt
+            });
 
             return true;
         }
@@ -285,9 +372,9 @@ namespace GamingCenterManagementSystem
         {
             if (_cboStation.SelectedValue is not int stationId) return;
 
-            string mouse = _cboMouse.SelectedItem?.ToString() ?? "Razer DeathAdder V3";
-            string keyboard = _cboKeyboard.SelectedItem?.ToString() ?? "DrunkDeer A75 Rapid Trigger";
-            string headset = _cboHeadset.SelectedItem?.ToString() ?? "HyperX Cloud II";
+            string mouse = _cboMouse.SelectedItem?.ToString() ?? "Razer DA V3 Ultra 8K";
+            string keyboard = _cboKeyboard.SelectedItem?.ToString() ?? "DrunkDeer A75 Pro";
+            string headset = _cboHeadset.SelectedItem?.ToString() ?? "HyperX Cloud 2";
             string condition = _cboCondition.SelectedItem?.ToString() ?? "Bình thường";
 
             if (!ApplyGearMaintenanceStatus(stationId, mouse, keyboard, headset, condition, _txtNote.Text, out string error))
@@ -298,7 +385,7 @@ namespace GamingCenterManagementSystem
 
             RefreshGrid();
             string lockNotice = condition == "Đang bảo trì" ? " Máy đã tự động khóa màn hình bảo trì (Maintenance)." : "";
-            MessageBox.Show($"Đã cập nhật tình trạng Gear cho {_gearLogs[stationId].StationName}!{lockNotice}", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show($"Đã lưu tình trạng Gear cho {_gearLogs[stationId].StationName} vào hệ thống!{lockNotice}", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void RefreshGrid()
@@ -307,19 +394,28 @@ namespace GamingCenterManagementSystem
                 .OrderBy(x => x.StationId)
                 .Select(x => new
                 {
-                    May = x.StationName,
+                    MayTram = x.StationName,
                     Chuot = x.MouseGear,
-                    Phim = x.KeyboardGear,
+                    BanPhim = x.KeyboardGear,
                     TaiNghe = x.HeadsetGear,
                     TinhTrang = x.ConditionStatus,
-                    GhiChu = x.Notes
+                    GhiChu = x.Notes,
+                    CapNhat = x.UpdatedAt.ToString("dd/MM HH:mm")
                 })
                 .ToList();
+
+            if (_dgvLogs.Columns["MayTram"] != null) _dgvLogs.Columns["MayTram"]!.HeaderText = "Máy Trạm";
+            if (_dgvLogs.Columns["Chuot"] != null) _dgvLogs.Columns["Chuot"]!.HeaderText = "Chuột";
+            if (_dgvLogs.Columns["BanPhim"] != null) _dgvLogs.Columns["BanPhim"]!.HeaderText = "Bàn Phím";
+            if (_dgvLogs.Columns["TaiNghe"] != null) _dgvLogs.Columns["TaiNghe"]!.HeaderText = "Tai Nghe";
+            if (_dgvLogs.Columns["TinhTrang"] != null) _dgvLogs.Columns["TinhTrang"]!.HeaderText = "Tình Trạng";
+            if (_dgvLogs.Columns["GhiChu"] != null) _dgvLogs.Columns["GhiChu"]!.HeaderText = "Ghi Chú";
+            if (_dgvLogs.Columns["CapNhat"] != null) _dgvLogs.Columns["CapNhat"]!.HeaderText = "Cập Nhật";
         }
 
         private void UpdateHappyHourBanner()
         {
-            var sampleZone = new StationZone { ZoneId = 1, ZoneName = "Standard", BasePricePerHour = 10000m };
+            var sampleZone = new StationZone { ZoneId = 1, ZoneName = "Dàn Standard", BasePricePerHour = 10000m };
             var quote = _pricingEngine.EvaluateZoneQuote(sampleZone, DateTime.Now);
             _lblHappyHourBanner.Text = quote.BadgeText;
         }
