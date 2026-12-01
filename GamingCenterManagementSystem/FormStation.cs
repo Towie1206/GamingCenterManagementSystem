@@ -17,6 +17,10 @@ namespace GamingCenterManagementSystem
         private readonly ToolTip _stationToolTip = new();
         private List<ComputerStation> _stationList = new();
         private List<StationZone> _zoneList = new();
+        private readonly HappyHourPricingEngine _pricingEngine = new();
+        private readonly TextBox _txtSearchStation = new();
+        private readonly CheckBox _chkDemoHappyHour = new();
+        private readonly Label _lblHappyHourStatus = new();
 
         private static readonly Regex Ipv4Regex = new(
             @"^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$",
@@ -119,6 +123,55 @@ namespace GamingCenterManagementSystem
                 dlg.ShowDialog(this);
             };
             _stationToolTip.SetToolTip(btnPing, "Kiểm tra độ trễ Ping & tình trạng kết nối mạng của toàn bộ phòng máy");
+
+            // ĐỢT 5: Thanh tìm kiếm nhanh Tên/IP & Demo Happy Hours (23:30) ngay trên lưới máy trạm
+            if (dgvMayTram.Parent is Control gridParent)
+            {
+                var pnlQuickBar = new Panel
+                {
+                    Dock = DockStyle.Top,
+                    Height = 40,
+                    BackColor = Color.FromArgb(241, 245, 249),
+                    Padding = new Padding(8, 6, 8, 6)
+                };
+
+                var lblSearch = new Label
+                {
+                    Text = "🔍 Tìm Tên / IP:",
+                    AutoSize = true,
+                    Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(30, 41, 59),
+                    Location = new Point(8, 10)
+                };
+
+                _txtSearchStation.Font = new Font("Segoe UI", 9F);
+                _txtSearchStation.PlaceholderText = "VD: PC-01 hoặc 192.168.1.101...";
+                _txtSearchStation.Location = new Point(112, 7);
+                _txtSearchStation.Width = 200;
+                _txtSearchStation.TextChanged += (s, e) => ApplyFilter();
+
+                _chkDemoHappyHour.Text = "⚡ Demo Happy Hours (23:30 -40%)";
+                _chkDemoHappyHour.AutoSize = true;
+                _chkDemoHappyHour.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+                _chkDemoHappyHour.ForeColor = Color.FromArgb(234, 88, 12);
+                _chkDemoHappyHour.Location = new Point(328, 10);
+                _chkDemoHappyHour.CheckedChanged += (s, e) => ApplyFilter();
+
+                _lblHappyHourStatus.AutoSize = true;
+                _lblHappyHourStatus.Font = new Font("Segoe UI", 8.5F, FontStyle.Italic);
+                _lblHappyHourStatus.ForeColor = Color.FromArgb(2, 132, 199);
+                _lblHappyHourStatus.Location = new Point(565, 11);
+
+                pnlQuickBar.Controls.AddRange(new Control[]
+                {
+                    lblSearch, _txtSearchStation, _chkDemoHappyHour, _lblHappyHourStatus
+                });
+
+                gridParent.Controls.Add(pnlQuickBar);
+                pnlQuickBar.SendToBack();
+                dgvMayTram.BringToFront();
+            }
+
         }
 
         private void LoadData()
@@ -166,15 +219,27 @@ namespace GamingCenterManagementSystem
 
         private void BindGrid(List<ComputerStation> stations)
         {
+            DateTime checkTime = _chkDemoHappyHour.Checked
+                ? new DateTime(2026, 11, 23, 23, 30, 0)
+                : DateTime.Now;
+
+            bool isHappyActive = HappyHourPricingEngine.IsHappyHour(checkTime);
+            _lblHappyHourStatus.Text = isHappyActive
+                ? "Đang áp dụng giá Happy Hours (-40%)"
+                : "Đang áp dụng giá giờ tiêu chuẩn";
+
             var displayData = (from s in stations
                                join z in _zoneList on s.ZoneId equals z.ZoneId into zoneGroup
                                from zg in zoneGroup.DefaultIfEmpty()
+                               let quote = zg != null ? _pricingEngine.EvaluateZoneQuote(zg, checkTime) : null
                                select new
                                {
                                    MaMay = s.StationId,
                                    TenMay = s.StationName,
                                    KhuVuc = zg?.ZoneName ?? $"Zone {s.ZoneId}",
-                                   GiaMoiGio = zg != null ? $"{zg.BasePricePerHour:N0} VNĐ" : "N/A",
+                                   GiaMoiGio = quote != null
+                                       ? (quote.IsHappyHourActive ? $"{quote.AppliedPricePerHour:N0} VNĐ ⚡(-40%)" : $"{quote.AppliedPricePerHour:N0} VNĐ")
+                                       : "N/A",
                                    DiaChiIP = s.IpAddress,
                                    TrangThai = s.Status
                                }).ToList();
@@ -184,9 +249,34 @@ namespace GamingCenterManagementSystem
             if (dgvMayTram.Columns["MaMay"] is DataGridViewColumn col1) col1.HeaderText = "Mã Máy";
             if (dgvMayTram.Columns["TenMay"] is DataGridViewColumn col2) col2.HeaderText = "Tên Máy Trạm";
             if (dgvMayTram.Columns["KhuVuc"] is DataGridViewColumn col3) col3.HeaderText = "Khu Vực";
-            if (dgvMayTram.Columns["GiaMoiGio"] is DataGridViewColumn col4) col4.HeaderText = "Giá / Giờ";
+            if (dgvMayTram.Columns["GiaMoiGio"] is DataGridViewColumn col4) col4.HeaderText = isHappyActive ? "Giá Happy Hour" : "Giá / Giờ";
             if (dgvMayTram.Columns["DiaChiIP"] is DataGridViewColumn col5) col5.HeaderText = "Địa Chỉ IP";
             if (dgvMayTram.Columns["TrangThai"] is DataGridViewColumn col6) col6.HeaderText = "Trạng Thái";
+
+            foreach (DataGridViewRow row in dgvMayTram.Rows)
+            {
+                string status = row.Cells["TrangThai"]?.Value?.ToString() ?? string.Empty;
+                if (status.Equals("Available", StringComparison.OrdinalIgnoreCase))
+                {
+                    row.DefaultCellStyle.BackColor = Color.FromArgb(240, 253, 244);
+                    row.DefaultCellStyle.ForeColor = Color.FromArgb(22, 101, 52);
+                }
+                else if (status.Equals("InUse", StringComparison.OrdinalIgnoreCase))
+                {
+                    row.DefaultCellStyle.BackColor = Color.FromArgb(239, 246, 255);
+                    row.DefaultCellStyle.ForeColor = Color.FromArgb(30, 64, 175);
+                }
+                else if (status.Equals("Maintenance", StringComparison.OrdinalIgnoreCase))
+                {
+                    row.DefaultCellStyle.BackColor = Color.FromArgb(255, 247, 237);
+                    row.DefaultCellStyle.ForeColor = Color.FromArgb(154, 52, 18);
+                }
+                else if (status.Equals("TournamentLocked", StringComparison.OrdinalIgnoreCase))
+                {
+                    row.DefaultCellStyle.BackColor = Color.FromArgb(245, 243, 255);
+                    row.DefaultCellStyle.ForeColor = Color.FromArgb(91, 33, 182);
+                }
+            }
 
             if (displayData.Count == 0)
             {
@@ -238,6 +328,14 @@ namespace GamingCenterManagementSystem
                 query = query.Where(s => s.Status.Equals(targetStatus, StringComparison.OrdinalIgnoreCase));
             }
 
+            string keyword = _txtSearchStation.Text.Trim();
+            if (!string.IsNullOrEmpty(keyword))
+            {
+                query = query.Where(s =>
+                    s.StationName.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                    s.IpAddress.Contains(keyword, StringComparison.OrdinalIgnoreCase));
+            }
+
             BindGrid(query.ToList());
         }
 
@@ -264,6 +362,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnLamMoi_Click(object? sender, EventArgs e)
         {
+            _txtSearchStation.Clear();
             LoadData();
             dgvMayTram.ClearSelection();
             ResetStationInputs();

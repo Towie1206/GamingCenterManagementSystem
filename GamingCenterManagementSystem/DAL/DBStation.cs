@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Net.NetworkInformation;
+using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using GamingCenterManagementSystem.Models;
 using GamingCenterManagementSystem.OOP;
@@ -791,19 +793,73 @@ namespace GamingCenterManagementSystem.DAL
 
 
         /// <summary>
-        /// Mô phỏng quét Ping mạng và đánh giá độ trễ cho toàn bộ máy trạm trong phòng máy.
+        /// Quét Ping mạng Hybrid: hỗ trợ Ping ICMP thật (127.0.0.1 / LAN) hoặc chế độ mô phỏng 30 máy có biến thiên thực tế.
         /// </summary>
-        public List<StationNetworkHealth> CheckAllStationsNetworkHealth()
+        public List<StationNetworkHealth> CheckAllStationsNetworkHealth(bool simulationMode = true)
+        {
+            return CheckAllStationsNetworkHealthAsync(simulationMode).GetAwaiter().GetResult();
+        }
+
+        public async Task<List<StationNetworkHealth>> CheckAllStationsNetworkHealthAsync(bool simulationMode = true)
         {
             var stations = GetAll();
             var results = new List<StationNetworkHealth>();
-            var rnd = new Random(42);
 
             foreach (var st in stations)
             {
                 bool isMaintenance = string.Equals(st.Status?.Trim(), "Maintenance", StringComparison.OrdinalIgnoreCase);
-                int latency = isMaintenance ? -1 : rnd.Next(8, 38);
-                double loss = latency < 0 ? 100.0 : 0.0;
+                if (isMaintenance)
+                {
+                    results.Add(new StationNetworkHealth
+                    {
+                        StationId = st.StationId,
+                        StationName = st.StationName,
+                        IpAddress = st.IpAddress,
+                        LatencyMs = -1,
+                        PacketLossPercent = 100.0,
+                        Status = NetworkHealthStatus.Offline,
+                        LastCheckedAt = DateTime.Now
+                    });
+                    continue;
+                }
+
+                int latency;
+                double loss = 0.0;
+
+                if (simulationMode)
+                {
+                    // Biến thiên ngẫu nhiên thực tế mỗi lần quét (không dùng seed cố định)
+                    latency = Random.Shared.Next(6, 45);
+                    if (Random.Shared.Next(0, 20) == 0) // 5% khả năng cảnh báo lag nhẹ khi demo
+                    {
+                        latency = Random.Shared.Next(55, 95);
+                    }
+                }
+                else
+                {
+                    // Ping ICMP thật tới IP máy trạm (hoặc 127.0.0.1 nếu test nội bộ)
+                    string targetIp = string.IsNullOrWhiteSpace(st.IpAddress) ? "127.0.0.1" : st.IpAddress.Trim();
+                    try
+                    {
+                        using var pinger = new Ping();
+                        var reply = await pinger.SendPingAsync(targetIp, 350);
+                        if (reply.Status == IPStatus.Success)
+                        {
+                            latency = (int)Math.Max(1, reply.RoundtripTime);
+                        }
+                        else
+                        {
+                            latency = -1;
+                            loss = 100.0;
+                        }
+                    }
+                    catch
+                    {
+                        latency = -1;
+                        loss = 100.0;
+                    }
+                }
+
                 results.Add(new StationNetworkHealth
                 {
                     StationId = st.StationId,
@@ -815,7 +871,129 @@ namespace GamingCenterManagementSystem.DAL
                     LastCheckedAt = DateTime.Now
                 });
             }
+
             return results;
+        }
+
+
+        // =========================================================================
+        // ĐỢT 5: LƯU SQL THẬT CHO NHẬT KÝ BẢO TRÌ GEAR (StationMaintenanceLog)
+        // =========================================================================
+        public class StationMaintenanceLogRecord
+        {
+            public int StationId { get; set; }
+            public string StationName { get; set; } = string.Empty;
+            public string MouseGear { get; set; } = string.Empty;
+            public string KeyboardGear { get; set; } = string.Empty;
+            public string HeadsetGear { get; set; } = string.Empty;
+            public string ConditionStatus { get; set; } = "Bình thường";
+            public string Notes { get; set; } = string.Empty;
+            public DateTime UpdatedAt { get; set; } = DateTime.Now;
+        }
+
+        private static readonly Dictionary<int, StationMaintenanceLogRecord> _fallbackMaintenanceLogs = new();
+
+        private static void EnsureMaintenanceLogTable(SqlConnection conn)
+        {
+            string sql = @"
+                IF OBJECT_ID('dbo.StationMaintenanceLog', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE dbo.StationMaintenanceLog (
+                        StationId INT PRIMARY KEY,
+                        StationName NVARCHAR(50) NOT NULL,
+                        MouseGear NVARCHAR(100) NOT NULL,
+                        KeyboardGear NVARCHAR(100) NOT NULL,
+                        HeadsetGear NVARCHAR(100) NOT NULL,
+                        ConditionStatus NVARCHAR(50) NOT NULL,
+                        Notes NVARCHAR(255) NULL,
+                        UpdatedAt DATETIME NOT NULL DEFAULT GETDATE()
+                    );
+                END";
+            using var cmd = new SqlCommand(sql, conn);
+            cmd.ExecuteNonQuery();
+        }
+
+        public Dictionary<int, StationMaintenanceLogRecord> GetAllMaintenanceLogs()
+        {
+            var dict = new Dictionary<int, StationMaintenanceLogRecord>();
+            bool opened = false;
+
+            try
+            {
+                using SqlConnection conn = Database.GetConnection();
+                conn.Open();
+                opened = true;
+                EnsureMaintenanceLogTable(conn);
+
+                string sql = @"SELECT StationId, StationName, MouseGear, KeyboardGear, HeadsetGear, ConditionStatus, Notes, UpdatedAt
+                               FROM dbo.StationMaintenanceLog";
+                using var cmd = new SqlCommand(sql, conn);
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    var rec = new StationMaintenanceLogRecord
+                    {
+                        StationId = reader.GetInt32(0),
+                        StationName = reader.GetString(1),
+                        MouseGear = reader.GetString(2),
+                        KeyboardGear = reader.GetString(3),
+                        HeadsetGear = reader.GetString(4),
+                        ConditionStatus = reader.GetString(5),
+                        Notes = reader.IsDBNull(6) ? string.Empty : reader.GetString(6),
+                        UpdatedAt = reader.GetDateTime(7)
+                    };
+                    dict[rec.StationId] = rec;
+                }
+                return dict;
+            }
+            catch when (!opened)
+            {
+                return new Dictionary<int, StationMaintenanceLogRecord>(_fallbackMaintenanceLogs);
+            }
+        }
+
+        public bool SaveMaintenanceLog(StationMaintenanceLogRecord log)
+        {
+            bool opened = false;
+            try
+            {
+                using SqlConnection conn = Database.GetConnection();
+                conn.Open();
+                opened = true;
+                EnsureMaintenanceLogTable(conn);
+
+                string sql = @"
+                    IF EXISTS (SELECT 1 FROM dbo.StationMaintenanceLog WHERE StationId = @StationId)
+                        UPDATE dbo.StationMaintenanceLog
+                        SET StationName = @StationName,
+                            MouseGear = @MouseGear,
+                            KeyboardGear = @KeyboardGear,
+                            HeadsetGear = @HeadsetGear,
+                            ConditionStatus = @ConditionStatus,
+                            Notes = @Notes,
+                            UpdatedAt = @UpdatedAt
+                        WHERE StationId = @StationId
+                    ELSE
+                        INSERT INTO dbo.StationMaintenanceLog (StationId, StationName, MouseGear, KeyboardGear, HeadsetGear, ConditionStatus, Notes, UpdatedAt)
+                        VALUES (@StationId, @StationName, @MouseGear, @KeyboardGear, @HeadsetGear, @ConditionStatus, @Notes, @UpdatedAt)";
+
+                using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.Add("@StationId", SqlDbType.Int).Value = log.StationId;
+                cmd.Parameters.Add("@StationName", SqlDbType.NVarChar, 50).Value = log.StationName;
+                cmd.Parameters.Add("@MouseGear", SqlDbType.NVarChar, 100).Value = log.MouseGear;
+                cmd.Parameters.Add("@KeyboardGear", SqlDbType.NVarChar, 100).Value = log.KeyboardGear;
+                cmd.Parameters.Add("@HeadsetGear", SqlDbType.NVarChar, 100).Value = log.HeadsetGear;
+                cmd.Parameters.Add("@ConditionStatus", SqlDbType.NVarChar, 50).Value = log.ConditionStatus;
+                cmd.Parameters.Add("@Notes", SqlDbType.NVarChar, 255).Value = string.IsNullOrWhiteSpace(log.Notes) ? DBNull.Value : log.Notes;
+                cmd.Parameters.Add("@UpdatedAt", SqlDbType.DateTime).Value = log.UpdatedAt;
+
+                return cmd.ExecuteNonQuery() > 0;
+            }
+            catch when (!opened)
+            {
+                _fallbackMaintenanceLogs[log.StationId] = log;
+                return true;
+            }
         }
 
     }
