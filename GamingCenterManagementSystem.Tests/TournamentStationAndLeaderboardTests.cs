@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -7,10 +7,12 @@ using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Windows.Forms;
+using GamingCenterManagementSystem.DAL;
 using GamingCenterManagementSystem.Models;
 
 namespace GamingCenterManagementSystem.Tests;
 
+[Collection("GamingCenterSequential")]
 public class TournamentStationAndLeaderboardTests
 {
     #region TournamentMachineLockEngine & TournamentStationManager Tests
@@ -81,7 +83,6 @@ public class TournamentStationAndLeaderboardTests
             Assert.Equal(101, st.TournamentId);
         }
 
-        // Các dàn còn lại không bị ảnh hưởng
         Assert.False(manager.IsStationInTournamentMode("PC-10"));
         Assert.False(manager.IsStationInTournamentMode("PC-21"));
     }
@@ -189,7 +190,6 @@ public class TournamentStationAndLeaderboardTests
         Assert.Empty(manager.GetLockedStations());
         Assert.True(manager.CanGuestOrRegularAccountOpen("PC-11", out _));
 
-        // Thử giải phóng theo dải
         manager.ActivateTournamentCluster("PC-21", "PC-30", "Trận Chung kết");
         int count = manager.ReleaseStationRange("PC-21", "PC-25");
         Assert.Equal(5, count);
@@ -289,7 +289,7 @@ public class TournamentStationAndLeaderboardTests
         Assert.Contains("Top 1", podium[0].MedalLabel);
 
         Assert.Equal(2, podium[1].Rank);
-        Assert.Equal("Player C", podium[1].Entry.PlayerName); // Bằng điểm 900 nhưng thưởng cao hơn
+        Assert.Equal("Player C", podium[1].Entry.PlayerName);
         Assert.Contains("Top 2", podium[1].MedalLabel);
 
         Assert.Equal(3, podium[2].Rank);
@@ -353,7 +353,7 @@ public class TournamentStationAndLeaderboardTests
 
             string csv = service.BuildCsvExportText(topCount: 3);
             var lines = csv.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
-            Assert.Equal(4, lines.Length); // 1 header + Top 3
+            Assert.Equal(4, lines.Length);
             Assert.StartsWith("Hang,TuyenThuMVP,DoiTuyen", lines[0]);
             Assert.Contains("Top 1", lines[1]);
             Assert.Contains("5000000", lines[1]);
@@ -386,7 +386,7 @@ public class TournamentStationAndLeaderboardTests
     [Fact]
     public void FormTournamentLeaderboard_NullService_ThrowsArgumentNullException()
     {
-        Assert.Throws<ArgumentNullException>(() => new FormTournamentLeaderboard(null!));
+        Assert.Throws<ArgumentNullException>(() => new FormTournamentLeaderboard((TournamentLeaderboardService)null!));
     }
 
     [Fact]
@@ -418,7 +418,6 @@ public class TournamentStationAndLeaderboardTests
             Assert.NotNull(dgv);
             Assert.Equal(5, dgv!.Rows.Count);
 
-            // Ghi nhận một tuyển thủ MVP mới đạt điểm cao nhất (Top 1)
             FindControlByName<TextBox>(form, "txtPlayerName")!.Text = "Đỗ Trọng Kiên (KienBlack)";
             FindControlByName<TextBox>(form, "txtTeamName")!.Text = "Master Black";
             FindControlByName<TextBox>(form, "txtTournamentTitle")!.Text = "Master Game Grand Final 2026";
@@ -451,6 +450,290 @@ public class TournamentStationAndLeaderboardTests
                 if (File.Exists(tempFile))
                     File.Delete(tempFile);
             }
+
+            form.Close();
+        });
+    }
+
+    #endregion
+
+    #region Round 5 Persistence, Flexible Locking & UI/DPI Polish Tests
+
+    [Fact]
+    public void DBTournament_MvpCrud_PersistsAddUpdateDeleteAcrossServiceReopen()
+    {
+        var offlineDb = new DBTournament(() => throw new IOException("Offline MVP CRUD test"));
+        var added = offlineDb.AddMvp(new TournamentMvpEntry
+        {
+            TournamentId = 1,
+            PlayerName = $"MVP Test {Guid.NewGuid():N}",
+            TeamName = "Master Squad",
+            TournamentTitle = "Master Game Autumn Cup",
+            GameTitle = "Valorant",
+            MvpScore = 1150,
+            PrizeAmount = 4500000m,
+            AchievementNote = "MVP Chung kết",
+            AwardedDate = new DateTime(2026, 12, 1)
+        });
+
+        try
+        {
+            Assert.True(added.EntryId > 0);
+
+            var reopenedService = new TournamentLeaderboardService(offlineDb);
+            Assert.True(reopenedService.IsDatabaseBacked);
+            Assert.Contains(reopenedService.GetAllEntries(), e => e.EntryId == added.EntryId && e.PlayerName == added.PlayerName);
+
+            added.MvpScore = 1280;
+            added.PrizeAmount = 6000000m;
+            added.AchievementNote = "MVP + Vô địch";
+            Assert.True(reopenedService.UpdateEntry(added));
+
+            var reopenedAfterUpdate = new TournamentLeaderboardService(offlineDb);
+            var reloaded = reopenedAfterUpdate.GetAllEntries().Single(e => e.EntryId == added.EntryId);
+            Assert.Equal(1280, reloaded.MvpScore);
+            Assert.Equal(6000000m, reloaded.PrizeAmount);
+            Assert.Equal("MVP + Vô địch", reloaded.AchievementNote);
+
+            Assert.True(reopenedAfterUpdate.RemoveEntry(added.EntryId));
+            Assert.DoesNotContain(offlineDb.GetAllMvps(), e => e.EntryId == added.EntryId);
+        }
+        finally
+        {
+            offlineDb.DeleteMvp(added.EntryId);
+        }
+    }
+
+    [Fact]
+    public void DBTournament_UnlockTournamentStations_DoesNotOverwriteMaintenanceStation()
+    {
+        var offlineDb = new DBTournament(() => throw new IOException("Offline unlock safety test"));
+        var dbStation = new DBStation();
+        var s6 = dbStation.GetAll().FirstOrDefault(s => s.StationId == 6);
+        var s7 = dbStation.GetAll().FirstOrDefault(s => s.StationId == 7);
+        Assert.NotNull(s6);
+        Assert.NotNull(s7);
+
+        string orig6 = s6!.Status;
+        string orig7 = s7!.Status;
+        try
+        {
+            DBStation.UpdateMultipleStatusesFallback(new[] { 6 }, "TournamentLocked");
+            DBStation.UpdateMultipleStatusesFallback(new[] { 7 }, "Maintenance");
+
+            bool unlocked = offlineDb.UnlockTournamentStations(new[] { 6, 7 });
+            Assert.True(unlocked);
+
+            var after6 = dbStation.GetAll().Single(s => s.StationId == 6);
+            var after7 = dbStation.GetAll().Single(s => s.StationId == 7);
+            Assert.Equal("Available", after6.Status);
+            Assert.Equal("Maintenance", after7.Status);
+        }
+        finally
+        {
+            DBStation.UpdateMultipleStatusesFallback(new[] { 6 }, orig6);
+            DBStation.UpdateMultipleStatusesFallback(new[] { 7 }, orig7);
+        }
+    }
+
+    [Fact]
+    public void DBTournament_LockTournament_Supports10StationsFor5v5AndFormatsFriendlyPcNames()
+    {
+        var offlineDb = new DBTournament(() => throw new IOException("Offline 10-station lock test"));
+        var dbStation = new DBStation();
+        var stations = dbStation.GetAll().Take(10).ToList();
+        var originalStatuses = stations.ToDictionary(s => s.StationId, s => s.Status);
+        int tournamentId = offlineDb.CreateTournament($"5v5 Cup {Guid.NewGuid():N}", "Valorant", 10000000m, DateTime.Today);
+
+        try
+        {
+            DBStation.UpdateMultipleStatusesFallback(stations.Select(s => s.StationId), "Available");
+            int matchId = offlineDb.CreateMatch(tournamentId, "Team Red", "Team Blue", 1);
+
+            offlineDb.LockTournament(tournamentId, matchId, stations.Select(s => s.StationId).ToArray());
+
+            var lockedMatch = offlineDb.GetMatchesByTournament(tournamentId).Single(m => m.MatchId == matchId);
+            Assert.NotNull(lockedMatch.AssignedStationIds);
+            Assert.Contains("PC-01", lockedMatch.AssignedStationIds);
+            Assert.Contains("PC-10", lockedMatch.AssignedStationIds);
+
+            string formattedFromIds = DBTournament.FormatAssignedStationsForDisplay(
+                "1,2,3",
+                new Dictionary<int, string> { [1] = "PC-01", [2] = "PC-02", [3] = "PC-03" });
+            Assert.Equal("PC-01, PC-02, PC-03", formattedFromIds);
+        }
+        finally
+        {
+            offlineDb.Delete(tournamentId);
+            foreach (var kv in originalStatuses)
+                DBStation.UpdateMultipleStatusesFallback(new[] { kv.Key }, kv.Value);
+        }
+    }
+
+    [Fact]
+    public void DBTournament_GeneratePrizeReport_PullsRealTournamentTitleAndChampionFromDb()
+    {
+        var offlineDb = new DBTournament(() => throw new IOException("Offline prize report test"));
+        int tid = offlineDb.CreateTournament("Master Game Valorant Showdown 2026", "Valorant", 12000000m, DateTime.Today);
+        try
+        {
+            int finalMatchId = offlineDb.CreateMatch(tid, "Master Dragon", "Hoàng Công Chất Pro", 3);
+            offlineDb.UpdateMatchScore(finalMatchId, 2, 1, "Master Dragon");
+            offlineDb.AutoAdvanceRound(tid);
+
+            string report = offlineDb.GeneratePrizeReport(tid, 12000000m);
+
+            Assert.Contains("BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — MASTER GAME", report);
+            Assert.Contains("165 HOÀNG CÔNG CHẤT", report);
+            Assert.DoesNotContain("CYBER GAME", report, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Master Game Valorant Showdown 2026", report);
+            Assert.Contains("Đội vô địch: Master Dragon", report);
+            Assert.Contains("Đội á quân : Hoàng Công Chất Pro", report);
+            Assert.Contains("12.000.000 VNĐ", report);
+        }
+        finally
+        {
+            offlineDb.Delete(tid);
+        }
+    }
+
+    [Fact]
+    public void FormTournamentPrizeReportDialog_UsesLightSlateThemeAndMasterGameBranding_OnSTA()
+    {
+        RunOnSTA(() =>
+        {
+            var offlineDb = new DBTournament(() => throw new IOException("Offline prize dialog theme test"));
+            using var dlg = new FormTournamentPrizeReportDialog(offlineDb, 1, 8000000m)
+            {
+                ShowInTaskbar = false,
+                StartPosition = FormStartPosition.Manual,
+                Location = new Point(0, 0),
+                Opacity = 0
+            };
+            dlg.Show();
+            Application.DoEvents();
+
+            Assert.Equal(UiThemeHelper.CanvasLight, dlg.BackColor);
+            Assert.Equal(AutoScaleMode.Font, dlg.AutoScaleMode);
+            Assert.Contains("Master Game", dlg.Text);
+            Assert.DoesNotContain("Cyber", dlg.Text, StringComparison.OrdinalIgnoreCase);
+
+            var txt = dlg.Controls.OfType<TextBox>().FirstOrDefault();
+            Assert.NotNull(txt);
+            Assert.Equal(UiThemeHelper.SurfaceWhite, txt!.BackColor);
+            Assert.Equal(UiThemeHelper.TextPrimary, txt.ForeColor);
+            Assert.Contains("MASTER GAME", txt.Text);
+            Assert.Contains("165 HOÀNG CÔNG CHẤT", txt.Text);
+            dlg.Close();
+        });
+    }
+
+    [Fact]
+    public void FormTournamentLeaderboard_PrefillsTournamentAndPersistsAcrossReopen_OnSTA()
+    {
+        RunOnSTA(() =>
+        {
+            var offlineDb = new DBTournament(() => throw new IOException("Offline leaderboard reopen test"));
+            var selectedTournament = new Tournament
+            {
+                TournamentId = 99,
+                Title = "Master Game Winter Major 2026",
+                GameTitle = "CS2",
+                PrizePool = 10000000m
+            };
+
+            string uniquePlayer = $"Tuyển thủ Bền Vững {Guid.NewGuid():N}"[..36];
+            int createdEntryId = 0;
+
+            try
+            {
+                using (var firstOpen = new FormTournamentLeaderboard(offlineDb, selectedTournament)
+                {
+                    ShowInTaskbar = false,
+                    StartPosition = FormStartPosition.Manual,
+                    Location = new Point(0, 0),
+                    Opacity = 0
+                })
+                {
+                    firstOpen.SetPromptHandler((_, _, _, _) => DialogResult.OK);
+                    firstOpen.Show();
+                    Application.DoEvents();
+
+                    Assert.Equal(UiThemeHelper.CanvasLight, firstOpen.BackColor);
+                    Assert.Equal("Master Game Winter Major 2026", FindControlByName<TextBox>(firstOpen, "txtTournamentTitle")!.Text);
+                    Assert.Equal("CS2", FindControlByName<ComboBox>(firstOpen, "cboGameTitle")!.Text);
+
+                    FindControlByName<TextBox>(firstOpen, "txtPlayerName")!.Text = uniquePlayer;
+                    FindControlByName<TextBox>(firstOpen, "txtTeamName")!.Text = "Team Persist";
+                    FindControlByName<NumericUpDown>(firstOpen, "numMvpScore")!.Value = 1350;
+                    FindControlByName<NumericUpDown>(firstOpen, "numPrizeAmount")!.Value = 5000000;
+                    FindControlByName<Button>(firstOpen, "btnAddMvp")!.PerformClick();
+                    Application.DoEvents();
+
+                    createdEntryId = offlineDb.GetAllMvps().Single(e => e.PlayerName == uniquePlayer).EntryId;
+                    firstOpen.Close();
+                }
+
+                using (var reopened = new FormTournamentLeaderboard(offlineDb)
+                {
+                    ShowInTaskbar = false,
+                    StartPosition = FormStartPosition.Manual,
+                    Location = new Point(0, 0),
+                    Opacity = 0
+                })
+                {
+                    reopened.Show();
+                    Application.DoEvents();
+
+                    Assert.Contains(reopened.Service.GetAllEntries(), e => e.EntryId == createdEntryId && e.PlayerName == uniquePlayer);
+                    reopened.Close();
+                }
+            }
+            finally
+            {
+                if (createdEntryId > 0)
+                    offlineDb.DeleteMvp(createdEntryId);
+            }
+        });
+    }
+
+    [Fact]
+    public void FormTournament_AllMatchButtonsFitAtMinimumSizeAndClusterModeWorks_OnSTA()
+    {
+        RunOnSTA(() =>
+        {
+            using var form = new FormTournament
+            {
+                ShowInTaskbar = false,
+                StartPosition = FormStartPosition.Manual,
+                Location = new Point(0, 0),
+                Opacity = 0
+            };
+            form.Show();
+            form.Size = form.MinimumSize;
+            Application.DoEvents();
+
+            Assert.NotNull(form.StationManager);
+            Assert.Equal(UiThemeHelper.CanvasLight, form.BackColor);
+
+            var pnlControl = FindControlByName<Panel>(form, "pnlTranDauControl")!;
+            var btnAdd = FindControlByName<Button>(form, "btnThemTranDau")!;
+            var btnUpdate = FindControlByName<Button>(form, "btnCapNhatKetQua")!;
+            var btnAdvance = FindControlByName<Button>(form, "btnTaoVongSau")!;
+            var cboMode = FindControlByName<ComboBox>(form, "cboCheDoKhoaMay")!;
+            var lblCounter = FindControlByName<Label>(form, "lblSoMayDaChon")!;
+
+            Assert.True(pnlControl.ClientRectangle.Contains(btnAdd.Bounds));
+            Assert.True(pnlControl.ClientRectangle.Contains(btnUpdate.Bounds));
+            Assert.True(pnlControl.ClientRectangle.Contains(btnAdvance.Bounds));
+
+            cboMode.SelectedIndex = 1;
+            Application.DoEvents();
+            Assert.Contains("/10 máy", lblCounter.Text);
+
+            cboMode.SelectedIndex = 2;
+            Application.DoEvents();
+            Assert.Contains("/10 máy", lblCounter.Text);
 
             form.Close();
         });
