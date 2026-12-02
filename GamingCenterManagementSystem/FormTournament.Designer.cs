@@ -26,6 +26,7 @@ namespace GamingCenterManagementSystem
             lblTongSoGiai = new Label();
             pnlLeft = new Panel();
             grpDieuPhoiMay = new GroupBox();
+            cboCheDoKhoaMay = new ComboBox();
             btnMoKhoaMay = new Button();
             btnKhoaMayGiaiDau = new Button();
             clbDanMay = new CheckedListBox();
@@ -109,7 +110,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(517, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Master Game — Tổ chức giải đấu cộng đồng cho anh em hội viên • Đăng ký đội, chia nhánh & trao thưởng";
+            lblSubtitle.Text = "Master Game — 165 Hoàng Công Chất • Tổ chức giải đấu cộng đồng & trao thưởng";
             // 
             // lblTitle
             // 
@@ -180,76 +181,96 @@ namespace GamingCenterManagementSystem
             // 
             // grpDieuPhoiMay
             // 
-            grpDieuPhoiMay.BackColor = Color.FromArgb(255, 250, 240);
+            grpDieuPhoiMay.BackColor = Color.White;
             grpDieuPhoiMay.Controls.Add(btnMoKhoaMay);
             grpDieuPhoiMay.Controls.Add(btnKhoaMayGiaiDau);
             grpDieuPhoiMay.Controls.Add(clbDanMay);
             grpDieuPhoiMay.Controls.Add(lblSoMayDaChon);
+            grpDieuPhoiMay.Controls.Add(cboCheDoKhoaMay);
             grpDieuPhoiMay.Controls.Add(lblChonDanMay);
             grpDieuPhoiMay.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            grpDieuPhoiMay.ForeColor = Color.FromArgb(139, 69, 19);
-            grpDieuPhoiMay.Location = new Point(10, 395);
+            grpDieuPhoiMay.ForeColor = Color.FromArgb(15, 23, 42);
+            grpDieuPhoiMay.Location = new Point(10, 392);
             grpDieuPhoiMay.Name = "grpDieuPhoiMay";
-            grpDieuPhoiMay.Size = new Size(340, 295);
+            grpDieuPhoiMay.Size = new Size(340, 326);
             grpDieuPhoiMay.TabIndex = 1;
             grpDieuPhoiMay.TabStop = false;
-            grpDieuPhoiMay.Text = "Điều Phối Dàn Máy Thi Đấu";
+            grpDieuPhoiMay.Text = "Điều Phối Cụm Máy Thi Đấu";
+            // 
+            // cboCheDoKhoaMay
+            // 
+            cboCheDoKhoaMay.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboCheDoKhoaMay.Font = new Font("Segoe UI", 8.75F, FontStyle.Regular, GraphicsUnit.Point);
+            cboCheDoKhoaMay.FormattingEnabled = true;
+            cboCheDoKhoaMay.Items.AddRange(new object[]
+            {
+                "5 máy (1 đội)",
+                "10 máy (Trận 5v5)",
+                "Nguyên dàn Standard (PC-01..PC-10)",
+                "Nguyên dàn Maximum (PC-11..PC-20)",
+                "Nguyên dàn Master (PC-21..PC-30)"
+            });
+            cboCheDoKhoaMay.Location = new Point(15, 42);
+            cboCheDoKhoaMay.Name = "cboCheDoKhoaMay";
+            cboCheDoKhoaMay.Size = new Size(305, 23);
+            cboCheDoKhoaMay.TabIndex = 1;
             // 
             // btnMoKhoaMay
             // 
-            btnMoKhoaMay.BackColor = Color.FromArgb(46, 139, 87);
+            btnMoKhoaMay.BackColor = Color.FromArgb(22, 163, 74);
             btnMoKhoaMay.FlatStyle = FlatStyle.Flat;
             btnMoKhoaMay.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
             btnMoKhoaMay.ForeColor = Color.White;
-            btnMoKhoaMay.Location = new Point(15, 246);
+            btnMoKhoaMay.Location = new Point(15, 276);
             btnMoKhoaMay.Name = "btnMoKhoaMay";
             btnMoKhoaMay.Size = new Size(305, 34);
-            btnMoKhoaMay.TabIndex = 4;
-            btnMoKhoaMay.Text = "GIẢI PHÓNG DÀN MÁY (Available)";
+            btnMoKhoaMay.TabIndex = 5;
+            btnMoKhoaMay.Text = "GIẢI PHÓNG CỤM MÁY (Available)";
             btnMoKhoaMay.UseVisualStyleBackColor = false;
             // 
             // btnKhoaMayGiaiDau
             // 
-            btnKhoaMayGiaiDau.BackColor = Color.FromArgb(218, 112, 214);
+            btnKhoaMayGiaiDau.BackColor = Color.FromArgb(29, 78, 216);
             btnKhoaMayGiaiDau.FlatStyle = FlatStyle.Flat;
             btnKhoaMayGiaiDau.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
-            btnKhoaMayGiaiDau.ForeColor = Color.Black;
-            btnKhoaMayGiaiDau.Location = new Point(15, 205);
+            btnKhoaMayGiaiDau.ForeColor = Color.White;
+            btnKhoaMayGiaiDau.Location = new Point(15, 236);
             btnKhoaMayGiaiDau.Name = "btnKhoaMayGiaiDau";
             btnKhoaMayGiaiDau.Size = new Size(305, 34);
-            btnKhoaMayGiaiDau.TabIndex = 3;
-            btnKhoaMayGiaiDau.Text = "KHÓA DÀN MÁY THI ĐẤU";
+            btnKhoaMayGiaiDau.TabIndex = 4;
+            btnKhoaMayGiaiDau.Text = "KÍCH HOẠT & KHÓA CỤM MÁY THI ĐẤU";
             btnKhoaMayGiaiDau.UseVisualStyleBackColor = false;
             // 
             // clbDanMay
-            //
+            // 
             clbDanMay.CheckOnClick = true;
             clbDanMay.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             clbDanMay.FormattingEnabled = true;
-            clbDanMay.Location = new Point(15, 46);
+            clbDanMay.Location = new Point(15, 72);
             clbDanMay.Name = "clbDanMay";
-            clbDanMay.Size = new Size(305, 128);
-            clbDanMay.TabIndex = 1;
-            //
+            clbDanMay.Size = new Size(305, 134);
+            clbDanMay.TabIndex = 2;
+            // 
             // lblSoMayDaChon
-            //
+            // 
             lblSoMayDaChon.AutoSize = true;
             lblSoMayDaChon.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point);
-            lblSoMayDaChon.Location = new Point(15, 180);
+            lblSoMayDaChon.Location = new Point(15, 212);
             lblSoMayDaChon.Name = "lblSoMayDaChon";
             lblSoMayDaChon.Size = new Size(268, 15);
-            lblSoMayDaChon.TabIndex = 2;
+            lblSoMayDaChon.TabIndex = 3;
             lblSoMayDaChon.Text = "Đã chọn: 0/5 máy (Sẵn sàng khóa: 0/5)";
             // 
             // lblChonDanMay
             // 
             lblChonDanMay.AutoSize = true;
-            lblChonDanMay.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            lblChonDanMay.Location = new Point(15, 24);
+            lblChonDanMay.Font = new Font("Segoe UI", 8.75F, FontStyle.Regular, GraphicsUnit.Point);
+            lblChonDanMay.ForeColor = Color.FromArgb(71, 85, 105);
+            lblChonDanMay.Location = new Point(15, 22);
             lblChonDanMay.Name = "lblChonDanMay";
             lblChonDanMay.Size = new Size(250, 15);
             lblChonDanMay.TabIndex = 0;
-            lblChonDanMay.Text = "Chọn đúng 5 máy Available cho trận:";
+            lblChonDanMay.Text = "Chế độ khóa cụm máy (5 / 10 / nguyên dàn):";
             // 
             // grpGiaiDau
             // 
@@ -576,44 +597,44 @@ namespace GamingCenterManagementSystem
             pnlTranDauControl.Dock = DockStyle.Top;
             pnlTranDauControl.Location = new Point(3, 20);
             pnlTranDauControl.Name = "pnlTranDauControl";
-            pnlTranDauControl.Size = new Size(748, 132);
+            pnlTranDauControl.Size = new Size(748, 128);
             pnlTranDauControl.TabIndex = 0;
-            //
+            // 
             // btnTaoVongSau
-            //
-            btnTaoVongSau.BackColor = Color.FromArgb(138, 43, 226);
+            // 
+            btnTaoVongSau.BackColor = Color.FromArgb(109, 40, 217);
             btnTaoVongSau.FlatStyle = FlatStyle.Flat;
             btnTaoVongSau.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
             btnTaoVongSau.ForeColor = Color.White;
-            btnTaoVongSau.Location = new Point(10, 90);
+            btnTaoVongSau.Location = new Point(316, 84);
             btnTaoVongSau.Name = "btnTaoVongSau";
-            btnTaoVongSau.Size = new Size(255, 32);
+            btnTaoVongSau.Size = new Size(210, 32);
             btnTaoVongSau.TabIndex = 14;
             btnTaoVongSau.Text = "Tạo cặp đấu vòng sau";
             btnTaoVongSau.UseVisualStyleBackColor = false;
             // 
             // btnCapNhatKetQua
             // 
-            btnCapNhatKetQua.BackColor = Color.FromArgb(0, 122, 204);
+            btnCapNhatKetQua.BackColor = Color.FromArgb(29, 78, 216);
             btnCapNhatKetQua.FlatStyle = FlatStyle.Flat;
             btnCapNhatKetQua.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
             btnCapNhatKetQua.ForeColor = Color.White;
-            btnCapNhatKetQua.Location = new Point(590, 52);
+            btnCapNhatKetQua.Location = new Point(158, 84);
             btnCapNhatKetQua.Name = "btnCapNhatKetQua";
-            btnCapNhatKetQua.Size = new Size(145, 32);
+            btnCapNhatKetQua.Size = new Size(148, 32);
             btnCapNhatKetQua.TabIndex = 13;
             btnCapNhatKetQua.Text = "Cập Nhật Tỉ Số";
             btnCapNhatKetQua.UseVisualStyleBackColor = false;
             // 
             // btnThemTranDau
             // 
-            btnThemTranDau.BackColor = Color.FromArgb(46, 139, 87);
+            btnThemTranDau.BackColor = Color.FromArgb(22, 163, 74);
             btnThemTranDau.FlatStyle = FlatStyle.Flat;
             btnThemTranDau.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
             btnThemTranDau.ForeColor = Color.White;
-            btnThemTranDau.Location = new Point(590, 10);
+            btnThemTranDau.Location = new Point(10, 84);
             btnThemTranDau.Name = "btnThemTranDau";
-            btnThemTranDau.Size = new Size(145, 32);
+            btnThemTranDau.Size = new Size(138, 32);
             btnThemTranDau.TabIndex = 12;
             btnThemTranDau.Text = "Xếp Cặp Đấu";
             btnThemTranDau.UseVisualStyleBackColor = false;
@@ -624,16 +645,16 @@ namespace GamingCenterManagementSystem
             cboMatchStatus.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             cboMatchStatus.FormattingEnabled = true;
             cboMatchStatus.Items.AddRange(new object[] { "Pending", "Playing", "Finished" });
-            cboMatchStatus.Location = new Point(445, 56);
+            cboMatchStatus.Location = new Point(438, 48);
             cboMatchStatus.Name = "cboMatchStatus";
-            cboMatchStatus.Size = new Size(125, 23);
+            cboMatchStatus.Size = new Size(120, 23);
             cboMatchStatus.TabIndex = 11;
             // 
             // lblMatchStatus
             // 
             lblMatchStatus.AutoSize = true;
             lblMatchStatus.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
-            lblMatchStatus.Location = new Point(375, 60);
+            lblMatchStatus.Location = new Point(370, 51);
             lblMatchStatus.Name = "lblMatchStatus";
             lblMatchStatus.Size = new Size(62, 15);
             lblMatchStatus.TabIndex = 10;
@@ -642,9 +663,9 @@ namespace GamingCenterManagementSystem
             // txtScore
             // 
             txtScore.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
-            txtScore.Location = new Point(275, 56);
+            txtScore.Location = new Point(282, 48);
             txtScore.Name = "txtScore";
-            txtScore.Size = new Size(85, 23);
+            txtScore.Size = new Size(75, 23);
             txtScore.TabIndex = 9;
             txtScore.Text = "0 - 0";
             // 
@@ -652,7 +673,7 @@ namespace GamingCenterManagementSystem
             // 
             lblScore.AutoSize = true;
             lblScore.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
-            lblScore.Location = new Point(225, 60);
+            lblScore.Location = new Point(240, 51);
             lblScore.Name = "lblScore";
             lblScore.Size = new Size(41, 15);
             lblScore.TabIndex = 8;
@@ -663,16 +684,16 @@ namespace GamingCenterManagementSystem
             cboWinnerTeam.DropDownStyle = ComboBoxStyle.DropDownList;
             cboWinnerTeam.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             cboWinnerTeam.FormattingEnabled = true;
-            cboWinnerTeam.Location = new Point(80, 56);
+            cboWinnerTeam.Location = new Point(82, 48);
             cboWinnerTeam.Name = "cboWinnerTeam";
-            cboWinnerTeam.Size = new Size(130, 23);
+            cboWinnerTeam.Size = new Size(145, 23);
             cboWinnerTeam.TabIndex = 7;
             // 
             // lblWinnerTeam
             // 
             lblWinnerTeam.AutoSize = true;
             lblWinnerTeam.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
-            lblWinnerTeam.Location = new Point(10, 60);
+            lblWinnerTeam.Location = new Point(10, 51);
             lblWinnerTeam.Name = "lblWinnerTeam";
             lblWinnerTeam.Size = new Size(67, 15);
             lblWinnerTeam.TabIndex = 6;
@@ -681,16 +702,16 @@ namespace GamingCenterManagementSystem
             // txtTeam2
             // 
             txtTeam2.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            txtTeam2.Location = new Point(445, 15);
+            txtTeam2.Location = new Point(375, 12);
             txtTeam2.Name = "txtTeam2";
-            txtTeam2.Size = new Size(125, 23);
+            txtTeam2.Size = new Size(183, 23);
             txtTeam2.TabIndex = 5;
             // 
             // lblTeam2
             // 
             lblTeam2.AutoSize = true;
             lblTeam2.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
-            lblTeam2.Location = new Point(375, 18);
+            lblTeam2.Location = new Point(330, 15);
             lblTeam2.Name = "lblTeam2";
             lblTeam2.Size = new Size(41, 15);
             lblTeam2.TabIndex = 4;
@@ -699,16 +720,16 @@ namespace GamingCenterManagementSystem
             // txtTeam1
             // 
             txtTeam1.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            txtTeam1.Location = new Point(230, 15);
+            txtTeam1.Location = new Point(160, 12);
             txtTeam1.Name = "txtTeam1";
-            txtTeam1.Size = new Size(130, 23);
+            txtTeam1.Size = new Size(155, 23);
             txtTeam1.TabIndex = 3;
             // 
             // lblTeam1
             // 
             lblTeam1.AutoSize = true;
             lblTeam1.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
-            lblTeam1.Location = new Point(175, 18);
+            lblTeam1.Location = new Point(115, 15);
             lblTeam1.Name = "lblTeam1";
             lblTeam1.Size = new Size(41, 15);
             lblTeam1.TabIndex = 2;
@@ -717,9 +738,9 @@ namespace GamingCenterManagementSystem
             // txtRoundNumber
             // 
             txtRoundNumber.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            txtRoundNumber.Location = new Point(80, 15);
+            txtRoundNumber.Location = new Point(55, 12);
             txtRoundNumber.Name = "txtRoundNumber";
-            txtRoundNumber.Size = new Size(80, 23);
+            txtRoundNumber.Size = new Size(48, 23);
             txtRoundNumber.TabIndex = 1;
             txtRoundNumber.Text = "1";
             // 
@@ -727,11 +748,11 @@ namespace GamingCenterManagementSystem
             // 
             lblRoundNumber.AutoSize = true;
             lblRoundNumber.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
-            lblRoundNumber.Location = new Point(10, 18);
+            lblRoundNumber.Location = new Point(10, 15);
             lblRoundNumber.Name = "lblRoundNumber";
-            lblRoundNumber.Size = new Size(61, 15);
+            lblRoundNumber.Size = new Size(40, 15);
             lblRoundNumber.TabIndex = 0;
-            lblRoundNumber.Text = "Vòng đấu:";
+            lblRoundNumber.Text = "Vòng:";
             // 
             // FormTournament
             // 
@@ -800,6 +821,7 @@ namespace GamingCenterManagementSystem
         private Button btnXoaGiai;
         private Button btnLamMoi;
         private GroupBox grpDieuPhoiMay;
+        private ComboBox cboCheDoKhoaMay;
         private Label lblChonDanMay;
         private CheckedListBox clbDanMay;
         private Label lblSoMayDaChon;
