@@ -13,11 +13,14 @@ namespace GamingCenterManagementSystem
     public partial class FormTournament : Form
     {
         private readonly DBTournament _dbTournament = new();
+        private DBTournament? _stationManagerDb;
+        private TournamentStationManager _stationManager;
         private List<Tournament> _tournamentList = new();
         private List<TournamentMatch> _matchList = new();
         private Tournament? _selectedTournament = null;
         private TournamentMatch? _selectedMatch = null;
         private bool _loadingTournaments;
+        private bool _updatingChecklistProgrammatically;
 
         private sealed class StationCheckItem
         {
@@ -33,13 +36,42 @@ namespace GamingCenterManagementSystem
         // Delegate / Action for tournament events (Chapter 4 Delegate requirement)
         public Action<string>? OnTournamentEvent;
 
+        public TournamentStationManager StationManager => EnsureStationManager();
+
         public FormTournament()
         {
             InitializeComponent();
+            _stationManager = new TournamentStationManager(new TournamentMachineLockEngine(), _dbTournament);
             UiThemeHelper.StyleSecondaryForm(this);
+            ApplyTournamentThemePolish();
+            cboCheDoKhoaMay.SelectedIndex = 0;
             SetupEvents();
             LoadTournaments();
             LoadStationsChecklist();
+        }
+
+        private TournamentStationManager EnsureStationManager()
+        {
+            if (_stationManager == null || !ReferenceEquals(_stationManagerDb, _dbTournament))
+            {
+                _stationManagerDb = _dbTournament;
+                _stationManager = new TournamentStationManager(new TournamentMachineLockEngine(), _dbTournament);
+            }
+            return _stationManager;
+        }
+
+        private void ApplyTournamentThemePolish()
+        {
+            BackColor = UiThemeHelper.CanvasLight;
+            UiThemeHelper.StylePrimaryButton(btnTaoGiai);
+            UiThemeHelper.StyleSecondaryButton(btnCapNhatGiai);
+            UiThemeHelper.StyleDangerButton(btnXoaGiai);
+            UiThemeHelper.StyleSecondaryButton(btnLamMoi);
+            UiThemeHelper.StylePrimaryButton(btnKhoaMayGiaiDau);
+            UiThemeHelper.StylePrimaryButton(btnCapNhatKetQua);
+            btnMoKhoaMay.FlatAppearance.BorderSize = 0;
+            btnThemTranDau.FlatAppearance.BorderSize = 0;
+            btnTaoVongSau.FlatAppearance.BorderSize = 0;
         }
 
         private void SetupEvents()
@@ -48,9 +80,10 @@ namespace GamingCenterManagementSystem
             components ??= new System.ComponentModel.Container();
             var tip = new ToolTip(components);
             tip.SetToolTip(btnTaoVongSau, "Tự động lấy các đội thắng vòng hiện tại để ghép cặp cho vòng đấu tiếp theo");
-            tip.SetToolTip(btnKhoaMayGiaiDau, "Khóa đúng 5 máy Available đã chọn để chuẩn bị thi đấu giải");
-            tip.SetToolTip(btnMoKhoaMay, "Mở khóa dàn máy thi đấu trả về trạng thái sẵn sàng cho khách");
-            tip.SetToolTip(clbDanMay, "Tích chọn chính xác 5 máy trống Available để khóa thi đấu");
+            tip.SetToolTip(cboCheDoKhoaMay, "Chọn linh hoạt khóa 5 máy, 10 máy (5v5) hoặc nguyên dàn Standard / Maximum / Master");
+            tip.SetToolTip(btnKhoaMayGiaiDau, "Kích hoạt TournamentMode và khóa cụm máy đã chọn cho trận thi đấu");
+            tip.SetToolTip(btnMoKhoaMay, "Giải phóng các máy đang ở trạng thái TournamentLocked về Available");
+            tip.SetToolTip(clbDanMay, "Tích chọn các máy trống Available hoặc chọn preset dàn máy ở ô phía trên");
 
             Load += (s, e) => RefreshTournamentData();
             btnTaoGiai.Click += BtnTaoGiai_Click;
@@ -58,6 +91,7 @@ namespace GamingCenterManagementSystem
             btnXoaGiai.Click += BtnXoaGiai_Click;
             btnLamMoi.Click += (s, e) => RefreshTournamentData();
 
+            cboCheDoKhoaMay.SelectedIndexChanged += CboCheDoKhoaMay_SelectedIndexChanged;
             btnKhoaMayGiaiDau.Click += BtnKhoaMayGiaiDau_Click;
             btnMoKhoaMay.Click += BtnMoKhoaMay_Click;
 
@@ -75,8 +109,8 @@ namespace GamingCenterManagementSystem
             {
                 Name = "btnVinhDanhMvp",
                 Text = "Vinh Danh MVP",
-                Size = new Size(150, 34),
-                Location = new Point(pnlHeader.Width - 166, 16),
+                Size = new Size(146, 34),
+                Location = new Point(pnlHeader.Width - 162, 16),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 BackColor = Color.FromArgb(245, 158, 11),
                 ForeColor = Color.FromArgb(15, 23, 42),
@@ -87,20 +121,20 @@ namespace GamingCenterManagementSystem
             btnVinhDanhMvp.FlatAppearance.BorderSize = 0;
             btnVinhDanhMvp.Click += (s, e) =>
             {
-                using var dlg = new FormTournamentLeaderboard();
+                using var dlg = new FormTournamentLeaderboard(_dbTournament, _selectedTournament);
                 dlg.ShowDialog(this);
             };
             pnlHeader.Controls.Add(btnVinhDanhMvp);
-            tip.SetToolTip(btnVinhDanhMvp, "Mở Bảng Vinh Danh Top MVP & Thành Tích Giải Đấu Master Game");
+            tip.SetToolTip(btnVinhDanhMvp, "Mở Bảng Vinh Danh Top MVP & Thành Tích Giải Đấu Master Game (lưu SQL Server)");
 
             var btnBienBanGiai = new Button
             {
                 Name = "btnBienBanGiai",
                 Text = "Biên Bản Thưởng",
-                Size = new Size(160, 34),
-                Location = new Point(pnlHeader.Width - 336, 16),
+                Size = new Size(156, 34),
+                Location = new Point(pnlHeader.Width - 328, 16),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                BackColor = Color.FromArgb(37, 99, 235),
+                BackColor = UiThemeHelper.AccentBlue,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
@@ -215,7 +249,11 @@ namespace GamingCenterManagementSystem
             if (dgvGiaiDau.Columns["TenGiaiDau"] is DataGridViewColumn col2) col2.HeaderText = "Tên Giải Đấu";
             if (dgvGiaiDau.Columns["TuaGame"] is DataGridViewColumn col3) col3.HeaderText = "Tựa Game";
             if (dgvGiaiDau.Columns["TheThuc"] is DataGridViewColumn col4) col4.HeaderText = "Thể Thức";
-            if (dgvGiaiDau.Columns["TienThuong"] is DataGridViewColumn col5) col5.HeaderText = "Tổng Thưởng";
+            if (dgvGiaiDau.Columns["TienThuong"] is DataGridViewColumn col5)
+            {
+                col5.HeaderText = "Tổng Thưởng";
+                col5.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
             if (dgvGiaiDau.Columns["TrangThai"] is DataGridViewColumn col6) col6.HeaderText = "Trạng Thái";
             if (dgvGiaiDau.Columns["NgayKhoiTranh"] is DataGridViewColumn col7) col7.HeaderText = "Ngày Khởi Tranh";
         }
@@ -229,6 +267,9 @@ namespace GamingCenterManagementSystem
             try
             {
                 _matchList = _dbTournament.GetMatchesByTournament(tournamentId);
+                var stationNameById = ReadStationCheckItems()
+                    .GroupBy(s => s.StationId)
+                    .ToDictionary(g => g.Key, g => g.First().StationName);
 
                 var displayMatches = _matchList.Select(m => new
                 {
@@ -238,7 +279,7 @@ namespace GamingCenterManagementSystem
                     Doi2 = m.Team2Name,
                     DoiThang = m.WinnerTeamName ?? "-- Chưa rõ --",
                     TiSo = m.Score ?? "0 - 0",
-                    MayThiDau = m.AssignedStationIds ?? "Chưa gán",
+                    MayThiDau = DBTournament.FormatAssignedStationsForDisplay(m.AssignedStationIds, stationNameById),
                     TrangThai = m.Status
                 }).ToList();
 
@@ -301,6 +342,8 @@ namespace GamingCenterManagementSystem
         {
             var checkedIds = clbDanMay.CheckedItems.Cast<StationCheckItem>().Select(item => item.StationId).ToHashSet();
             var stations = ReadStationCheckItems();
+            SyncStationsIntoManager(stations);
+            _updatingChecklistProgrammatically = true;
             clbDanMay.BeginUpdate();
             try
             {
@@ -311,12 +354,73 @@ namespace GamingCenterManagementSystem
             finally
             {
                 clbDanMay.EndUpdate();
+                _updatingChecklistProgrammatically = false;
             }
+            UpdateSelectedStationCounter();
+        }
+
+        private void SyncStationsIntoManager(IReadOnlyCollection<StationCheckItem> stations)
+        {
+            var models = stations.Select(s => new ComputerStation
+            {
+                StationId = s.StationId,
+                StationName = s.StationName,
+                Status = s.IsOccupied ? "InUse" : s.Status
+            }).ToList();
+
+            EnsureStationManager().SyncFromStations(models);
+        }
+
+        private string? ResolveSelectedZonePreset() => cboCheDoKhoaMay.SelectedIndex switch
+        {
+            2 => "Standard",
+            3 => "Maximum",
+            4 => "Master",
+            _ => null
+        };
+
+        private int ResolveTargetStationCount() => cboCheDoKhoaMay.SelectedIndex switch
+        {
+            1 => 10,
+            2 or 3 or 4 => 10,
+            _ => 5
+        };
+
+        private void CboCheDoKhoaMay_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            string? zonePreset = ResolveSelectedZonePreset();
+            if (!string.IsNullOrEmpty(zonePreset))
+            {
+                var (startName, endName) = TournamentMachineLockEngine.GetZoneStationRange(zonePreset);
+                var zoneNames = TournamentMachineLockEngine.ParseStationRange(startName, endName)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                _updatingChecklistProgrammatically = true;
+                clbDanMay.BeginUpdate();
+                try
+                {
+                    for (int i = 0; i < clbDanMay.Items.Count; i++)
+                    {
+                        if (clbDanMay.Items[i] is StationCheckItem item)
+                        {
+                            bool inZone = zoneNames.Contains(TournamentMachineLockEngine.NormalizeStationName(item.StationName));
+                            clbDanMay.SetItemChecked(i, inZone);
+                        }
+                    }
+                }
+                finally
+                {
+                    clbDanMay.EndUpdate();
+                    _updatingChecklistProgrammatically = false;
+                }
+            }
+
             UpdateSelectedStationCounter();
         }
 
         private void ClbDanMay_ItemCheck(object? sender, ItemCheckEventArgs e)
         {
+            if (_updatingChecklistProgrammatically) return;
             // ItemCheck runs before CheckedItems reflects the click.
             var selected = clbDanMay.CheckedItems.Cast<StationCheckItem>().ToList();
             var changed = (StationCheckItem)clbDanMay.Items[e.Index];
@@ -330,10 +434,11 @@ namespace GamingCenterManagementSystem
 
         private void SetSelectedStationCounter(IReadOnlyCollection<StationCheckItem> selected)
         {
+            int target = ResolveTargetStationCount();
             int readyCount = selected.Count(item => item.CanLock);
-            lblSoMayDaChon.Text = $"Đã chọn: {selected.Count}/5 máy (Sẵn sàng khóa: {readyCount}/5)";
-            lblSoMayDaChon.ForeColor = selected.Count == 5 && readyCount == 5
-                ? Color.Green : Color.FromArgb(139, 69, 19);
+            lblSoMayDaChon.Text = $"Đã chọn: {selected.Count}/{target} máy (Sẵn sàng khóa: {readyCount}/{target})";
+            lblSoMayDaChon.ForeColor = selected.Count == target && readyCount == target
+                ? Color.Green : UiThemeHelper.TextSecondary;
         }
 
         private void UpdateStatistics()
@@ -664,27 +769,50 @@ namespace GamingCenterManagementSystem
 
             if (_selectedMatch == null || _selectedMatch.TournamentId != _selectedTournament.TournamentId)
             {
-                MessageBox.Show("Vui lòng chọn một trận đấu ở bảng dưới để gán & khóa 5 máy thi đấu!", "Chưa chọn trận đấu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Vui lòng chọn một trận đấu ở bảng dưới để gán & khóa cụm máy thi đấu!", "Chưa chọn trận đấu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             try
             {
                 var checkedItems = clbDanMay.CheckedItems.Cast<StationCheckItem>().ToList();
-                if (checkedItems.Count != 5)
-                    throw new ArgumentException($"Vui lòng tích chọn ĐÚNG 5 máy thi đấu (hiện đang chọn {checkedItems.Count} máy).");
+                string? zonePreset = ResolveSelectedZonePreset();
+                int expectedCount = ResolveTargetStationCount();
+
+                if (checkedItems.Count == 0)
+                    throw new ArgumentException("Vui lòng chọn ít nhất một cụm máy thi đấu.");
+
+                if (string.IsNullOrEmpty(zonePreset) && checkedItems.Count != expectedCount)
+                    throw new ArgumentException($"Chế độ hiện tại yêu cầu chọn ĐÚNG {expectedCount} máy thi đấu (hiện đang chọn {checkedItems.Count} máy).");
 
                 var unavailable = checkedItems.Where(item => !item.CanLock).ToList();
                 if (unavailable.Count > 0)
                     throw new InvalidOperationException($"Máy không sẵn sàng: {string.Join(", ", unavailable)}. Vui lòng chọn máy Available, không có khách.");
 
                 int tournamentId = _selectedTournament.TournamentId;
-                int[] stationIds = checkedItems.Select(item => item.StationId).ToArray();
-                _dbTournament.LockTournament(tournamentId, _selectedMatch.MatchId, stationIds);
-                MessageBox.Show("Đã KHÓA thành công 5 máy thi đấu cho trận đã chọn!", "Khóa máy giải đấu", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                string matchLabel = $"Vòng {_selectedMatch.RoundNumber}: {_selectedMatch.Team1Name} vs {_selectedMatch.Team2Name}";
+                string adminName = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "Admin";
+                var freshStations = ReadStationCheckItems();
+                SyncStationsIntoManager(freshStations);
+
+                var reservation = EnsureStationManager().ActivateSelectedStations(
+                    checkedItems.Select(item => item.StationName),
+                    matchLabel,
+                    tournamentId,
+                    _selectedTournament.Title,
+                    adminName,
+                    syncDatabase: true,
+                    matchId: _selectedMatch.MatchId);
+
+                string stationSummary = string.Join(", ", reservation.StationNames);
+                MessageBox.Show(
+                    $"Đã KÍCH HOẠT TournamentMode và KHÓA thành công {reservation.StationNames.Count} máy thi đấu:\n{stationSummary}",
+                    "Khóa cụm máy giải đấu",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
                 LoadTournaments(tournamentId);
                 LoadStationsChecklist();
-                OnTournamentEvent?.Invoke($"Đã khóa dàn máy thi đấu: {string.Join(", ", checkedItems.Select(item => item.StationName))}");
+                OnTournamentEvent?.Invoke($"Đã khóa cụm máy thi đấu ({reservation.StationNames.Count} máy): {stationSummary}");
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
             {
@@ -704,11 +832,11 @@ namespace GamingCenterManagementSystem
                 if (stationIds.Length == 0)
                     throw new InvalidOperationException("Không có máy nào ở trạng thái 'TournamentLocked' được chọn để giải phóng.");
 
-                if (_dbTournament.UnlockTournamentStations(stationIds))
+                if (EnsureStationManager().ReleaseStationIds(stationIds, syncDatabase: true))
                 {
-                    MessageBox.Show($"Đã GIẢI PHÓNG thành công {stationIds.Length} máy trở về trạng thái 'Available' cho khách thường!", "Giải phóng dàn máy", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show($"Đã GIẢI PHÓNG thành công {stationIds.Length} máy trở về trạng thái 'Available' cho khách thường!", "Giải phóng cụm máy", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     LoadStationsChecklist();
-                    OnTournamentEvent?.Invoke($"Đã mở lại dàn máy thi đấu sang Available.");
+                    OnTournamentEvent?.Invoke($"Đã mở lại {stationIds.Length} máy thi đấu sang Available.");
                 }
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)

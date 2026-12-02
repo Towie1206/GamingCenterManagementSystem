@@ -764,6 +764,89 @@ namespace GamingCenterManagementSystem
             }
         }
 
+        /// <summary>
+        /// Nạp lại danh sách máy trạm thực tế từ CSDL vào bộ máy khóa giải đấu, giữ nguyên nhãn trận đấu nếu máy đang khóa giải.
+        /// </summary>
+        public void SyncFromStations(IEnumerable<ComputerStation> stations, IEnumerable<StationZone>? zones = null)
+        {
+            ArgumentNullException.ThrowIfNull(stations);
+            var zoneMap = (zones ?? Array.Empty<StationZone>()).ToDictionary(z => z.ZoneId);
+
+            foreach (var station in stations)
+            {
+                if (station is null || string.IsNullOrWhiteSpace(station.StationName))
+                    continue;
+
+                string key = NormalizeStationName(station.StationName);
+                zoneMap.TryGetValue(station.ZoneId, out var zone);
+                bool isLocked = string.Equals(station.Status, "TournamentLocked", StringComparison.OrdinalIgnoreCase);
+
+                if (_stations.TryGetValue(key, out var existing))
+                {
+                    existing.StationId = station.StationId;
+                    existing.ZoneName = zone?.ZoneName ?? existing.ZoneName;
+                    existing.StandardHourlyRate = zone?.BasePricePerHour ?? existing.StandardHourlyRate;
+                    existing.Status = string.IsNullOrWhiteSpace(station.Status) ? "Available" : station.Status;
+                    existing.TournamentMode = isLocked;
+                    if (!isLocked)
+                    {
+                        existing.TournamentId = null;
+                        existing.TournamentTitle = null;
+                        existing.MatchLabel = null;
+                        existing.ClusterId = null;
+                        existing.LockedAt = null;
+                        existing.LockedByAdmin = null;
+                    }
+                    else if (string.IsNullOrWhiteSpace(existing.MatchLabel))
+                    {
+                        existing.MatchLabel = "Trận thi đấu giải";
+                    }
+                }
+                else
+                {
+                    _stations[key] = new TournamentStationState
+                    {
+                        StationId = station.StationId,
+                        StationName = key,
+                        ZoneName = zone?.ZoneName ?? ResolveDefaultZoneByStationNumber(station.StationId),
+                        StandardHourlyRate = zone?.BasePricePerHour ?? ResolveDefaultRateByStationNumber(station.StationId),
+                        Status = string.IsNullOrWhiteSpace(station.Status) ? "Available" : station.Status,
+                        TournamentMode = isLocked,
+                        MatchLabel = isLocked ? "Trận thi đấu giải" : null
+                    };
+                }
+            }
+
+            RefreshClusterActivityFlags();
+        }
+
+        /// <summary>
+        /// Giải phóng một danh sách máy theo StationId khỏi chế độ thi đấu giải.
+        /// </summary>
+        public int DeactivateStationIds(IEnumerable<int> stationIds)
+        {
+            ArgumentNullException.ThrowIfNull(stationIds);
+            var idSet = new HashSet<int>(stationIds);
+            int released = 0;
+
+            foreach (var station in _stations.Values)
+            {
+                if (idSet.Contains(station.StationId) &&
+                    (station.TournamentMode || string.Equals(station.Status, "TournamentLocked", StringComparison.OrdinalIgnoreCase)))
+                {
+                    ResetStationToAvailable(station);
+                    released++;
+                }
+            }
+
+            RefreshClusterActivityFlags();
+            if (released > 0)
+            {
+                ClusterStatusChanged?.Invoke($"Đã giải phóng {released} máy thi đấu giải về trạng thái sẵn sàng.");
+            }
+            return released;
+        }
+
         private static void ResetStationToAvailable(TournamentStationState station)
         {
             station.TournamentMode = false;
@@ -810,6 +893,73 @@ namespace GamingCenterManagementSystem
         {
             Engine = engine ?? new TournamentMachineLockEngine();
             _dbTournament = dbTournament;
+        }
+
+        /// <summary>
+        /// Kích hoạt cụm máy thi đấu cho danh sách tên máy đã chọn (linh hoạt 5 máy, 10 máy hoặc nguyên dàn)
+        /// và đồng bộ xuống CSDL qua DBTournament khi yêu cầu.
+        /// </summary>
+        public TournamentClusterReservation ActivateSelectedStations(
+            IEnumerable<string> stationNames,
+            string matchLabel,
+            int tournamentId = 0,
+            string? tournamentTitle = null,
+            string? adminName = null,
+            bool syncDatabase = false,
+            int? matchId = null)
+        {
+            var reservation = Engine.ActivateCluster(
+                stationNames,
+                matchLabel,
+                tournamentId,
+                tournamentTitle,
+                adminName);
+
+            if (syncDatabase && _dbTournament != null && reservation.StationIds.Count > 0)
+            {
+                try
+                {
+                    if (tournamentId > 0 && matchId.HasValue && matchId.Value > 0)
+                    {
+                        _dbTournament.LockTournament(tournamentId, matchId.Value, reservation.StationIds);
+                    }
+                    else
+                    {
+                        _dbTournament.LockTournamentStations(reservation.StationIds.ToArray());
+                    }
+                }
+                catch
+                {
+                    Engine.DeactivateCluster(reservation.ClusterId);
+                    throw;
+                }
+            }
+
+            return reservation;
+        }
+
+        /// <summary>
+        /// Đồng bộ trạng thái máy thực tế từ CSDL vào Engine trước khi điều phối cụm máy.
+        /// </summary>
+        public void SyncFromStations(IEnumerable<ComputerStation> stations, IEnumerable<StationZone>? zones = null) =>
+            Engine.SyncFromStations(stations, zones);
+
+        /// <summary>
+        /// Giải phóng các máy đang ở trạng thái TournamentLocked theo danh sách StationId và đồng bộ CSDL.
+        /// </summary>
+        public bool ReleaseStationIds(int[] stationIds, bool syncDatabase = false)
+        {
+            if (stationIds == null || stationIds.Length == 0)
+                return false;
+
+            bool unlocked = true;
+            if (syncDatabase && _dbTournament != null)
+            {
+                unlocked = _dbTournament.UnlockTournamentStations(stationIds);
+            }
+
+            int engineReleased = Engine.DeactivateStationIds(stationIds);
+            return unlocked || engineReleased > 0;
         }
 
         /// <summary>

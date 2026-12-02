@@ -451,55 +451,83 @@ namespace GamingCenterManagementSystem.DAL
         }
 
         /// <summary>
-        /// Khóa đồng loạt cụm 5 máy trạm sang trạng thái TournamentLocked phục vụ trận thi đấu giải.
+        /// Khóa đồng loạt cụm máy trạm sang trạng thái TournamentLocked phục vụ trận thi đấu giải.
         /// </summary>
         public bool LockTournamentStations(int[] stationIds)
         {
             if (stationIds == null || stationIds.Length == 0) return false;
+            int[] distinctIds = stationIds.Where(id => id > 0).Distinct().ToArray();
+            if (distinctIds.Length == 0) return false;
 
+            bool opened = false;
             try
             {
                 using (SqlConnection conn = _connectionFactory())
                 {
                     conn.Open();
-                    string inClause = string.Join(",", stationIds.Select(id => (int)id));
-                    string sql = $"UPDATE ComputerStation SET Status = 'TournamentLocked' WHERE StationId IN ({inClause})";
+                    opened = true;
+                    string paramNames = string.Join(", ", Enumerable.Range(0, distinctIds.Length).Select(i => $"@Id{i}"));
+                    string sql = $"UPDATE dbo.ComputerStation SET Status = N'TournamentLocked' WHERE StationId IN ({paramNames}) AND Status = N'Available'";
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     {
+                        for (int i = 0; i < distinctIds.Length; i++)
+                            cmd.Parameters.Add($"@Id{i}", SqlDbType.Int).Value = distinctIds[i];
+
                         return cmd.ExecuteNonQuery() > 0;
                     }
                 }
             }
-            catch
+            catch when (!opened)
             {
-                DBStation.UpdateMultipleStatusesFallback(stationIds, "TournamentLocked");
+                var dbStation = new DBStation();
+                var availableIds = dbStation.GetAll()
+                    .Where(s => distinctIds.Contains(s.StationId) &&
+                                string.Equals(s.Status, "Available", StringComparison.OrdinalIgnoreCase))
+                    .Select(s => s.StationId)
+                    .ToArray();
+                if (availableIds.Length == 0) return false;
+                DBStation.UpdateMultipleStatusesFallback(availableIds, "TournamentLocked");
                 return true;
             }
         }
 
         /// <summary>
-        /// Giải phóng cụm máy thi đấu đưa về trạng thái Available cho khách hàng thường sử dụng.
+        /// Giải phóng cụm máy thi đấu (chỉ các máy đang ở trạng thái TournamentLocked) đưa về Available cho khách hàng thường sử dụng.
         /// </summary>
         public bool UnlockTournamentStations(int[] stationIds)
         {
             if (stationIds == null || stationIds.Length == 0) return false;
+            int[] distinctIds = stationIds.Where(id => id > 0).Distinct().ToArray();
+            if (distinctIds.Length == 0) return false;
 
+            bool opened = false;
             try
             {
                 using (SqlConnection conn = _connectionFactory())
                 {
                     conn.Open();
-                    string inClause = string.Join(",", stationIds.Select(id => (int)id));
-                    string sql = $"UPDATE ComputerStation SET Status = 'Available' WHERE StationId IN ({inClause})";
+                    opened = true;
+                    string paramNames = string.Join(", ", Enumerable.Range(0, distinctIds.Length).Select(i => $"@Id{i}"));
+                    string sql = $"UPDATE dbo.ComputerStation SET Status = N'Available' WHERE StationId IN ({paramNames}) AND Status = N'TournamentLocked'";
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     {
+                        for (int i = 0; i < distinctIds.Length; i++)
+                            cmd.Parameters.Add($"@Id{i}", SqlDbType.Int).Value = distinctIds[i];
+
                         return cmd.ExecuteNonQuery() > 0;
                     }
                 }
             }
-            catch
+            catch when (!opened)
             {
-                DBStation.UpdateMultipleStatusesFallback(stationIds, "Available");
+                var dbStation = new DBStation();
+                var lockedIds = dbStation.GetAll()
+                    .Where(s => distinctIds.Contains(s.StationId) &&
+                                string.Equals(s.Status, "TournamentLocked", StringComparison.OrdinalIgnoreCase))
+                    .Select(s => s.StationId)
+                    .ToArray();
+                if (lockedIds.Length == 0) return false;
+                DBStation.UpdateMultipleStatusesFallback(lockedIds, "Available");
                 return true;
             }
         }
@@ -683,18 +711,22 @@ namespace GamingCenterManagementSystem.DAL
             }
         }
 
-        /// <summary>Checks and reserves exactly five unoccupied stations for a pending match in one transaction.</summary>
+        /// <summary>
+        /// Kiểm tra và khóa đồng loạt cụm máy thi đấu (5 máy, 10 máy hoặc nguyên dàn) cho trận đấu trong một giao dịch nguyên tử.
+        /// </summary>
         public void LockTournament(int tournamentId, int matchId, IReadOnlyCollection<int> stationIds)
         {
             ArgumentNullException.ThrowIfNull(stationIds);
             int[] ids = stationIds.OrderBy(id => id).ToArray();
-            if (ids.Length != 5 || ids.Distinct().Count() != 5 || ids.Any(id => id <= 0))
-                throw new ArgumentException("Vui lòng chọn đúng 5 máy thi đấu khác nhau.", nameof(stationIds));
+            if (ids.Length == 0 || ids.Distinct().Count() != ids.Length || ids.Any(id => id <= 0))
+                throw new ArgumentException("Vui lòng chọn ít nhất 1 máy thi đấu hợp lệ và không trùng lặp.", nameof(stationIds));
 
+            bool opened = false;
             try
             {
                 using var conn = _connectionFactory();
                 conn.Open();
+                opened = true;
                 using var trans = conn.BeginTransaction();
                 RequireTournament(conn, trans, tournamentId);
 
@@ -715,6 +747,7 @@ namespace GamingCenterManagementSystem.DAL
                 }
 
                 string parameterNames = string.Join(", ", Enumerable.Range(0, ids.Length).Select(i => $"@Station{i}"));
+                var resolvedNames = new List<string>(ids.Length);
                 using (var stationCmd = new SqlCommand($"""
                     SELECT s.StationId, s.StationName, s.Status,
                            CAST(CASE WHEN s.Status = N'InUse' OR EXISTS (
@@ -737,6 +770,7 @@ namespace GamingCenterManagementSystem.DAL
                     {
                         count++;
                         string stationName = reader.GetString(1);
+                        resolvedNames.Add(stationName);
                         if (reader.GetBoolean(3))
                             occupied.Add(stationName);
                         else if (reader.GetString(2) != "Available")
@@ -744,37 +778,38 @@ namespace GamingCenterManagementSystem.DAL
                     }
                     if (occupied.Count > 0)
                         throw new InvalidOperationException($"Máy {string.Join(", ", occupied)} đang có khách. Vui lòng chuyển khách sang máy khác trước khi khóa giải đấu.");
-                    if (count != 5)
-                        throw new InvalidOperationException("Có máy thi đấu không còn tồn tại. Vui lòng tải lại danh sách và chọn đủ 5 máy.");
+                    if (count != ids.Length)
+                        throw new InvalidOperationException($"Có máy thi đấu không còn tồn tại. Vui lòng tải lại danh sách và chọn đủ {ids.Length} máy.");
                     if (unavailable.Count > 0)
                         throw new InvalidOperationException($"Máy {string.Join(", ", unavailable)} không sẵn sàng (đang bảo trì hoặc đã khóa). Vui lòng chọn máy khác.");
                 }
 
                 using (var lockCmd = new SqlCommand($"""
                     UPDATE dbo.ComputerStation SET Status = N'TournamentLocked'
-                    WHERE StationId IN ({parameterNames});
+                    WHERE StationId IN ({parameterNames}) AND Status = N'Available';
                     """, conn, trans))
                 {
                     for (int i = 0; i < ids.Length; i++)
                         lockCmd.Parameters.Add($"@Station{i}", SqlDbType.Int).Value = ids[i];
 
-                    if (lockCmd.ExecuteNonQuery() != 5)
-                        throw new InvalidOperationException("Không thể khóa đủ 5 máy. Chưa có thay đổi nào được lưu.");
+                    if (lockCmd.ExecuteNonQuery() != ids.Length)
+                        throw new InvalidOperationException($"Không thể khóa đủ {ids.Length} máy. Chưa có thay đổi nào được lưu.");
                 }
 
+                string assignedLabel = FormatStationAssignmentForStorage(resolvedNames);
                 using (var assignCmd = new SqlCommand("""
                     UPDATE dbo.TournamentMatch SET AssignedStationIds = @StationIds WHERE MatchId = @MatchId;
                     UPDATE dbo.Tournament SET Status = N'Ongoing' WHERE TournamentId = @TournamentId;
                     """, conn, trans))
                 {
-                    assignCmd.Parameters.Add("@StationIds", SqlDbType.NVarChar, 100).Value = string.Join(",", ids);
+                    assignCmd.Parameters.Add("@StationIds", SqlDbType.NVarChar, 100).Value = assignedLabel;
                     assignCmd.Parameters.Add("@MatchId", SqlDbType.Int).Value = matchId;
                     assignCmd.Parameters.Add("@TournamentId", SqlDbType.Int).Value = tournamentId;
                     assignCmd.ExecuteNonQuery();
                 }
                 trans.Commit();
             }
-            catch (Exception ex) when (ex is not (ArgumentException or InvalidOperationException))
+            catch (Exception ex) when (!opened && ex is not (ArgumentException or InvalidOperationException))
             {
                 var tourney = _fallbackTournaments.Find(t => t.TournamentId == tournamentId);
                 if (tourney is null)
@@ -790,10 +825,76 @@ namespace GamingCenterManagementSystem.DAL
                 if (!string.IsNullOrWhiteSpace(match.AssignedStationIds))
                     throw new InvalidOperationException("Trận đấu đã được xếp cụm máy thi đấu từ trước.");
 
+                var stationMap = new DBStation().GetAll().ToDictionary(s => s.StationId, s => s);
+                var names = new List<string>(ids.Length);
+                foreach (int id in ids)
+                {
+                    if (stationMap.TryGetValue(id, out var st))
+                    {
+                        if (string.Equals(st.Status, "InUse", StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidOperationException($"Máy {st.StationName} đang có khách. Vui lòng chuyển khách sang máy khác trước khi khóa giải đấu.");
+                        if (!string.Equals(st.Status, "Available", StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidOperationException($"Máy {st.StationName} không sẵn sàng ({st.Status}). Vui lòng chọn máy khác.");
+                        names.Add(st.StationName);
+                    }
+                    else
+                    {
+                        names.Add($"PC-{id:D2}");
+                    }
+                }
+
                 DBStation.UpdateMultipleStatusesFallback(ids, "TournamentLocked");
-                match.AssignedStationIds = string.Join(",", ids);
+                match.AssignedStationIds = FormatStationAssignmentForStorage(names);
                 tourney.Status = "Ongoing";
             }
+        }
+
+        public static string FormatStationAssignmentForStorage(IReadOnlyList<string> stationNames)
+        {
+            if (stationNames == null || stationNames.Count == 0)
+                return string.Empty;
+
+            string pretty = string.Join(", ", stationNames);
+            if (pretty.Length <= 100)
+                return pretty;
+
+            string compact = string.Join(",", stationNames);
+            if (compact.Length <= 100)
+                return compact;
+
+            return $"{stationNames[0]}..{stationNames[^1]} ({stationNames.Count} máy)";
+        }
+
+        /// <summary>
+        /// Chuyển chuỗi AssignedStationIds (dạng ID '1,2,3' hoặc tên 'PC-01,PC-02') sang định dạng tên máy thân thiện 'PC-01, PC-02...'.
+        /// </summary>
+        public static string FormatAssignedStationsForDisplay(string? rawAssignedStations, IReadOnlyDictionary<int, string>? stationNameById = null)
+        {
+            if (string.IsNullOrWhiteSpace(rawAssignedStations))
+                return "Chưa gán";
+
+            var tokens = rawAssignedStations
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (tokens.Length == 0)
+                return "Chưa gán";
+
+            var formatted = new List<string>(tokens.Length);
+            foreach (string token in tokens)
+            {
+                if (int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out int id))
+                {
+                    if (stationNameById != null && stationNameById.TryGetValue(id, out string? name) && !string.IsNullOrWhiteSpace(name))
+                        formatted.Add(name);
+                    else
+                        formatted.Add($"PC-{id:D2}");
+                }
+                else
+                {
+                    formatted.Add(token);
+                }
+            }
+
+            return string.Join(", ", formatted);
         }
 
         /// <summary>
@@ -1037,7 +1138,7 @@ namespace GamingCenterManagementSystem.DAL
         }
 
         /// <summary>
-        /// Tạo nội dung văn bản tóm tắt cơ cấu giải thưởng phục vụ in biên bản trao giải.
+        /// Tạo nội dung văn bản biên bản cơ cấu giải thưởng Master Game, kéo tên giải đấu và đội vô địch thực tế từ CSDL.
         /// </summary>
         public string GeneratePrizeReport(int tournamentId, decimal totalPrizePool)
         {
@@ -1045,17 +1146,517 @@ namespace GamingCenterManagementSystem.DAL
                 throw new ArgumentException("Mã giải đấu phải là số nguyên dương.", nameof(tournamentId));
 
             var allocations = TournamentPrizeService.CalculatePrizeDistribution(totalPrizePool);
-            var viCulture = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+            var (tournament, matches) = LoadTournamentAndMatchesForReport(tournamentId);
+            var (championTeam, runnerUpTeam) = ResolveTopTeams(tournament, matches);
+
+            var viCulture = CultureInfo.GetCultureInfo("vi-VN");
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine("=== BIÊN BẢN CƠ CẤU GIẢI THƯỞNG GIẢI ĐẤU CYBER ===");
+            sb.AppendLine("=== BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — MASTER GAME ===");
+            sb.AppendLine("Địa điểm: MASTER GAME — 165 HOÀNG CÔNG CHẤT, PHÚ DIỄN, BẮC TỪ LIÊM, HÀ NỘI");
             sb.AppendLine($"Mã giải đấu: #{tournamentId} | Quỹ thưởng: {totalPrizePool.ToString("N0", viCulture)} VNĐ");
+            if (tournament != null)
+            {
+                sb.AppendLine($"Tên giải đấu: {tournament.Title}");
+                sb.AppendLine($"Bộ môn: {tournament.GameTitle} | Thể thức: {tournament.FormatType} | Trạng thái: {tournament.Status}");
+                sb.AppendLine($"Ngày khởi tranh: {tournament.StartDate:dd/MM/yyyy}");
+            }
+            sb.AppendLine($"Đội vô địch: {(string.IsNullOrWhiteSpace(championTeam) ? "Đang thi đấu / Chưa xác định" : championTeam)}");
+            if (!string.IsNullOrWhiteSpace(runnerUpTeam))
+            {
+                sb.AppendLine($"Đội á quân : {runnerUpTeam}");
+            }
             sb.AppendLine("-------------------------------------------------");
             foreach (var item in allocations)
             {
-                sb.AppendLine($"{item.Title}: {item.Percentage}% => {item.Amount.ToString("N0", viCulture)} VNĐ");
+                string recipient = item.Placement switch
+                {
+                    1 when !string.IsNullOrWhiteSpace(championTeam) => $" [{championTeam}]",
+                    2 when !string.IsNullOrWhiteSpace(runnerUpTeam) => $" [{runnerUpTeam}]",
+                    _ => string.Empty
+                };
+                sb.AppendLine($"{item.Title}{recipient}: {item.Percentage}% => {item.Amount.ToString("N0", viCulture)} VNĐ");
             }
             sb.AppendLine("-------------------------------------------------");
             return sb.ToString();
+        }
+
+        private (Tournament? Tournament, List<TournamentMatch> Matches) LoadTournamentAndMatchesForReport(int tournamentId)
+        {
+            bool opened = false;
+            try
+            {
+                using var templateConn = _connectionFactory();
+                SqlConnection conn = templateConn;
+                bool ownsFastConn = false;
+                if (!string.IsNullOrWhiteSpace(templateConn.ConnectionString))
+                {
+                    var builder = new SqlConnectionStringBuilder(templateConn.ConnectionString);
+                    if (builder.ConnectTimeout > 3)
+                    {
+                        builder.ConnectTimeout = 3;
+                        conn = new SqlConnection(builder.ConnectionString);
+                        ownsFastConn = true;
+                    }
+                }
+
+                try
+                {
+                    conn.Open();
+                    opened = true;
+
+                    Tournament? tournament = null;
+                    using (var tCmd = new SqlCommand(
+                        "SELECT TournamentId, Title, GameTitle, FormatType, PrizePool, Status, StartDate FROM dbo.Tournament WHERE TournamentId = @TournamentId;",
+                        conn))
+                    {
+                        tCmd.Parameters.Add("@TournamentId", SqlDbType.Int).Value = tournamentId;
+                        using var reader = tCmd.ExecuteReader();
+                        if (reader.Read())
+                        {
+                            tournament = new Tournament
+                            {
+                                TournamentId = Convert.ToInt32(reader["TournamentId"], CultureInfo.InvariantCulture),
+                                Title = reader["Title"].ToString() ?? string.Empty,
+                                GameTitle = reader["GameTitle"].ToString() ?? string.Empty,
+                                FormatType = reader["FormatType"].ToString() ?? "SingleElimination",
+                                PrizePool = Convert.ToDecimal(reader["PrizePool"], CultureInfo.InvariantCulture),
+                                Status = reader["Status"].ToString() ?? "Upcoming",
+                                StartDate = Convert.ToDateTime(reader["StartDate"], CultureInfo.InvariantCulture)
+                            };
+                        }
+                    }
+
+                    var matches = new List<TournamentMatch>();
+                    using (var mCmd = new SqlCommand(
+                        "SELECT MatchId, TournamentId, RoundNumber, Team1Name, Team2Name, WinnerTeamName, Score, AssignedStationIds, Status FROM dbo.TournamentMatch WHERE TournamentId = @TournamentId ORDER BY RoundNumber, MatchId;",
+                        conn))
+                    {
+                        mCmd.Parameters.Add("@TournamentId", SqlDbType.Int).Value = tournamentId;
+                        using var reader = mCmd.ExecuteReader();
+                        while (reader.Read())
+                        {
+                            matches.Add(new TournamentMatch
+                            {
+                                MatchId = Convert.ToInt32(reader["MatchId"], CultureInfo.InvariantCulture),
+                                TournamentId = Convert.ToInt32(reader["TournamentId"], CultureInfo.InvariantCulture),
+                                RoundNumber = Convert.ToInt32(reader["RoundNumber"], CultureInfo.InvariantCulture),
+                                Team1Name = reader["Team1Name"].ToString() ?? string.Empty,
+                                Team2Name = reader["Team2Name"].ToString() ?? string.Empty,
+                                WinnerTeamName = reader["WinnerTeamName"] == DBNull.Value ? null : reader["WinnerTeamName"].ToString(),
+                                Score = reader["Score"] == DBNull.Value ? null : reader["Score"].ToString(),
+                                AssignedStationIds = reader["AssignedStationIds"] == DBNull.Value ? null : reader["AssignedStationIds"].ToString(),
+                                Status = reader["Status"].ToString() ?? "Pending"
+                            });
+                        }
+                    }
+
+                    return (tournament, matches);
+                }
+                finally
+                {
+                    if (ownsFastConn)
+                        conn.Dispose();
+                }
+            }
+            catch when (!opened)
+            {
+                var tournament = _fallbackTournaments.Find(t => t.TournamentId == tournamentId);
+                var matches = _fallbackMatches.FindAll(m => m.TournamentId == tournamentId);
+                return (tournament, matches);
+            }
+        }
+
+        private static (string? Champion, string? RunnerUp) ResolveTopTeams(Tournament? tournament, List<TournamentMatch> matches)
+        {
+            if (matches == null || matches.Count == 0)
+                return (null, null);
+
+            int highestRound = matches.Max(m => m.RoundNumber);
+            var topRoundMatches = matches
+                .Where(m => m.RoundNumber == highestRound)
+                .OrderByDescending(m => m.MatchId)
+                .ToList();
+
+            var finalMatch = topRoundMatches.FirstOrDefault(m =>
+                string.Equals(m.Status, "Finished", StringComparison.OrdinalIgnoreCase) &&
+                !string.IsNullOrWhiteSpace(m.WinnerTeamName));
+
+            if (finalMatch == null)
+            {
+                if (tournament != null && string.Equals(tournament.Status, "Finished", StringComparison.OrdinalIgnoreCase))
+                {
+                    finalMatch = matches
+                        .Where(m => string.Equals(m.Status, "Finished", StringComparison.OrdinalIgnoreCase) &&
+                                    !string.IsNullOrWhiteSpace(m.WinnerTeamName))
+                        .OrderByDescending(m => m.RoundNumber)
+                        .ThenByDescending(m => m.MatchId)
+                        .FirstOrDefault();
+                }
+                if (finalMatch == null)
+                    return (null, null);
+            }
+
+            bool isDefinitiveChampion =
+                (tournament != null && string.Equals(tournament.Status, "Finished", StringComparison.OrdinalIgnoreCase)) ||
+                topRoundMatches.Count == 1;
+
+            if (!isDefinitiveChampion)
+                return (null, null);
+
+            string champion = finalMatch.WinnerTeamName!.Trim();
+            string? opponent = string.Equals(finalMatch.Team1Name.Trim(), champion, StringComparison.OrdinalIgnoreCase)
+                ? finalMatch.Team2Name.Trim()
+                : finalMatch.Team1Name.Trim();
+
+            if (string.IsNullOrWhiteSpace(opponent) ||
+                opponent.Contains("BYE", StringComparison.OrdinalIgnoreCase))
+            {
+                opponent = null;
+            }
+
+            return (champion, opponent);
+        }
+
+        // =========================================================================
+        // ĐỢT 5: LƯU SQL THẬT CHO BẢNG VINH DANH MVP (TournamentMvp)
+        // =========================================================================
+        private static readonly object _fallbackMvpLock = new();
+        private static List<TournamentMvpEntry>? _fallbackMvps;
+        private static int _fallbackNextMvpId = 1;
+
+        private static List<TournamentMvpEntry> GetOrInitFallbackMvps()
+        {
+            if (_fallbackMvps == null)
+            {
+                _fallbackMvps = new List<TournamentMvpEntry>();
+                foreach (var seed in CreateDefaultMvpSeed())
+                {
+                    seed.EntryId = _fallbackNextMvpId++;
+                    _fallbackMvps.Add(seed);
+                }
+            }
+            return _fallbackMvps;
+        }
+
+        internal static List<TournamentMvpEntry> CreateDefaultMvpSeed() => new()
+        {
+            new TournamentMvpEntry
+            {
+                PlayerName = "Nguyễn Minh Quân (QuanV)",
+                TeamName = "Master Dragon",
+                TournamentTitle = "Master Game Valorant Community Cup Mùa 1",
+                GameTitle = "Valorant",
+                Venue = TournamentLeaderboardService.DefaultVenue,
+                MvpScore = 985,
+                PrizeAmount = 5000000m,
+                AchievementNote = "MVP Chung kết — ACS 312 | KDA 26/7/8",
+                AwardedDate = new DateTime(2026, 10, 18)
+            },
+            new TournamentMvpEntry
+            {
+                PlayerName = "Trần Đức Anh (DuckA)",
+                TeamName = "Hoàng Công Chất Gaming",
+                TournamentTitle = "Master Game LoL Championship 2026",
+                GameTitle = "League of Legends",
+                Venue = TournamentLeaderboardService.DefaultVenue,
+                MvpScore = 940,
+                PrizeAmount = 3000000m,
+                AchievementNote = "MVP Vòng Playoffs — 2 Pentakill tại dàn Maximum",
+                AwardedDate = new DateTime(2026, 10, 25)
+            },
+            new TournamentMvpEntry
+            {
+                PlayerName = "Lê Quang Huy (HuyCS)",
+                TeamName = "Phú Diễn Esports",
+                TournamentTitle = "Master Game CS2 Arena Open",
+                GameTitle = "CS2",
+                Venue = TournamentLeaderboardService.DefaultVenue,
+                MvpScore = 910,
+                PrizeAmount = 2000000m,
+                AchievementNote = "MVP Giải đấu — Rating 1.48 | 4 Clutch 1v3",
+                AwardedDate = new DateTime(2026, 11, 2)
+            },
+            new TournamentMvpEntry
+            {
+                PlayerName = "Phạm Tuấn Kiệt (KietFC)",
+                TeamName = "Bắc Từ Liêm FC",
+                TournamentTitle = "Master Game FC Online Weekend Cup",
+                GameTitle = "FC Online",
+                Venue = TournamentLeaderboardService.DefaultVenue,
+                MvpScore = 865,
+                PrizeAmount = 1500000m,
+                AchievementNote = "Bất bại 6 trận liên tiếp tại dàn Master",
+                AwardedDate = new DateTime(2026, 11, 10)
+            },
+            new TournamentMvpEntry
+            {
+                PlayerName = "Vũ Hoàng Long (LongSniper)",
+                TeamName = "Phoenix Cyber",
+                TournamentTitle = "Master Game Valorant Community Cup Mùa 1",
+                GameTitle = "Valorant",
+                Venue = TournamentLeaderboardService.DefaultVenue,
+                MvpScore = 840,
+                PrizeAmount = 1000000m,
+                AchievementNote = "Top Frag Tứ kết & Bán kết",
+                AwardedDate = new DateTime(2026, 10, 18)
+            }
+        };
+
+        private static void EnsureTournamentMvpTable(SqlConnection conn)
+        {
+            const string sql = """
+                IF OBJECT_ID('dbo.TournamentMvp', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE dbo.TournamentMvp (
+                        EntryId INT IDENTITY(1,1) PRIMARY KEY,
+                        TournamentId INT NULL,
+                        PlayerName NVARCHAR(100) NOT NULL,
+                        TeamName NVARCHAR(100) NOT NULL,
+                        TournamentTitle NVARCHAR(150) NOT NULL,
+                        GameTitle NVARCHAR(100) NOT NULL,
+                        Venue NVARCHAR(200) NOT NULL DEFAULT N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội',
+                        MvpScore INT NOT NULL CHECK (MvpScore > 0),
+                        PrizeAmount DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PrizeAmount >= 0),
+                        AchievementNote NVARCHAR(255) NULL,
+                        AwardedDate DATE NOT NULL,
+                        CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
+                    );
+
+                    INSERT INTO dbo.TournamentMvp (TournamentId, PlayerName, TeamName, TournamentTitle, GameTitle, Venue, MvpScore, PrizeAmount, AchievementNote, AwardedDate)
+                    VALUES
+                        (1, N'Nguyễn Minh Quân (QuanV)', N'Master Dragon', N'Master Game Valorant Community Cup Mùa 1', N'Valorant', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 985, 5000000, N'MVP Chung kết — ACS 312 | KDA 26/7/8', '2026-10-18'),
+                        (2, N'Trần Đức Anh (DuckA)', N'Hoàng Công Chất Gaming', N'Master Game LoL Championship 2026', N'League of Legends', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 940, 3000000, N'MVP Vòng Playoffs — 2 Pentakill tại dàn Maximum', '2026-10-25'),
+                        (NULL, N'Lê Quang Huy (HuyCS)', N'Phú Diễn Esports', N'Master Game CS2 Arena Open', N'CS2', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 910, 2000000, N'MVP Giải đấu — Rating 1.48 | 4 Clutch 1v3', '2026-11-02'),
+                        (NULL, N'Phạm Tuấn Kiệt (KietFC)', N'Bắc Từ Liêm FC', N'Master Game FC Online Weekend Cup', N'FC Online', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 865, 1500000, N'Bất bại 6 trận liên tiếp tại dàn Master', '2026-11-10'),
+                        (1, N'Vũ Hoàng Long (LongSniper)', N'Phoenix Cyber', N'Master Game Valorant Community Cup Mùa 1', N'Valorant', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 840, 1000000, N'Top Frag Tứ kết & Bán kết', '2026-10-18');
+                END
+                """;
+            using var cmd = new SqlCommand(sql, conn);
+            cmd.ExecuteNonQuery();
+        }
+
+        public List<TournamentMvpEntry> GetAllMvps()
+        {
+            var list = new List<TournamentMvpEntry>();
+            bool opened = false;
+            try
+            {
+                using var conn = _connectionFactory();
+                conn.Open();
+                opened = true;
+                EnsureTournamentMvpTable(conn);
+
+                const string sql = """
+                    SELECT EntryId, TournamentId, PlayerName, TeamName, TournamentTitle, GameTitle,
+                           Venue, MvpScore, PrizeAmount, AchievementNote, AwardedDate
+                    FROM dbo.TournamentMvp
+                    ORDER BY MvpScore DESC, PrizeAmount DESC, AwardedDate DESC, PlayerName ASC;
+                    """;
+                using var cmd = new SqlCommand(sql, conn);
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    list.Add(new TournamentMvpEntry
+                    {
+                        EntryId = reader.GetInt32(0),
+                        TournamentId = reader.IsDBNull(1) ? null : reader.GetInt32(1),
+                        PlayerName = reader.GetString(2),
+                        TeamName = reader.GetString(3),
+                        TournamentTitle = reader.GetString(4),
+                        GameTitle = reader.GetString(5),
+                        Venue = reader.IsDBNull(6) ? TournamentLeaderboardService.DefaultVenue : reader.GetString(6),
+                        MvpScore = reader.GetInt32(7),
+                        PrizeAmount = reader.GetDecimal(8),
+                        AchievementNote = reader.IsDBNull(9) ? string.Empty : reader.GetString(9),
+                        AwardedDate = reader.GetDateTime(10)
+                    });
+                }
+                return list;
+            }
+            catch when (!opened)
+            {
+                lock (_fallbackMvpLock)
+                {
+                    return GetOrInitFallbackMvps()
+                        .OrderByDescending(e => e.MvpScore)
+                        .ThenByDescending(e => e.PrizeAmount)
+                        .ThenByDescending(e => e.AwardedDate)
+                        .ThenBy(e => e.PlayerName, StringComparer.OrdinalIgnoreCase)
+                        .Select(e => e.Clone())
+                        .ToList();
+                }
+            }
+        }
+
+        public TournamentMvpEntry AddMvp(TournamentMvpEntry entry)
+        {
+            ArgumentNullException.ThrowIfNull(entry);
+            TournamentLeaderboardService.ValidateEntry(entry);
+
+            var clean = new TournamentMvpEntry
+            {
+                TournamentId = entry.TournamentId,
+                PlayerName = entry.PlayerName.Trim(),
+                TeamName = entry.TeamName.Trim(),
+                TournamentTitle = entry.TournamentTitle.Trim(),
+                GameTitle = entry.GameTitle.Trim(),
+                Venue = string.IsNullOrWhiteSpace(entry.Venue) ? TournamentLeaderboardService.DefaultVenue : entry.Venue.Trim(),
+                MvpScore = entry.MvpScore,
+                PrizeAmount = decimal.Round(entry.PrizeAmount, 0),
+                AchievementNote = entry.AchievementNote?.Trim() ?? string.Empty,
+                AwardedDate = entry.AwardedDate == default ? DateTime.Today : entry.AwardedDate.Date
+            };
+
+            bool opened = false;
+            try
+            {
+                using var conn = _connectionFactory();
+                conn.Open();
+                opened = true;
+                EnsureTournamentMvpTable(conn);
+
+                const string sql = """
+                    INSERT INTO dbo.TournamentMvp
+                        (TournamentId, PlayerName, TeamName, TournamentTitle, GameTitle, Venue, MvpScore, PrizeAmount, AchievementNote, AwardedDate)
+                    OUTPUT INSERTED.EntryId
+                    VALUES
+                        (@TournamentId, @PlayerName, @TeamName, @TournamentTitle, @GameTitle, @Venue, @MvpScore, @PrizeAmount, @AchievementNote, @AwardedDate);
+                    """;
+                using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.Add("@TournamentId", SqlDbType.Int).Value = (object?)clean.TournamentId ?? DBNull.Value;
+                cmd.Parameters.Add("@PlayerName", SqlDbType.NVarChar, 100).Value = clean.PlayerName;
+                cmd.Parameters.Add("@TeamName", SqlDbType.NVarChar, 100).Value = clean.TeamName;
+                cmd.Parameters.Add("@TournamentTitle", SqlDbType.NVarChar, 150).Value = clean.TournamentTitle;
+                cmd.Parameters.Add("@GameTitle", SqlDbType.NVarChar, 100).Value = clean.GameTitle;
+                cmd.Parameters.Add("@Venue", SqlDbType.NVarChar, 200).Value = clean.Venue;
+                cmd.Parameters.Add("@MvpScore", SqlDbType.Int).Value = clean.MvpScore;
+                var prizeParam = cmd.Parameters.Add("@PrizeAmount", SqlDbType.Decimal);
+                prizeParam.Precision = 18;
+                prizeParam.Scale = 2;
+                prizeParam.Value = clean.PrizeAmount;
+                cmd.Parameters.Add("@AchievementNote", SqlDbType.NVarChar, 255).Value = string.IsNullOrWhiteSpace(clean.AchievementNote) ? DBNull.Value : clean.AchievementNote;
+                cmd.Parameters.Add("@AwardedDate", SqlDbType.Date).Value = clean.AwardedDate.Date;
+
+                clean.EntryId = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+                entry.EntryId = clean.EntryId;
+                return clean.Clone();
+            }
+            catch when (!opened)
+            {
+                lock (_fallbackMvpLock)
+                {
+                    var store = GetOrInitFallbackMvps();
+                    clean.EntryId = _fallbackNextMvpId++;
+                    store.Add(clean);
+                    entry.EntryId = clean.EntryId;
+                    return clean.Clone();
+                }
+            }
+        }
+
+        public bool UpdateMvp(TournamentMvpEntry entry)
+        {
+            ArgumentNullException.ThrowIfNull(entry);
+            if (entry.EntryId <= 0)
+                throw new ArgumentException("Mã bản ghi MVP không hợp lệ.", nameof(entry));
+            TournamentLeaderboardService.ValidateEntry(entry);
+
+            string cleanPlayer = entry.PlayerName.Trim();
+            string cleanTeam = entry.TeamName.Trim();
+            string cleanTitle = entry.TournamentTitle.Trim();
+            string cleanGame = entry.GameTitle.Trim();
+            string cleanVenue = string.IsNullOrWhiteSpace(entry.Venue) ? TournamentLeaderboardService.DefaultVenue : entry.Venue.Trim();
+            decimal cleanPrize = decimal.Round(entry.PrizeAmount, 0);
+            string cleanNote = entry.AchievementNote?.Trim() ?? string.Empty;
+            DateTime cleanDate = entry.AwardedDate == default ? DateTime.Today : entry.AwardedDate.Date;
+
+            bool opened = false;
+            try
+            {
+                using var conn = _connectionFactory();
+                conn.Open();
+                opened = true;
+                EnsureTournamentMvpTable(conn);
+
+                const string sql = """
+                    UPDATE dbo.TournamentMvp
+                    SET TournamentId = @TournamentId,
+                        PlayerName = @PlayerName,
+                        TeamName = @TeamName,
+                        TournamentTitle = @TournamentTitle,
+                        GameTitle = @GameTitle,
+                        Venue = @Venue,
+                        MvpScore = @MvpScore,
+                        PrizeAmount = @PrizeAmount,
+                        AchievementNote = @AchievementNote,
+                        AwardedDate = @AwardedDate
+                    WHERE EntryId = @EntryId;
+                    """;
+                using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.Add("@TournamentId", SqlDbType.Int).Value = (object?)entry.TournamentId ?? DBNull.Value;
+                cmd.Parameters.Add("@PlayerName", SqlDbType.NVarChar, 100).Value = cleanPlayer;
+                cmd.Parameters.Add("@TeamName", SqlDbType.NVarChar, 100).Value = cleanTeam;
+                cmd.Parameters.Add("@TournamentTitle", SqlDbType.NVarChar, 150).Value = cleanTitle;
+                cmd.Parameters.Add("@GameTitle", SqlDbType.NVarChar, 100).Value = cleanGame;
+                cmd.Parameters.Add("@Venue", SqlDbType.NVarChar, 200).Value = cleanVenue;
+                cmd.Parameters.Add("@MvpScore", SqlDbType.Int).Value = entry.MvpScore;
+                var prizeParam = cmd.Parameters.Add("@PrizeAmount", SqlDbType.Decimal);
+                prizeParam.Precision = 18;
+                prizeParam.Scale = 2;
+                prizeParam.Value = cleanPrize;
+                cmd.Parameters.Add("@AchievementNote", SqlDbType.NVarChar, 255).Value = string.IsNullOrWhiteSpace(cleanNote) ? DBNull.Value : cleanNote;
+                cmd.Parameters.Add("@AwardedDate", SqlDbType.Date).Value = cleanDate;
+                cmd.Parameters.Add("@EntryId", SqlDbType.Int).Value = entry.EntryId;
+
+                return cmd.ExecuteNonQuery() > 0;
+            }
+            catch when (!opened)
+            {
+                lock (_fallbackMvpLock)
+                {
+                    var store = GetOrInitFallbackMvps();
+                    var existing = store.Find(e => e.EntryId == entry.EntryId);
+                    if (existing == null) return false;
+
+                    existing.TournamentId = entry.TournamentId;
+                    existing.PlayerName = cleanPlayer;
+                    existing.TeamName = cleanTeam;
+                    existing.TournamentTitle = cleanTitle;
+                    existing.GameTitle = cleanGame;
+                    existing.Venue = cleanVenue;
+                    existing.MvpScore = entry.MvpScore;
+                    existing.PrizeAmount = cleanPrize;
+                    existing.AchievementNote = cleanNote;
+                    existing.AwardedDate = cleanDate;
+                    return true;
+                }
+            }
+        }
+
+        public bool DeleteMvp(int entryId)
+        {
+            if (entryId <= 0) return false;
+
+            bool opened = false;
+            try
+            {
+                using var conn = _connectionFactory();
+                conn.Open();
+                opened = true;
+                EnsureTournamentMvpTable(conn);
+
+                const string sql = "DELETE FROM dbo.TournamentMvp WHERE EntryId = @EntryId;";
+                using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.Add("@EntryId", SqlDbType.Int).Value = entryId;
+                return cmd.ExecuteNonQuery() > 0;
+            }
+            catch when (!opened)
+            {
+                lock (_fallbackMvpLock)
+                {
+                    return GetOrInitFallbackMvps().RemoveAll(e => e.EntryId == entryId) > 0;
+                }
+            }
         }
     }
 }
