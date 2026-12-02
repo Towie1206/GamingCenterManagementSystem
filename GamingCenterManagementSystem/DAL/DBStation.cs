@@ -336,6 +336,11 @@ namespace GamingCenterManagementSystem.DAL
             }
         }
 
+        public static List<ComputerStation> GetFallbackStationsSnapshot()
+        {
+            return new List<ComputerStation>(_fallbackStations);
+        }
+
         public static void UpdateMultipleStatusesFallback(IEnumerable<int> stationIds, string status)
         {
             var idSet = new HashSet<int>(stationIds);

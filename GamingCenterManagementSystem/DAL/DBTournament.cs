@@ -479,8 +479,7 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch when (!opened)
             {
-                var dbStation = new DBStation();
-                var availableIds = dbStation.GetAll()
+                var availableIds = DBStation.GetFallbackStationsSnapshot()
                     .Where(s => distinctIds.Contains(s.StationId) &&
                                 string.Equals(s.Status, "Available", StringComparison.OrdinalIgnoreCase))
                     .Select(s => s.StationId)
@@ -520,8 +519,7 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch when (!opened)
             {
-                var dbStation = new DBStation();
-                var lockedIds = dbStation.GetAll()
+                var lockedIds = DBStation.GetFallbackStationsSnapshot()
                     .Where(s => distinctIds.Contains(s.StationId) &&
                                 string.Equals(s.Status, "TournamentLocked", StringComparison.OrdinalIgnoreCase))
                     .Select(s => s.StationId)
@@ -825,7 +823,7 @@ namespace GamingCenterManagementSystem.DAL
                 if (!string.IsNullOrWhiteSpace(match.AssignedStationIds))
                     throw new InvalidOperationException("Trận đấu đã được xếp cụm máy thi đấu từ trước.");
 
-                var stationMap = new DBStation().GetAll().ToDictionary(s => s.StationId, s => s);
+                var stationMap = DBStation.GetFallbackStationsSnapshot().ToDictionary(s => s.StationId, s => s);
                 var names = new List<string>(ids.Length);
                 foreach (int id in ids)
                 {

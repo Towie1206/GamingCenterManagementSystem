@@ -508,9 +508,9 @@ public class TournamentStationAndLeaderboardTests
     public void DBTournament_UnlockTournamentStations_DoesNotOverwriteMaintenanceStation()
     {
         var offlineDb = new DBTournament(() => throw new IOException("Offline unlock safety test"));
-        var dbStation = new DBStation();
-        var s6 = dbStation.GetAll().FirstOrDefault(s => s.StationId == 6);
-        var s7 = dbStation.GetAll().FirstOrDefault(s => s.StationId == 7);
+        var fallbackStations = DBStation.GetFallbackStationsSnapshot();
+        var s6 = fallbackStations.FirstOrDefault(s => s.StationId == 6);
+        var s7 = fallbackStations.FirstOrDefault(s => s.StationId == 7);
         Assert.NotNull(s6);
         Assert.NotNull(s7);
 
@@ -524,8 +524,9 @@ public class TournamentStationAndLeaderboardTests
             bool unlocked = offlineDb.UnlockTournamentStations(new[] { 6, 7 });
             Assert.True(unlocked);
 
-            var after6 = dbStation.GetAll().Single(s => s.StationId == 6);
-            var after7 = dbStation.GetAll().Single(s => s.StationId == 7);
+            var afterStations = DBStation.GetFallbackStationsSnapshot();
+            var after6 = afterStations.Single(s => s.StationId == 6);
+            var after7 = afterStations.Single(s => s.StationId == 7);
             Assert.Equal("Available", after6.Status);
             Assert.Equal("Maintenance", after7.Status);
         }
@@ -540,8 +541,7 @@ public class TournamentStationAndLeaderboardTests
     public void DBTournament_LockTournament_Supports10StationsFor5v5AndFormatsFriendlyPcNames()
     {
         var offlineDb = new DBTournament(() => throw new IOException("Offline 10-station lock test"));
-        var dbStation = new DBStation();
-        var stations = dbStation.GetAll().Take(10).ToList();
+        var stations = DBStation.GetFallbackStationsSnapshot().Take(10).ToList();
         var originalStatuses = stations.ToDictionary(s => s.StationId, s => s.Status);
         int tournamentId = offlineDb.CreateTournament($"5v5 Cup {Guid.NewGuid():N}", "Valorant", 10000000m, DateTime.Today);
 
