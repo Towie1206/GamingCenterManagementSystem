@@ -94,7 +94,7 @@ namespace GamingCenterManagementSystem
             this.lblHeaderSub.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lblHeaderSub.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblHeaderSub.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-            this.lblHeaderSub.Text = "Master Game 165 Hoàng Công Chất • Quyền Quản Trị Máy Tổng • Tắt game, chuyển trạm, khóa cưỡng chế & chụp màn hình";
+            this.lblHeaderSub.Text = "Master Game — Cơ sở Hà Nội • Quyền Quản Trị Máy Tổng • Tắt game, chuyển trạm, khóa cưỡng chế & chụp màn hình";
             this.lblHeaderSub.Height = 20;
 
             // pnlStationBanner

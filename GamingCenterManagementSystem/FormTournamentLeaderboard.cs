@@ -61,7 +61,7 @@ namespace GamingCenterManagementSystem
     /// </summary>
     public class TournamentLeaderboardService
     {
-        public const string DefaultVenue = "Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội";
+        public const string DefaultVenue = "Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)";
 
         private readonly DBTournament? _dbTournament;
         private readonly List<TournamentMvpEntry> _entries = new();
@@ -395,7 +395,7 @@ namespace GamingCenterManagementSystem
     }
 
     /// <summary>
-    /// Hộp thoại Bảng Vinh Danh Top MVP & Thành Tích Giải Đấu tại phòng máy Master Game (165 Hoàng Công Chất).
+    /// Hộp thoại Bảng Vinh Danh Top MVP & Thành Tích Giải Đấu tại phòng máy Master Game (Cơ sở Hà Nội).
     /// </summary>
     public class FormTournamentLeaderboard : Form
     {

@@ -1462,7 +1462,7 @@ namespace GamingCenterManagementSystem
             lblLockTitle.Text = "MÁY TRẠM ĐÃ BỊ KHÓA BỞI MÁY CHỦ";
             lblLockSubtitle.Text = $"Khách hàng: {MemberFullName} ({MemberUsername}) | Máy: {CurrentStation?.StationName ?? "PC-01"}\n" +
                                   $"Lý do khóa: {(string.IsNullOrWhiteSpace(reason) ? "Vi phạm quy định phòng máy" : reason)}\n" +
-                                  "Vui lòng liên hệ Quầy Thu Ngân (165 Hoàng Công Chất) để giải quyết.";
+                                  "Vui lòng liên hệ Quầy Thu Ngân (Master Game — Cơ sở Hà Nội) để giải quyết.";
             txtUnlockPassword.Visible = false;
             btnUnlock.Visible = false;
             lblUnlockError.Text = "Khóa cưỡng chế từ Máy Chủ. Khách hàng không thể tự mở khóa.";

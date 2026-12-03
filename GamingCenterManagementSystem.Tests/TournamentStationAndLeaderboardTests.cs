@@ -226,7 +226,7 @@ public class TournamentStationAndLeaderboardTests
     #region TournamentLeaderboardService & FormTournamentLeaderboard Tests
 
     [Fact]
-    public void LeaderboardService_DefaultSeed_UsesMasterGame165HoangCongChatAndNoLanLabel()
+    public void LeaderboardService_DefaultSeed_UsesMasterGameHanoiVenueAndNoLanLabel()
     {
         var service = new TournamentLeaderboardService(loadSampleData: true);
         var entries = service.GetAllEntries();
@@ -234,7 +234,7 @@ public class TournamentStationAndLeaderboardTests
         Assert.True(entries.Count >= 3);
         Assert.All(entries, e =>
         {
-            Assert.Contains("165 Hoàng Công Chất", e.Venue);
+            Assert.Contains("Cơ sở Hà Nội", e.Venue);
             Assert.DoesNotContain("LAN", e.TournamentTitle, StringComparison.OrdinalIgnoreCase);
         });
     }
@@ -344,7 +344,7 @@ public class TournamentStationAndLeaderboardTests
 
             string txt = service.BuildHallOfFameExportText(topCount: 3, generatedAt: new DateTime(2026, 11, 25, 10, 0, 0));
             Assert.Contains("BẢNG VINH DANH TOP MVP", txt);
-            Assert.Contains("165 Hoàng Công Chất", txt);
+            Assert.Contains("Cơ sở Hà Nội", txt);
             Assert.Contains("Top 1", txt);
             Assert.Contains("Top 2", txt);
             Assert.Contains("Top 3", txt);
@@ -577,18 +577,18 @@ public class TournamentStationAndLeaderboardTests
         int tid = offlineDb.CreateTournament("Master Game Valorant Showdown 2026", "Valorant", 12000000m, DateTime.Today);
         try
         {
-            int finalMatchId = offlineDb.CreateMatch(tid, "Master Dragon", "Hoàng Công Chất Pro", 3);
+            int finalMatchId = offlineDb.CreateMatch(tid, "Master Dragon", "Alpha Cyber Pro", 3);
             offlineDb.UpdateMatchScore(finalMatchId, 2, 1, "Master Dragon");
             offlineDb.AutoAdvanceRound(tid);
 
             string report = offlineDb.GeneratePrizeReport(tid, 12000000m);
 
             Assert.Contains("BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — MASTER GAME", report);
-            Assert.Contains("165 HOÀNG CÔNG CHẤT", report);
+            Assert.Contains("CƠ SỞ HÀ NỘI", report);
             Assert.DoesNotContain("CYBER GAME", report, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("Master Game Valorant Showdown 2026", report);
             Assert.Contains("Đội vô địch: Master Dragon", report);
-            Assert.Contains("Đội á quân : Hoàng Công Chất Pro", report);
+            Assert.Contains("Đội á quân : Alpha Cyber Pro", report);
             Assert.Contains("12.000.000 VNĐ", report);
         }
         finally
@@ -623,7 +623,7 @@ public class TournamentStationAndLeaderboardTests
             Assert.Equal(UiThemeHelper.SurfaceWhite, txt!.BackColor);
             Assert.Equal(UiThemeHelper.TextPrimary, txt.ForeColor);
             Assert.Contains("MASTER GAME", txt.Text);
-            Assert.Contains("165 HOÀNG CÔNG CHẤT", txt.Text);
+            Assert.Contains("CƠ SỞ HÀ NỘI", txt.Text);
             dlg.Close();
         });
     }

@@ -60,7 +60,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(340, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "HỆ THỐNG QUẢN LÝ PHÒNG MÁY • 165 HOÀNG CÔNG CHẤT";
+            lblSubtitle.Text = "HỆ THỐNG QUẢN LÝ PHÒNG MÁY • CƠ SỞ HÀ NỘI";
             // 
             // lblBrand
             // 

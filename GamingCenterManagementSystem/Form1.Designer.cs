@@ -124,7 +124,7 @@ namespace GamingCenterManagementSystem
             lblLeaderRole.Name = "lblLeaderRole";
             lblLeaderRole.Size = new Size(490, 18);
             lblLeaderRole.TabIndex = 1;
-            lblLeaderRole.Text = "165 Hoàng Công Chất, Bắc Từ Liêm, Hà Nội  |  Happy Hours 23:00 - 11:00 (-40%)";
+            lblLeaderRole.Text = "Cơ sở Hà Nội — Khu Công nghệ Cao  |  Happy Hours 23:00 - 11:00 (-40%)";
             // 
             // lblMainTitle
             // 

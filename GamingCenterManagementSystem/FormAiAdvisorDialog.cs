@@ -461,7 +461,7 @@ namespace GamingCenterManagementSystem
         {
             AppendMessage(
                 "TRỢ LÝ AI MASTER GAME",
-                "Xin chào Quản trị viên! Tôi đã đọc xong số liệu thời gian thực từ SQL Server của phòng máy Master Game (165 Hoàng Công Chất).\n" +
+                "Xin chào Quản trị viên! Tôi đã đọc xong số liệu thời gian thực từ SQL Server của phòng máy Master Game (Cơ sở Hà Nội).\n" +
                 "• Bạn có thể bấm nhanh 1 trong 5 nút gợi ý bên trái hoặc gõ câu hỏi bất kỳ bên dưới.\n" +
                 "• Dán khóa Google Gemini API ở góc trái dưới để bật trả lời AI trực tuyến; nếu chưa nhập key hoặc mất mạng, hệ thống sẽ tự chuyển mượt sang Bộ phân tích cục bộ.",
                 UiThemeHelper.AccentBlue);

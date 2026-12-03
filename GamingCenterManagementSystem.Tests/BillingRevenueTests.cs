@@ -287,7 +287,7 @@ namespace GamingCenterManagementSystem.Tests
                 Assert.True(preview.ReadOnly);
                 string text = preview.Text;
                 Assert.StartsWith("MẪU HÓA ĐƠN F&B (TẠM TÍNH)" + Environment.NewLine, text);
-                Assert.Contains("MASTER GAME — 165 HOÀNG CÔNG CHẤT", text);
+                Assert.Contains("MASTER GAME — CƠ SỞ HÀ NỘI", text);
                 Assert.Contains("Số HĐ: HD99", text);
                 Assert.Contains("Khách: PC-05", text);
                 Assert.Contains("Thu ngân: staff01", text);

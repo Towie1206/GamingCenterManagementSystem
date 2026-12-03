@@ -19,7 +19,7 @@ namespace GamingCenterManagementSystem
             List<ReceiptItem> items, decimal vatPercent = 8m)
         {
             string receipt = ThermalReceiptFormatter.FormatReceipt(
-                "MASTER GAME — 165 HOÀNG CÔNG CHẤT", invoiceNumber, customerOrStation, cashierName, items, vatPercent);
+                "MASTER GAME — CƠ SỞ HÀ NỘI", invoiceNumber, customerOrStation, cashierName, items, vatPercent);
             string fileNumber = string.Join("_", (invoiceNumber ?? string.Empty).Split(Path.GetInvalidFileNameChars()));
             _defaultFileName = $"HoaDon_{fileNumber}.txt";
 

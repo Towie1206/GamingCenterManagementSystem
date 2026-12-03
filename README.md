@@ -1,6 +1,6 @@
 # Hệ Thống Quản Lý Phòng Máy Master Game
 
-**Master Game — Gaming Center Management System** là ứng dụng desktop thương mại và học thuật phục vụ quản lý vận hành toàn diện cho chuỗi/phòng máy Cyber Game chuyên nghiệp (**Master Game — 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội**).
+**Master Game — Gaming Center Management System** là ứng dụng desktop thương mại và học thuật phục vụ quản lý vận hành toàn diện cho chuỗi/phòng máy Cyber Game chuyên nghiệp (**Master Game — Cơ sở Hà Nội, Khu Công nghệ Cao, Hà Nội**).
 
 Hệ thống được xây dựng trên nền tảng **.NET 10 (Windows Forms)**, kết nối **SQL Server** qua `Microsoft.Data.SqlClient` kèm cơ chế **Offline Fallback** (vận hành trơn tru ngay cả khi máy chưa cài đặt SQL Server), tích hợp sinh mã **VietQR / QR Cộng đồng** qua `QRCoder` và **Trợ lý AI Quản trị** sử dụng **Google Gemini REST API**.
 

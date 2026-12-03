@@ -16,7 +16,7 @@ namespace GamingCenterManagementSystem
     {
         // TODO(Nam): thay bằng link mời nhóm Zalo thật của quán (Zalo > Nhóm > Link tham gia nhóm).
         public const string ZaloGroupUrl = "https://zalo.me/g/REPLACE_WITH_REAL_GROUP_ID";
-        public const string FanpageUrl = "https://fb.com/mastergame165";
+        public const string FanpageUrl = "https://fb.com/mastergame.demo";
 
         private readonly Image? _zaloQr;
         private readonly Image? _fanpageQr;
@@ -49,7 +49,7 @@ namespace GamingCenterManagementSystem
 
             var lblSub = new Label
             {
-                Text = "Quét mã để vào nhóm Zalo nhận giftcode và theo dõi Fanpage\n165 Hoàng Công Chất, Phú Diễn, Bắc Từ Liêm, Hà Nội",
+                Text = "Quét mã để vào nhóm Zalo nhận giftcode và theo dõi Fanpage\nMaster Game — Khu Công nghệ Cao, Hà Nội",
                 Font = new Font("Segoe UI", 9F, FontStyle.Italic),
                 ForeColor = Color.FromArgb(70, 80, 110),
                 AutoSize = false,

@@ -110,7 +110,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(517, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Master Game — 165 Hoàng Công Chất • Tổ chức giải đấu cộng đồng & trao thưởng";
+            lblSubtitle.Text = "Master Game — Cơ sở Hà Nội • Tổ chức giải đấu cộng đồng & trao thưởng";
             // 
             // lblTitle
             // 

@@ -8,7 +8,7 @@ using GamingCenterManagementSystem.DAL;
 namespace GamingCenterManagementSystem
 {
     /// <summary>
-    /// Hộp thoại hiển thị và xuất biên bản cơ cấu giải thưởng phục vụ lễ trao giải tại Master Game — 165 Hoàng Công Chất.
+    /// Hộp thoại hiển thị và xuất biên bản cơ cấu giải thưởng phục vụ lễ trao giải tại Master Game — Cơ sở Hà Nội.
     /// </summary>
     public class FormTournamentPrizeReportDialog : Form
     {
@@ -66,7 +66,7 @@ namespace GamingCenterManagementSystem
 
             var lblSubtitle = new Label
             {
-                Text = "MASTER GAME — 165 HOÀNG CÔNG CHẤT, PHÚ DIỄN, BẮC TỪ LIÊM, HÀ NỘI",
+                Text = "MASTER GAME — CƠ SỞ HÀ NỘI (KHU CÔNG NGHỆ CAO, HÀ NỘI)",
                 Font = new Font("Segoe UI", 8.5f, FontStyle.Regular),
                 ForeColor = Color.FromArgb(203, 213, 225),
                 AutoSize = true,

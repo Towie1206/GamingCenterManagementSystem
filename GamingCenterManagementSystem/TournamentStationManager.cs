@@ -98,7 +98,7 @@ namespace GamingCenterManagementSystem
     /// </summary>
     public class TournamentMachineLockEngine
     {
-        public const string VenueName = "Master Game — 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội";
+        public const string VenueName = "Master Game — Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)";
 
         // Bảng màu tím / vàng nổi bật dành riêng cho máy ở chế độ thi đấu giải trên sơ đồ phòng máy
         public static readonly Color TournamentBackColor = Color.FromArgb(243, 232, 255);      // Tím lavender nhạt

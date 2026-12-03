@@ -86,7 +86,7 @@ namespace GamingCenterManagementSystem.Models
             ("Cảnh báo tồn kho F&B & Combo đêm",
              "Kiểm tra danh sách mặt hàng F&B sắp hết kho hiện tại, đề xuất kế hoạch nhập hàng ưu tiên và cách đẩy mạnh các gói Combo cày đêm (Mì + Nước, Cơm + Cà phê)."),
             ("Ý tưởng giải đấu cộng đồng cuối tuần",
-             "Dựa trên dàn máy Maximum (540Hz) và Master (400Hz) hiện có, hãy đề xuất 1 kế hoạch tổ chức giải đấu cộng đồng cuối tuần tại 165 Hoàng Công Chất (cơ cấu giải thưởng, thể thức, cách dùng máy trống)."),
+             "Dựa trên dàn máy Maximum (540Hz) và Master (400Hz) hiện có, hãy đề xuất 1 kế hoạch tổ chức giải đấu cộng đồng cuối tuần tại Master Game Cơ sở Hà Nội (cơ cấu giải thưởng, thể thức, cách dùng máy trống)."),
             ("Tối ưu gói nạp 500K / 1M / 2M & giữ VIP",
              "Phân tích tổng số dư ví hội viên và số lượng hội viên VIP hiện tại. Đề xuất kịch bản tư vấn thu ngân chốt gói nạp 500K (+20%), 1M (+50%), 2M (+100%) hiệu quả nhất.")
         }.AsReadOnly();
@@ -286,7 +286,7 @@ namespace GamingCenterManagementSystem.Models
             var vi = CultureInfo.GetCultureInfo("vi-VN");
             var sb = new StringBuilder();
 
-            sb.AppendLine("Bạn là Trợ lý AI Quản trị Kinh doanh & Vận hành của phòng máy MASTER GAME (165 Hoàng Công Chất, Phú Diễn, Bắc Từ Liêm, Hà Nội).");
+            sb.AppendLine("Bạn là Trợ lý AI Quản trị Kinh doanh & Vận hành của phòng máy MASTER GAME (Cơ sở Hà Nội — Khu Công nghệ Cao, Hà Nội).");
             sb.AppendLine("Hãy trả lời bằng tiếng Việt chuyên nghiệp, ngắn gọn, đi thẳng vào hành động thực tế, có gạch đầu dòng rõ ràng và dẫn chứng đúng các con số thực tế dưới đây.");
             sb.AppendLine();
             sb.AppendLine("=== CHÍNH SÁCH PHÒNG MÁY MASTER GAME ===");

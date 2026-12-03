@@ -284,8 +284,8 @@ namespace GamingCenterManagementSystem
 
             var sb = new StringBuilder();
             sb.AppendLine("========================================================================");
-            sb.AppendLine("               MASTER GAME - 165 HOÀNG CÔNG CHẤT");
-            sb.AppendLine("              BẮC TỪ LIÊM, HÀ NỘI | HOTLINE QUẦY THU NGÂN");
+            sb.AppendLine("               MASTER GAME - CƠ SỞ HÀ NỘI");
+            sb.AppendLine("            KHU CÔNG NGHỆ CAO, HÀ NỘI | QUẦY THU NGÂN");
             sb.AppendLine("========================================================================");
             sb.AppendLine("            BIÊN BẢN CHỐT CA & BÀN GIAO CA THU NGÂN");
             sb.AppendLine("------------------------------------------------------------------------");
@@ -376,7 +376,7 @@ namespace GamingCenterManagementSystem
                 Location = new Point(20, 39),
                 Font = new Font("Segoe UI", 8.75F, FontStyle.Regular),
                 ForeColor = Color.FromArgb(148, 163, 184),
-                Text = "Master Game — 165 Hoàng Công Chất, Bắc Từ Liêm, Hà Nội  |  Đối soát doanh thu & két tiền mặt"
+                Text = "Master Game — Cơ sở Hà Nội (Khu Công nghệ Cao)  |  Đối soát doanh thu & két tiền mặt"
             };
 
             _lblThoiGianChot = new Label

@@ -431,7 +431,7 @@ BEGIN
         TeamName NVARCHAR(100) NOT NULL,
         TournamentTitle NVARCHAR(150) NOT NULL,
         GameTitle NVARCHAR(100) NOT NULL,
-        Venue NVARCHAR(200) NOT NULL DEFAULT N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội',
+        Venue NVARCHAR(200) NOT NULL DEFAULT N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)',
         MvpScore INT NOT NULL CHECK (MvpScore > 0),
         PrizeAmount DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PrizeAmount >= 0),
         AchievementNote NVARCHAR(255) NULL,
@@ -445,11 +445,11 @@ IF NOT EXISTS (SELECT 1 FROM dbo.TournamentMvp)
 BEGIN
     INSERT INTO dbo.TournamentMvp (TournamentId, PlayerName, TeamName, TournamentTitle, GameTitle, Venue, MvpScore, PrizeAmount, AchievementNote, AwardedDate)
     VALUES
-        (1, N'Nguyễn Minh Quân (QuanV)', N'Master Dragon', N'Master Game Valorant Community Cup Mùa 1', N'Valorant', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 985, 5000000, N'MVP Chung kết — ACS 312 | KDA 26/7/8', '2026-10-18'),
-        (2, N'Trần Đức Anh (DuckA)', N'Hoàng Công Chất Gaming', N'Master Game LoL Championship 2026', N'League of Legends', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 940, 3000000, N'MVP Vòng Playoffs — 2 Pentakill tại dàn Maximum', '2026-10-25'),
-        (NULL, N'Lê Quang Huy (HuyCS)', N'Phú Diễn Esports', N'Master Game CS2 Arena Open', N'CS2', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 910, 2000000, N'MVP Giải đấu — Rating 1.48 | 4 Clutch 1v3', '2026-11-02'),
-        (NULL, N'Phạm Tuấn Kiệt (KietFC)', N'Bắc Từ Liêm FC', N'Master Game FC Online Weekend Cup', N'FC Online', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 865, 1500000, N'Bất bại 6 trận liên tiếp tại dàn Master', '2026-11-10'),
-        (1, N'Vũ Hoàng Long (LongSniper)', N'Phoenix Cyber', N'Master Game Valorant Community Cup Mùa 1', N'Valorant', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 840, 1000000, N'Top Frag Tứ kết & Bán kết', '2026-10-18');
+        (1, N'Nguyễn Minh Quân (QuanV)', N'Master Dragon', N'Master Game Valorant Community Cup Mùa 1', N'Valorant', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 985, 5000000, N'MVP Chung kết — ACS 312 | KDA 26/7/8', '2026-10-18'),
+        (2, N'Trần Đức Anh (DuckA)', N'Alpha Cyber Gaming', N'Master Game LoL Championship 2026', N'League of Legends', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 940, 3000000, N'MVP Vòng Playoffs — 2 Pentakill tại dàn Maximum', '2026-10-25'),
+        (NULL, N'Lê Quang Huy (HuyCS)', N'Nova Esports', N'Master Game CS2 Arena Open', N'CS2', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 910, 2000000, N'MVP Giải đấu — Rating 1.48 | 4 Clutch 1v3', '2026-11-02'),
+        (NULL, N'Phạm Tuấn Kiệt (KietFC)', N'HaNoi Stars FC', N'Master Game FC Online Weekend Cup', N'FC Online', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 865, 1500000, N'Bất bại 6 trận liên tiếp tại dàn Master', '2026-11-10'),
+        (1, N'Vũ Hoàng Long (LongSniper)', N'Phoenix Cyber', N'Master Game Valorant Community Cup Mùa 1', N'Valorant', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 840, 1000000, N'Top Frag Tứ kết & Bán kết', '2026-10-18');
 END
 GO
 
