@@ -1417,6 +1417,41 @@ namespace GamingCenterManagementSystem.DAL
             }
         }
 
+        /// <summary>
+        /// Đặt lại mật khẩu (đã băm PBKDF2) cho hội viên sau khi xác thực OTP.
+        /// Trả về false nếu userId không hợp lệ, mật khẩu dưới 6 ký tự hoặc không tìm thấy tài khoản.
+        /// </summary>
+        public bool UpdatePassword(int userId, string newPassword)
+        {
+            if (userId <= 0 || string.IsNullOrWhiteSpace(newPassword) || newPassword.Trim().Length < 6)
+                return false;
+
+            string newHash = HashPassword(newPassword.Trim());
+            bool opened = false;
+            try
+            {
+                using var conn = _connectionFactory();
+                conn.Open();
+                opened = true;
+                const string sql = "UPDATE dbo.AppUser SET PasswordHash = @Hash WHERE UserId = @UserId";
+                using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.Add("@Hash", SqlDbType.NVarChar, 255).Value = newHash;
+                cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                return cmd.ExecuteNonQuery() > 0;
+            }
+            catch when (!opened)
+            {
+                lock (_fallbackLock)
+                {
+                    var user = _fallbackUsers.Find(u => u.UserId == userId);
+                    if (user == null)
+                        return false;
+                    user.PasswordHash = newHash;
+                    return true;
+                }
+            }
+        }
+
         public bool ValidateNewMember(
             string username,
             string fullName,
@@ -1703,9 +1738,7 @@ namespace GamingCenterManagementSystem.DAL
 
                 decimal balanceBefore;
                 string currentTier;
-                const string selectSql = @"SELECT Balance, MemberTier
-                                           FROM dbo.AppUser WITH (UPDLOCK, HOLDLOCK)
-                                           WHERE UserId = @UserId";
+                string selectSql = BuildTopUpSelectSql(HasIsActiveColumn(conn, trans));
                 using (var selectCmd = new SqlCommand(selectSql, conn, trans))
                 {
                     selectCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
@@ -1769,9 +1802,7 @@ namespace GamingCenterManagementSystem.DAL
 
                 decimal balanceBefore;
                 string currentTier;
-                const string selectSql = @"SELECT Balance, MemberTier
-                                           FROM dbo.AppUser WITH (UPDLOCK, HOLDLOCK)
-                                           WHERE UserId = @UserId";
+                string selectSql = BuildTopUpSelectSql(await HasIsActiveColumnAsync(conn, trans).ConfigureAwait(false));
                 using (var selectCmd = new SqlCommand(selectSql, conn, trans))
                 {
                     selectCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
@@ -1820,6 +1851,15 @@ namespace GamingCenterManagementSystem.DAL
             }
         }
 
+        /// <summary>
+        /// Câu SELECT khóa dòng hội viên khi nạp tiền: chỉ nạp được cho tài khoản đang hoạt động (IsActive = 1).
+        /// DB cũ chưa có cột IsActive thì bỏ điều kiện để không phát sinh lỗi SQL.
+        /// </summary>
+        private static string BuildTopUpSelectSql(bool hasIsActive) =>
+            @"SELECT Balance, MemberTier
+              FROM dbo.AppUser WITH (UPDLOCK, HOLDLOCK)
+              WHERE UserId = @UserId" + (hasIsActive ? " AND IsActive = 1" : string.Empty);
+
         /// <summary>Giao dịch TopUp ghi phần tiền quán tặng (hình thức "Khuyến mãi nạp ví") - không tính là tiền khách nạp.</summary>
         public static bool IsPromoBonusTransaction(string? paymentMethod) =>
             string.Equals(paymentMethod?.Trim(), DepositPromotionEngine.BonusPaymentMethod, StringComparison.OrdinalIgnoreCase);
@@ -1853,9 +1893,7 @@ namespace GamingCenterManagementSystem.DAL
 
                 decimal balanceBefore;
                 string currentTier;
-                const string selectSql = @"SELECT Balance, MemberTier
-                                           FROM dbo.AppUser WITH (UPDLOCK, HOLDLOCK)
-                                           WHERE UserId = @UserId";
+                string selectSql = BuildTopUpSelectSql(await HasIsActiveColumnAsync(conn, trans).ConfigureAwait(false));
                 using (var selectCmd = new SqlCommand(selectSql, conn, trans))
                 {
                     selectCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
