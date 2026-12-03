@@ -221,9 +221,12 @@ namespace GamingCenterManagementSystem
             // 
             // btnLamMoi
             // 
-            btnLamMoi.BackColor = Color.FromArgb(70, 80, 95);
+            btnLamMoi.BackColor = Color.White;
+            btnLamMoi.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnLamMoi.FlatAppearance.BorderSize = 1;
+            btnLamMoi.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
             btnLamMoi.FlatStyle = FlatStyle.Flat;
-            btnLamMoi.ForeColor = Color.White;
+            btnLamMoi.ForeColor = Color.FromArgb(15, 23, 42);
             btnLamMoi.Location = new Point(183, 513);
             btnLamMoi.Margin = new Padding(3, 4, 3, 4);
             btnLamMoi.Name = "btnLamMoi";
@@ -235,7 +238,9 @@ namespace GamingCenterManagementSystem
             // 
             // btnMoMay
             // 
-            btnMoMay.BackColor = Color.FromArgb(46, 139, 87);
+            btnMoMay.BackColor = Color.FromArgb(22, 163, 74);
+            btnMoMay.FlatAppearance.BorderSize = 0;
+            btnMoMay.FlatAppearance.MouseOverBackColor = Color.FromArgb(21, 128, 61);
             btnMoMay.FlatStyle = FlatStyle.Flat;
             btnMoMay.ForeColor = Color.White;
             btnMoMay.Location = new Point(183, 447);
@@ -249,9 +254,12 @@ namespace GamingCenterManagementSystem
             // 
             // btnBaoTri
             // 
-            btnBaoTri.BackColor = Color.FromArgb(204, 102, 0);
+            btnBaoTri.BackColor = Color.White;
+            btnBaoTri.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnBaoTri.FlatAppearance.BorderSize = 1;
+            btnBaoTri.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
             btnBaoTri.FlatStyle = FlatStyle.Flat;
-            btnBaoTri.ForeColor = Color.White;
+            btnBaoTri.ForeColor = Color.FromArgb(15, 23, 42);
             btnBaoTri.Location = new Point(17, 513);
             btnBaoTri.Margin = new Padding(3, 4, 3, 4);
             btnBaoTri.Name = "btnBaoTri";
@@ -263,7 +271,9 @@ namespace GamingCenterManagementSystem
             // 
             // btnXoaMay
             // 
-            btnXoaMay.BackColor = Color.FromArgb(178, 34, 34);
+            btnXoaMay.BackColor = Color.FromArgb(220, 38, 38);
+            btnXoaMay.FlatAppearance.BorderSize = 0;
+            btnXoaMay.FlatAppearance.MouseOverBackColor = Color.FromArgb(185, 28, 28);
             btnXoaMay.FlatStyle = FlatStyle.Flat;
             btnXoaMay.ForeColor = Color.White;
             btnXoaMay.Location = new Point(17, 447);
@@ -277,7 +287,9 @@ namespace GamingCenterManagementSystem
             // 
             // btnSuaMay
             // 
-            btnSuaMay.BackColor = Color.FromArgb(30, 144, 255);
+            btnSuaMay.BackColor = Color.FromArgb(29, 78, 216);
+            btnSuaMay.FlatAppearance.BorderSize = 0;
+            btnSuaMay.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 64, 175);
             btnSuaMay.FlatStyle = FlatStyle.Flat;
             btnSuaMay.ForeColor = Color.White;
             btnSuaMay.Location = new Point(183, 380);
@@ -291,7 +303,9 @@ namespace GamingCenterManagementSystem
             // 
             // btnThemMay
             // 
-            btnThemMay.BackColor = Color.FromArgb(34, 139, 34);
+            btnThemMay.BackColor = Color.FromArgb(22, 163, 74);
+            btnThemMay.FlatAppearance.BorderSize = 0;
+            btnThemMay.FlatAppearance.MouseOverBackColor = Color.FromArgb(21, 128, 61);
             btnThemMay.FlatStyle = FlatStyle.Flat;
             btnThemMay.ForeColor = Color.White;
             btnThemMay.Location = new Point(17, 380);
@@ -493,7 +507,9 @@ namespace GamingCenterManagementSystem
             // 
             // btnApDungLoc
             // 
-            btnApDungLoc.BackColor = Color.FromArgb(0, 122, 204);
+            btnApDungLoc.BackColor = Color.FromArgb(29, 78, 216);
+            btnApDungLoc.FlatAppearance.BorderSize = 0;
+            btnApDungLoc.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 64, 175);
             btnApDungLoc.FlatStyle = FlatStyle.Flat;
             btnApDungLoc.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnApDungLoc.ForeColor = Color.White;
@@ -554,7 +570,7 @@ namespace GamingCenterManagementSystem
             // 
             // pnlChuyenMay (Dark Theme đồng bộ pnlStats)
             // 
-            pnlChuyenMay.BackColor = Color.FromArgb(40, 48, 76);
+            pnlChuyenMay.BackColor = Color.FromArgb(30, 41, 59);
             pnlChuyenMay.Controls.Add(btnChuyenMay);
             pnlChuyenMay.Controls.Add(cboMayDich);
             pnlChuyenMay.Controls.Add(lblMayDich);
@@ -571,7 +587,7 @@ namespace GamingCenterManagementSystem
             // 
             lblChuyenMayTitle.AutoSize = true;
             lblChuyenMayTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblChuyenMayTitle.ForeColor = Color.FromArgb(0, 190, 255);
+            lblChuyenMayTitle.ForeColor = Color.FromArgb(56, 189, 248);
             lblChuyenMayTitle.Location = new Point(12, 10);
             lblChuyenMayTitle.Name = "lblChuyenMayTitle";
             lblChuyenMayTitle.Size = new Size(202, 21);
@@ -616,7 +632,9 @@ namespace GamingCenterManagementSystem
             // 
             // btnChuyenMay
             // 
-            btnChuyenMay.BackColor = Color.FromArgb(204, 102, 0);
+            btnChuyenMay.BackColor = Color.FromArgb(29, 78, 216);
+            btnChuyenMay.FlatAppearance.BorderSize = 0;
+            btnChuyenMay.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 64, 175);
             btnChuyenMay.FlatStyle = FlatStyle.Flat;
             btnChuyenMay.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnChuyenMay.ForeColor = Color.White;
@@ -757,7 +775,9 @@ namespace GamingCenterManagementSystem
             // 
             // 4 nút CRUD Zone (Tối đa X = 580, không bị cắt ở MinimumSize 1026x784)
             // 
-            btnThemZone.BackColor = Color.FromArgb(34, 139, 34);
+            btnThemZone.BackColor = Color.FromArgb(22, 163, 74);
+            btnThemZone.FlatAppearance.BorderSize = 0;
+            btnThemZone.FlatAppearance.MouseOverBackColor = Color.FromArgb(21, 128, 61);
             btnThemZone.FlatStyle = FlatStyle.Flat;
             btnThemZone.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnThemZone.ForeColor = Color.White;
@@ -768,7 +788,9 @@ namespace GamingCenterManagementSystem
             btnThemZone.Text = "Thêm Khu";
             btnThemZone.UseVisualStyleBackColor = false;
 
-            btnSuaZone.BackColor = Color.FromArgb(30, 144, 255);
+            btnSuaZone.BackColor = Color.FromArgb(29, 78, 216);
+            btnSuaZone.FlatAppearance.BorderSize = 0;
+            btnSuaZone.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 64, 175);
             btnSuaZone.FlatStyle = FlatStyle.Flat;
             btnSuaZone.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnSuaZone.ForeColor = Color.White;
@@ -779,7 +801,9 @@ namespace GamingCenterManagementSystem
             btnSuaZone.Text = "Cập Nhật Khu";
             btnSuaZone.UseVisualStyleBackColor = false;
 
-            btnXoaZone.BackColor = Color.FromArgb(178, 34, 34);
+            btnXoaZone.BackColor = Color.FromArgb(220, 38, 38);
+            btnXoaZone.FlatAppearance.BorderSize = 0;
+            btnXoaZone.FlatAppearance.MouseOverBackColor = Color.FromArgb(185, 28, 28);
             btnXoaZone.FlatStyle = FlatStyle.Flat;
             btnXoaZone.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnXoaZone.ForeColor = Color.White;
@@ -790,10 +814,13 @@ namespace GamingCenterManagementSystem
             btnXoaZone.Text = "Xóa Khu";
             btnXoaZone.UseVisualStyleBackColor = false;
 
-            btnLamMoiZone.BackColor = Color.FromArgb(70, 80, 95);
+            btnLamMoiZone.BackColor = Color.White;
+            btnLamMoiZone.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnLamMoiZone.FlatAppearance.BorderSize = 1;
+            btnLamMoiZone.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
             btnLamMoiZone.FlatStyle = FlatStyle.Flat;
             btnLamMoiZone.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnLamMoiZone.ForeColor = Color.White;
+            btnLamMoiZone.ForeColor = Color.FromArgb(15, 23, 42);
             btnLamMoiZone.Location = new Point(435, 145);
             btnLamMoiZone.Name = "btnLamMoiZone";
             btnLamMoiZone.Size = new Size(145, 38);

@@ -32,8 +32,12 @@ namespace GamingCenterManagementSystem
             txtUsername = new TextBox();
             lblUsername = new Label();
             lblLoginTitle = new Label();
+            pnlFooter = new Panel();
+            lblSqlStatus = new Label();
+            lnkSqlConfig = new LinkLabel();
             pnlBanner.SuspendLayout();
             pnlCard.SuspendLayout();
+            pnlFooter.SuspendLayout();
             SuspendLayout();
             // 
             // pnlBanner
@@ -225,6 +229,42 @@ namespace GamingCenterManagementSystem
             lblLoginTitle.TabIndex = 0;
             lblLoginTitle.Text = "ĐĂNG NHẬP TÀI KHOẢN";
             // 
+            // pnlFooter
+            // 
+            pnlFooter.BackColor = Color.White;
+            pnlFooter.Controls.Add(lnkSqlConfig);
+            pnlFooter.Controls.Add(lblSqlStatus);
+            pnlFooter.Dock = DockStyle.Bottom;
+            pnlFooter.Location = new Point(0, 484);
+            pnlFooter.Name = "pnlFooter";
+            pnlFooter.Size = new Size(460, 38);
+            pnlFooter.TabIndex = 2;
+            // 
+            // lblSqlStatus
+            // 
+            lblSqlStatus.AutoEllipsis = true;
+            lblSqlStatus.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
+            lblSqlStatus.ForeColor = Color.FromArgb(100, 116, 139);
+            lblSqlStatus.Location = new Point(28, 10);
+            lblSqlStatus.Name = "lblSqlStatus";
+            lblSqlStatus.Size = new Size(292, 18);
+            lblSqlStatus.TabIndex = 0;
+            lblSqlStatus.Text = "SQL: Đang kiểm tra...";
+            lblSqlStatus.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // lnkSqlConfig
+            // 
+            lnkSqlConfig.ActiveLinkColor = Color.FromArgb(29, 78, 216);
+            lnkSqlConfig.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point);
+            lnkSqlConfig.LinkColor = Color.FromArgb(37, 99, 235);
+            lnkSqlConfig.Location = new Point(332, 10);
+            lnkSqlConfig.Name = "lnkSqlConfig";
+            lnkSqlConfig.Size = new Size(100, 18);
+            lnkSqlConfig.TabIndex = 1;
+            lnkSqlConfig.TabStop = true;
+            lnkSqlConfig.Text = "Cấu hình SQL";
+            lnkSqlConfig.TextAlign = ContentAlignment.MiddleRight;
+            // 
             // FormLogin
             // 
             AcceptButton = btnLogin;
@@ -232,8 +272,9 @@ namespace GamingCenterManagementSystem
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(241, 245, 249);
             CancelButton = btnExit;
-            ClientSize = new Size(460, 490);
+            ClientSize = new Size(460, 522);
             Controls.Add(pnlCard);
+            Controls.Add(pnlFooter);
             Controls.Add(pnlBanner);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -245,6 +286,7 @@ namespace GamingCenterManagementSystem
             pnlBanner.PerformLayout();
             pnlCard.ResumeLayout(false);
             pnlCard.PerformLayout();
+            pnlFooter.ResumeLayout(false);
             ResumeLayout(false);
         }
 
@@ -265,5 +307,8 @@ namespace GamingCenterManagementSystem
         private Button btnLogin;
         private Button btnExit;
         private Label lblRoleHint;
+        private Panel pnlFooter;
+        private Label lblSqlStatus;
+        private LinkLabel lnkSqlConfig;
     }
 }

@@ -185,7 +185,7 @@ namespace GamingCenterManagementSystem
             // 
             // grpThuatToanDaHinh
             // 
-            grpThuatToanDaHinh.BackColor = Color.FromArgb(245, 245, 255);
+            grpThuatToanDaHinh.BackColor = Color.White;
             grpThuatToanDaHinh.Controls.Add(lblGiaiThichDaHinh);
             grpThuatToanDaHinh.Controls.Add(lblKetQuaTinh);
             grpThuatToanDaHinh.Controls.Add(btnTinhThuTien);
@@ -196,7 +196,7 @@ namespace GamingCenterManagementSystem
             grpThuatToanDaHinh.Controls.Add(cboThuatToanDaHinh);
             grpThuatToanDaHinh.Controls.Add(lblChonThuatToan);
             grpThuatToanDaHinh.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            grpThuatToanDaHinh.ForeColor = Color.FromArgb(75, 0, 130);
+            grpThuatToanDaHinh.ForeColor = Color.FromArgb(15, 23, 42);
             grpThuatToanDaHinh.Location = new Point(10, 290);
             grpThuatToanDaHinh.Name = "grpThuatToanDaHinh";
             grpThuatToanDaHinh.Size = new Size(340, 330);
@@ -207,7 +207,7 @@ namespace GamingCenterManagementSystem
             // lblGiaiThichDaHinh
             // 
             lblGiaiThichDaHinh.Font = new Font("Segoe UI", 8F, FontStyle.Italic, GraphicsUnit.Point);
-            lblGiaiThichDaHinh.ForeColor = Color.DimGray;
+            lblGiaiThichDaHinh.ForeColor = Color.FromArgb(100, 116, 139);
             lblGiaiThichDaHinh.Location = new Point(15, 280);
             lblGiaiThichDaHinh.Name = "lblGiaiThichDaHinh";
             lblGiaiThichDaHinh.Size = new Size(310, 40);
@@ -216,10 +216,10 @@ namespace GamingCenterManagementSystem
             // 
             // lblKetQuaTinh
             // 
-            lblKetQuaTinh.BackColor = Color.FromArgb(230, 230, 250);
+            lblKetQuaTinh.BackColor = Color.FromArgb(248, 250, 252);
             lblKetQuaTinh.BorderStyle = BorderStyle.FixedSingle;
             lblKetQuaTinh.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            lblKetQuaTinh.ForeColor = Color.DarkBlue;
+            lblKetQuaTinh.ForeColor = Color.FromArgb(29, 78, 216);
             lblKetQuaTinh.Location = new Point(15, 215);
             lblKetQuaTinh.Name = "lblKetQuaTinh";
             lblKetQuaTinh.Padding = new Padding(5);
@@ -230,7 +230,9 @@ namespace GamingCenterManagementSystem
             // 
             // btnTinhThuTien
             // 
-            btnTinhThuTien.BackColor = Color.FromArgb(106, 90, 205);
+            btnTinhThuTien.BackColor = Color.FromArgb(29, 78, 216);
+            btnTinhThuTien.FlatAppearance.BorderSize = 0;
+            btnTinhThuTien.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 64, 175);
             btnTinhThuTien.FlatStyle = FlatStyle.Flat;
             btnTinhThuTien.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
             btnTinhThuTien.ForeColor = Color.White;
@@ -323,10 +325,13 @@ namespace GamingCenterManagementSystem
             // 
             // btnLamMoi
             // 
-            btnLamMoi.BackColor = Color.FromArgb(70, 80, 95);
+            btnLamMoi.BackColor = Color.White;
+            btnLamMoi.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnLamMoi.FlatAppearance.BorderSize = 1;
+            btnLamMoi.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
             btnLamMoi.FlatStyle = FlatStyle.Flat;
-            btnLamMoi.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            btnLamMoi.ForeColor = Color.White;
+            btnLamMoi.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+            btnLamMoi.ForeColor = Color.FromArgb(15, 23, 42);
             btnLamMoi.Location = new Point(15, 225);
             btnLamMoi.Name = "btnLamMoi";
             btnLamMoi.Size = new Size(145, 32);
@@ -336,10 +341,13 @@ namespace GamingCenterManagementSystem
             // 
             // btnXuatBaoCao
             // 
-            btnXuatBaoCao.BackColor = Color.FromArgb(204, 102, 0);
+            btnXuatBaoCao.BackColor = Color.White;
+            btnXuatBaoCao.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnXuatBaoCao.FlatAppearance.BorderSize = 1;
+            btnXuatBaoCao.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
             btnXuatBaoCao.FlatStyle = FlatStyle.Flat;
             btnXuatBaoCao.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
-            btnXuatBaoCao.ForeColor = Color.White;
+            btnXuatBaoCao.ForeColor = Color.FromArgb(15, 23, 42);
             btnXuatBaoCao.Location = new Point(175, 225);
             btnXuatBaoCao.Name = "btnXuatBaoCao";
             btnXuatBaoCao.Size = new Size(150, 32);
@@ -349,7 +357,9 @@ namespace GamingCenterManagementSystem
             // 
             // btnLocBaoCao
             // 
-            btnLocBaoCao.BackColor = Color.FromArgb(0, 122, 204);
+            btnLocBaoCao.BackColor = Color.FromArgb(29, 78, 216);
+            btnLocBaoCao.FlatAppearance.BorderSize = 0;
+            btnLocBaoCao.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 64, 175);
             btnLocBaoCao.FlatStyle = FlatStyle.Flat;
             btnLocBaoCao.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
             btnLocBaoCao.ForeColor = Color.White;
@@ -551,7 +561,9 @@ namespace GamingCenterManagementSystem
             // 
             // btnCapNhatGoiCuoc
             // 
-            btnCapNhatGoiCuoc.BackColor = Color.FromArgb(30, 144, 255);
+            btnCapNhatGoiCuoc.BackColor = Color.FromArgb(29, 78, 216);
+            btnCapNhatGoiCuoc.FlatAppearance.BorderSize = 0;
+            btnCapNhatGoiCuoc.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 64, 175);
             btnCapNhatGoiCuoc.FlatStyle = FlatStyle.Flat;
             btnCapNhatGoiCuoc.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point);
             btnCapNhatGoiCuoc.ForeColor = Color.White;
@@ -564,7 +576,9 @@ namespace GamingCenterManagementSystem
             // 
             // btnThemGoiCuoc
             // 
-            btnThemGoiCuoc.BackColor = Color.FromArgb(46, 139, 87);
+            btnThemGoiCuoc.BackColor = Color.FromArgb(22, 163, 74);
+            btnThemGoiCuoc.FlatAppearance.BorderSize = 0;
+            btnThemGoiCuoc.FlatAppearance.MouseOverBackColor = Color.FromArgb(21, 128, 61);
             btnThemGoiCuoc.FlatStyle = FlatStyle.Flat;
             btnThemGoiCuoc.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point);
             btnThemGoiCuoc.ForeColor = Color.White;
@@ -771,15 +785,31 @@ namespace GamingCenterManagementSystem
             };
         }
 
-        private static Button CreateBillingButton(string name, string text, int x, int y, int width, Color color)
+        private static Button CreateBillingButton(string name, string text, int x, int y, int width, Color color, bool isSecondary = false)
         {
-            return new Button
+            var btn = new Button
             {
-                Name = name, Text = text,
-                Location = new Point(x, y), Size = new Size(width, 28),
-                FlatStyle = FlatStyle.Flat, ForeColor = Color.White,
-                BackColor = color, Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
+                Name = name,
+                Text = text,
+                Location = new Point(x, y),
+                Size = new Size(width, 28),
+                FlatStyle = FlatStyle.Flat,
+                ForeColor = isSecondary ? Color.FromArgb(15, 23, 42) : Color.White,
+                BackColor = isSecondary ? Color.White : color,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                UseVisualStyleBackColor = false
             };
+            if (isSecondary)
+            {
+                btn.FlatAppearance.BorderSize = 1;
+                btn.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+                btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
+            }
+            else
+            {
+                btn.FlatAppearance.BorderSize = 0;
+            }
+            return btn;
         }
 
         private static TextBox CreateBillingTextBox(string name, int x, int y, int width, int maxLength = 32767)
@@ -876,7 +906,7 @@ namespace GamingCenterManagementSystem
             btnCapNhatGoiCuoc.Location = new Point(419, 48);
             btnCapNhatGoiCuoc.Size = new Size(77, 28);
             btnXoaGoiCuoc = CreateBillingButton(
-                "btnXoaGoiCuoc", "Xóa Gói", 500, 48, 77, Color.FromArgb(178, 34, 34));
+                "btnXoaGoiCuoc", "Xóa Gói", 500, 48, 77, Color.FromArgb(220, 38, 38));
             pnlGoiCuocInputs.Controls.AddRange(new Control[]
             {
                 chkApDungKhungGio, lblStartHour, nudStartHour,
@@ -916,11 +946,11 @@ namespace GamingCenterManagementSystem
                 Name = "nudRestockQty", Minimum = 1, Maximum = 1000,
                 Value = 10, Location = new Point(193, 42), Width = 60
             };
-            btnThemMon = CreateBillingButton("btnThemMon", "Thêm Món", 8, 78, 100, Color.FromArgb(46, 139, 87));
-            btnCapNhatMon = CreateBillingButton("btnCapNhatMon", "Sửa Món", 114, 78, 101, Color.FromArgb(30, 144, 255));
-            btnBatTatMon = CreateBillingButton("btnBatTatMon", "Đổi Trạng Thái", 221, 78, 113, Color.FromArgb(204, 102, 0));
-            btnNhapKho = CreateBillingButton("btnNhapKho", "Nhập Kho", 340, 78, 101, Color.FromArgb(106, 90, 205));
-            btnLamMoiMon = CreateBillingButton("btnLamMoiMon", "Làm mới", 447, 78, 101, Color.FromArgb(70, 80, 95));
+            btnThemMon = CreateBillingButton("btnThemMon", "Thêm Món", 8, 78, 100, Color.FromArgb(22, 163, 74));
+            btnCapNhatMon = CreateBillingButton("btnCapNhatMon", "Sửa Món", 114, 78, 101, Color.FromArgb(29, 78, 216));
+            btnBatTatMon = CreateBillingButton("btnBatTatMon", "Đổi Trạng Thái", 221, 78, 113, Color.White, isSecondary: true);
+            btnNhapKho = CreateBillingButton("btnNhapKho", "Nhập Kho", 340, 78, 101, Color.White, isSecondary: true);
+            btnLamMoiMon = CreateBillingButton("btnLamMoiMon", "Làm mới", 447, 78, 101, Color.White, isSecondary: true);
             itemPanel.Controls.AddRange(new Control[]
             {
                 CreateBillingLabel("Tên món:", 7, 11), txtServiceName,
@@ -955,7 +985,7 @@ namespace GamingCenterManagementSystem
             };
             txtGhiChuGoiMon = CreateBillingTextBox("txtGhiChuGoiMon", 448, 40, 120, 255);
             btnGoiMonVaoPhien = CreateBillingButton(
-                "btnGoiMonVaoPhien", "Gọi Món Vào Phiên", 8, 78, 175, Color.FromArgb(34, 139, 34));
+                "btnGoiMonVaoPhien", "Gọi Món Vào Phiên", 8, 78, 175, Color.FromArgb(22, 163, 74));
             lblTongDichVuPhien = new Label
             {
                 Name = "lblTongDichVuPhien", Text = "Chưa có máy nào đang chơi",

@@ -66,6 +66,7 @@ namespace GamingCenterManagementSystem
             _dbBilling = dbBilling;
 
             InitializeComponent();
+            UiThemeHelper.ApplyAppIcon(this);
             DoubleBuffered = true;
             KeyPreview = true;
             SetupCenterToolbarAndTableView();
@@ -146,6 +147,7 @@ namespace GamingCenterManagementSystem
             btnChatHub.Click += (s, e) => OpenChatHub(_selectedStation?.StationId);
             btnChatStation.Click += (s, e) => OpenChatHub(_selectedStation?.StationId ?? 1);
             btnAiAdvisor.Click += (s, e) => OpenAiAdvisorDialog();
+            btnBanGiaoCa.Click += (s, e) => OpenShiftHandoverDialog();
 
             _onChatMessageSentHandler = msg =>
             {
@@ -298,6 +300,15 @@ namespace GamingCenterManagementSystem
                 _dbUser,
                 new DBTournament());
             dlg.ShowDialog(this);
+        }
+
+        public void OpenShiftHandoverDialog()
+        {
+            if (!EnsureStaffOrAdminAccess("Chốt ca & Bàn giao ca thu ngân")) return;
+
+            using var dlg = new FormShiftHandoverDialog(_dbBilling, _dbStation, _dbUser);
+            dlg.ShowDialog(this);
+            LoadDashboardData();
         }
 
         public void OpenRemoteControlDialog(int? stationId = null)
@@ -874,7 +885,10 @@ namespace GamingCenterManagementSystem
                 btnChatHub.Enabled = true;
                 btnChatStation.Enabled = true;
                 btnDieuKhienMay.Enabled = true;
+                btnAiAdvisor.Visible = true;
                 btnAiAdvisor.Enabled = true;
+                btnBanGiaoCa.Visible = true;
+                btnBanGiaoCa.Enabled = true;
                 cboKhachHang.Enabled = true;
                 cboGoiCuoc.Enabled = true;
                 return;
@@ -895,7 +909,10 @@ namespace GamingCenterManagementSystem
                 btnChatHub.Enabled = true;
                 btnChatStation.Enabled = true;
                 btnDieuKhienMay.Enabled = true;
+                btnAiAdvisor.Visible = true;
                 btnAiAdvisor.Enabled = true;
+                btnBanGiaoCa.Visible = true;
+                btnBanGiaoCa.Enabled = true;
                 cboKhachHang.Enabled = true;
                 cboGoiCuoc.Enabled = true;
             }
@@ -912,7 +929,10 @@ namespace GamingCenterManagementSystem
                 btnChatHub.Enabled = true;
                 btnChatStation.Enabled = true;
                 btnDieuKhienMay.Enabled = true;
+                btnAiAdvisor.Visible = true;
                 btnAiAdvisor.Enabled = true;
+                btnBanGiaoCa.Visible = true;
+                btnBanGiaoCa.Enabled = true;
                 cboKhachHang.Enabled = true;
                 cboGoiCuoc.Enabled = true;
             }
@@ -929,7 +949,10 @@ namespace GamingCenterManagementSystem
                 btnChatHub.Enabled = false;
                 btnChatStation.Enabled = false;
                 btnDieuKhienMay.Enabled = false;
+                btnAiAdvisor.Visible = false;
                 btnAiAdvisor.Enabled = false;
+                btnBanGiaoCa.Visible = false;
+                btnBanGiaoCa.Enabled = false;
                 btnMoMay.Enabled = false;
                 btnGoiMon.Enabled = false;
                 btnDongMay.Enabled = false;

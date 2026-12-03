@@ -215,10 +215,25 @@ namespace GamingCenterManagementSystem
             dgv.AlternatingRowsDefaultCellStyle.SelectionForeColor = TextPrimary;
         }
 
+        public static void ApplyAppIcon(Form? form)
+        {
+            if (form == null || form.IsDisposed) return;
+
+            try
+            {
+                form.Icon = AppIconFactory.GetAppIcon();
+            }
+            catch
+            {
+                // Ignore non-fatal icon assignment issues in headless environments
+            }
+        }
+
         public static void StyleSecondaryForm(Form form)
         {
             if (form == null) return;
             form.BackColor = CanvasLight;
+            ApplyAppIcon(form);
             ApplyRecursiveStyles(form);
         }
 

@@ -378,7 +378,7 @@ BEGIN
     END
 END
 
--- Bảng nhật ký gọi nhân viên từ máy trạm (Hỗ trợ theo dõi chất lượng dịch vụ)
+-- 11. Bảng Nhật ký gọi nhân viên từ máy trạm (Hỗ trợ theo dõi chất lượng dịch vụ)
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'StaffCallLog')
 BEGIN
     CREATE TABLE dbo.StaffCallLog (
@@ -394,4 +394,63 @@ BEGIN
     );
 END
 GO
+
+-- 12. Bảng Nhật ký bảo trì & kiểm kê linh kiện Gear máy trạm (StationMaintenanceLog)
+IF OBJECT_ID('dbo.StationMaintenanceLog', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.StationMaintenanceLog (
+        StationId INT PRIMARY KEY,
+        StationName NVARCHAR(50) NOT NULL,
+        MouseGear NVARCHAR(100) NOT NULL,
+        KeyboardGear NVARCHAR(100) NOT NULL,
+        HeadsetGear NVARCHAR(100) NOT NULL,
+        ConditionStatus NVARCHAR(50) NOT NULL,
+        Notes NVARCHAR(255) NULL,
+        UpdatedAt DATETIME NOT NULL DEFAULT GETDATE()
+    );
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.StationMaintenanceLog)
+BEGIN
+    INSERT INTO dbo.StationMaintenanceLog (StationId, StationName, MouseGear, KeyboardGear, HeadsetGear, ConditionStatus, Notes)
+    VALUES
+        (1, N'PC-01', N'Endgamegear XM1R', N'FL-Esport GP 108', N'Somic G936 Pro', N'Bình thường', N'Kiểm tra định kỳ Dàn Standard - hoạt động ổn định'),
+        (11, N'PC-11', N'Endgamegear OP1', N'Dareu EK108RT', N'HyperX Cloud 2', N'Bình thường', N'Kiểm tra định kỳ Dàn Master - hoạt động ổn định'),
+        (21, N'PC-21', N'Razer DA V3 Ultra 8K', N'DrunkDeer A75 Pro', N'HyperX Cloud 2', N'Bình thường', N'Kiểm tra định kỳ Dàn Maximum 540Hz - hoạt động ổn định');
+END
+GO
+
+-- 13. Bảng Vinh danh tuyển thủ MVP giải đấu phòng máy (TournamentMvp)
+IF OBJECT_ID('dbo.TournamentMvp', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.TournamentMvp (
+        EntryId INT IDENTITY(1,1) PRIMARY KEY,
+        TournamentId INT NULL,
+        PlayerName NVARCHAR(100) NOT NULL,
+        TeamName NVARCHAR(100) NOT NULL,
+        TournamentTitle NVARCHAR(150) NOT NULL,
+        GameTitle NVARCHAR(100) NOT NULL,
+        Venue NVARCHAR(200) NOT NULL DEFAULT N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội',
+        MvpScore INT NOT NULL CHECK (MvpScore > 0),
+        PrizeAmount DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PrizeAmount >= 0),
+        AchievementNote NVARCHAR(255) NULL,
+        AwardedDate DATE NOT NULL,
+        CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
+    );
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.TournamentMvp)
+BEGIN
+    INSERT INTO dbo.TournamentMvp (TournamentId, PlayerName, TeamName, TournamentTitle, GameTitle, Venue, MvpScore, PrizeAmount, AchievementNote, AwardedDate)
+    VALUES
+        (1, N'Nguyễn Minh Quân (QuanV)', N'Master Dragon', N'Master Game Valorant Community Cup Mùa 1', N'Valorant', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 985, 5000000, N'MVP Chung kết — ACS 312 | KDA 26/7/8', '2026-10-18'),
+        (2, N'Trần Đức Anh (DuckA)', N'Hoàng Công Chất Gaming', N'Master Game LoL Championship 2026', N'League of Legends', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 940, 3000000, N'MVP Vòng Playoffs — 2 Pentakill tại dàn Maximum', '2026-10-25'),
+        (NULL, N'Lê Quang Huy (HuyCS)', N'Phú Diễn Esports', N'Master Game CS2 Arena Open', N'CS2', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 910, 2000000, N'MVP Giải đấu — Rating 1.48 | 4 Clutch 1v3', '2026-11-02'),
+        (NULL, N'Phạm Tuấn Kiệt (KietFC)', N'Bắc Từ Liêm FC', N'Master Game FC Online Weekend Cup', N'FC Online', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 865, 1500000, N'Bất bại 6 trận liên tiếp tại dàn Master', '2026-11-10'),
+        (1, N'Vũ Hoàng Long (LongSniper)', N'Phoenix Cyber', N'Master Game Valorant Community Cup Mùa 1', N'Valorant', N'Master Game - 165 Hoàng Công Chất, Phường Phú Diễn, Quận Bắc Từ Liêm, Hà Nội', 840, 1000000, N'Top Frag Tứ kết & Bán kết', '2026-10-18');
+END
+GO
+
 
