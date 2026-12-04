@@ -1,8 +1,14 @@
-﻿using System.Globalization;
+﻿using System;
+using System.Globalization;
+using System.Linq;
+using System.Threading;
+using System.Windows.Forms;
+using GamingCenterManagementSystem.DAL;
 using Xunit;
 
 namespace GamingCenterManagementSystem.Tests
 {
+    [Collection("GamingCenterSequential")]
     public class MemberDepositPromotionTests
     {
         private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
@@ -142,6 +148,90 @@ namespace GamingCenterManagementSystem.Tests
         public void BuildNextTierHint_InvalidAmount_ReturnsEmpty(int cash)
         {
             Assert.Equal(string.Empty, DepositPromotionEngine.BuildNextTierHint(cash, Invariant));
+        }
+
+        // ---------- Đợt 5: Biên lai nạp ví, QR cộng đồng, OTP & nút nạp nhanh ----------
+
+        [Fact]
+        public void FormDepositReceiptDialog_BuildReceiptText_SeparatesCashBonusAndUsesNeutralVenue()
+        {
+            string text = FormDepositReceiptDialog.BuildReceiptText(
+                username: "gamer01",
+                fullName: "Nguyễn Văn A",
+                paymentMethod: "Tiền mặt tại quầy",
+                cashAmount: 1_000_000m,
+                bonusAmount: 500_000m,
+                bonusPercent: 50m,
+                balanceAfter: 1_650_000m,
+                cashierLabel: "#1",
+                time: new DateTime(2026, 12, 5, 10, 30, 0));
+
+            Assert.Contains("MASTER GAME", text);
+            Assert.Contains("CƠ SỞ HÀ NỘI", text);
+            Assert.DoesNotContain("165", text);
+            Assert.Contains("1.000.000 VNĐ", text);
+            Assert.Contains("500.000 VNĐ", text);
+            Assert.Contains("1.500.000 VNĐ", text);
+            Assert.Contains("1.650.000 VNĐ", text);
+        }
+
+        [Fact]
+        public void FormCommunityQrDialog_UsesValidDemoUrlsWithoutPlaceholderOrRealAddress()
+        {
+            Assert.DoesNotContain("REPLACE_WITH", FormCommunityQrDialog.ZaloGroupUrl, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("165", FormCommunityQrDialog.ZaloGroupUrl, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("165", FormCommunityQrDialog.FanpageUrl, StringComparison.OrdinalIgnoreCase);
+            Assert.StartsWith("https://", FormCommunityQrDialog.ZaloGroupUrl, StringComparison.OrdinalIgnoreCase);
+            Assert.StartsWith("https://", FormCommunityQrDialog.FanpageUrl, StringComparison.OrdinalIgnoreCase);
+        }
+
+        [Fact]
+        public void FormDepositReceiptDialog_And_FormMemberQuickButtons_InstantiateCleanlyOnSta()
+        {
+            Exception? threadEx = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    using var receipt = new FormDepositReceiptDialog(
+                        "gamer01", "Nguyễn Văn A", "Chuyển khoản QR", 500_000m, 100_000m, 20m, 600_000m, "#1");
+                    Assert.Contains("600.000 VNĐ", receipt.ReceiptText);
+
+                    using var formMember = new FormMember();
+                    Assert.NotNull(formMember.Controls.Find("btnCong500k", true).FirstOrDefault());
+                    Assert.NotNull(formMember.Controls.Find("btnCong1M", true).FirstOrDefault());
+                    Assert.NotNull(formMember.Controls.Find("btnCong2M", true).FirstOrDefault());
+
+                    bool prevShowDemo = FormAccountRecoveryDialog.ShowDemoOtp;
+                    try
+                    {
+                        FormAccountRecoveryDialog.ShowDemoOtp = false;
+                        using var recovery = new FormAccountRecoveryDialog();
+                        Assert.False(FormAccountRecoveryDialog.ShowDemoOtp);
+                    }
+                    finally
+                    {
+                        FormAccountRecoveryDialog.ShowDemoOtp = prevShowDemo;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    threadEx = ex;
+                }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            Assert.True(thread.Join(TimeSpan.FromSeconds(15)), "STA thread timed out");
+            Assert.Null(threadEx);
+        }
+
+        [Fact]
+        public void DBUser_IsPromoBonusTransaction_IdentifiesBonusPaymentMethodCaseInsensitively()
+        {
+            Assert.True(DBUser.IsPromoBonusTransaction("Khuyến mãi nạp ví"));
+            Assert.True(DBUser.IsPromoBonusTransaction("  khuyến mãi nạp ví  "));
+            Assert.False(DBUser.IsPromoBonusTransaction("Tiền mặt tại quầy"));
+            Assert.False(DBUser.IsPromoBonusTransaction(null));
         }
     }
 }

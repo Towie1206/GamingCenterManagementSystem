@@ -19,6 +19,7 @@ namespace GamingCenterManagementSystem
         private bool _skipInitialLoadEvent = false;
         private bool _isBindingGrid = false;
         private Func<string, string, MessageBoxButtons, MessageBoxIcon, DialogResult> _messageBox = MessageBox.Show;
+        private Label? _lblWalletTotals;
 
         internal void SetPromptHandler(Func<string, string, MessageBoxButtons, MessageBoxIcon, DialogResult>? handler)
         {
@@ -68,6 +69,9 @@ namespace GamingCenterManagementSystem
             _memberToolTip.SetToolTip(btnCong50k, "Nạp nhanh 50.000 VNĐ");
             _memberToolTip.SetToolTip(btnCong100k, "Nạp nhanh 100.000 VNĐ");
             _memberToolTip.SetToolTip(btnCong200k, "Nạp nhanh 200.000 VNĐ");
+            _memberToolTip.SetToolTip(btnCong500k, "Đặt số tiền nạp 500.000 VNĐ (thưởng 20%)");
+            _memberToolTip.SetToolTip(btnCong1M, "Đặt số tiền nạp 1.000.000 VNĐ (thưởng 50%)");
+            _memberToolTip.SetToolTip(btnCong2M, "Đặt số tiền nạp 2.000.000 VNĐ (thưởng 100%)");
             _memberToolTip.SetToolTip(btnCongDong, "Hiện QR nhóm Zalo & Fanpage Master Game cho hội viên quét");
             _memberToolTip.SetToolTip(txtSoTienNap, "Nạp từ 500K thưởng 20% - từ 1.000K thưởng 50% - từ 2.000K thưởng 100%");
 
@@ -168,6 +172,9 @@ namespace GamingCenterManagementSystem
             btnCong50k.Click += (s, e) => SetQuickAmount(50000);
             btnCong100k.Click += (s, e) => SetQuickAmount(100000);
             btnCong200k.Click += (s, e) => SetQuickAmount(200000);
+            btnCong500k.Click += (s, e) => SetPromoAmount(500000m);
+            btnCong1M.Click += (s, e) => SetPromoAmount(1000000m);
+            btnCong2M.Click += (s, e) => SetPromoAmount(2000000m);
 
             // Preview khuyến mãi nạp ví: cập nhật mỗi khi đổi số tiền (gõ tay hoặc bấm nút +20k/+50k...)
             txtSoTienNap.TextChanged += (s, e) => UpdateDepositPromotionPreview();
@@ -267,7 +274,7 @@ namespace GamingCenterManagementSystem
             tabDanhSach.Controls.Add(pnlSearch);
 
             dgvLichSuVi = CreateReadOnlyGrid("dgvLichSuVi");
-            pnlWalletHeader = new Panel { Dock = DockStyle.Top, Height = 44, Name = "pnlWalletHeader" };
+            pnlWalletHeader = new Panel { Dock = DockStyle.Top, Height = 70, Name = "pnlWalletHeader" };
             lblLichSuUser = new Label
             {
                 AutoSize = true,
@@ -289,6 +296,18 @@ namespace GamingCenterManagementSystem
             };
             pnlWalletHeader.Controls.Add(lblLichSuUser);
             pnlWalletHeader.Controls.Add(btnTaiLaiLichSu);
+            _lblWalletTotals = new Label
+            {
+                Name = "lblWalletTotals",
+                AutoSize = false,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Location = new Point(10, 40),
+                Size = new Size(740, 24),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(51, 65, 85),
+                Text = "Tổng nạp thực: 0 VNĐ  |  Tổng khuyến mãi: 0 VNĐ  |  Tổng vào ví: 0 VNĐ"
+            };
+            pnlWalletHeader.Controls.Add(_lblWalletTotals);
             tabLichSuVi.Controls.Add(dgvLichSuVi);
             tabLichSuVi.Controls.Add(pnlWalletHeader);
 
@@ -393,6 +412,7 @@ namespace GamingCenterManagementSystem
                     SoDuVi = $"{u.Balance:N0} VNĐ",
                     TrangThai = u.IsActive ? "Hoạt động" : "Đã khóa"
                 }).ToList();
+                ApplyTopBalanceGridStyle();
             }
             catch (Exception)
             {
@@ -421,6 +441,7 @@ namespace GamingCenterManagementSystem
                     TongTienNap = $"{u.TotalTopUpAmount:N0} VNĐ",
                     HangThe = u.MemberTier
                 }).ToList();
+                ApplyTopTopUpGridStyle();
 
                 string topBalanceName = DBUser.GetTopMembersByBalance(_userList, 1)
                     .FirstOrDefault()?.Username ?? "Chưa có";
@@ -442,6 +463,7 @@ namespace GamingCenterManagementSystem
                 {
                     dgvLichSuVi.DataSource = null;
                     lblLichSuUser.Text = "Lịch sử giao dịch ví: Chưa chọn hội viên";
+                    UpdateWalletTotals(Array.Empty<WalletTransaction>());
                 }
                 return;
             }
@@ -457,34 +479,148 @@ namespace GamingCenterManagementSystem
                 lblLichSuUser.Text = $"Lịch sử giao dịch ví: {requestedUsername}";
                 dgvLichSuVi.DataSource = transactions.Select(t =>
                 {
+                    bool isBonus = DBUser.IsPromoBonusTransaction(t.PaymentMethod);
                     string type = t.TransactionType switch
                     {
-                        "TopUp" => "Nạp tiền",
+                        "TopUp" => isBonus ? "Khuyến mãi tặng" : "Nạp tiền gốc",
                         "SessionPayment" => "Thanh toán giờ chơi",
                         "Refund" => "Hoàn tiền",
                         "Adjustment" => "Điều chỉnh",
                         _ => t.TransactionType
                     };
                     bool positive = t.TransactionType == "TopUp" || t.TransactionType == "Refund";
-                    string amount = $"{(positive ? "+" : "-")}{Math.Abs(t.Amount):N0} VNĐ";
+                    string amount = $"{(positive ? "+" : "-")}{Math.Abs(t.Amount):N0}";
                     return new
                     {
                         MaGD = t.TransactionId,
                         LoaiGiaoDich = type,
                         SoTien = amount,
-                        SoDuTruoc = $"{t.BalanceBefore:N0} VNĐ",
-                        SoDuSau = $"{t.BalanceAfter:N0} VNĐ",
+                        SoDuTruoc = $"{t.BalanceBefore:N0}",
+                        SoDuSau = $"{t.BalanceAfter:N0}",
                         HinhThuc = t.PaymentMethod ?? "--",
                         MoTa = t.Description ?? string.Empty,
                         ThoiGian = t.CreatedAt.ToString("dd/MM/yyyy HH:mm")
                     };
                 }).ToList();
+                StyleWalletGrid();
+                UpdateWalletTotals(transactions);
             }
             catch (Exception ex)
             {
                 if (!IsDisposed && !Disposing)
                     _messageBox($"Không thể tải lịch sử giao dịch ví: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private static void ApplyGridHeaders(DataGridView grid, IReadOnlyDictionary<string, string> headers, params string[] rightAligned)
+        {
+            foreach (var pair in headers)
+            {
+                if (grid.Columns[pair.Key] is DataGridViewColumn column)
+                    column.HeaderText = pair.Value;
+            }
+
+            foreach (string name in rightAligned)
+            {
+                if (grid.Columns[name] is DataGridViewColumn column)
+                {
+                    column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                    column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
+                }
+            }
+
+            grid.EnableHeadersVisualStyles = false;
+            grid.ColumnHeadersDefaultCellStyle.BackColor = UiThemeHelper.CanvasLight;
+            grid.ColumnHeadersDefaultCellStyle.ForeColor = UiThemeHelper.TextPrimary;
+            grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = UiThemeHelper.CanvasLight;
+            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = UiThemeHelper.TextPrimary;
+            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            grid.BackgroundColor = UiThemeHelper.SurfaceWhite;
+        }
+
+        private void ApplyTopBalanceGridStyle()
+        {
+            if (dgvTopSoDu == null || dgvTopSoDu.IsDisposed)
+                return;
+
+            ApplyGridHeaders(dgvTopSoDu, new Dictionary<string, string>
+            {
+                ["Hang"] = "Hạng",
+                ["TenDangNhap"] = "Tên đăng nhập",
+                ["HoVaTen"] = "Họ và tên",
+                ["HangThe"] = "Hạng thẻ",
+                ["SoDuVi"] = "Số dư ví (VNĐ)",
+                ["TrangThai"] = "Trạng thái"
+            }, "SoDuVi");
+        }
+
+        private void ApplyTopTopUpGridStyle()
+        {
+            if (dgvTopNapTien == null || dgvTopNapTien.IsDisposed)
+                return;
+
+            ApplyGridHeaders(dgvTopNapTien, new Dictionary<string, string>
+            {
+                ["Hang"] = "Hạng",
+                ["TenDangNhap"] = "Tên đăng nhập",
+                ["HoVaTen"] = "Họ và tên",
+                ["SoLanNap"] = "Số lần nạp",
+                ["TongTienNap"] = "Tổng tiền nạp thực (VNĐ, không gồm KM)",
+                ["HangThe"] = "Hạng thẻ"
+            }, "SoLanNap", "TongTienNap");
+        }
+
+        private void StyleWalletGrid()
+        {
+            ApplyGridHeaders(dgvLichSuVi, new Dictionary<string, string>
+            {
+                ["MaGD"] = "Mã GD",
+                ["LoaiGiaoDich"] = "Loại giao dịch",
+                ["SoTien"] = "Số tiền (VNĐ)",
+                ["SoDuTruoc"] = "Số dư trước (VNĐ)",
+                ["SoDuSau"] = "Số dư sau (VNĐ)",
+                ["HinhThuc"] = "Hình thức",
+                ["MoTa"] = "Mô tả",
+                ["ThoiGian"] = "Thời gian"
+            }, "SoTien", "SoDuTruoc", "SoDuSau");
+
+            if (dgvLichSuVi.Columns["MaGD"] is DataGridViewColumn idColumn)
+                idColumn.FillWeight = 45;
+            if (dgvLichSuVi.Columns["MoTa"] is DataGridViewColumn descColumn)
+                descColumn.FillWeight = 160;
+
+            foreach (DataGridViewRow row in dgvLichSuVi.Rows)
+            {
+                string type = row.Cells["LoaiGiaoDich"].Value?.ToString() ?? string.Empty;
+                if (type == "Nạp tiền gốc")
+                {
+                    row.DefaultCellStyle.BackColor = Color.FromArgb(232, 245, 233);
+                    row.DefaultCellStyle.ForeColor = Color.FromArgb(27, 94, 32);
+                }
+                else if (type == "Khuyến mãi tặng")
+                {
+                    row.DefaultCellStyle.BackColor = Color.FromArgb(255, 243, 224);
+                    row.DefaultCellStyle.ForeColor = Color.FromArgb(194, 65, 12);
+                }
+            }
+        }
+
+        private void UpdateWalletTotals(IEnumerable<WalletTransaction> transactions)
+        {
+            if (_lblWalletTotals == null || _lblWalletTotals.IsDisposed)
+                return;
+
+            var topUps = transactions.Where(t => string.Equals(t.TransactionType, "TopUp", StringComparison.OrdinalIgnoreCase)).ToList();
+            decimal cash = topUps.Where(t => !DBUser.IsPromoBonusTransaction(t.PaymentMethod)).Sum(t => t.Amount);
+            decimal bonus = topUps.Where(t => DBUser.IsPromoBonusTransaction(t.PaymentMethod)).Sum(t => t.Amount);
+            _lblWalletTotals.Text = $"Tổng nạp thực: {cash:N0} VNĐ  |  Tổng khuyến mãi: {bonus:N0} VNĐ  |  Tổng vào ví: {cash + bonus:N0} VNĐ";
+        }
+
+        private static bool IsStaffSession => CurrentUserSession.IsLoggedIn && CurrentUserSession.IsStaff;
+
+        private void SetPromoAmount(decimal amount)
+        {
+            txtSoTienNap.Text = amount.ToString("F0", CultureInfo.InvariantCulture);
         }
 
         private void SetQuickAmount(decimal amount)
@@ -666,6 +802,7 @@ namespace GamingCenterManagementSystem
             lblDangChon.Text = "Tài khoản nhận: Chưa chọn tài khoản";
             UpdateLockButtonState(null);
             dgvLichSuVi.DataSource = null;
+            UpdateWalletTotals(Array.Empty<WalletTransaction>());
             lblLichSuUser.Text = "Lịch sử giao dịch ví: Chưa chọn hội viên";
         }
 
@@ -775,6 +912,12 @@ namespace GamingCenterManagementSystem
             }
 
             string role = cboRole.SelectedItem?.ToString() ?? "Member";
+            if (IsStaffSession && string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Nhân viên (Staff) không có quyền tạo tài khoản Quản trị viên (Admin)!", "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             string requestedTier = cboMemberTier.SelectedItem?.ToString() ?? "Standard";
 
             if (!TryParseBalanceText(txtBalance.Text, out decimal initialBalance))
@@ -918,6 +1061,22 @@ namespace GamingCenterManagementSystem
                     MessageBoxIcon.Warning);
                 txtPassword.Clear();
                 return;
+            }
+
+            if (IsStaffSession)
+            {
+                if (string.Equals(_selectedUser.Role, "Admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    _messageBox("Nhân viên (Staff) không có quyền sửa tài khoản Quản trị viên (Admin)!", "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (string.Equals(cboRole.SelectedItem?.ToString(), "Admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    _messageBox("Nhân viên (Staff) không được nâng quyền tài khoản lên Quản trị viên (Admin)!", "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    cboRole.SelectedItem = _selectedUser.Role;
+                    return;
+                }
             }
 
             string role = cboRole.SelectedItem?.ToString() ?? "Member";
@@ -1129,20 +1288,36 @@ namespace GamingCenterManagementSystem
                 return;
 
             string targetUsername = _selectedUser.Username;
+            string targetFullName = _selectedUser.FullName;
             int targetUserId = _selectedUser.UserId;
+            decimal balanceBefore = _selectedUser.Balance;
 
             try
             {
                 if (await _dbUser.TopUpWithPromotionAsync(targetUserId, amount, hinhThuc))
                 {
-                    string successText = $"Nạp thành công {amount:N0} VNĐ cho tài khoản {targetUsername}!";
-                    if (promo.HasBonus)
+                    decimal bonusAmount = promo.HasBonus ? promo.BonusAmount : 0m;
+                    decimal bonusPercent = promo.HasBonus ? (decimal)promo.BonusPercent : 0m;
+                    if (_messageBox == MessageBox.Show)
                     {
-                        successText += $"\nKhuyến mãi: +{promo.BonusAmount:N0} VNĐ ({promo.BonusPercent:0.##}%)" +
-                                       $"\nTổng tiền vào ví: {promo.TotalCredited:N0} VNĐ";
+                        using var receipt = new FormDepositReceiptDialog(
+                            targetUsername,
+                            targetFullName,
+                            hinhThuc,
+                            amount,
+                            bonusAmount,
+                            bonusPercent,
+                            balanceBefore + amount + bonusAmount,
+                            CurrentUserSession.IsLoggedIn ? $"#{CurrentUserSession.UserId}" : "--");
+                        receipt.ShowDialog(this);
                     }
-
-                    _messageBox(successText, "Giao dịch thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    else
+                    {
+                        string successText = promo.HasBonus
+                            ? $"Nạp thành công {amount:N0} VNĐ (+{bonusAmount:N0} KM) cho {targetUsername}!"
+                            : $"Nạp thành công {amount:N0} VNĐ cho {targetUsername}!";
+                        _messageBox(successText, "Giao dịch thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
                     OnBalanceTopUpSuccess?.Invoke(targetUsername, promo.TotalCredited);
                     OnMemberChanged?.Invoke(promo.HasBonus
                         ? $"Đã nạp {amount:N0} VNĐ (+{promo.BonusAmount:N0} KM) cho {targetUsername}"

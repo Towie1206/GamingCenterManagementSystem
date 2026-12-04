@@ -13,6 +13,13 @@ namespace GamingCenterManagementSystem
 
         public AppUser? FoundUser { get; private set; }
 
+        /// <summary>
+        /// true = hiện OTP trên form để demo/bảo vệ đồ án (không có SMS thật). Đặt false khi triển khai thật.
+        /// </summary>
+        public static bool ShowDemoOtp { get; set; } = true;
+
+        public string? GeneratedOtpForDemo { get; private set; }
+
         public FormAccountRecoveryDialog() : this(new DBUser(), new AccountRecoveryService())
         {
         }
@@ -30,6 +37,7 @@ namespace GamingCenterManagementSystem
             _recoveryService = recoveryService;
 
             InitializeComponent();
+            UiThemeHelper.ApplyAppIcon(this);
             SetupEvents();
         }
 
@@ -96,6 +104,7 @@ namespace GamingCenterManagementSystem
         private void ClearFoundUserInfo()
         {
             FoundUser = null;
+            GeneratedOtpForDemo = null;
             txtFoundUsername.Clear();
             txtFoundFullName.Clear();
             txtFoundPhone.Clear();
@@ -121,7 +130,11 @@ namespace GamingCenterManagementSystem
             }
 
             string otp = GenerateOtpForUser(FoundUser.UserId);
-            SetStatus($"Mã OTP xác thực đã được tạo (mã demo: {otp}) có hiệu lực trong 5 phút.", isError: false);
+            GeneratedOtpForDemo = otp;
+            string statusText = ShowDemoOtp
+                ? $"Mã OTP xác thực đã được tạo (Chế độ Demo - OTP: {otp}), hiệu lực 5 phút."
+                : "Mã OTP xác thực đã được tạo và gửi tới hội viên (hiệu lực 5 phút).";
+            SetStatus(statusText, isError: false);
             txtOtp.Focus();
         }
 

@@ -14,8 +14,8 @@ namespace GamingCenterManagementSystem
     /// </summary>
     public class FormCommunityQrDialog : Form
     {
-        // TODO(Nam): thay bằng link mời nhóm Zalo thật của quán (Zalo > Nhóm > Link tham gia nhóm).
-        public const string ZaloGroupUrl = "https://zalo.me/g/REPLACE_WITH_REAL_GROUP_ID";
+        // Link Zalo và Fanpage mô phỏng cho phòng máy Master Game (thay bằng link nhóm thật khi triển khai thực tế).
+        public const string ZaloGroupUrl = "https://zalo.me/mastergame.demo";
         public const string FanpageUrl = "https://fb.com/mastergame.demo";
 
         private readonly Image? _zaloQr;
@@ -31,7 +31,7 @@ namespace GamingCenterManagementSystem
             MaximizeBox = false;
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            BackColor = Color.FromArgb(245, 247, 250);
+            BackColor = Color.FromArgb(241, 245, 249);
 
             _zaloQr = TryCreateQrImage(ZaloGroupUrl);
             _fanpageQr = TryCreateQrImage(FanpageUrl);
@@ -40,7 +40,7 @@ namespace GamingCenterManagementSystem
             {
                 Text = "KẾT NỐI CỘNG ĐỒNG MASTER GAME",
                 Font = new Font("Segoe UI", 13F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(24, 30, 54),
+                ForeColor = Color.FromArgb(15, 23, 42),
                 AutoSize = false,
                 TextAlign = ContentAlignment.MiddleCenter,
                 Location = new Point(0, 12),
@@ -51,7 +51,7 @@ namespace GamingCenterManagementSystem
             {
                 Text = "Quét mã để vào nhóm Zalo nhận giftcode và theo dõi Fanpage\nMaster Game — Khu Công nghệ Cao, Hà Nội",
                 Font = new Font("Segoe UI", 9F, FontStyle.Italic),
-                ForeColor = Color.FromArgb(70, 80, 110),
+                ForeColor = Color.FromArgb(71, 85, 105),
                 AutoSize = false,
                 TextAlign = ContentAlignment.MiddleCenter,
                 Location = new Point(0, 44),
@@ -80,12 +80,13 @@ namespace GamingCenterManagementSystem
                 Location = new Point(265, 422),
                 DialogResult = DialogResult.OK,
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(108, 117, 125),
+                BackColor = Color.FromArgb(71, 85, 105),
                 ForeColor = Color.White
             };
             Controls.Add(btnClose);
             AcceptButton = btnClose;
             CancelButton = btnClose;
+            UiThemeHelper.ApplyAppIcon(this);
         }
 
         private Panel BuildQrCard(int left, string caption, string url, Image? qr, bool warnIfPlaceholder)
@@ -102,7 +103,7 @@ namespace GamingCenterManagementSystem
             {
                 Text = caption,
                 Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(0, 51, 102),
+                ForeColor = Color.FromArgb(30, 41, 59),
                 AutoSize = false,
                 TextAlign = ContentAlignment.MiddleCenter,
                 Location = new Point(0, 8),
@@ -138,7 +139,7 @@ namespace GamingCenterManagementSystem
                 Size = new Size(140, 28),
                 Location = new Point(70, 279),
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(0, 122, 204),
+                BackColor = Color.FromArgb(37, 99, 235),
                 ForeColor = Color.White,
                 Enabled = !isPlaceholder
             };
