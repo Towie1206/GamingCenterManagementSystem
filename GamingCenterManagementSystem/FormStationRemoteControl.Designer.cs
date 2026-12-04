@@ -100,7 +100,7 @@ namespace GamingCenterManagementSystem
             // pnlStationBanner
             this.pnlStationBanner.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlStationBanner.Height = 44;
-            this.pnlStationBanner.BackColor = System.Drawing.Color.FromArgb(30, 41, 59);
+            this.pnlStationBanner.BackColor = System.Drawing.Color.White;
             this.pnlStationBanner.Padding = new System.Windows.Forms.Padding(18, 6, 18, 6);
             this.pnlStationBanner.Controls.Add(this.lblStationStatusBadge);
             this.pnlStationBanner.Controls.Add(this.lblStationInfo);
@@ -108,7 +108,7 @@ namespace GamingCenterManagementSystem
             // lblStationInfo
             this.lblStationInfo.Dock = System.Windows.Forms.DockStyle.Left;
             this.lblStationInfo.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.lblStationInfo.ForeColor = System.Drawing.Color.FromArgb(241, 245, 249);
+            this.lblStationInfo.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             this.lblStationInfo.Text = "Máy trạm: PC-01 | Zone: Dàn Standard (10.000đ/h) | Khách: Khách vãng lai";
             this.lblStationInfo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblStationInfo.AutoSize = true;

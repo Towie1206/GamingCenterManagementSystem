@@ -1,6 +1,4 @@
 using System;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using GamingCenterManagementSystem.DAL;
 using GamingCenterManagementSystem.Models;
@@ -10,8 +8,6 @@ namespace GamingCenterManagementSystem
     public partial class FormLogin : Form
     {
         private readonly DBUser _dbUser;
-        private ToolTip? _statusToolTip;
-        private int _sqlProbeVersion;
 
         public AppUser? AuthenticatedUser { get; private set; }
 
@@ -24,23 +20,16 @@ namespace GamingCenterManagementSystem
             ArgumentNullException.ThrowIfNull(dbUser);
             _dbUser = dbUser;
             InitializeComponent();
+            UiThemeHelper.ApplyAppIcon(this);
             SetupEvents();
         }
 
         private void SetupEvents()
         {
-            _statusToolTip = new ToolTip();
-
             pnlCard.Paint += (s, e) =>
             {
                 using var pen = new System.Drawing.Pen(UiThemeHelper.BorderLight, 1);
                 e.Graphics.DrawRectangle(pen, 0, 0, pnlCard.Width - 1, pnlCard.Height - 1);
-            };
-
-            pnlFooter.Paint += (s, e) =>
-            {
-                using var pen = new System.Drawing.Pen(UiThemeHelper.BorderLight, 1);
-                e.Graphics.DrawLine(pen, 0, 0, pnlFooter.Width - 1, 0);
             };
 
             AddQuickDemoRoleButtons();
@@ -66,93 +55,23 @@ namespace GamingCenterManagementSystem
                 dlg.ShowDialog(this);
             };
 
-            lnkSqlConfig.LinkClicked += (s, e) =>
+            Shown += (s, e) => txtUsername.Focus();
+        }
+
+        /// <summary>
+        /// Phím tắt kỹ thuật ẩn (Ctrl+Shift+S) dành cho quản trị viên cấu hình máy chủ SQL khi triển khai máy mới.
+        /// Không hiển thị công khai trên giao diện đăng nhập.
+        /// </summary>
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == (Keys.Control | Keys.Shift | Keys.S))
             {
                 using var dlg = new FormSqlConfigDialog();
                 dlg.ShowDialog(this);
-                StartSqlStatusProbe();
-            };
-
-            Shown += (s, e) =>
-            {
-                txtUsername.Focus();
-                StartSqlStatusProbe();
-            };
-
-            FormClosed += (s, e) =>
-            {
-                Interlocked.Increment(ref _sqlProbeVersion);
-                _statusToolTip?.Dispose();
-                _statusToolTip = null;
-            };
-        }
-
-        private void StartSqlStatusProbe()
-        {
-            int probeVersion = Interlocked.Increment(ref _sqlProbeVersion);
-            if (!IsDisposed && lblSqlStatus != null)
-            {
-                lblSqlStatus.Text = "SQL: Đang kiểm tra...";
-                lblSqlStatus.ForeColor = UiThemeHelper.TextMuted;
+                return true;
             }
 
-            _ = Task.Run(() =>
-            {
-                bool isReady = false;
-                string detail = "Chế độ Demo Offline";
-                try
-                {
-                    isReady = Database.CheckCurrentStatus(out detail);
-                }
-                catch
-                {
-                    isReady = false;
-                    detail = "Chế độ Demo Offline";
-                }
-
-                if (IsDisposed || Disposing || probeVersion != Volatile.Read(ref _sqlProbeVersion))
-                {
-                    return;
-                }
-
-                try
-                {
-                    if (IsHandleCreated)
-                    {
-                        BeginInvoke(new Action(() =>
-                        {
-                            if (IsDisposed || Disposing || probeVersion != Volatile.Read(ref _sqlProbeVersion))
-                            {
-                                return;
-                            }
-
-                            ApplySqlStatus(isReady, detail);
-                        }));
-                    }
-                }
-                catch (ObjectDisposedException)
-                {
-                }
-                catch (InvalidOperationException)
-                {
-                }
-            });
-        }
-
-        private void ApplySqlStatus(bool isReady, string detail)
-        {
-            if (isReady)
-            {
-                lblSqlStatus.Text = "SQL: Sẵn sàng";
-                lblSqlStatus.ForeColor = UiThemeHelper.StatusAvailable;
-            }
-            else
-            {
-                lblSqlStatus.Text = "Chế độ Demo Offline";
-                lblSqlStatus.ForeColor = UiThemeHelper.StatusInUse;
-            }
-
-            _statusToolTip?.SetToolTip(lblSqlStatus, detail);
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         private void AddQuickDemoRoleButtons()

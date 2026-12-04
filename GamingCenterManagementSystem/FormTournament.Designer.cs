@@ -125,7 +125,7 @@ namespace GamingCenterManagementSystem
             // 
             // pnlStats
             // 
-            pnlStats.BackColor = Color.FromArgb(30, 41, 59);
+            pnlStats.BackColor = Color.White;
             pnlStats.Controls.Add(lblSoTranDau);
             pnlStats.Controls.Add(lblGiaiDangDienRa);
             pnlStats.Controls.Add(lblTongSoGiai);
@@ -139,7 +139,7 @@ namespace GamingCenterManagementSystem
             // 
             lblSoTranDau.AutoSize = true;
             lblSoTranDau.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            lblSoTranDau.ForeColor = Color.FromArgb(120, 255, 120);
+            lblSoTranDau.ForeColor = Color.FromArgb(22, 163, 74);
             lblSoTranDau.Location = new Point(480, 14);
             lblSoTranDau.Name = "lblSoTranDau";
             lblSoTranDau.Size = new Size(147, 17);
@@ -150,7 +150,7 @@ namespace GamingCenterManagementSystem
             // 
             lblGiaiDangDienRa.AutoSize = true;
             lblGiaiDangDienRa.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            lblGiaiDangDienRa.ForeColor = Color.FromArgb(255, 215, 0);
+            lblGiaiDangDienRa.ForeColor = Color.FromArgb(217, 119, 6);
             lblGiaiDangDienRa.Location = new Point(240, 14);
             lblGiaiDangDienRa.Name = "lblGiaiDangDienRa";
             lblGiaiDangDienRa.Size = new Size(139, 17);
@@ -161,7 +161,7 @@ namespace GamingCenterManagementSystem
             // 
             lblTongSoGiai.AutoSize = true;
             lblTongSoGiai.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            lblTongSoGiai.ForeColor = Color.White;
+            lblTongSoGiai.ForeColor = Color.FromArgb(15, 23, 42);
             lblTongSoGiai.Location = new Point(20, 14);
             lblTongSoGiai.Name = "lblTongSoGiai";
             lblTongSoGiai.Size = new Size(130, 17);

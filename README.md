@@ -64,7 +64,7 @@ Hệ thống được xây dựng trên nền tảng **.NET 10 (Windows Forms)**
 - **Thanh toán & Nạp tiền VietQR (`VietQrHelper`):** Tạo mã QR chuyển khoản động chuẩn Napas247/EMVCo với cú pháp tự động (`NAP <MÁY> <TÀI_KHOẢN>` hoặc `ORDER <MÁY> #<MÃ_ĐƠN>`).
 - **Combo F&B & Hóa đơn nhiệt POS:** Đặt nhanh các gói combo (`Combo Cày Đêm` 40.000đ, `Combo Năng Lượng` 50.000đ) tự động trừ tồn kho trong giao dịch SQL; xuất và in hóa đơn nhiệt khổ 40 ký tự có tính thuế GTGT (`ThermalReceiptFormatter`).
 - **Phiếu Chốt Ca & Bàn Giao Ca (`FormShiftHandoverDialog`):** Chọn ca làm việc (`Ca Sáng`, `Ca Chiều`, `Ca Đêm`), tổng hợp số phiên, doanh thu giờ chơi, F&B, tiền nạp thực thu (tách riêng tiền thưởng KM), đối chiếu tiền mặt thực đếm trong két để tính chênh lệch (Khớp / Thừa / Thiếu), xuất biên bản `.txt` (UTF-8) và xem trước/in phiếu bàn giao.
-- **Cấu hình SQL Server linh hoạt (`FormSqlConfigDialog`):** Cho phép chọn nhanh máy chủ (`.\SQLEXPRESS`, `.`, `(localdb)\MSSQLLocalDB`), kiểm tra kết nối trực tiếp từ màn hình đăng nhập với thời gian chờ ngắn (3 giây) để tránh treo ứng dụng trên máy không cài sẵn SQLEXPRESS.
+- **Cấu hình SQL Server linh hoạt (`FormSqlConfigDialog`):** Mở ẩn bằng phím tắt kỹ thuật `Ctrl+Shift+S` tại màn hình đăng nhập (không hiển thị công khai với khách), cho phép chọn nhanh máy chủ (`.\SQLEXPRESS`, `.`, `(localdb)\MSSQLLocalDB`) và kiểm tra kết nối với thời gian chờ ngắn (3 giây) để tránh treo ứng dụng trên máy không cài sẵn SQLEXPRESS.
 - **Trợ lý AI Quản trị Gemini (`FormAiAdvisorDialog`):** Phân tích dữ liệu vận hành trực tiếp (tỷ lệ lấp đầy, Happy Hours, doanh thu hôm nay, tồn kho F&B sắp hết, quỹ ví hội viên, lịch giải đấu), tích hợp sẵn bộ câu hỏi gợi ý nhanh cho chủ quán và tự động chuyển sang bộ phân tích cục bộ khi chưa có API Key.
 - **Quản trị Giải đấu & Vinh danh MVP:** Khóa nguyên cụm 5/10 máy hoặc cả dàn cho trận thi đấu, tự động sinh cặp đấu vòng tiếp theo (xử lý số đội lẻ bằng vé `BYE`), xuất biên bản cơ cấu giải thưởng và lưu bảng xếp hạng MVP (`TournamentMvp`).
 
@@ -118,7 +118,7 @@ GamingCenterManagementSystem/
    ```
 3. **Cấu hình chuỗi kết nối linh hoạt** (hệ thống tự đọc theo thứ tự ưu tiên):
    - **Ưu tiên 1 — Biến môi trường:** đặt `GCMS_SQL_CONNECTION_STRING`.
-   - **Ưu tiên 2 — Giao diện Cấu hình SQL:** bấm **Cấu hình SQL** ngay tại màn hình đăng nhập (`FormLogin`) để chọn máy chủ (`.\SQLEXPRESS`, `.`, `(localdb)\MSSQLLocalDB`), kiểm tra kết nối và lưu vào `%LocalAppData%\MasterGame\db_config.json`.
+   - **Ưu tiên 2 — Giao diện Cấu hình SQL (phím tắt quản trị):** nhấn `Ctrl+Shift+S` tại màn hình đăng nhập (`FormLogin`) để mở hộp thoại chọn máy chủ (`.\SQLEXPRESS`, `.`, `(localdb)\MSSQLLocalDB`), kiểm tra kết nối và lưu vào `%LocalAppData%\MasterGame\db_config.json`.
    - **Ưu tiên 3 — Mặc định:** `Server=.\SQLEXPRESS;Database=GamingCenterDB;Integrated Security=True;TrustServerCertificate=True;Connection Timeout=3;`.
 
 ### Cách 2: Chạy ngay ở chế độ Demo Offline (không cần SQL Server)

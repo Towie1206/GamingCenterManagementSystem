@@ -128,7 +128,7 @@ namespace GamingCenterManagementSystem
             // 
             // pnlStats
             // 
-            pnlStats.BackColor = Color.FromArgb(30, 41, 59);
+            pnlStats.BackColor = Color.White;
             pnlStats.Controls.Add(lblSoMayBaoTri);
             pnlStats.Controls.Add(lblSoMayDangChoi);
             pnlStats.Controls.Add(lblSoMayTrong);
@@ -145,7 +145,7 @@ namespace GamingCenterManagementSystem
             // 
             lblSoMayBaoTri.AutoSize = true;
             lblSoMayBaoTri.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblSoMayBaoTri.ForeColor = Color.FromArgb(255, 128, 128);
+            lblSoMayBaoTri.ForeColor = Color.FromArgb(220, 38, 38);
             lblSoMayBaoTri.Location = new Point(651, 19);
             lblSoMayBaoTri.Name = "lblSoMayBaoTri";
             lblSoMayBaoTri.Size = new Size(149, 21);
@@ -157,7 +157,7 @@ namespace GamingCenterManagementSystem
             // 
             lblSoMayDangChoi.AutoSize = true;
             lblSoMayDangChoi.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblSoMayDangChoi.ForeColor = Color.FromArgb(255, 215, 0);
+            lblSoMayDangChoi.ForeColor = Color.FromArgb(217, 119, 6);
             lblSoMayDangChoi.Location = new Point(423, 19);
             lblSoMayDangChoi.Name = "lblSoMayDangChoi";
             lblSoMayDangChoi.Size = new Size(161, 21);
@@ -169,7 +169,7 @@ namespace GamingCenterManagementSystem
             // 
             lblSoMayTrong.AutoSize = true;
             lblSoMayTrong.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblSoMayTrong.ForeColor = Color.FromArgb(120, 255, 120);
+            lblSoMayTrong.ForeColor = Color.FromArgb(22, 163, 74);
             lblSoMayTrong.Location = new Point(217, 19);
             lblSoMayTrong.Name = "lblSoMayTrong";
             lblSoMayTrong.Size = new Size(157, 21);
@@ -181,7 +181,7 @@ namespace GamingCenterManagementSystem
             // 
             lblTongSoMay.AutoSize = true;
             lblTongSoMay.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblTongSoMay.ForeColor = Color.White;
+            lblTongSoMay.ForeColor = Color.FromArgb(15, 23, 42);
             lblTongSoMay.Location = new Point(23, 19);
             lblTongSoMay.Name = "lblTongSoMay";
             lblTongSoMay.Size = new Size(151, 21);

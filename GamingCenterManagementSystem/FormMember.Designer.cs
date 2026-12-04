@@ -126,7 +126,7 @@ namespace GamingCenterManagementSystem
             // 
             // pnlStats
             // 
-            pnlStats.BackColor = Color.FromArgb(30, 41, 59);
+            pnlStats.BackColor = Color.White;
             pnlStats.Controls.Add(lblHoiVienVip);
             pnlStats.Controls.Add(lblTongSoDuVi);
             pnlStats.Controls.Add(lblTongHoiVien);
@@ -141,7 +141,7 @@ namespace GamingCenterManagementSystem
             // 
             lblHoiVienVip.AutoSize = true;
             lblHoiVienVip.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            lblHoiVienVip.ForeColor = Color.FromArgb(255, 215, 0);
+            lblHoiVienVip.ForeColor = Color.FromArgb(217, 119, 6);
             lblHoiVienVip.Location = new Point(540, 14);
             lblHoiVienVip.Name = "lblHoiVienVip";
             lblHoiVienVip.Size = new Size(207, 17);
@@ -152,7 +152,7 @@ namespace GamingCenterManagementSystem
             // 
             lblTongSoDuVi.AutoSize = true;
             lblTongSoDuVi.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            lblTongSoDuVi.ForeColor = Color.FromArgb(120, 255, 120);
+            lblTongSoDuVi.ForeColor = Color.FromArgb(22, 163, 74);
             lblTongSoDuVi.Location = new Point(240, 14);
             lblTongSoDuVi.Name = "lblTongSoDuVi";
             lblTongSoDuVi.Size = new Size(183, 17);
@@ -163,7 +163,7 @@ namespace GamingCenterManagementSystem
             // 
             lblTongHoiVien.AutoSize = true;
             lblTongHoiVien.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            lblTongHoiVien.ForeColor = Color.White;
+            lblTongHoiVien.ForeColor = Color.FromArgb(15, 23, 42);
             lblTongHoiVien.Location = new Point(20, 14);
             lblTongHoiVien.Name = "lblTongHoiVien";
             lblTongHoiVien.Size = new Size(142, 17);

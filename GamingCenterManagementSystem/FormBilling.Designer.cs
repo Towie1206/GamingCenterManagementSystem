@@ -117,7 +117,7 @@ namespace GamingCenterManagementSystem
             // 
             // pnlStats
             // 
-            pnlStats.BackColor = Color.FromArgb(30, 41, 59);
+            pnlStats.BackColor = Color.White;
             pnlStats.Controls.Add(lblTongSoPhien);
             pnlStats.Controls.Add(lblTienDichVu);
             pnlStats.Controls.Add(lblTienGio);
@@ -132,7 +132,7 @@ namespace GamingCenterManagementSystem
             // 
             lblTongSoPhien.AutoSize = true;
             lblTongSoPhien.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            lblTongSoPhien.ForeColor = Color.FromArgb(200, 200, 255);
+            lblTongSoPhien.ForeColor = Color.FromArgb(29, 78, 216);
             lblTongSoPhien.Location = new Point(780, 14);
             lblTongSoPhien.Name = "lblTongSoPhien";
             lblTongSoPhien.Size = new Size(130, 17);
@@ -143,7 +143,7 @@ namespace GamingCenterManagementSystem
             // 
             lblTienDichVu.AutoSize = true;
             lblTienDichVu.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            lblTienDichVu.ForeColor = Color.FromArgb(255, 180, 120);
+            lblTienDichVu.ForeColor = Color.FromArgb(217, 119, 6);
             lblTienDichVu.Location = new Point(530, 14);
             lblTienDichVu.Name = "lblTienDichVu";
             lblTienDichVu.Size = new Size(160, 17);
@@ -154,7 +154,7 @@ namespace GamingCenterManagementSystem
             // 
             lblTienGio.AutoSize = true;
             lblTienGio.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            lblTienGio.ForeColor = Color.FromArgb(255, 215, 0);
+            lblTienGio.ForeColor = Color.FromArgb(15, 23, 42);
             lblTienGio.Location = new Point(280, 14);
             lblTienGio.Name = "lblTienGio";
             lblTienGio.Size = new Size(174, 17);
@@ -165,7 +165,7 @@ namespace GamingCenterManagementSystem
             // 
             lblTongDoanhThu.AutoSize = true;
             lblTongDoanhThu.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            lblTongDoanhThu.ForeColor = Color.FromArgb(120, 255, 120);
+            lblTongDoanhThu.ForeColor = Color.FromArgb(22, 163, 74);
             lblTongDoanhThu.Location = new Point(20, 14);
             lblTongDoanhThu.Name = "lblTongDoanhThu";
             lblTongDoanhThu.Size = new Size(187, 17);

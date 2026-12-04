@@ -95,7 +95,7 @@ namespace GamingCenterManagementSystem
             txtFoundPhone.Text = string.IsNullOrWhiteSpace(user.PhoneNumber) ? "Chưa đăng ký SĐT" : user.PhoneNumber;
             txtFoundCccd.Text = string.IsNullOrWhiteSpace(user.CitizenId) ? "Chưa đăng ký CCCD" : user.CitizenId;
             txtFoundStatus.Text = user.IsActive ? "Hoạt động" : "Đã khóa";
-            txtFoundStatus.ForeColor = user.IsActive ? Color.FromArgb(100, 255, 100) : Color.FromArgb(255, 100, 100);
+            txtFoundStatus.ForeColor = user.IsActive ? UiThemeHelper.StatusAvailable : UiThemeHelper.StatusMaintenance;
 
             grpReset.Enabled = true;
             btnSendOtp.Focus();
@@ -230,7 +230,7 @@ namespace GamingCenterManagementSystem
         private void SetStatus(string message, bool isError)
         {
             lblStatus.Text = message;
-            lblStatus.ForeColor = isError ? Color.FromArgb(255, 120, 120) : Color.FromArgb(100, 255, 100);
+            lblStatus.ForeColor = isError ? UiThemeHelper.StatusMaintenance : UiThemeHelper.StatusAvailable;
         }
     }
 }

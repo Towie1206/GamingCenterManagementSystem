@@ -236,14 +236,14 @@ namespace GamingCenterManagementSystem
             bool isStaff = msg.IsSentByStaff;
 
             pnlBubble.BackColor = isStaff
-                ? Color.FromArgb(20, 45, 75)
-                : Color.FromArgb(18, 54, 45);
+                ? Color.FromArgb(239, 246, 255)
+                : Color.FromArgb(240, 253, 244);
 
             var lblHeader = new Label
             {
                 Text = msg.GetDisplayHeader(),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
-                ForeColor = isStaff ? Color.FromArgb(0, 210, 255) : Color.FromArgb(0, 230, 160),
+                ForeColor = isStaff ? UiThemeHelper.AccentBlue : Color.FromArgb(21, 128, 61),
                 Dock = DockStyle.Top,
                 AutoSize = true
             };
@@ -252,7 +252,7 @@ namespace GamingCenterManagementSystem
             {
                 Text = msg.MessageText,
                 Font = new Font("Segoe UI", 10F, FontStyle.Regular),
-                ForeColor = Color.White,
+                ForeColor = UiThemeHelper.TextPrimary,
                 Dock = DockStyle.Top,
                 AutoSize = true,
                 MaximumSize = new Size(contentMax, 0),
@@ -415,15 +415,17 @@ namespace GamingCenterManagementSystem
             dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
             dlg.MaximizeBox = false;
             dlg.MinimizeBox = false;
-            dlg.BackColor = Color.FromArgb(20, 26, 38);
-            dlg.ForeColor = Color.White;
+            dlg.BackColor = UiThemeHelper.CanvasLight;
+            dlg.ForeColor = UiThemeHelper.TextPrimary;
+            UiThemeHelper.ApplyAppIcon(dlg);
 
             var lblPrompt = new Label
             {
                 Text = $"Nhập số tiền nạp ví (VNĐ):",
                 Location = new Point(20, 15),
                 Size = new Size(180, 20),
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold)
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = UiThemeHelper.TextPrimary
             };
 
             var txtAmount = new TextBox
@@ -431,8 +433,9 @@ namespace GamingCenterManagementSystem
                 Text = "50000",
                 Location = new Point(20, 38),
                 Size = new Size(180, 25),
-                BackColor = Color.FromArgb(30, 38, 52),
-                ForeColor = Color.White
+                BackColor = UiThemeHelper.SurfaceWhite,
+                ForeColor = UiThemeHelper.TextPrimary,
+                BorderStyle = BorderStyle.FixedSingle
             };
 
             var lblUserPrompt = new Label
@@ -440,7 +443,8 @@ namespace GamingCenterManagementSystem
                 Text = "Tên tài khoản:",
                 Location = new Point(220, 15),
                 Size = new Size(180, 20),
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold)
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = UiThemeHelper.TextPrimary
             };
 
             var txtUsername = new TextBox
@@ -448,8 +452,9 @@ namespace GamingCenterManagementSystem
                 Text = resolvedUser,
                 Location = new Point(220, 38),
                 Size = new Size(180, 25),
-                BackColor = Color.FromArgb(30, 38, 52),
-                ForeColor = Color.White
+                BackColor = UiThemeHelper.SurfaceWhite,
+                ForeColor = UiThemeHelper.TextPrimary,
+                BorderStyle = BorderStyle.FixedSingle
             };
 
             var picQr = new PictureBox
@@ -466,7 +471,7 @@ namespace GamingCenterManagementSystem
                 Location = new Point(20, 335),
                 Size = new Size(380, 45),
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(0, 220, 255),
+                ForeColor = UiThemeHelper.AccentBlue,
                 TextAlign = ContentAlignment.MiddleCenter
             };
 

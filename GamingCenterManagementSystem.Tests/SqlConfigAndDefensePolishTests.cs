@@ -253,7 +253,7 @@ namespace GamingCenterManagementSystem.Tests
         }
 
         [Fact]
-        public void FormLogin_HasSqlConfigFooterAndZeroOverlapAtDefaultSize()
+        public void FormLogin_KeepsPublicScreenCleanWithoutSqlFooterAndZeroOverlap()
         {
             RunOnStaThread(() =>
             {
@@ -272,9 +272,6 @@ namespace GamingCenterManagementSystem.Tests
 
                 var pnlBanner = Assert.IsType<Panel>(loginForm.Controls.Find("pnlBanner", true).First());
                 var pnlCard = Assert.IsType<Panel>(loginForm.Controls.Find("pnlCard", true).First());
-                var pnlFooter = Assert.IsType<Panel>(loginForm.Controls.Find("pnlFooter", true).First());
-                var lblSqlStatus = Assert.IsType<Label>(loginForm.Controls.Find("lblSqlStatus", true).First());
-                var lnkSqlConfig = Assert.IsType<LinkLabel>(loginForm.Controls.Find("lnkSqlConfig", true).First());
                 var btnLogin = Assert.IsType<Button>(loginForm.Controls.Find("btnLogin", true).First());
                 var btnExit = Assert.IsType<Button>(loginForm.Controls.Find("btnExit", true).First());
                 var lblRoleHint = Assert.IsType<Label>(loginForm.Controls.Find("lblRoleHint", true).First());
@@ -282,19 +279,13 @@ namespace GamingCenterManagementSystem.Tests
                 var btnStaff = Assert.IsType<Button>(loginForm.Controls.Find("btnQuickStaff", true).First());
                 var btnMember = Assert.IsType<Button>(loginForm.Controls.Find("btnQuickMember", true).First());
 
-                Assert.Equal("Cấu hình SQL", lnkSqlConfig.Text);
-                Assert.False(string.IsNullOrWhiteSpace(lblSqlStatus.Text));
+                // SQL config is intentionally hidden behind Ctrl+Shift+S, not exposed on the public login screen
+                Assert.Empty(loginForm.Controls.Find("lnkSqlConfig", true));
+                Assert.Empty(loginForm.Controls.Find("pnlFooter", true));
 
                 // Top-level vertical separation
                 Assert.True(pnlBanner.Bottom < pnlCard.Top);
-                Assert.True(pnlCard.Bottom < pnlFooter.Top);
-                Assert.True(pnlFooter.Bottom <= loginForm.ClientSize.Height);
-
-                // Footer strip horizontal & vertical bounds
-                Assert.True(lblSqlStatus.Right < lnkSqlConfig.Left);
-                Assert.True(lnkSqlConfig.Right <= pnlFooter.ClientSize.Width);
-                Assert.True(lblSqlStatus.Bottom <= pnlFooter.ClientSize.Height);
-                Assert.True(lnkSqlConfig.Bottom <= pnlFooter.ClientSize.Height);
+                Assert.True(pnlCard.Bottom <= loginForm.ClientSize.Height);
 
                 // Card buttons & role presets
                 Assert.True(btnLogin.Right < btnExit.Left);
@@ -304,6 +295,16 @@ namespace GamingCenterManagementSystem.Tests
                 Assert.True(btnStaff.Right < btnMember.Left);
                 Assert.True(btnMember.Right <= pnlCard.ClientSize.Width);
                 Assert.True(btnMember.Bottom <= pnlCard.ClientSize.Height);
+
+                // Verify formerly dark admin/user dialogs are unified on Light POS canvas
+                using var chatHub = new FormCashierChatHub();
+                Assert.Equal(UiThemeHelper.CanvasLight, chatHub.BackColor);
+
+                using var recovery = new FormAccountRecoveryDialog();
+                Assert.Equal(UiThemeHelper.CanvasLight, recovery.BackColor);
+
+                using var changePass = new FormChangePasswordDialog(new DAL.DBUser(), "gamer01");
+                Assert.Equal(UiThemeHelper.CanvasLight, changePass.BackColor);
 
                 loginForm.Close();
             });

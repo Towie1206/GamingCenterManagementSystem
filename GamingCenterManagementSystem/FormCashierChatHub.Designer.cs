@@ -94,7 +94,7 @@ namespace GamingCenterManagementSystem
             // 
             // pnlStationSelect
             // 
-            pnlStationSelect.BackColor = System.Drawing.Color.FromArgb(30, 41, 59);
+            pnlStationSelect.BackColor = System.Drawing.Color.White;
             pnlStationSelect.Controls.Add(btnQuickQr);
             pnlStationSelect.Controls.Add(lblSelectedStationDetails);
             pnlStationSelect.Controls.Add(btnRefresh);
@@ -110,7 +110,7 @@ namespace GamingCenterManagementSystem
             // 
             lblSelectPrompt.AutoSize = true;
             lblSelectPrompt.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            lblSelectPrompt.ForeColor = System.Drawing.Color.White;
+            lblSelectPrompt.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             lblSelectPrompt.Location = new System.Drawing.Point(15, 15);
             lblSelectPrompt.Name = "lblSelectPrompt";
             lblSelectPrompt.Size = new System.Drawing.Size(107, 17);
@@ -129,10 +129,11 @@ namespace GamingCenterManagementSystem
             // 
             // btnRefresh
             // 
-            btnRefresh.BackColor = System.Drawing.Color.FromArgb(50, 65, 90);
+            btnRefresh.BackColor = System.Drawing.Color.White;
+            btnRefresh.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
             btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnRefresh.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            btnRefresh.ForeColor = System.Drawing.Color.White;
+            btnRefresh.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             btnRefresh.Location = new System.Drawing.Point(312, 11);
             btnRefresh.Name = "btnRefresh";
             btnRefresh.Size = new System.Drawing.Size(75, 27);
@@ -144,7 +145,7 @@ namespace GamingCenterManagementSystem
             // 
             lblSelectedStationDetails.AutoSize = true;
             lblSelectedStationDetails.Font = new System.Drawing.Font("Segoe UI", 9F);
-            lblSelectedStationDetails.ForeColor = System.Drawing.Color.FromArgb(180, 210, 240);
+            lblSelectedStationDetails.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             lblSelectedStationDetails.Location = new System.Drawing.Point(400, 16);
             lblSelectedStationDetails.Name = "lblSelectedStationDetails";
             lblSelectedStationDetails.Size = new System.Drawing.Size(185, 15);
@@ -154,7 +155,8 @@ namespace GamingCenterManagementSystem
             // btnQuickQr
             // 
             btnQuickQr.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            btnQuickQr.BackColor = System.Drawing.Color.FromArgb(13, 148, 136);
+            btnQuickQr.BackColor = System.Drawing.Color.FromArgb(29, 78, 216);
+            btnQuickQr.FlatAppearance.BorderSize = 0;
             btnQuickQr.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnQuickQr.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             btnQuickQr.ForeColor = System.Drawing.Color.White;
@@ -167,7 +169,7 @@ namespace GamingCenterManagementSystem
             // 
             // pnlChatContainer
             // 
-            pnlChatContainer.BackColor = System.Drawing.Color.FromArgb(14, 18, 26);
+            pnlChatContainer.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
             pnlChatContainer.Controls.Add(flpChatHistory);
             pnlChatContainer.Dock = System.Windows.Forms.DockStyle.Fill;
             pnlChatContainer.Location = new System.Drawing.Point(0, 115);
@@ -179,7 +181,8 @@ namespace GamingCenterManagementSystem
             // flpChatHistory
             // 
             flpChatHistory.AutoScroll = true;
-            flpChatHistory.BackColor = System.Drawing.Color.FromArgb(16, 22, 34);
+            flpChatHistory.BackColor = System.Drawing.Color.White;
+            flpChatHistory.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             flpChatHistory.Dock = System.Windows.Forms.DockStyle.Fill;
             flpChatHistory.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
             flpChatHistory.Location = new System.Drawing.Point(12, 12);
@@ -191,7 +194,7 @@ namespace GamingCenterManagementSystem
             // 
             // pnlQuickReplies
             // 
-            pnlQuickReplies.BackColor = System.Drawing.Color.FromArgb(22, 28, 42);
+            pnlQuickReplies.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
             pnlQuickReplies.Controls.Add(btnQuickKitchen);
             pnlQuickReplies.Controls.Add(btnQuickTech);
             pnlQuickReplies.Controls.Add(btnQuickDeposit);
@@ -207,7 +210,7 @@ namespace GamingCenterManagementSystem
             // 
             lblQuickPrompt.AutoSize = true;
             lblQuickPrompt.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            lblQuickPrompt.ForeColor = System.Drawing.Color.FromArgb(200, 215, 235);
+            lblQuickPrompt.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
             lblQuickPrompt.Location = new System.Drawing.Point(12, 13);
             lblQuickPrompt.Name = "lblQuickPrompt";
             lblQuickPrompt.Size = new System.Drawing.Size(86, 15);
@@ -216,10 +219,11 @@ namespace GamingCenterManagementSystem
             // 
             // btnQuickBring
             // 
-            btnQuickBring.BackColor = System.Drawing.Color.FromArgb(38, 50, 72);
+            btnQuickBring.BackColor = System.Drawing.Color.White;
+            btnQuickBring.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
             btnQuickBring.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnQuickBring.Font = new System.Drawing.Font("Segoe UI", 8F);
-            btnQuickBring.ForeColor = System.Drawing.Color.White;
+            btnQuickBring.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             btnQuickBring.Location = new System.Drawing.Point(105, 7);
             btnQuickBring.Name = "btnQuickBring";
             btnQuickBring.Size = new System.Drawing.Size(175, 28);
@@ -229,10 +233,11 @@ namespace GamingCenterManagementSystem
             // 
             // btnQuickDeposit
             // 
-            btnQuickDeposit.BackColor = System.Drawing.Color.FromArgb(38, 50, 72);
+            btnQuickDeposit.BackColor = System.Drawing.Color.White;
+            btnQuickDeposit.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
             btnQuickDeposit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnQuickDeposit.Font = new System.Drawing.Font("Segoe UI", 8F);
-            btnQuickDeposit.ForeColor = System.Drawing.Color.White;
+            btnQuickDeposit.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             btnQuickDeposit.Location = new System.Drawing.Point(286, 7);
             btnQuickDeposit.Name = "btnQuickDeposit";
             btnQuickDeposit.Size = new System.Drawing.Size(165, 28);
@@ -242,10 +247,11 @@ namespace GamingCenterManagementSystem
             // 
             // btnQuickTech
             // 
-            btnQuickTech.BackColor = System.Drawing.Color.FromArgb(38, 50, 72);
+            btnQuickTech.BackColor = System.Drawing.Color.White;
+            btnQuickTech.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
             btnQuickTech.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnQuickTech.Font = new System.Drawing.Font("Segoe UI", 8F);
-            btnQuickTech.ForeColor = System.Drawing.Color.White;
+            btnQuickTech.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             btnQuickTech.Location = new System.Drawing.Point(457, 7);
             btnQuickTech.Name = "btnQuickTech";
             btnQuickTech.Size = new System.Drawing.Size(155, 28);
@@ -255,10 +261,11 @@ namespace GamingCenterManagementSystem
             // 
             // btnQuickKitchen
             // 
-            btnQuickKitchen.BackColor = System.Drawing.Color.FromArgb(38, 50, 72);
+            btnQuickKitchen.BackColor = System.Drawing.Color.White;
+            btnQuickKitchen.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
             btnQuickKitchen.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnQuickKitchen.Font = new System.Drawing.Font("Segoe UI", 8F);
-            btnQuickKitchen.ForeColor = System.Drawing.Color.White;
+            btnQuickKitchen.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             btnQuickKitchen.Location = new System.Drawing.Point(618, 7);
             btnQuickKitchen.Name = "btnQuickKitchen";
             btnQuickKitchen.Size = new System.Drawing.Size(180, 28);
@@ -268,7 +275,7 @@ namespace GamingCenterManagementSystem
             // 
             // pnlInputBar
             // 
-            pnlInputBar.BackColor = System.Drawing.Color.FromArgb(18, 24, 38);
+            pnlInputBar.BackColor = System.Drawing.Color.White;
             pnlInputBar.Controls.Add(btnSend);
             pnlInputBar.Controls.Add(txtMessage);
             pnlInputBar.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -281,10 +288,10 @@ namespace GamingCenterManagementSystem
             // txtMessage
             // 
             txtMessage.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-            txtMessage.BackColor = System.Drawing.Color.FromArgb(30, 38, 56);
+            txtMessage.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
             txtMessage.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             txtMessage.Font = new System.Drawing.Font("Segoe UI", 10F);
-            txtMessage.ForeColor = System.Drawing.Color.White;
+            txtMessage.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             txtMessage.Location = new System.Drawing.Point(15, 14);
             txtMessage.Name = "txtMessage";
             txtMessage.PlaceholderText = "Nhập tin nhắn phản hồi tới máy trạm... (Nhấn Enter để gửi)";
@@ -294,7 +301,8 @@ namespace GamingCenterManagementSystem
             // btnSend
             // 
             btnSend.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            btnSend.BackColor = System.Drawing.Color.FromArgb(0, 180, 136);
+            btnSend.BackColor = System.Drawing.Color.FromArgb(29, 78, 216);
+            btnSend.FlatAppearance.BorderSize = 0;
             btnSend.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnSend.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             btnSend.ForeColor = System.Drawing.Color.White;
@@ -309,6 +317,7 @@ namespace GamingCenterManagementSystem
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
             ClientSize = new System.Drawing.Size(860, 572);
             Controls.Add(pnlChatContainer);
             Controls.Add(pnlQuickReplies);

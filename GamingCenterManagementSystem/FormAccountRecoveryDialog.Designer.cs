@@ -54,7 +54,7 @@ namespace GamingCenterManagementSystem
             // 
             // pnlHeader
             // 
-            pnlHeader.BackColor = Color.FromArgb(18, 22, 38);
+            pnlHeader.BackColor = Color.FromArgb(15, 23, 42);
             pnlHeader.Controls.Add(lblSubtitle);
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Dock = DockStyle.Top;
@@ -67,7 +67,7 @@ namespace GamingCenterManagementSystem
             // 
             lblSubtitle.AutoSize = true;
             lblSubtitle.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
-            lblSubtitle.ForeColor = Color.FromArgb(170, 185, 210);
+            lblSubtitle.ForeColor = Color.FromArgb(148, 163, 184);
             lblSubtitle.Location = new Point(22, 45);
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(393, 15);
@@ -78,7 +78,7 @@ namespace GamingCenterManagementSystem
             // 
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Point);
-            lblTitle.ForeColor = Color.FromArgb(0, 210, 255);
+            lblTitle.ForeColor = Color.White;
             lblTitle.Location = new Point(20, 15);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(392, 25);
@@ -87,11 +87,12 @@ namespace GamingCenterManagementSystem
             // 
             // grpLookup
             // 
+            grpLookup.BackColor = Color.White;
             grpLookup.Controls.Add(btnLookup);
             grpLookup.Controls.Add(txtIdentifier);
             grpLookup.Controls.Add(lblIdentifier);
             grpLookup.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            grpLookup.ForeColor = Color.FromArgb(0, 210, 255);
+            grpLookup.ForeColor = Color.FromArgb(15, 23, 42);
             grpLookup.Location = new Point(20, 85);
             grpLookup.Name = "grpLookup";
             grpLookup.Size = new Size(500, 85);
@@ -101,10 +102,11 @@ namespace GamingCenterManagementSystem
             // 
             // btnLookup
             // 
-            btnLookup.BackColor = Color.FromArgb(0, 180, 220);
+            btnLookup.BackColor = Color.FromArgb(29, 78, 216);
+            btnLookup.FlatAppearance.BorderSize = 0;
             btnLookup.FlatStyle = FlatStyle.Flat;
             btnLookup.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            btnLookup.ForeColor = Color.FromArgb(15, 20, 35);
+            btnLookup.ForeColor = Color.White;
             btnLookup.Location = new Point(375, 42);
             btnLookup.Name = "btnLookup";
             btnLookup.Size = new Size(110, 30);
@@ -114,10 +116,10 @@ namespace GamingCenterManagementSystem
             // 
             // txtIdentifier
             // 
-            txtIdentifier.BackColor = Color.FromArgb(35, 41, 64);
+            txtIdentifier.BackColor = Color.FromArgb(248, 250, 252);
             txtIdentifier.BorderStyle = BorderStyle.FixedSingle;
             txtIdentifier.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
-            txtIdentifier.ForeColor = Color.White;
+            txtIdentifier.ForeColor = Color.FromArgb(15, 23, 42);
             txtIdentifier.Location = new Point(15, 44);
             txtIdentifier.Name = "txtIdentifier";
             txtIdentifier.PlaceholderText = "Nhập username, SĐT (vd: 0981000002) hoặc CCCD...";
@@ -128,7 +130,7 @@ namespace GamingCenterManagementSystem
             // 
             lblIdentifier.AutoSize = true;
             lblIdentifier.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            lblIdentifier.ForeColor = Color.FromArgb(220, 230, 245);
+            lblIdentifier.ForeColor = Color.FromArgb(71, 85, 105);
             lblIdentifier.Location = new Point(15, 24);
             lblIdentifier.Name = "lblIdentifier";
             lblIdentifier.Size = new Size(244, 15);
@@ -137,6 +139,7 @@ namespace GamingCenterManagementSystem
             // 
             // grpUserInfo
             // 
+            grpUserInfo.BackColor = Color.White;
             grpUserInfo.Controls.Add(txtFoundStatus);
             grpUserInfo.Controls.Add(lblFoundStatus);
             grpUserInfo.Controls.Add(txtFoundCccd);
@@ -148,7 +151,7 @@ namespace GamingCenterManagementSystem
             grpUserInfo.Controls.Add(txtFoundUsername);
             grpUserInfo.Controls.Add(lblFoundUsername);
             grpUserInfo.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            grpUserInfo.ForeColor = Color.FromArgb(0, 210, 255);
+            grpUserInfo.ForeColor = Color.FromArgb(15, 23, 42);
             grpUserInfo.Location = new Point(20, 178);
             grpUserInfo.Name = "grpUserInfo";
             grpUserInfo.Size = new Size(500, 140);
@@ -158,10 +161,10 @@ namespace GamingCenterManagementSystem
             // 
             // txtFoundStatus
             // 
-            txtFoundStatus.BackColor = Color.FromArgb(28, 33, 50);
+            txtFoundStatus.BackColor = Color.FromArgb(248, 250, 252);
             txtFoundStatus.BorderStyle = BorderStyle.FixedSingle;
-            txtFoundStatus.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            txtFoundStatus.ForeColor = Color.FromArgb(100, 255, 100);
+            txtFoundStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+            txtFoundStatus.ForeColor = Color.FromArgb(22, 163, 74);
             txtFoundStatus.Location = new Point(345, 95);
             txtFoundStatus.Name = "txtFoundStatus";
             txtFoundStatus.ReadOnly = true;
@@ -172,7 +175,7 @@ namespace GamingCenterManagementSystem
             // 
             lblFoundStatus.AutoSize = true;
             lblFoundStatus.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            lblFoundStatus.ForeColor = Color.FromArgb(200, 210, 230);
+            lblFoundStatus.ForeColor = Color.FromArgb(71, 85, 105);
             lblFoundStatus.Location = new Point(265, 98);
             lblFoundStatus.Name = "lblFoundStatus";
             lblFoundStatus.Size = new Size(62, 15);
@@ -181,10 +184,10 @@ namespace GamingCenterManagementSystem
             // 
             // txtFoundCccd
             // 
-            txtFoundCccd.BackColor = Color.FromArgb(28, 33, 50);
+            txtFoundCccd.BackColor = Color.FromArgb(248, 250, 252);
             txtFoundCccd.BorderStyle = BorderStyle.FixedSingle;
             txtFoundCccd.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            txtFoundCccd.ForeColor = Color.White;
+            txtFoundCccd.ForeColor = Color.FromArgb(15, 23, 42);
             txtFoundCccd.Location = new Point(110, 95);
             txtFoundCccd.Name = "txtFoundCccd";
             txtFoundCccd.ReadOnly = true;
@@ -195,7 +198,7 @@ namespace GamingCenterManagementSystem
             // 
             lblFoundCccd.AutoSize = true;
             lblFoundCccd.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            lblFoundCccd.ForeColor = Color.FromArgb(200, 210, 230);
+            lblFoundCccd.ForeColor = Color.FromArgb(71, 85, 105);
             lblFoundCccd.Location = new Point(15, 98);
             lblFoundCccd.Name = "lblFoundCccd";
             lblFoundCccd.Size = new Size(92, 15);
@@ -204,10 +207,10 @@ namespace GamingCenterManagementSystem
             // 
             // txtFoundPhone
             // 
-            txtFoundPhone.BackColor = Color.FromArgb(28, 33, 50);
+            txtFoundPhone.BackColor = Color.FromArgb(248, 250, 252);
             txtFoundPhone.BorderStyle = BorderStyle.FixedSingle;
             txtFoundPhone.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            txtFoundPhone.ForeColor = Color.White;
+            txtFoundPhone.ForeColor = Color.FromArgb(15, 23, 42);
             txtFoundPhone.Location = new Point(345, 60);
             txtFoundPhone.Name = "txtFoundPhone";
             txtFoundPhone.ReadOnly = true;
@@ -218,7 +221,7 @@ namespace GamingCenterManagementSystem
             // 
             lblFoundPhone.AutoSize = true;
             lblFoundPhone.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            lblFoundPhone.ForeColor = Color.FromArgb(200, 210, 230);
+            lblFoundPhone.ForeColor = Color.FromArgb(71, 85, 105);
             lblFoundPhone.Location = new Point(265, 63);
             lblFoundPhone.Name = "lblFoundPhone";
             lblFoundPhone.Size = new Size(79, 15);
@@ -227,10 +230,10 @@ namespace GamingCenterManagementSystem
             // 
             // txtFoundFullName
             // 
-            txtFoundFullName.BackColor = Color.FromArgb(28, 33, 50);
+            txtFoundFullName.BackColor = Color.FromArgb(248, 250, 252);
             txtFoundFullName.BorderStyle = BorderStyle.FixedSingle;
             txtFoundFullName.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            txtFoundFullName.ForeColor = Color.White;
+            txtFoundFullName.ForeColor = Color.FromArgb(15, 23, 42);
             txtFoundFullName.Location = new Point(110, 60);
             txtFoundFullName.Name = "txtFoundFullName";
             txtFoundFullName.ReadOnly = true;
@@ -241,7 +244,7 @@ namespace GamingCenterManagementSystem
             // 
             lblFoundFullName.AutoSize = true;
             lblFoundFullName.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            lblFoundFullName.ForeColor = Color.FromArgb(200, 210, 230);
+            lblFoundFullName.ForeColor = Color.FromArgb(71, 85, 105);
             lblFoundFullName.Location = new Point(15, 63);
             lblFoundFullName.Name = "lblFoundFullName";
             lblFoundFullName.Size = new Size(61, 15);
@@ -250,10 +253,10 @@ namespace GamingCenterManagementSystem
             // 
             // txtFoundUsername
             // 
-            txtFoundUsername.BackColor = Color.FromArgb(28, 33, 50);
+            txtFoundUsername.BackColor = Color.FromArgb(248, 250, 252);
             txtFoundUsername.BorderStyle = BorderStyle.FixedSingle;
             txtFoundUsername.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
-            txtFoundUsername.ForeColor = Color.FromArgb(0, 210, 255);
+            txtFoundUsername.ForeColor = Color.FromArgb(29, 78, 216);
             txtFoundUsername.Location = new Point(110, 25);
             txtFoundUsername.Name = "txtFoundUsername";
             txtFoundUsername.ReadOnly = true;
@@ -264,7 +267,7 @@ namespace GamingCenterManagementSystem
             // 
             lblFoundUsername.AutoSize = true;
             lblFoundUsername.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            lblFoundUsername.ForeColor = Color.FromArgb(200, 210, 230);
+            lblFoundUsername.ForeColor = Color.FromArgb(71, 85, 105);
             lblFoundUsername.Location = new Point(15, 28);
             lblFoundUsername.Name = "lblFoundUsername";
             lblFoundUsername.Size = new Size(88, 15);
@@ -273,6 +276,7 @@ namespace GamingCenterManagementSystem
             // 
             // grpReset
             // 
+            grpReset.BackColor = Color.White;
             grpReset.Controls.Add(lblStatus);
             grpReset.Controls.Add(btnResetPassword);
             grpReset.Controls.Add(txtConfirmPassword);
@@ -284,7 +288,7 @@ namespace GamingCenterManagementSystem
             grpReset.Controls.Add(btnSendOtp);
             grpReset.Enabled = false;
             grpReset.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            grpReset.ForeColor = Color.FromArgb(0, 210, 255);
+            grpReset.ForeColor = Color.FromArgb(15, 23, 42);
             grpReset.Location = new Point(20, 326);
             grpReset.Name = "grpReset";
             grpReset.Size = new Size(500, 190);
@@ -295,7 +299,7 @@ namespace GamingCenterManagementSystem
             // lblStatus
             // 
             lblStatus.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
-            lblStatus.ForeColor = Color.FromArgb(255, 120, 120);
+            lblStatus.ForeColor = Color.FromArgb(220, 38, 38);
             lblStatus.Location = new Point(15, 158);
             lblStatus.Name = "lblStatus";
             lblStatus.Size = new Size(470, 22);
@@ -303,7 +307,8 @@ namespace GamingCenterManagementSystem
             // 
             // btnResetPassword
             // 
-            btnResetPassword.BackColor = Color.FromArgb(34, 139, 34);
+            btnResetPassword.BackColor = Color.FromArgb(22, 163, 74);
+            btnResetPassword.FlatAppearance.BorderSize = 0;
             btnResetPassword.FlatStyle = FlatStyle.Flat;
             btnResetPassword.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
             btnResetPassword.ForeColor = Color.White;
@@ -316,10 +321,10 @@ namespace GamingCenterManagementSystem
             // 
             // txtConfirmPassword
             // 
-            txtConfirmPassword.BackColor = Color.FromArgb(35, 41, 64);
+            txtConfirmPassword.BackColor = Color.FromArgb(248, 250, 252);
             txtConfirmPassword.BorderStyle = BorderStyle.FixedSingle;
             txtConfirmPassword.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            txtConfirmPassword.ForeColor = Color.White;
+            txtConfirmPassword.ForeColor = Color.FromArgb(15, 23, 42);
             txtConfirmPassword.Location = new Point(345, 78);
             txtConfirmPassword.Name = "txtConfirmPassword";
             txtConfirmPassword.Size = new Size(140, 23);
@@ -330,7 +335,7 @@ namespace GamingCenterManagementSystem
             // 
             lblConfirmPassword.AutoSize = true;
             lblConfirmPassword.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            lblConfirmPassword.ForeColor = Color.FromArgb(200, 210, 230);
+            lblConfirmPassword.ForeColor = Color.FromArgb(71, 85, 105);
             lblConfirmPassword.Location = new Point(230, 81);
             lblConfirmPassword.Name = "lblConfirmPassword";
             lblConfirmPassword.Size = new Size(112, 15);
@@ -339,10 +344,10 @@ namespace GamingCenterManagementSystem
             // 
             // txtNewPassword
             // 
-            txtNewPassword.BackColor = Color.FromArgb(35, 41, 64);
+            txtNewPassword.BackColor = Color.FromArgb(248, 250, 252);
             txtNewPassword.BorderStyle = BorderStyle.FixedSingle;
             txtNewPassword.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            txtNewPassword.ForeColor = Color.White;
+            txtNewPassword.ForeColor = Color.FromArgb(15, 23, 42);
             txtNewPassword.Location = new Point(95, 78);
             txtNewPassword.Name = "txtNewPassword";
             txtNewPassword.Size = new Size(125, 23);
@@ -353,7 +358,7 @@ namespace GamingCenterManagementSystem
             // 
             lblNewPassword.AutoSize = true;
             lblNewPassword.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            lblNewPassword.ForeColor = Color.FromArgb(200, 210, 230);
+            lblNewPassword.ForeColor = Color.FromArgb(71, 85, 105);
             lblNewPassword.Location = new Point(15, 81);
             lblNewPassword.Name = "lblNewPassword";
             lblNewPassword.Size = new Size(84, 15);
@@ -362,10 +367,10 @@ namespace GamingCenterManagementSystem
             // 
             // txtOtp
             // 
-            txtOtp.BackColor = Color.FromArgb(35, 41, 64);
+            txtOtp.BackColor = Color.FromArgb(248, 250, 252);
             txtOtp.BorderStyle = BorderStyle.FixedSingle;
             txtOtp.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
-            txtOtp.ForeColor = Color.Yellow;
+            txtOtp.ForeColor = Color.FromArgb(29, 78, 216);
             txtOtp.Location = new Point(345, 33);
             txtOtp.MaxLength = 6;
             txtOtp.Name = "txtOtp";
@@ -377,7 +382,7 @@ namespace GamingCenterManagementSystem
             // 
             lblOtp.AutoSize = true;
             lblOtp.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            lblOtp.ForeColor = Color.FromArgb(200, 210, 230);
+            lblOtp.ForeColor = Color.FromArgb(71, 85, 105);
             lblOtp.Location = new Point(230, 36);
             lblOtp.Name = "lblOtp";
             lblOtp.Size = new Size(76, 15);
@@ -386,10 +391,11 @@ namespace GamingCenterManagementSystem
             // 
             // btnSendOtp
             // 
-            btnSendOtp.BackColor = Color.FromArgb(70, 80, 105);
+            btnSendOtp.BackColor = Color.White;
+            btnSendOtp.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
             btnSendOtp.FlatStyle = FlatStyle.Flat;
-            btnSendOtp.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-            btnSendOtp.ForeColor = Color.White;
+            btnSendOtp.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+            btnSendOtp.ForeColor = Color.FromArgb(15, 23, 42);
             btnSendOtp.Location = new Point(15, 30);
             btnSendOtp.Name = "btnSendOtp";
             btnSendOtp.Size = new Size(185, 28);
@@ -399,10 +405,11 @@ namespace GamingCenterManagementSystem
             // 
             // btnClose
             // 
-            btnClose.BackColor = Color.FromArgb(45, 52, 75);
+            btnClose.BackColor = Color.White;
+            btnClose.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
             btnClose.FlatStyle = FlatStyle.Flat;
             btnClose.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            btnClose.ForeColor = Color.White;
+            btnClose.ForeColor = Color.FromArgb(15, 23, 42);
             btnClose.Location = new Point(415, 526);
             btnClose.Name = "btnClose";
             btnClose.Size = new Size(105, 35);
@@ -414,7 +421,7 @@ namespace GamingCenterManagementSystem
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(25, 29, 45);
+            BackColor = Color.FromArgb(241, 245, 249);
             ClientSize = new Size(540, 575);
             Controls.Add(btnClose);
             Controls.Add(grpReset);

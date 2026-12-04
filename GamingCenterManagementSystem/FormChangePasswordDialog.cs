@@ -21,6 +21,7 @@ namespace GamingCenterManagementSystem
             _username = string.IsNullOrWhiteSpace(username) ? CurrentUserSession.Username : username.Trim();
 
             InitializeComponent();
+            UiThemeHelper.ApplyAppIcon(this);
             SetupForm();
         }
 
