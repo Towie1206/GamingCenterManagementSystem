@@ -58,7 +58,7 @@ Hệ thống được xây dựng trên nền tảng **.NET 10 (Windows Forms)**
   - `F5`: Làm mới dữ liệu toàn bộ sơ đồ phòng máy.
   - `Ctrl + F`: Chuyển nhanh tiêu điểm vào ô tìm kiếm máy trạm.
   - `Esc`: Xóa nhanh các bộ lọc đang áp dụng.
-- **Chế độ Máy Trạm Client (`FormClientDashboard`):** Giao diện riêng cho hội viên xem thời lượng chơi, số dư ví, gọi đồ ăn/nước uống, gửi yêu cầu gọi nhân viên (lưu bảng `StaffCallLog`), tạo mã VietQR nạp tiền nhanh và nhắn tin trực tiếp với quầy.
+- **Chế độ Máy Trạm Client (`FormClientDashboard`):** Giao diện riêng cho hội viên xem thời lượng chơi, số dư ví, gọi đồ ăn/nước uống, gửi yêu cầu gọi nhân viên (lưu bảng `StaffCallLog`), tạo mã VietQR nạp tiền nhanh, nhắn tin trực tiếp với quầy, **tự động hiện popup quảng bá giải đấu cộng đồng đang mở và cho phép hội viên đăng ký thi đấu ngay trong tab Giải Đấu Cộng Đồng**.
 - **Điều khiển máy trạm từ xa (`FormStationRemoteControl`):** Khóa/mở khóa cưỡng chế, chuyển phiên máy, phát cảnh báo Pop-up tới 1 máy hoặc toàn bộ phòng máy (Broadcast), đóng tiến trình/game từ xa, tắt/khởi động lại và chụp màn hình kiểm tra anti-cheat.
 - **Chat 2 chiều Quầy thu ngân — Máy trạm (`FormCashierChatHub`):** Hỗ trợ tin nhắn mẫu nhanh cho cả khách và thu ngân, theo dõi trạng thái tin chưa đọc theo từng máy trạm.
 - **Thanh toán & Nạp tiền VietQR (`VietQrHelper`):** Tạo mã QR chuyển khoản động chuẩn Napas247/EMVCo với cú pháp tự động (`NAP <MÁY> <TÀI_KHOẢN>` hoặc `ORDER <MÁY> #<MÃ_ĐƠN>`).
@@ -66,7 +66,7 @@ Hệ thống được xây dựng trên nền tảng **.NET 10 (Windows Forms)**
 - **Phiếu Chốt Ca & Bàn Giao Ca (`FormShiftHandoverDialog`):** Chọn ca làm việc (`Ca Sáng`, `Ca Chiều`, `Ca Đêm`), tổng hợp số phiên, doanh thu giờ chơi, F&B, tiền nạp thực thu (tách riêng tiền thưởng KM), đối chiếu tiền mặt thực đếm trong két để tính chênh lệch (Khớp / Thừa / Thiếu), xuất biên bản `.txt` (UTF-8) và xem trước/in phiếu bàn giao.
 - **Cấu hình SQL Server linh hoạt (`FormSqlConfigDialog`):** Mở ẩn bằng phím tắt kỹ thuật `Ctrl+Shift+S` tại màn hình đăng nhập (không hiển thị công khai với khách), cho phép chọn nhanh máy chủ (`.\SQLEXPRESS`, `.`, `(localdb)\MSSQLLocalDB`) và kiểm tra kết nối với thời gian chờ ngắn (3 giây) để tránh treo ứng dụng trên máy không cài sẵn SQLEXPRESS.
 - **Trợ lý AI Quản trị Gemini (`FormAiAdvisorDialog`):** Phân tích dữ liệu vận hành trực tiếp (tỷ lệ lấp đầy, Happy Hours, doanh thu hôm nay, tồn kho F&B sắp hết, quỹ ví hội viên, lịch giải đấu), tích hợp sẵn bộ câu hỏi gợi ý nhanh cho chủ quán và tự động chuyển sang bộ phân tích cục bộ khi chưa có API Key.
-- **Quản trị Giải đấu & Vinh danh MVP:** Khóa nguyên cụm 5/10 máy hoặc cả dàn cho trận thi đấu, tự động sinh cặp đấu vòng tiếp theo (xử lý số đội lẻ bằng vé `BYE`), xuất biên bản cơ cấu giải thưởng và lưu bảng xếp hạng MVP (`TournamentMvp`).
+- **Quản trị Giải đấu Cộng đồng & Vinh danh MVP (`FormTournament`, `FormTournamentRegistrationsDialog`, `FormTournamentLeaderboard`):** Mở giải đấu mới và **phát popup quảng bá trực tiếp tới máy trạm**, duyệt danh sách đội đăng ký từ hội viên hoặc tại quầy (`dbo.TournamentRegistration`), **tự động xếp cặp Vòng 1 từ danh sách đăng ký**, khóa nguyên cụm 5/10 máy hoặc cả dàn cho trận thi đấu, tự động sinh cặp đấu vòng tiếp theo (xử lý số đội lẻ bằng vé `BYE`), xuất biên bản cơ cấu giải thưởng và lưu bảng xếp hạng MVP (`TournamentMvp`).
 
 ---
 

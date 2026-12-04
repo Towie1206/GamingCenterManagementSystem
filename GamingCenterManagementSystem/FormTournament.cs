@@ -152,6 +152,71 @@ namespace GamingCenterManagementSystem
             };
             pnlHeader.Controls.Add(btnBienBanGiai);
             tip.SetToolTip(btnBienBanGiai, "Xem và xuất Biên Bản Cơ Cấu Giải Thưởng của giải đấu đang chọn");
+
+            // Nút quản lý Danh sách Đăng ký & Phát quảng bá giải cộng đồng tới máy trạm trên thanh pnlStats (nền trắng rộng rãi)
+            var btnDanhSachDangKy = new Button
+            {
+                Name = "btnDanhSachDangKy",
+                Text = "DS Đăng Ký",
+                Size = new Size(124, 30),
+                Location = new Point(pnlStats.Width - 140, 7),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
+            };
+            UiThemeHelper.StyleSecondaryButton(btnDanhSachDangKy);
+            btnDanhSachDangKy.Click += (s, e) =>
+            {
+                if (_selectedTournament == null)
+                {
+                    MessageBox.Show("Vui lòng chọn một giải đấu để xem danh sách đăng ký!", "Chưa chọn giải đấu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                using var dlg = new FormTournamentRegistrationsDialog(_dbTournament, _selectedTournament);
+                dlg.ShowDialog(this);
+                if (dlg.MatchesCreated)
+                {
+                    LoadMatchesForSelectedTournament(_selectedTournament.TournamentId);
+                    UpdateStatistics();
+                }
+            };
+            pnlStats.Controls.Add(btnDanhSachDangKy);
+            tip.SetToolTip(btnDanhSachDangKy, "Xem danh sách hội viên đăng ký giải, duyệt đội và tự động xếp cặp Vòng 1");
+
+            var btnQuangBaGiai = new Button
+            {
+                Name = "btnQuangBaGiai",
+                Text = "Quảng Bá Máy Trạm",
+                Size = new Size(156, 30),
+                Location = new Point(pnlStats.Width - 306, 7),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
+            };
+            UiThemeHelper.StylePrimaryButton(btnQuangBaGiai);
+            btnQuangBaGiai.Click += (s, e) =>
+            {
+                if (_selectedTournament == null)
+                {
+                    MessageBox.Show("Vui lòng chọn một giải đấu đang mở (Upcoming) để phát quảng bá tới máy trạm!", "Chưa chọn giải đấu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (!string.Equals(_selectedTournament.Status, "Upcoming", StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show("Chỉ có thể quảng bá mở đăng ký cho giải đấu đang ở trạng thái 'Upcoming'.", "Giải đấu không mở đăng ký", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                TournamentCommunityHub.BroadcastPromotion(_selectedTournament);
+                OnTournamentEvent?.Invoke($"Đã phát quảng bá giải '{_selectedTournament.Title}' ({_selectedTournament.GameTitle}) tới toàn bộ máy trạm.");
+                MessageBox.Show(
+                    $"Đã phát popup quảng bá giải '{_selectedTournament.Title}' (bộ môn {_selectedTournament.GameTitle}) tới các máy trạm đang hoạt động!\nHội viên đăng nhập sẽ thấy thông báo và đăng ký trực tiếp.",
+                    "Đã phát quảng bá giải cộng đồng",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            };
+            pnlStats.Controls.Add(btnQuangBaGiai);
+            tip.SetToolTip(btnQuangBaGiai, "Bật ngay popup quảng bá giải cộng đồng đang chọn tới tất cả máy trạm hội viên");
         }
 
         private void DgvTranDau_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
@@ -534,6 +599,10 @@ namespace GamingCenterManagementSystem
 
                 if (_dbTournament.Add(newTourney))
                 {
+                    if (string.Equals(newTourney.Status, "Upcoming", StringComparison.OrdinalIgnoreCase))
+                    {
+                        TournamentCommunityHub.BroadcastPromotion(newTourney);
+                    }
                     MessageBox.Show($"Tạo giải đấu '{newTourney.Title}' thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     OnTournamentEvent?.Invoke($"Đã tạo giải đấu mới: {newTourney.Title}");
                     LoadTournaments();

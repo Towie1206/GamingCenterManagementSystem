@@ -1656,5 +1656,464 @@ namespace GamingCenterManagementSystem.DAL
                 }
             }
         }
+
+        // =========================================================================
+        // ĐĂNG KÝ GIẢI ĐẤU CỘNG ĐỒNG (TournamentRegistration) & XẾP CẶP TỰ ĐỘNG
+        // =========================================================================
+        private static readonly object _fallbackRegLock = new();
+        private static List<TournamentRegistration>? _fallbackRegistrations;
+        private static int _fallbackNextRegId = 1;
+
+        private static List<TournamentRegistration> GetOrInitFallbackRegistrations()
+        {
+            if (_fallbackRegistrations == null)
+            {
+                _fallbackRegistrations = new List<TournamentRegistration>
+                {
+                    new()
+                    {
+                        RegistrationId = _fallbackNextRegId++,
+                        TournamentId = 1,
+                        UserId = 3,
+                        Username = "gamer01",
+                        PlayerFullName = "Nguyễn Hoàng Nam",
+                        TeamName = "Master Dragon",
+                        ContactPhone = "0981000001",
+                        Note = "Đủ 5 thành viên, có mặt trước 30 phút",
+                        Status = "Approved",
+                        RegisteredAt = DateTime.Now.AddHours(-5)
+                    },
+                    new()
+                    {
+                        RegistrationId = _fallbackNextRegId++,
+                        TournamentId = 1,
+                        UserId = 4,
+                        Username = "gamer02",
+                        PlayerFullName = "Trần Minh Đức",
+                        TeamName = "Nova Esports",
+                        ContactPhone = "0981000002",
+                        Note = "Đăng ký thi đấu bộ môn cộng đồng",
+                        Status = "Registered",
+                        RegisteredAt = DateTime.Now.AddHours(-2)
+                    }
+                };
+            }
+            return _fallbackRegistrations;
+        }
+
+        private static void EnsureTournamentRegistrationTable(SqlConnection conn, SqlTransaction? trans = null)
+        {
+            const string sql = """
+                IF OBJECT_ID('dbo.TournamentRegistration', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE dbo.TournamentRegistration (
+                        RegistrationId INT IDENTITY(1,1) PRIMARY KEY,
+                        TournamentId INT NOT NULL,
+                        UserId INT NULL,
+                        Username NVARCHAR(50) NOT NULL,
+                        PlayerFullName NVARCHAR(100) NOT NULL,
+                        TeamName NVARCHAR(100) NOT NULL,
+                        ContactPhone NVARCHAR(20) NULL,
+                        Note NVARCHAR(255) NULL,
+                        Status NVARCHAR(20) NOT NULL DEFAULT N'Registered',
+                        RegisteredAt DATETIME NOT NULL DEFAULT GETDATE()
+                    );
+                END
+                """;
+            using var cmd = new SqlCommand(sql, conn, trans);
+            cmd.ExecuteNonQuery();
+        }
+
+        /// <summary>
+        /// Lấy danh sách các giải đấu cộng đồng đang mở đăng ký (Status = Upcoming).
+        /// </summary>
+        public List<Tournament> GetOpenTournamentsForRegistration()
+        {
+            return GetAll()
+                .Where(t => string.Equals(t.Status, "Upcoming", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(t => t.StartDate)
+                .ThenBy(t => t.TournamentId)
+                .ToList();
+        }
+
+        public List<TournamentRegistration> GetRegistrationsByTournament(int tournamentId)
+        {
+            if (tournamentId <= 0) return new List<TournamentRegistration>();
+
+            var list = new List<TournamentRegistration>();
+            bool opened = false;
+            try
+            {
+                using var conn = _connectionFactory();
+                conn.Open();
+                opened = true;
+                EnsureTournamentRegistrationTable(conn);
+
+                const string sql = """
+                    SELECT RegistrationId, TournamentId, UserId, Username, PlayerFullName,
+                           TeamName, ContactPhone, Note, Status, RegisteredAt
+                    FROM dbo.TournamentRegistration
+                    WHERE TournamentId = @TournamentId
+                    ORDER BY RegisteredAt DESC, RegistrationId DESC;
+                    """;
+                using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.Add("@TournamentId", SqlDbType.Int).Value = tournamentId;
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    list.Add(ReadRegistration(reader));
+                }
+                return list;
+            }
+            catch when (!opened)
+            {
+                lock (_fallbackRegLock)
+                {
+                    return GetOrInitFallbackRegistrations()
+                        .Where(r => r.TournamentId == tournamentId)
+                        .OrderByDescending(r => r.RegisteredAt)
+                        .ThenByDescending(r => r.RegistrationId)
+                        .Select(CloneRegistration)
+                        .ToList();
+                }
+            }
+        }
+
+        public List<TournamentRegistration> GetRegistrationsByUsername(string username)
+        {
+            if (string.IsNullOrWhiteSpace(username)) return new List<TournamentRegistration>();
+            string cleanUser = username.Trim();
+
+            var list = new List<TournamentRegistration>();
+            bool opened = false;
+            try
+            {
+                using var conn = _connectionFactory();
+                conn.Open();
+                opened = true;
+                EnsureTournamentRegistrationTable(conn);
+
+                const string sql = """
+                    SELECT RegistrationId, TournamentId, UserId, Username, PlayerFullName,
+                           TeamName, ContactPhone, Note, Status, RegisteredAt
+                    FROM dbo.TournamentRegistration
+                    WHERE LOWER(LTRIM(RTRIM(Username))) = LOWER(@Username)
+                    ORDER BY RegisteredAt DESC, RegistrationId DESC;
+                    """;
+                using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.Add("@Username", SqlDbType.NVarChar, 50).Value = cleanUser;
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    list.Add(ReadRegistration(reader));
+                }
+                return list;
+            }
+            catch when (!opened)
+            {
+                lock (_fallbackRegLock)
+                {
+                    return GetOrInitFallbackRegistrations()
+                        .Where(r => string.Equals(r.Username.Trim(), cleanUser, StringComparison.OrdinalIgnoreCase))
+                        .OrderByDescending(r => r.RegisteredAt)
+                        .ThenByDescending(r => r.RegistrationId)
+                        .Select(CloneRegistration)
+                        .ToList();
+                }
+            }
+        }
+
+        public TournamentRegistration RegisterForTournament(
+            int tournamentId,
+            int? userId,
+            string username,
+            string playerFullName,
+            string teamName,
+            string? contactPhone = null,
+            string? note = null,
+            string initialStatus = "Registered")
+        {
+            if (tournamentId <= 0)
+                throw new ArgumentException("Mã giải đấu không hợp lệ.", nameof(tournamentId));
+            ValidateText(username, 50, "Tên tài khoản");
+            ValidateText(teamName, 100, "Tên đội / Nickname thi đấu");
+
+            string cleanUser = username.Trim();
+            string cleanFullName = string.IsNullOrWhiteSpace(playerFullName) ? cleanUser : playerFullName.Trim();
+            string cleanTeam = teamName.Trim();
+            string cleanPhone = (contactPhone ?? string.Empty).Trim();
+            string cleanNote = (note ?? string.Empty).Trim();
+            string cleanStatus = initialStatus is "Approved" or "Cancelled" ? initialStatus : "Registered";
+
+            if (cleanFullName.Length > 100) cleanFullName = cleanFullName[..100];
+            if (cleanPhone.Length > 20) cleanPhone = cleanPhone[..20];
+            if (cleanNote.Length > 255) cleanNote = cleanNote[..255];
+
+            bool opened = false;
+            try
+            {
+                using var conn = _connectionFactory();
+                conn.Open();
+                opened = true;
+                EnsureTournamentRegistrationTable(conn);
+
+                using (var tourneyCmd = new SqlCommand("SELECT Status FROM dbo.Tournament WHERE TournamentId = @Id;", conn))
+                {
+                    tourneyCmd.Parameters.Add("@Id", SqlDbType.Int).Value = tournamentId;
+                    object? statusObj = tourneyCmd.ExecuteScalar();
+                    if (statusObj == null || statusObj == DBNull.Value)
+                        throw new InvalidOperationException("Không tìm thấy giải đấu đã chọn.");
+                    string status = statusObj.ToString() ?? string.Empty;
+                    if (!string.Equals(status, "Upcoming", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("Giải đấu này đã đóng cổng đăng ký (chỉ nhận đăng ký khi giải ở trạng thái Upcoming).");
+                }
+
+                using (var dupCmd = new SqlCommand("""
+                    SELECT COUNT(1) FROM dbo.TournamentRegistration
+                    WHERE TournamentId = @Tid AND Status <> N'Cancelled'
+                      AND (LOWER(LTRIM(RTRIM(TeamName))) = LOWER(@Team)
+                           OR (@CheckUser = 1 AND LOWER(LTRIM(RTRIM(Username))) = LOWER(@User)));
+                    """, conn))
+                {
+                    dupCmd.Parameters.Add("@Tid", SqlDbType.Int).Value = tournamentId;
+                    dupCmd.Parameters.Add("@Team", SqlDbType.NVarChar, 100).Value = cleanTeam;
+                    bool checkUser = !string.Equals(cleanUser, "walkin", StringComparison.OrdinalIgnoreCase);
+                    dupCmd.Parameters.Add("@CheckUser", SqlDbType.Bit).Value = checkUser;
+                    dupCmd.Parameters.Add("@User", SqlDbType.NVarChar, 50).Value = cleanUser;
+                    if (Convert.ToInt32(dupCmd.ExecuteScalar(), CultureInfo.InvariantCulture) > 0)
+                        throw new InvalidOperationException("Tài khoản hoặc tên đội này đã đăng ký giải đấu rồi.");
+                }
+
+                const string insertSql = """
+                    INSERT INTO dbo.TournamentRegistration
+                        (TournamentId, UserId, Username, PlayerFullName, TeamName, ContactPhone, Note, Status, RegisteredAt)
+                    OUTPUT INSERTED.RegistrationId, INSERTED.RegisteredAt
+                    VALUES
+                        (@Tid, @Uid, @User, @FullName, @Team, @Phone, @Note, @Status, GETDATE());
+                    """;
+                using var insertCmd = new SqlCommand(insertSql, conn);
+                insertCmd.Parameters.Add("@Tid", SqlDbType.Int).Value = tournamentId;
+                insertCmd.Parameters.Add("@Uid", SqlDbType.Int).Value = userId.HasValue ? userId.Value : DBNull.Value;
+                insertCmd.Parameters.Add("@User", SqlDbType.NVarChar, 50).Value = cleanUser;
+                insertCmd.Parameters.Add("@FullName", SqlDbType.NVarChar, 100).Value = cleanFullName;
+                insertCmd.Parameters.Add("@Team", SqlDbType.NVarChar, 100).Value = cleanTeam;
+                insertCmd.Parameters.Add("@Phone", SqlDbType.NVarChar, 20).Value = string.IsNullOrEmpty(cleanPhone) ? DBNull.Value : cleanPhone;
+                insertCmd.Parameters.Add("@Note", SqlDbType.NVarChar, 255).Value = string.IsNullOrEmpty(cleanNote) ? DBNull.Value : cleanNote;
+                insertCmd.Parameters.Add("@Status", SqlDbType.NVarChar, 20).Value = cleanStatus;
+
+                int regId;
+                DateTime regAt;
+                using (var reader = insertCmd.ExecuteReader())
+                {
+                    reader.Read();
+                    regId = reader.GetInt32(0);
+                    regAt = reader.GetDateTime(1);
+                }
+
+                var created = new TournamentRegistration
+                {
+                    RegistrationId = regId,
+                    TournamentId = tournamentId,
+                    UserId = userId,
+                    Username = cleanUser,
+                    PlayerFullName = cleanFullName,
+                    TeamName = cleanTeam,
+                    ContactPhone = cleanPhone,
+                    Note = cleanNote,
+                    Status = cleanStatus,
+                    RegisteredAt = regAt
+                };
+                TournamentCommunityHub.NotifyRegistrationChanged(tournamentId);
+                return created;
+            }
+            catch (Exception ex) when (!opened && ex is not (ArgumentException or InvalidOperationException))
+            {
+                var tourney = _fallbackTournaments.Find(t => t.TournamentId == tournamentId);
+                if (tourney == null)
+                    throw new InvalidOperationException("Không tìm thấy giải đấu đã chọn.");
+                if (!string.Equals(tourney.Status, "Upcoming", StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Giải đấu này đã đóng cổng đăng ký (chỉ nhận đăng ký khi giải ở trạng thái Upcoming).");
+
+                lock (_fallbackRegLock)
+                {
+                    var store = GetOrInitFallbackRegistrations();
+                    bool checkUser = !string.Equals(cleanUser, "walkin", StringComparison.OrdinalIgnoreCase);
+                    bool duplicate = store.Any(r =>
+                        r.TournamentId == tournamentId &&
+                        !string.Equals(r.Status, "Cancelled", StringComparison.OrdinalIgnoreCase) &&
+                        (string.Equals(r.TeamName.Trim(), cleanTeam, StringComparison.OrdinalIgnoreCase) ||
+                         (checkUser && string.Equals(r.Username.Trim(), cleanUser, StringComparison.OrdinalIgnoreCase))));
+                    if (duplicate)
+                        throw new InvalidOperationException("Tài khoản hoặc tên đội này đã đăng ký giải đấu rồi.");
+
+                    var created = new TournamentRegistration
+                    {
+                        RegistrationId = _fallbackNextRegId++,
+                        TournamentId = tournamentId,
+                        UserId = userId,
+                        Username = cleanUser,
+                        PlayerFullName = cleanFullName,
+                        TeamName = cleanTeam,
+                        ContactPhone = cleanPhone,
+                        Note = cleanNote,
+                        Status = cleanStatus,
+                        RegisteredAt = DateTime.Now
+                    };
+                    store.Add(created);
+                    TournamentCommunityHub.NotifyRegistrationChanged(tournamentId);
+                    return CloneRegistration(created);
+                }
+            }
+        }
+
+        public bool UpdateRegistrationStatus(int registrationId, string newStatus)
+        {
+            if (registrationId <= 0) return false;
+            if (newStatus is not ("Registered" or "Approved" or "Cancelled"))
+                throw new ArgumentException("Trạng thái đăng ký không hợp lệ.", nameof(newStatus));
+
+            bool opened = false;
+            try
+            {
+                using var conn = _connectionFactory();
+                conn.Open();
+                opened = true;
+                EnsureTournamentRegistrationTable(conn);
+
+                int tournamentId = 0;
+                using (var tidCmd = new SqlCommand("SELECT TournamentId FROM dbo.TournamentRegistration WHERE RegistrationId = @Id;", conn))
+                {
+                    tidCmd.Parameters.Add("@Id", SqlDbType.Int).Value = registrationId;
+                    object? tidObj = tidCmd.ExecuteScalar();
+                    if (tidObj == null || tidObj == DBNull.Value) return false;
+                    tournamentId = Convert.ToInt32(tidObj, CultureInfo.InvariantCulture);
+                }
+
+                using var cmd = new SqlCommand("UPDATE dbo.TournamentRegistration SET Status = @Status WHERE RegistrationId = @Id;", conn);
+                cmd.Parameters.Add("@Status", SqlDbType.NVarChar, 20).Value = newStatus;
+                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = registrationId;
+                bool ok = cmd.ExecuteNonQuery() > 0;
+                if (ok) TournamentCommunityHub.NotifyRegistrationChanged(tournamentId);
+                return ok;
+            }
+            catch when (!opened)
+            {
+                lock (_fallbackRegLock)
+                {
+                    var item = GetOrInitFallbackRegistrations().Find(r => r.RegistrationId == registrationId);
+                    if (item == null) return false;
+                    item.Status = newStatus;
+                    TournamentCommunityHub.NotifyRegistrationChanged(item.TournamentId);
+                    return true;
+                }
+            }
+        }
+
+        public bool CancelRegistrationByMember(int registrationId, string username)
+        {
+            if (registrationId <= 0 || string.IsNullOrWhiteSpace(username)) return false;
+            string cleanUser = username.Trim();
+
+            var mine = GetRegistrationsByUsername(cleanUser)
+                .FirstOrDefault(r => r.RegistrationId == registrationId &&
+                                     !string.Equals(r.Status, "Cancelled", StringComparison.OrdinalIgnoreCase));
+            if (mine == null) return false;
+            return UpdateRegistrationStatus(registrationId, "Cancelled");
+        }
+
+        /// <summary>
+        /// Tự động xếp cặp Vòng 1 từ danh sách đội đã duyệt (hoặc đã đăng ký) của giải đấu.
+        /// </summary>
+        public List<TournamentMatch> CreateRound1MatchesFromRegistrations(int tournamentId)
+        {
+            if (tournamentId <= 0)
+                throw new ArgumentException("Mã giải đấu không hợp lệ.", nameof(tournamentId));
+
+            var existingMatches = GetMatchesByTournament(tournamentId);
+            if (existingMatches.Any(m => m.RoundNumber == 1))
+                throw new InvalidOperationException("Giải đấu đã có cặp đấu Vòng 1 rồi.");
+
+            var regs = GetRegistrationsByTournament(tournamentId)
+                .Where(r => !string.Equals(r.Status, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            var approved = regs
+                .Where(r => string.Equals(r.Status, "Approved", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            var pool = approved.Count >= 2 ? approved : regs;
+            var teams = pool
+                .Select(r => r.TeamName.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (teams.Count < 2)
+                throw new InvalidOperationException("Cần ít nhất 2 đội đã đăng ký/duyệt để xếp cặp đấu Vòng 1.");
+
+            var created = new List<TournamentMatch>();
+            for (int i = 0; i < teams.Count; i += 2)
+            {
+                if (i + 1 < teams.Count)
+                {
+                    int matchId = CreateMatch(tournamentId, teams[i], teams[i + 1], 1);
+                    created.Add(new TournamentMatch
+                    {
+                        MatchId = matchId,
+                        TournamentId = tournamentId,
+                        RoundNumber = 1,
+                        Team1Name = teams[i],
+                        Team2Name = teams[i + 1],
+                        Score = "0 - 0",
+                        Status = "Pending"
+                    });
+                }
+                else
+                {
+                    int matchId = CreateMatch(tournamentId, teams[i], "BYE (Miễn đấu)", 1);
+                    UpdateMatchScore(matchId, 1, 0, teams[i]);
+                    created.Add(new TournamentMatch
+                    {
+                        MatchId = matchId,
+                        TournamentId = tournamentId,
+                        RoundNumber = 1,
+                        Team1Name = teams[i],
+                        Team2Name = "BYE (Miễn đấu)",
+                        WinnerTeamName = teams[i],
+                        Score = "1-0",
+                        Status = "Finished"
+                    });
+                }
+            }
+
+            return created;
+        }
+
+        private static TournamentRegistration ReadRegistration(SqlDataReader reader) => new()
+        {
+            RegistrationId = reader.GetInt32(0),
+            TournamentId = reader.GetInt32(1),
+            UserId = reader.IsDBNull(2) ? null : reader.GetInt32(2),
+            Username = reader.GetString(3),
+            PlayerFullName = reader.GetString(4),
+            TeamName = reader.GetString(5),
+            ContactPhone = reader.IsDBNull(6) ? string.Empty : reader.GetString(6),
+            Note = reader.IsDBNull(7) ? string.Empty : reader.GetString(7),
+            Status = reader.GetString(8),
+            RegisteredAt = reader.GetDateTime(9)
+        };
+
+        private static TournamentRegistration CloneRegistration(TournamentRegistration r) => new()
+        {
+            RegistrationId = r.RegistrationId,
+            TournamentId = r.TournamentId,
+            UserId = r.UserId,
+            Username = r.Username,
+            PlayerFullName = r.PlayerFullName,
+            TeamName = r.TeamName,
+            ContactPhone = r.ContactPhone,
+            Note = r.Note,
+            Status = r.Status,
+            RegisteredAt = r.RegisteredAt
+        };
     }
 }

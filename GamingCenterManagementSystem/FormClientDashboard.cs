@@ -93,6 +93,7 @@ namespace GamingCenterManagementSystem
             LoadFoodCatalog();
             LoadSessionOrders();
             LoadClientChatHistory();
+            InitializeCommunityTournamentFeature();
             UpdateRealtimeHud();
 
             if (StationRemoteControlService.IsStationLocked(CurrentStation?.StationId ?? 1, out string? serverLockReason))
@@ -108,6 +109,7 @@ namespace GamingCenterManagementSystem
                 StationChatService.OnMessageSent -= _onChatMessageSentHandler;
                 StationChatService.OnUnreadCountChanged -= _onChatUnreadChangedHandler;
                 StationRemoteControlService.OnCommandDispatched -= _onRemoteCommandHandler;
+                DisposeCommunityTournamentFeature();
             };
 
             FormClosing += (s, e) =>

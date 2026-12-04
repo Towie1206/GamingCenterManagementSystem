@@ -453,4 +453,24 @@ BEGIN
 END
 GO
 
+-- =============================================
+-- 14. BẢNG ĐĂNG KÝ GIẢI ĐẤU CỘNG ĐỒNG (TournamentRegistration)
+-- =============================================
+IF OBJECT_ID('dbo.TournamentRegistration', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.TournamentRegistration (
+        RegistrationId INT IDENTITY(1,1) PRIMARY KEY,
+        TournamentId INT NOT NULL,
+        UserId INT NULL,
+        Username NVARCHAR(50) NOT NULL,
+        PlayerFullName NVARCHAR(100) NOT NULL,
+        TeamName NVARCHAR(100) NOT NULL,
+        ContactPhone NVARCHAR(20) NULL,
+        Note NVARCHAR(255) NULL,
+        Status NVARCHAR(20) NOT NULL DEFAULT N'Registered',
+        RegisteredAt DATETIME NOT NULL DEFAULT GETDATE()
+    );
+END
+GO
+
 
