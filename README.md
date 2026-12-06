@@ -1,156 +1,156 @@
-# Hệ Thống Quản Lý Phòng Máy Master Game
+# Master Game — Gaming Center Management System
 
-**Master Game — Gaming Center Management System** là ứng dụng desktop phục vụ quản lý vận hành toàn diện cho phòng máy Cyber Game hiện đại (**Master Game — Cơ sở Hà Nội, Khu Công nghệ Cao, Hà Nội**).
+**Master Game — Gaming Center Management System** is a Windows desktop application for end-to-end operations of a modern cyber cafe / esports gaming lounge (**Master Game — Hanoi Branch, High-Tech Park, Hanoi**).
 
-Hệ thống được xây dựng trên nền tảng **.NET 10 (Windows Forms)**, kết nối **Microsoft SQL Server** qua `Microsoft.Data.SqlClient` kèm cơ chế **Offline Fallback** (tự động vận hành trên dữ liệu mẫu nội bộ khi máy không cài sẵn SQL Server), tích hợp sinh mã **VietQR / QR Cộng đồng** bằng `QRCoder` và **Trợ lý AI Quản trị** kết nối **Google Gemini REST API**.
+Built on **.NET 10 (Windows Forms)** with **Microsoft SQL Server** (`Microsoft.Data.SqlClient`) and an automatic **Offline Fallback** engine (fully operable even without a local SQL Server instance), the system integrates dynamic **VietQR / Community QR** generation (`QRCoder`) and a real-time **AI Business Advisor** powered by the **Google Gemini REST API**.
 
 ---
 
-## 1. Kiến trúc & Công nghệ
+## 1. Architecture & Tech Stack
 
-### Ngăn xếp công nghệ
-- **Ngôn ngữ & Framework:** C#, `.NET 10` (`net10.0-windows`), Windows Forms.
-- **Cơ sở dữ liệu:** Microsoft SQL Server (`GamingCenterDB`, kịch bản khởi tạo idempotent 14 bảng trong [Database.sql](Database.sql)), `Microsoft.Data.SqlClient 7.1.1`.
-- **Tích hợp & Tiện ích:**
-  - `QRCoder 1.8.1`: sinh mã QR chuyển khoản động chuẩn **EMVCo Napas247 (VietQR)** có kiểm tra CRC16-CCITT và mã QR cộng đồng Zalo/Fanpage.
-  - **Google Gemini REST API** (`HttpClient` + `System.Text.Json`): hỗ trợ các model `gemini-2.5-flash` (mặc định), `gemini-2.0-flash`, `gemini-2.5-pro`, đính kèm số liệu vận hành phòng máy thời gian thực và tự động chuyển sang bộ phân tích cục bộ khi chưa có API Key hoặc mất mạng.
-  - **Nhận diện thương hiệu:** Biểu tượng ứng dụng đa kích thước `MG` ([Assets/mastergame.ico](GamingCenterManagementSystem/Assets/mastergame.ico), `AppIconFactory`) gắn đồng nhất cho cửa sổ và thanh tác vụ Windows.
-- **Kiểm thử tự động:** `xUnit 2.9.3` với **441 unit test** trên **19 tệp kiểm thử** trong `GamingCenterManagementSystem.Tests` (441/441 PASS, 0 warning, 0 error).
+### Tech Stack
+- **Language & Framework:** C#, `.NET 10` (`net10.0-windows`), Windows Forms.
+- **Database:** Microsoft SQL Server (`GamingCenterDB`, idempotent 14-table setup script in [Database.sql](Database.sql)), `Microsoft.Data.SqlClient 7.1.1`.
+- **Integrations & Branding:**
+  - `QRCoder 1.8.1`: dynamic **EMVCo Napas247 (VietQR)** payloads with CRC16-CCITT checksums and community Zalo/Fanpage QR dialogs.
+  - **Google Gemini REST API** (`HttpClient` + `System.Text.Json`): supports `gemini-2.5-flash` (default), `gemini-2.0-flash`, and `gemini-2.5-pro`, grounded in live center metrics with automatic offline analytical fallback.
+  - **Application Identity:** Custom multi-resolution `MG` Windows icon ([Assets/mastergame.ico](GamingCenterManagementSystem/Assets/mastergame.ico), `AppIconFactory`) applied across forms and the Windows taskbar.
+- **Automated Testing:** `xUnit 2.9.3` — **441 unit & WinForms STA tests** across **19 test files** in `GamingCenterManagementSystem.Tests` (441/441 passing, 0 warnings, 0 errors).
 
-### Kiến trúc 3 lớp (3-Tier Architecture)
-1. **Tầng Giao diện (UI — WinForms):**
-   - **Khối Quản trị & Thu ngân (Admin / Staff):** Đồng bộ 100% theo chuẩn **Light Slate POS** qua `UiThemeHelper` (header `#0F172A`, nền `#F1F5F9`, thẻ/bảng `#FFFFFF`, màu thương hiệu `#1D4ED8`, thẻ máy vẽ GDI+ bo góc sắc nét, không dùng emoji thừa).
-   - **Khối Máy Trạm Người Chơi (`FormClientDashboard`):** Giao diện **Dark Charcoal Gaming Launcher** tách biệt dành riêng cho hội viên tại máy.
-2. **Tầng Nghiệp vụ, OOP & Engine:**
-   - **Đa hình cước phí (`OOP/TariffCalculatorBase`):**
-     - `HourlyTariff`: tính cước theo giờ chuẩn (làm tròn tối thiểu 0,1 giờ = 6 phút).
-     - `NightComboTariff`: gói Combo Đêm trọn gói `45.000đ` (22:00 – 06:00), tự tính phụ thu theo đơn giá giờ nếu chơi quá 06:00 sáng.
-     - `TournamentTariff`: gói ưu đãi giải đấu giảm `50%` đơn giá giờ chơi.
-     - `MemberTierTariff`: ưu đãi chiết khấu theo hạng hội viên (`Standard`: 0%, `Silver`: 10%, `Gold`: 15%).
-   - **Chính sách Happy Hours (`HappyHourPricingEngine`):** Tự động giảm **40%** trong khung giờ **23:00 – 11:00** hàng ngày:
-     | Khu vực máy trạm | Giá tiêu chuẩn | Giá Happy Hours (23:00 – 11:00) | Cấu hình tiêu biểu |
+### 3-Tier Architecture
+1. **Presentation Layer (WinForms UI):**
+   - **Admin & Cashier Console (POS):** Unified **Light Slate POS** theme via `UiThemeHelper` (`#0F172A` slim header, `#F1F5F9` canvas, `#FFFFFF` cards/grids, `#1D4ED8` primary brand accent, custom GDI+ rounded station cards).
+   - **Player Station Client (`FormClientDashboard`):** Dedicated **Dark Charcoal Gaming Launcher** interface separated from back-office cashier tools.
+2. **Business Logic, OOP & Engines:**
+   - **Polymorphic Tariff Engine (`OOP/TariffCalculatorBase`):**
+     - `HourlyTariff`: standard per-hour billing (minimum billable increment of 0.1 hour / 6 minutes).
+     - `NightComboTariff`: flat `45,000 VND` overnight package (22:00 – 06:00) with automatic hourly overtime billing past 06:00.
+     - `TournamentTariff`: 50% discounted tournament rate.
+     - `MemberTierTariff`: tiered member discounts (`Standard`: 0%, `Silver`: 10%, `Gold`: 15%).
+   - **Happy Hours Pricing (`HappyHourPricingEngine`):** Automatic **40% discount** daily from **23:00 to 11:00**:
+     | Station Zone | Standard Rate | Happy Hours (23:00 – 11:00) | Hardware Spec |
      | :--- | :---: | :---: | :--- |
-     | **Dàn Standard** (`PC-01` – `PC-10`) | 10.000 đ/h | 6.000 đ/h | i5-14400, 32GB DDR5, RTX 4060Ti 8GB, 2K 240Hz |
-     | **Dàn Master** (`PC-11` – `PC-20`) | 13.000 đ/h | 8.000 đ/h | i7-14700, 64GB DDR5, RTX 4070Ti Super 16GB, 2K 400Hz |
-     | **Dàn Maximum** (`PC-21` – `PC-30`) | 15.000 đ/h | 9.000 đ/h | AMD 9800X3D, 64GB DDR5, RTX 4070Ti Super 16GB, 540Hz |
-   - **Chính sách Khuyến mãi nạp ví (`DepositPromotionEngine`):** Nạp từ `500.000đ` tặng `+20%`, từ `1.000.000đ` tặng `+50%`, từ `2.000.000đ` tặng `+100%` (ghi tách bạch tiền mặt thực thu và tiền thưởng khuyến mãi trong sổ cái ví `WalletTransaction`).
-   - **Bảo mật & Tuân thủ:** Băm mật khẩu bằng `PBKDF2-SHA256` (100.000 vòng lặp, salt 16 byte), kiểm tra định dạng SĐT và CCCD/CMND (9 hoặc 12 số) theo Nghị định 72/2013/NĐ-CP & 27/2018/NĐ-CP, phân quyền chặt chẽ giữa `Admin`, `Staff` (không được sửa/nâng quyền `Admin`) và `Member`.
-3. **Tầng Truy cập Dữ liệu (DAL):** Triển khai `IRepository<T>` qua `DBStation`, `DBUser`, `DBBilling`, `DBTournament`. Các nghiệp vụ đồng bộ (mở/chốt phiên, chuyển máy, đặt combo F&B, nạp ví khuyến mãi, khóa cụm máy thi đấu) sử dụng `SqlTransaction` kết hợp khóa dòng `WITH (UPDLOCK, HOLDLOCK)`.
+     | **Standard Zone** (`PC-01` – `PC-10`) | 10,000 VND/h | 6,000 VND/h | i5-14400, 32GB DDR5, RTX 4060Ti 8GB, 2K 240Hz |
+     | **Master Zone** (`PC-11` – `PC-20`) | 13,000 VND/h | 8,000 VND/h | i7-14700, 64GB DDR5, RTX 4070Ti Super 16GB, 2K 400Hz |
+     | **Maximum Zone** (`PC-21` – `PC-30`) | 15,000 VND/h | 9,000 VND/h | AMD 9800X3D, 64GB DDR5, RTX 4070Ti Super 16GB, 540Hz |
+   - **Tiered Wallet Deposit Promotions (`DepositPromotionEngine`):** `+20%` bonus from `500,000 VND`, `+50%` from `1,000,000 VND`, and `+100%` from `2,000,000 VND` (cash collected and promotional bonus are recorded separately in `WalletTransaction`).
+   - **Security & Compliance:** `PBKDF2-SHA256` password hashing (100,000 iterations, 16-byte salt), Vietnamese phone & 9/12-digit Citizen ID (CCCD/CMND) validation, and strict role-based access control (`Admin`, `Staff`, `Member`, preventing `Staff` from editing or escalating `Admin` accounts).
+3. **Data Access Layer (DAL):** Implements `IRepository<T>` across `DBStation`, `DBUser`, `DBBilling`, and `DBTournament`. Transactional workflows (session open/close, station transfer, F&B combo ordering, wallet top-ups, tournament cluster locking) use `SqlTransaction` with `WITH (UPDLOCK, HOLDLOCK)`.
 
 ---
 
-## 2. Phân công nhóm phát triển (5 thành viên)
+## 2. Team Roles (5 Members)
 
-| Thành viên | Vai trò & Phân hệ phụ trách | Thành phần tiêu biểu |
+| Member | Role & Owned Modules | Key Components |
 | :--- | :--- | :--- |
-| **Nguyễn Công Bằng** | **Trưởng nhóm (Leader)** — Kiến trúc hệ thống, Giao diện POS & App Icon, Máy Trạm Client, Trợ lý AI Gemini, Điều khiển máy từ xa, Chat 2 chiều, VietQR, Phiếu bàn giao ca, Cấu hình SQL, Luồng quảng bá & đăng ký giải cộng đồng | `Form1`, `FormLogin`, `FormClientDashboard`, `FormClientDashboard.Tournaments`, `FormAiAdvisorDialog`, `CyberAiAdvisorService`, `FormStationRemoteControl`, `StationRemoteControlService`, `FormCashierChatHub`, `StationChatService`, `VietQrHelper`, `FormShiftHandoverDialog`, `FormSqlConfigDialog`, `FormTournamentRegistrationsDialog`, `Database.cs`, `UiThemeHelper`, `AppIconFactory` |
-| **Hoàng Văn** | **Phân hệ Máy trạm & Hạ tầng** — Quản lý máy trạm, Khu vực (Zone), Chuyển máy an toàn, Nhật ký bảo trì & kiểm kê Gear lưu SQL, Quét Ping mạng Hybrid, Happy Hours | `FormStation`, `DBStation`, `FormStationMaintenance`, `FormStationNetworkScanDialog`, `StationNetworkHealth`, `HappyHourPricingEngine` |
-| **Phùng Khắc Khôi** | **Phân hệ Thu ngân & Doanh thu** — Mở/chốt phiên, Thanh toán & tồn kho F&B, Combo F&B, Hóa đơn nhiệt POS, Báo cáo doanh thu ca & biểu đồ GDI+ | `FormBilling`, `DBBilling`, `FormOrderServiceDialog`, `ServiceComboManager`, `FormPosThermalReceiptDialog`, `ThermalReceiptFormatter`, `FormRevenueReport` |
-| **Đỗ Trọng Kiên** | **Phân hệ Giải đấu Esports** — Tạo giải & xếp trận, Tự động ghép cặp vòng sau (kèm vé BYE), Khóa/mở cụm máy thi đấu linh hoạt, Biên bản quỹ thưởng, Bảng vinh danh MVP lưu SQL | `FormTournament`, `DBTournament`, `TournamentStationManager`, `FormTournamentLeaderboard`, `FormTournamentPrizeReportDialog`, `TournamentPrizeService` |
-| **Nguyễn Thành Nam** | **Phân hệ Hội viên & Cộng đồng** — Quản lý hội viên, Nạp ví bậc thang khuyến mãi (+500K/+1M/+2M), Biên lai nạp ví, Lịch sử giao dịch ví & Top 5, Khóa/khôi phục tài khoản OTP, QR Cộng đồng | `FormMember`, `DBUser`, `DepositPromotionEngine`, `FormDepositReceiptDialog`, `FormAccountRecoveryDialog`, `AccountRecoveryService`, `FormCommunityQrDialog` |
+| **Nguyen Cong Bang** | **Team Lead (Leader)** — Core Architecture, POS Dashboard & App Icon, Client Dashboard, Gemini AI Advisor, Remote Station Control, 2-Way Chat, VietQR, Shift Handover, SQL Config, Community Tournament Promotion & Registration | `Form1`, `FormLogin`, `FormClientDashboard`, `FormClientDashboard.Tournaments`, `FormAiAdvisorDialog`, `CyberAiAdvisorService`, `FormStationRemoteControl`, `StationRemoteControlService`, `FormCashierChatHub`, `StationChatService`, `VietQrHelper`, `FormShiftHandoverDialog`, `FormSqlConfigDialog`, `FormTournamentRegistrationsDialog`, `Database.cs`, `UiThemeHelper`, `AppIconFactory` |
+| **Hoang Van** | **Station & Infrastructure** — Station & Zone CRUD, Safe Station Transfer, SQL Gear Maintenance Logs, Hybrid Network Ping Scanner, Happy Hours | `FormStation`, `DBStation`, `FormStationMaintenance`, `FormStationNetworkScanDialog`, `StationNetworkHealth`, `HappyHourPricingEngine` |
+| **Phung Khac Khoi** | **Billing, F&B & Revenue** — Session Checkout, F&B Catalog & Stock Control, F&B Combos, Thermal POS Receipts, Shift Revenue Analytics & GDI+ Charts | `FormBilling`, `DBBilling`, `FormOrderServiceDialog`, `ServiceComboManager`, `FormPosThermalReceiptDialog`, `ThermalReceiptFormatter`, `FormRevenueReport` |
+| **Do Trong Kien** | **Esports Tournaments** — Tournament & Match Management, Automated Next-Round Pairing (with BYE handling), Flexible Station Cluster Locking, Prize Pool Reports, SQL MVP Leaderboard | `FormTournament`, `DBTournament`, `TournamentStationManager`, `FormTournamentLeaderboard`, `FormTournamentPrizeReportDialog`, `TournamentPrizeService` |
+| **Nguyen Thanh Nam** | **Members & Community** — Member CRUD, Tiered Deposit Promotions (+500K/+1M/+2M Quick Buttons), Deposit Receipts, Wallet Ledger & Top 5 Rankings, OTP Account Recovery, Community QR Dialog | `FormMember`, `DBUser`, `DepositPromotionEngine`, `FormDepositReceiptDialog`, `FormAccountRecoveryDialog`, `AccountRecoveryService`, `FormCommunityQrDialog` |
 
 ---
 
-## 3. Tính năng nổi bật
+## 3. Key Features
 
-### Điều hành phòng máy & Thu ngân POS (`Form1`)
-- **Sơ đồ 30 máy trạm GDI+ & Chế độ Danh sách:** Theo dõi thời gian thực 30 máy (`PC-01` – `PC-30`) chia theo 3 dàn Standard / Master / Maximum; chuyển đổi tức thì giữa **Sơ đồ** (thẻ máy bo góc có thanh trạng thái & thời gian thực) và **Danh sách** (`DataGridView` đầy đủ thông tin, chọn đồng bộ, double-click và menu chuột phải).
-- **Tìm kiếm, Lọc & Thông báo Toast:** Tìm nhanh theo mã máy/tên khách, lọc theo trạng thái (`Sẵn sàng`, `Đang chơi`, `Bảo trì`, `Khóa giải đấu`) và khu vực; thanh thông báo Toast tự ẩn sau 4 giây không làm gián đoạn thao tác thu ngân.
-- **Bộ phím tắt thu ngân chuyên dụng:**
-  - `F2`: Mở máy / bắt đầu phiên chơi cho máy đang chọn.
-  - `F3`: Mở hộp thoại gọi món F&B (`FormOrderServiceDialog`).
-  - `F4`: Đóng máy & chốt tiền phiên chơi.
-  - `F5`: Làm mới dữ liệu toàn bộ phòng máy.
-  - `Ctrl + F`: Đưa con trỏ vào ô tìm kiếm nhanh.
-  - `Esc`: Xóa bộ lọc hiện tại.
-- **Phiếu Chốt Ca & Bàn Giao Ca (`FormShiftHandoverDialog`):** Tự chọn ca (`Ca Sáng`, `Ca Chiều`, `Ca Đêm`), tổng hợp 6 chỉ số KPI (số phiên, tiền giờ, F&B, tiền nạp thực thu tách riêng thưởng KM, tiền mặt dự kiến trong két, trạng thái máy), nhập tiền thực đếm trong két để tính chênh lệch **Khớp / Thừa / Thiếu**, tự gom ghi chú máy bảo trì & tồn kho thấp, xuất biên bản `.txt` (UTF-8 BOM) và in nhanh (`PrintPreviewDialog`).
+### Cashier POS & Floor Operations (`Form1`)
+- **30-Station GDI+ Floorplan & List View:** Real-time monitoring of 30 stations (`PC-01` – `PC-30`) grouped across Standard, Master, and Maximum zones; toggle instantly between visual **Floorplan** cards and a synchronized **List View** (`DataGridView`) with double-click actions and right-click context menus.
+- **Quick Search, Status Filters & Toast Banner:** Instant search by station or customer name, filtering by status (`Available`, `InUse`, `Maintenance`, `TournamentLocked`) and zone, plus a non-blocking 4-second auto-dismiss Toast bar for routine actions.
+- **Cashier Keyboard Shortcuts:**
+  - `F2`: Start a session on the selected station.
+  - `F3`: Open the F&B order dialog (`FormOrderServiceDialog`).
+  - `F4`: End the session and calculate the final bill.
+  - `F5`: Refresh all station data.
+  - `Ctrl + F`: Focus the station search bar.
+  - `Esc`: Clear all active filters.
+- **Cashier Shift Handover (`FormShiftHandoverDialog`):** Auto-selects shift (`Morning`, `Afternoon`, `Night`), summarizes 6 live KPIs (sessions, play revenue, F&B revenue, cash top-ups separated from promo bonus, expected drawer cash, station counts), computes drawer cash variance (**Balanced / Over / Short**), pulls maintenance and low-stock handover notes, exports `.txt` (UTF-8 BOM), and prints via `PrintPreviewDialog`.
 
-### Máy Trạm Client, Điều Khiển Từ Xa & Tương Tác 2 Chiều
-- **Máy Trạm Client (`FormClientDashboard`):** Hội viên theo dõi thời gian chơi, tiền giờ, F&B, số dư ví, cấu hình máy & Ping, khởi chạy game tại Game Hub, đặt đồ ăn/nước uống trực tiếp, tạo mã **VietQR** nạp ví nhanh, nhắn tin với quầy và đổi mật khẩu.
-- **Điều khiển máy trạm từ xa (`FormStationRemoteControl`):** Khóa/mở khóa cưỡng chế, chuyển phiên sang máy trống khác, phát cảnh báo Pop-up tới 1 máy hoặc toàn bộ 30 máy (Broadcast), đóng ứng dụng/game từ xa, tắt/khởi động lại và chụp màn hình giám sát.
-- **Chat 2 chiều Quầy — Máy trạm (`FormCashierChatHub`):** Nhắn tin thời gian thực kèm mẫu trả lời nhanh, đếm tin chưa đọc theo từng máy và hộp thoại sinh mã VietQR nhanh tại quầy.
+### Client Station Launcher, Remote Control & 2-Way Chat
+- **Client Station Dashboard (`FormClientDashboard`):** Player-facing dark launcher showing elapsed/remaining time, live play & F&B cost, wallet balance, hardware specs & latency, Game Hub launcher, in-seat F&B ordering, quick **VietQR** top-up drawer, live cashier chat, and password changes.
+- **Server Remote Station Control (`FormStationRemoteControl`):** Force-lock/unlock client screens, transfer active sessions to available stations, send single-station or all-30-station broadcast pop-up alerts, close running games/apps remotely, schedule remote shutdown/reboot, and capture station screenshots.
+- **2-Way Cashier Chat Hub (`FormCashierChatHub`):** Real-time messaging between cashier desk and player stations with quick-reply templates, per-station unread counters, and on-demand VietQR generation.
 
-### Giải Đấu Cộng Đồng, Hội Viên, F&B & Trợ Lý AI
-- **Quảng bá & Đăng ký Giải Đấu Cộng Đồng (`FormTournament`, `FormTournamentRegistrationsDialog`, `FormClientDashboard.Tournaments`):**
-  - Khi Admin tạo giải `Upcoming` mới hoặc bấm **Quảng Bá Máy Trạm**, toàn bộ màn hình `FormClientDashboard` đang mở lập tức bật **Popup quảng bá giải cộng đồng** (tên giải, bộ môn, quỹ thưởng, thời gian khởi tranh, số đội đã đăng ký).
-  - Hội viên bấm **Đăng ký tham gia ngay** (hoặc mở tab **GIẢI ĐẤU CỘNG ĐỒNG**) để gửi tên đội, SĐT, ghi chú trực tiếp xuống SQL (`dbo.TournamentRegistration`) và theo dõi trạng thái duyệt / hủy đăng ký.
-  - Admin mở **DS Đăng Ký** để duyệt/hủy đội, ghi nhận đội đăng ký tại quầy và bấm **Tạo cặp đấu Vòng 1 từ DS ĐK** để tự động ghép cặp (tự xử lý vé `BYE` nếu lẻ đội), kết hợp khóa cụm 5/10 máy hoặc nguyên dàn, bảng vinh danh **Top MVP** (`dbo.TournamentMvp`) và biên bản trao thưởng.
-- **Hội viên, Nạp nhanh khuyến mãi & Biên lai (`FormMember`, `FormDepositReceiptDialog`, `FormCommunityQrDialog`):** Các mốc nạp nhanh `+50K`, `+100K`, `+200K`, `+500K (+20%)`, `+1M (+50%)`, `+2M (+100%)`, tự động mở biên lai nạp ví tách rõ tiền thực thu/khuyến mãi (hỗ trợ in & sao chép), lịch sử ví tô màu phân biệt nạp gốc và thưởng KM, kiểm tra `IsActive = 1` và chặn `Staff` sửa tài khoản `Admin`.
-- **Combo F&B, Hóa đơn nhiệt POS & Báo cáo doanh thu (`FormBilling`, `FormRevenueReport`, `FormPosThermalReceiptDialog`):** Đặt nhanh `Combo Cày Đêm` / `Combo Năng Lượng` tự trừ tồn kho trong transaction SQL, hóa đơn nhiệt khổ 40 ký tự có VAT, báo cáo tách doanh thu Happy Hours vs Giờ chuẩn và tiền nạp thực vs thưởng KM kèm biểu đồ cột GDI+.
-- **Trợ lý AI Quản trị Gemini (`FormAiAdvisorDialog`):** Đọc snapshot số liệu thời gian thực của phòng máy, cung cấp 5 câu hỏi phân tích nhanh cho chủ quán, xuất báo cáo `.txt` và dự phòng bằng bộ phân tích cục bộ khi offline.
+### Community Tournaments, Members, F&B & AI Advisor
+- **Community Tournament Promotion & Registration (`FormTournament`, `FormTournamentRegistrationsDialog`, `FormClientDashboard.Tournaments`):**
+  - Creating an `Upcoming` tournament or clicking **Quang Ba May Tram** broadcasts a live, non-blocking **Community Tournament Promo Popup** to open `FormClientDashboard` stations (showing title, game discipline, prize pool, start date, and team count).
+  - Members click **Register Now** (or open the **Community Tournaments** tab) to submit their team name, phone number, and notes directly to `dbo.TournamentRegistration`, track approval status, or cancel prior to start.
+  - Admins review registrations, approve/reject teams, log walk-in registrations at the desk, and click **Auto-Pair Round 1** to generate Round 1 matches (with automatic `BYE` handling for odd team counts), combined with flexible 5/10/full-zone station locking, prize distribution reports, and the SQL-backed **MVP Leaderboard** (`dbo.TournamentMvp`).
+- **Member Management & Deposit Receipts (`FormMember`, `FormDepositReceiptDialog`, `FormCommunityQrDialog`):** Quick top-up buttons (`+50K`, `+100K`, `+200K`, `+500K (+20%)`, `+1M (+50%)`, `+2M (+100%)`), printable/copyable deposit receipts separating cash received from promo bonuses, color-coded wallet ledger, active-account enforcement (`IsActive = 1`), and Staff-to-Admin escalation guards.
+- **F&B Combos, Thermal POS Receipts & Revenue Reports (`FormBilling`, `FormRevenueReport`, `FormPosThermalReceiptDialog`):** Transactional combo ordering (`Night Combo` / `Energy Combo`) with inventory deduction, 40-column thermal receipts with VAT, and revenue analytics comparing Happy Hours vs. Standard Hours and cash deposits vs. promo bonuses with GDI+ bar charts.
+- **Gemini AI Business Advisor (`FormAiAdvisorDialog`):** Captures a live operational snapshot (occupancy, revenue, wallet pool, Happy Hours status, low-stock F&B alerts, active tournaments), offers 5 quick executive prompts, exports `.txt` reports, and falls back seamlessly to an offline heuristic analyzer when no API key is configured.
 
 ---
 
-## 4. Cấu trúc dự án & Cơ sở dữ liệu
+## 4. Project Structure & Database Schema
 
 ```text
 GamingCenterManagementSystem/
-├── Database.sql                             # Kịch bản tạo 14 bảng SQL Server + dữ liệu mẫu (idempotent)
-├── GamingCenterManagementSystem.sln         # Solution chính (.NET 10)
-├── GamingCenterManagementSystem/            # Ứng dụng WinForms chính
-│   ├── Assets/mastergame.ico                # Biểu tượng ứng dụng Master Game (16/32/48px)
+├── Database.sql                             # Idempotent SQL Server script (14 tables + seed data)
+├── GamingCenterManagementSystem.sln         # .NET 10 Solution
+├── GamingCenterManagementSystem/            # Main WinForms Application
+│   ├── Assets/mastergame.ico                # Master Game multi-size app icon (16/32/48px)
 │   ├── DAL/                                 # DBStation, DBUser, DBBilling, DBTournament
-│   ├── Models/                              # Thực thể dữ liệu & service (AI, Chat, Remote, VietQR, Registration...)
-│   ├── OOP/                                 # IRepository<T>, TariffCalculatorBase và 4 lớp tính cước đa hình
+│   ├── Models/                              # Entities & services (AI, Chat, Remote, VietQR, Registration...)
+│   ├── OOP/                                 # IRepository<T>, TariffCalculatorBase, 4 tariff classes
 │   ├── Exceptions/                          # InsufficientBalanceException, StationInUseException
-│   ├── Form*.cs / Form*.Designer.cs         # 22 màn hình & hộp thoại POS, Client, Quản trị, Báo cáo
+│   ├── Form*.cs / Form*.Designer.cs         # 22 POS, Client, Admin, and Reporting forms/dialogs
 │   └── *Engine.cs / *Manager.cs             # HappyHourPricingEngine, DepositPromotionEngine, ServiceComboManager...
-└── GamingCenterManagementSystem.Tests/      # 19 tệp kiểm thử tự động xUnit (441 tests)
+└── GamingCenterManagementSystem.Tests/      # 19 xUnit test suites (441 tests)
 ```
 
-### Danh sách 14 bảng trong `Database.sql`
-1. `StationZone` — Khu vực dàn máy & đơn giá giờ gốc.
-2. `ComputerStation` — Danh sách 30 máy trạm (`PC-01` – `PC-30`), IP và trạng thái.
-3. `AppUser` — Tài khoản Admin, Staff, Member (mật khẩu PBKDF2, số dư ví, hạng hội viên, SĐT, CCCD, `IsActive`).
-4. `TariffPlan` — Danh mục gói cước (`Hourly`, `NightCombo`, `Tournament`, `MemberTier`).
-5. `GamingSession` — Lịch sử và phiên chơi đang hoạt động.
-6. `Tournament` — Thông tin giải đấu phòng máy.
-7. `TournamentMatch` — Chi tiết trận đấu, tỉ số, đội thắng, cụm máy được gán.
-8. `ServiceItem` — Danh mục đồ ăn, đồ uống F&B và tồn kho.
-9. `SessionService` — Chi tiết các món/combo F&B đã gọi theo từng phiên chơi.
-10. `WalletTransaction` — Sổ cái giao dịch ví hội viên (nạp gốc, khuyến mãi, thanh toán phiên, hoàn tiền).
-11. `StaffCallLog` — Nhật ký yêu cầu gọi nhân viên từ máy trạm.
-12. `StationMaintenanceLog` — Nhật ký kiểm kê Gear (chuột, bàn phím, tai nghe) và bảo trì máy trạm.
-13. `TournamentMvp` — Bảng vinh danh tuyển thủ MVP các giải đấu phòng máy.
-14. `TournamentRegistration` — Danh sách hội viên/đội đăng ký giải đấu cộng đồng từ máy trạm và tại quầy.
+### 14 Tables in `Database.sql`
+1. `StationZone` — Machine zones and base hourly rates.
+2. `ComputerStation` — 30 gaming stations (`PC-01` – `PC-30`), IP addresses, and operational status.
+3. `AppUser` — Admin, Staff, and Member accounts (PBKDF2 hashes, wallet balance, tier, phone, Citizen ID, `IsActive`).
+4. `TariffPlan` — Billing plans (`Hourly`, `NightCombo`, `Tournament`, `MemberTier`).
+5. `GamingSession` — Active and completed play sessions.
+6. `Tournament` — Gaming center tournament definitions.
+7. `TournamentMatch` — Match brackets, scores, winners, and assigned station clusters.
+8. `ServiceItem` — F&B menu items and stock quantities.
+9. `SessionService` — Line items for F&B orders tied to sessions.
+10. `WalletTransaction` — Member wallet ledger (cash deposits, promo bonuses, session payments, refunds).
+11. `StaffCallLog` — Station-to-cashier assistance call logs.
+12. `StationMaintenanceLog` — Peripheral gear inventory (mouse, keyboard, headset) and maintenance history.
+13. `TournamentMvp` — Tournament MVP Hall of Fame records.
+14. `TournamentRegistration` — Community tournament team registrations from client stations and cashier desk.
 
 ---
 
-## 5. Hướng dẫn cài đặt và chạy ứng dụng
+## 5. Getting Started
 
-### Yêu cầu hệ thống
-- Hệ điều hành **Windows 10 / 11**.
-- **.NET 10 SDK** (`net10.0-windows`).
-- **Microsoft SQL Server** (Express, Developer hoặc LocalDB) — *tùy chọn; ứng dụng vẫn vận hành đầy đủ ở chế độ Demo Offline nếu không có SQL Server*.
+### Prerequisites
+- **Windows 10 / 11**
+- **.NET 10 SDK** (`net10.0-windows`)
+- **Microsoft SQL Server** (Express, Developer, or LocalDB) — *optional; the app runs completely in Offline Demo Mode when SQL Server is unavailable*.
 
-### Cách 1: Chạy đầy đủ với SQL Server
-1. Mở **SQL Server Management Studio (SSMS)** (hoặc `sqlcmd`) và chạy toàn bộ tệp [Database.sql](Database.sql) (idempotent, có thể chạy lại an toàn nhiều lần).
-2. Khởi chạy ứng dụng bằng Visual Studio 2022/2026 hoặc dòng lệnh:
+### Option 1: Run with SQL Server
+1. Open **SQL Server Management Studio (SSMS)** (or `sqlcmd`) and execute [Database.sql](Database.sql) (fully idempotent; safe to re-run).
+2. Launch via Visual Studio 2022/2026 or CLI:
    ```powershell
    dotnet run --project GamingCenterManagementSystem/GamingCenterManagementSystem.csproj
    ```
-3. **Cấu hình chuỗi kết nối linh hoạt** (đọc theo thứ tự ưu tiên):
-   - **Ưu tiên 1 — Biến môi trường:** đặt `GCMS_SQL_CONNECTION_STRING`.
-   - **Ưu tiên 2 — Hộp thoại Cấu hình SQL (phím tắt quản trị ẩn):** nhấn **`Ctrl + Shift + S`** tại màn hình đăng nhập (`FormLogin`) để mở `FormSqlConfigDialog`, chọn nhanh máy chủ (`.\SQLEXPRESS`, `.`, `(localdb)\MSSQLLocalDB`), kiểm tra kết nối và lưu cục bộ tại `%LocalAppData%\MasterGame\db_config.json`.
-   - **Ưu tiên 3 — Mặc định:** `Server=.\SQLEXPRESS;Database=GamingCenterDB;Integrated Security=True;TrustServerCertificate=True;Connection Timeout=3;`.
+3. **Flexible SQL Connection Resolution** (checked in priority order):
+   - **Priority 1 — Environment variable:** set `GCMS_SQL_CONNECTION_STRING`.
+   - **Priority 2 — Hidden Admin SQL Config Dialog:** press **`Ctrl + Shift + S`** on the login screen (`FormLogin`) to open `FormSqlConfigDialog`, choose a server preset (`.\SQLEXPRESS`, `.`, `(localdb)\MSSQLLocalDB`), test the connection, and save locally to `%LocalAppData%\MasterGame\db_config.json`.
+   - **Priority 3 — Default:** `Server=.\SQLEXPRESS;Database=GamingCenterDB;Integrated Security=True;TrustServerCertificate=True;Connection Timeout=3;`.
 
-### Cách 2: Chạy ngay ở chế độ Demo Offline (không cần SQL Server)
-Chạy trực tiếp `dotnet run --project GamingCenterManagementSystem/GamingCenterManagementSystem.csproj`. Với timeout kết nối 3 giây, nếu máy không có SQL Server, hệ thống tự chuyển mượt sang dữ liệu mẫu nội bộ mà không gây treo ứng dụng.
+### Option 2: Run in Offline Demo Mode (No SQL Server Required)
+Simply run `dotnet run --project GamingCenterManagementSystem/GamingCenterManagementSystem.csproj`. With a 3-second connection timeout, the application falls back cleanly to in-memory seed data without UI stalls.
 
-### Tài khoản demo mặc định
-Màn hình đăng nhập cung cấp 3 nút điền nhanh (`Admin`, `Nhân viên`, `Hội viên`) phục vụ trình diễn:
+### Default Demo Accounts
+`FormLogin` includes 3 one-click demo fill buttons (`Admin`, `Staff`, `Member`):
 
-| Vai trò | Tên đăng nhập | Mật khẩu | Quyền hạn |
+| Role | Username | Password | Access Scope |
 | :--- | :---: | :---: | :--- |
-| **Quản trị viên (Admin)** | `admin` | `123456` | Toàn quyền quản trị, cấu hình, báo cáo, bàn giao ca, giải đấu, Trợ lý AI |
-| **Thu ngân (Staff)** | `staff01` | `123456` | Vận hành sơ đồ máy, thu ngân, gọi món, chat, điều khiển máy, bàn giao ca |
-| **Hội viên Standard** | `gamer01` | `123456` | Truy cập Máy Trạm Client (số dư mẫu `50.000đ`) |
-| **Hội viên Silver** | `gamer02` | `123456` | Chiết khấu giờ chơi 10% (số dư mẫu `120.000đ`) |
-| **Hội viên Gold** | `gamer03` | `123456` | Chiết khấu giờ chơi 15% (số dư mẫu `300.000đ`) |
+| **Administrator (Admin)** | `admin` | `123456` | Full management, reports, shift handover, tournaments, AI Advisor |
+| **Cashier (Staff)** | `staff01` | `123456` | Floor operations, F&B, chat, remote control, shift handover |
+| **Member (Standard)** | `gamer01` | `123456` | Player Client Launcher (`50,000 VND` sample balance) |
+| **Member (Silver)** | `gamer02` | `123456` | 10% hourly discount (`120,000 VND` sample balance) |
+| **Member (Gold)** | `gamer03` | `123456` | 15% hourly discount (`300,000 VND` sample balance) |
 
-### Cấu hình Gemini API Key cho Trợ lý AI
-1. **Trên giao diện:** Đăng nhập `Admin`/`Staff` → mở **Trợ lý AI** → dán API Key miễn phí từ [Google AI Studio](https://aistudio.google.com), chọn model (`gemini-2.5-flash`) và bấm **Lưu Key** (lưu cục bộ tại `%AppData%\MasterGame\ai_settings.json`, không đẩy lên Git).
-2. **Qua biến môi trường PowerShell:**
+### Configuring Gemini API Key for the AI Advisor
+1. **In-App UI:** Sign in as `Admin` or `Staff` -> open **AI Advisor** -> paste a free API key from [Google AI Studio](https://aistudio.google.com), select a model (`gemini-2.5-flash` recommended), and click **Save Key** (stored locally in `%AppData%\MasterGame\ai_settings.json`, never committed to Git).
+2. **Environment Variable (PowerShell):**
    ```powershell
    $env:GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
    dotnet run --project GamingCenterManagementSystem/GamingCenterManagementSystem.csproj
@@ -158,9 +158,9 @@ Màn hình đăng nhập cung cấp 3 nút điền nhanh (`Admin`, `Nhân viên`
 
 ---
 
-## 6. Kiểm thử tự động (441 Unit Tests)
+## 6. Build & Automated Testing (441 Tests)
 
-Bộ kiểm thử **xUnit** gồm **19 tệp kiểm thử (441/441 PASS)** bao phủ toàn bộ nghiệp vụ: xác thực PBKDF2, tính cước đa hình 4 gói, Happy Hours 23h–11h, chuyển máy, bảo trì Gear SQL, F&B & Combo, hóa đơn nhiệt POS, khuyến mãi nạp ví & biên lai, giải đấu/MVP/đăng ký cộng đồng & xếp cặp Vòng 1, chat 2 chiều, VietQR, điều khiển máy từ xa, Trợ lý AI Gemini, cấu hình SQL, phiếu bàn giao ca, App Icon và kiểm tra bố cục WinForms không chồng lấn.
+The **xUnit** test suite spans **19 test files (441/441 passing, 0 warnings, 0 errors)** covering PBKDF2 authentication, polymorphic tariffs, Happy Hours pricing, station transfers, SQL gear maintenance, F&B combos, thermal POS receipts, wallet deposit promotions & receipts, tournaments/MVP/community registrations & Round 1 auto-pairing, 2-way chat, VietQR, remote control, Gemini AI advisor, SQL config resilience, shift handover, app icon loading, and WinForms zero-overlap layout validation.
 
 ```powershell
 dotnet build GamingCenterManagementSystem.sln
