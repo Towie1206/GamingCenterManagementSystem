@@ -16,10 +16,12 @@ namespace GamingCenterManagementSystem
 
         public FormPosThermalReceiptDialog(
             string invoiceNumber, string customerOrStation, string cashierName,
-            List<ReceiptItem> items, decimal vatPercent = 8m)
+            List<ReceiptItem> items, decimal? vatPercent = null)
         {
+            var profile = CenterProfileService.Current;
+            decimal effectiveVat = vatPercent ?? profile.DefaultVatPercent;
             string receipt = ThermalReceiptFormatter.FormatReceipt(
-                "MASTER GAME — CƠ SỞ HÀ NỘI", invoiceNumber, customerOrStation, cashierName, items, vatPercent);
+                profile.ReceiptHeader, invoiceNumber, customerOrStation, cashierName, items, effectiveVat);
             string fileNumber = string.Join("_", (invoiceNumber ?? string.Empty).Split(Path.GetInvalidFileNameChars()));
             _defaultFileName = $"HoaDon_{fileNumber}.txt";
 

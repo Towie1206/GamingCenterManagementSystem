@@ -282,10 +282,11 @@ namespace GamingCenterManagementSystem
                 ? "Không có sự cố máy trạm hoặc ghi chú tồn kho."
                 : notes.Trim();
 
+            var profile = CenterProfileService.Current;
             var sb = new StringBuilder();
             sb.AppendLine("========================================================================");
-            sb.AppendLine("               MASTER GAME - CƠ SỞ HÀ NỘI");
-            sb.AppendLine("            KHU CÔNG NGHỆ CAO, HÀ NỘI | QUẦY THU NGÂN");
+            sb.AppendLine($"               {profile.ReceiptHeader}");
+            sb.AppendLine($"            {profile.DisplayAddress.ToUpperInvariant()} | QUẦY THU NGÂN");
             sb.AppendLine("========================================================================");
             sb.AppendLine("            BIÊN BẢN CHỐT CA & BÀN GIAO CA THU NGÂN");
             sb.AppendLine("------------------------------------------------------------------------");
@@ -339,7 +340,8 @@ namespace GamingCenterManagementSystem
 
         private void InitializeLayout()
         {
-            Text = "Chốt Ca & Bàn Giao Ca Thu Ngân - Master Game";
+            var profile = CenterProfileService.Current;
+            Text = $"Chốt Ca & Bàn Giao Ca Thu Ngân - {profile.DisplayCenterName}";
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(880, 690);
@@ -376,7 +378,7 @@ namespace GamingCenterManagementSystem
                 Location = new Point(20, 39),
                 Font = new Font("Segoe UI", 8.75F, FontStyle.Regular),
                 ForeColor = Color.FromArgb(148, 163, 184),
-                Text = "Master Game — Cơ sở Hà Nội (Khu Công nghệ Cao)  |  Đối soát doanh thu & két tiền mặt"
+                Text = $"{CenterProfileService.Current.FullVenueLabel}  |  Đối soát doanh thu & két tiền mặt"
             };
 
             _lblThoiGianChot = new Label

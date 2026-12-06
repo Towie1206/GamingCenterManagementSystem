@@ -102,7 +102,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(545, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Master Game — Quản lý dịch vụ F&B, bảng giá giờ chơi, xuất hóa đơn & báo cáo doanh thu";
+            lblSubtitle.Text = "Quản lý dịch vụ F&B, bảng giá giờ chơi, xuất hóa đơn & báo cáo doanh thu";
             // 
             // lblTitle
             // 

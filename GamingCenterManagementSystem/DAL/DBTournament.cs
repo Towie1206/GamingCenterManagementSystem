@@ -71,6 +71,30 @@ namespace GamingCenterManagementSystem.DAL
             FROM dbo.ComputerStation AS s ORDER BY s.StationId;
             """);
 
+        private static Tournament ReadTournament(SqlDataReader reader) => new()
+        {
+            TournamentId = reader.GetInt32(0),
+            Title = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
+            GameTitle = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
+            FormatType = reader.IsDBNull(3) ? "SingleElimination" : reader.GetString(3),
+            PrizePool = reader.IsDBNull(4) ? 0m : reader.GetDecimal(4),
+            Status = reader.IsDBNull(5) ? "Upcoming" : reader.GetString(5),
+            StartDate = reader.IsDBNull(6) ? DateTime.Today : reader.GetDateTime(6)
+        };
+
+        private static TournamentMatch ReadMatch(SqlDataReader reader) => new()
+        {
+            MatchId = reader.GetInt32(0),
+            TournamentId = reader.GetInt32(1),
+            RoundNumber = reader.GetInt32(2),
+            Team1Name = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
+            Team2Name = reader.IsDBNull(4) ? string.Empty : reader.GetString(4),
+            WinnerTeamName = reader.IsDBNull(5) ? null : reader.GetString(5),
+            Score = reader.IsDBNull(6) ? null : reader.GetString(6),
+            AssignedStationIds = reader.IsDBNull(7) ? null : reader.GetString(7),
+            Status = reader.IsDBNull(8) ? "Pending" : reader.GetString(8)
+        };
+
         public List<Tournament> GetAll()
         {
             List<Tournament> list = new List<Tournament>();
@@ -79,22 +103,13 @@ namespace GamingCenterManagementSystem.DAL
                 using (SqlConnection conn = _connectionFactory())
                 {
                     conn.Open();
-                    string sql = "SELECT TournamentId, Title, GameTitle, FormatType, PrizePool, Status, StartDate FROM Tournament ORDER BY TournamentId";
+                    const string sql = "SELECT TournamentId, Title, GameTitle, FormatType, PrizePool, Status, StartDate FROM dbo.Tournament ORDER BY TournamentId";
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            list.Add(new Tournament
-                            {
-                                TournamentId = Convert.ToInt32(reader["TournamentId"]),
-                                Title = reader["Title"].ToString() ?? "",
-                                GameTitle = reader["GameTitle"].ToString() ?? "",
-                                FormatType = reader["FormatType"].ToString() ?? "SingleElimination",
-                                PrizePool = Convert.ToDecimal(reader["PrizePool"]),
-                                Status = reader["Status"].ToString() ?? "Upcoming",
-                                StartDate = Convert.ToDateTime(reader["StartDate"])
-                            });
+                            list.Add(ReadTournament(reader));
                         }
                     }
                 }
@@ -113,24 +128,15 @@ namespace GamingCenterManagementSystem.DAL
                 using (SqlConnection conn = _connectionFactory())
                 {
                     conn.Open();
-                    string sql = "SELECT TournamentId, Title, GameTitle, FormatType, PrizePool, Status, StartDate FROM Tournament WHERE TournamentId = @TournamentId";
+                    const string sql = "SELECT TournamentId, Title, GameTitle, FormatType, PrizePool, Status, StartDate FROM dbo.Tournament WHERE TournamentId = @TournamentId";
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     {
-                        cmd.Parameters.AddWithValue("@TournamentId", id);
+                        cmd.Parameters.Add("@TournamentId", SqlDbType.Int).Value = id;
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
                             if (reader.Read())
                             {
-                                return new Tournament
-                                {
-                                    TournamentId = Convert.ToInt32(reader["TournamentId"]),
-                                    Title = reader["Title"].ToString() ?? "",
-                                    GameTitle = reader["GameTitle"].ToString() ?? "",
-                                    FormatType = reader["FormatType"].ToString() ?? "SingleElimination",
-                                    PrizePool = Convert.ToDecimal(reader["PrizePool"]),
-                                    Status = reader["Status"].ToString() ?? "Upcoming",
-                                    StartDate = Convert.ToDateTime(reader["StartDate"])
-                                };
+                                return ReadTournament(reader);
                             }
                         }
                     }
@@ -156,20 +162,20 @@ namespace GamingCenterManagementSystem.DAL
                 using (SqlConnection conn = _connectionFactory())
                 {
                     conn.Open();
-                    string sql = @"INSERT INTO Tournament (Title, GameTitle, FormatType, PrizePool, Status, StartDate)
+                    const string sql = @"INSERT INTO dbo.Tournament (Title, GameTitle, FormatType, PrizePool, Status, StartDate)
                                    OUTPUT INSERTED.TournamentId
                                    VALUES (@Title, @GameTitle, @FormatType, @PrizePool, @Status, @StartDate)";
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     {
-                        cmd.Parameters.AddWithValue("@Title", entity.Title.Trim());
-                        cmd.Parameters.AddWithValue("@GameTitle", entity.GameTitle.Trim());
-                        cmd.Parameters.AddWithValue("@FormatType", (entity.FormatType ?? "SingleElimination").Trim());
+                        cmd.Parameters.Add("@Title", SqlDbType.NVarChar, 150).Value = entity.Title.Trim();
+                        cmd.Parameters.Add("@GameTitle", SqlDbType.NVarChar, 100).Value = entity.GameTitle.Trim();
+                        cmd.Parameters.Add("@FormatType", SqlDbType.NVarChar, 50).Value = (entity.FormatType ?? "SingleElimination").Trim();
                         var prizeParam = cmd.Parameters.Add("@PrizePool", SqlDbType.Decimal);
                         prizeParam.Precision = 18;
                         prizeParam.Scale = 2;
                         prizeParam.Value = entity.PrizePool;
-                        cmd.Parameters.AddWithValue("@Status", (entity.Status ?? "Upcoming").Trim());
-                        cmd.Parameters.AddWithValue("@StartDate", entity.StartDate.Date);
+                        cmd.Parameters.Add("@Status", SqlDbType.NVarChar, 30).Value = (entity.Status ?? "Upcoming").Trim();
+                        cmd.Parameters.Add("@StartDate", SqlDbType.DateTime).Value = entity.StartDate.Date;
 
                         object? result = cmd.ExecuteScalar();
                         if (result != null && result != DBNull.Value)
@@ -213,22 +219,22 @@ namespace GamingCenterManagementSystem.DAL
                 using (SqlConnection conn = _connectionFactory())
                 {
                     conn.Open();
-                    string sql = @"UPDATE Tournament 
+                    const string sql = @"UPDATE dbo.Tournament 
                                    SET Title = @Title, GameTitle = @GameTitle, FormatType = @FormatType, 
                                        PrizePool = @PrizePool, Status = @Status, StartDate = @StartDate
                                    WHERE TournamentId = @TournamentId";
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     {
-                        cmd.Parameters.AddWithValue("@Title", entity.Title.Trim());
-                        cmd.Parameters.AddWithValue("@GameTitle", entity.GameTitle.Trim());
-                        cmd.Parameters.AddWithValue("@FormatType", (entity.FormatType ?? "SingleElimination").Trim());
+                        cmd.Parameters.Add("@Title", SqlDbType.NVarChar, 150).Value = entity.Title.Trim();
+                        cmd.Parameters.Add("@GameTitle", SqlDbType.NVarChar, 100).Value = entity.GameTitle.Trim();
+                        cmd.Parameters.Add("@FormatType", SqlDbType.NVarChar, 50).Value = (entity.FormatType ?? "SingleElimination").Trim();
                         var prizeParam = cmd.Parameters.Add("@PrizePool", SqlDbType.Decimal);
                         prizeParam.Precision = 18;
                         prizeParam.Scale = 2;
                         prizeParam.Value = entity.PrizePool;
-                        cmd.Parameters.AddWithValue("@Status", (entity.Status ?? "Upcoming").Trim());
-                        cmd.Parameters.AddWithValue("@StartDate", entity.StartDate.Date);
-                        cmd.Parameters.AddWithValue("@TournamentId", entity.TournamentId);
+                        cmd.Parameters.Add("@Status", SqlDbType.NVarChar, 30).Value = (entity.Status ?? "Upcoming").Trim();
+                        cmd.Parameters.Add("@StartDate", SqlDbType.DateTime).Value = entity.StartDate.Date;
+                        cmd.Parameters.Add("@TournamentId", SqlDbType.Int).Value = entity.TournamentId;
 
                         return cmd.ExecuteNonQuery() > 0;
                     }
@@ -253,22 +259,45 @@ namespace GamingCenterManagementSystem.DAL
 
         public bool Delete(int id)
         {
+            bool opened = false;
             try
             {
                 using (SqlConnection conn = _connectionFactory())
                 {
                     conn.Open();
-                    string sql = "DELETE FROM TournamentMatch WHERE TournamentId = @TournamentId; DELETE FROM Tournament WHERE TournamentId = @TournamentId";
-                    using (SqlCommand cmd = new SqlCommand(sql, conn))
+                    opened = true;
+                    using var trans = conn.BeginTransaction();
+                    try
                     {
-                        cmd.Parameters.AddWithValue("@TournamentId", id);
-                        return cmd.ExecuteNonQuery() > 0;
+                        const string sql = @"
+                            IF OBJECT_ID('dbo.TournamentRegistration', 'U') IS NOT NULL
+                                DELETE FROM dbo.TournamentRegistration WHERE TournamentId = @TournamentId;
+                            IF OBJECT_ID('dbo.TournamentMvp', 'U') IS NOT NULL
+                                UPDATE dbo.TournamentMvp SET TournamentId = NULL WHERE TournamentId = @TournamentId;
+                            DELETE FROM dbo.TournamentMatch WHERE TournamentId = @TournamentId;
+                            DELETE FROM dbo.Tournament WHERE TournamentId = @TournamentId;";
+                        using (SqlCommand cmd = new SqlCommand(sql, conn, trans))
+                        {
+                            cmd.Parameters.Add("@TournamentId", SqlDbType.Int).Value = id;
+                            bool deleted = cmd.ExecuteNonQuery() > 0;
+                            trans.Commit();
+                            return deleted;
+                        }
+                    }
+                    catch
+                    {
+                        try { trans.Rollback(); } catch { }
+                        throw;
                     }
                 }
             }
-            catch
+            catch when (!opened)
             {
                 _fallbackMatches.RemoveAll(m => m.TournamentId == id);
+                lock (_fallbackRegLock)
+                {
+                    _fallbackRegistrations?.RemoveAll(r => r.TournamentId == id);
+                }
                 return _fallbackTournaments.RemoveAll(t => t.TournamentId == id) > 0;
             }
         }
@@ -281,26 +310,15 @@ namespace GamingCenterManagementSystem.DAL
                 using (SqlConnection conn = _connectionFactory())
                 {
                     conn.Open();
-                    string sql = "SELECT MatchId, TournamentId, RoundNumber, Team1Name, Team2Name, WinnerTeamName, Score, AssignedStationIds, Status FROM TournamentMatch WHERE TournamentId = @TournamentId ORDER BY RoundNumber, MatchId";
+                    const string sql = "SELECT MatchId, TournamentId, RoundNumber, Team1Name, Team2Name, WinnerTeamName, Score, AssignedStationIds, Status FROM dbo.TournamentMatch WHERE TournamentId = @TournamentId ORDER BY RoundNumber, MatchId";
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     {
-                        cmd.Parameters.AddWithValue("@TournamentId", tournamentId);
+                        cmd.Parameters.Add("@TournamentId", SqlDbType.Int).Value = tournamentId;
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
                             while (reader.Read())
                             {
-                                list.Add(new TournamentMatch
-                                {
-                                    MatchId = Convert.ToInt32(reader["MatchId"]),
-                                    TournamentId = Convert.ToInt32(reader["TournamentId"]),
-                                    RoundNumber = Convert.ToInt32(reader["RoundNumber"]),
-                                    Team1Name = reader["Team1Name"].ToString() ?? "",
-                                    Team2Name = reader["Team2Name"].ToString() ?? "",
-                                    WinnerTeamName = reader["WinnerTeamName"]?.ToString(),
-                                    Score = reader["Score"]?.ToString(),
-                                    AssignedStationIds = reader["AssignedStationIds"]?.ToString(),
-                                    Status = reader["Status"].ToString() ?? "Pending"
-                                });
+                                list.Add(ReadMatch(reader));
                             }
                         }
                     }
@@ -336,19 +354,19 @@ namespace GamingCenterManagementSystem.DAL
                     using var trans = conn.BeginTransaction();
                     RequireTournament(conn, trans, match.TournamentId);
 
-                    string sql = @"INSERT INTO TournamentMatch (TournamentId, RoundNumber, Team1Name, Team2Name, WinnerTeamName, Score, AssignedStationIds, Status)
+                    const string sql = @"INSERT INTO dbo.TournamentMatch (TournamentId, RoundNumber, Team1Name, Team2Name, WinnerTeamName, Score, AssignedStationIds, Status)
                                    OUTPUT INSERTED.MatchId
                                    VALUES (@TournamentId, @RoundNumber, @Team1Name, @Team2Name, @WinnerTeamName, @Score, @AssignedStationIds, @Status)";
                     using (SqlCommand cmd = new SqlCommand(sql, conn, trans))
                     {
-                        cmd.Parameters.AddWithValue("@TournamentId", match.TournamentId);
-                        cmd.Parameters.AddWithValue("@RoundNumber", match.RoundNumber);
-                        cmd.Parameters.AddWithValue("@Team1Name", match.Team1Name.Trim());
-                        cmd.Parameters.AddWithValue("@Team2Name", match.Team2Name.Trim());
-                        cmd.Parameters.AddWithValue("@WinnerTeamName", (object?)match.WinnerTeamName ?? DBNull.Value);
-                        cmd.Parameters.AddWithValue("@Score", (object?)match.Score ?? DBNull.Value);
-                        cmd.Parameters.AddWithValue("@AssignedStationIds", (object?)match.AssignedStationIds ?? DBNull.Value);
-                        cmd.Parameters.AddWithValue("@Status", match.Status);
+                        cmd.Parameters.Add("@TournamentId", SqlDbType.Int).Value = match.TournamentId;
+                        cmd.Parameters.Add("@RoundNumber", SqlDbType.Int).Value = match.RoundNumber;
+                        cmd.Parameters.Add("@Team1Name", SqlDbType.NVarChar, 100).Value = match.Team1Name.Trim();
+                        cmd.Parameters.Add("@Team2Name", SqlDbType.NVarChar, 100).Value = match.Team2Name.Trim();
+                        cmd.Parameters.Add("@WinnerTeamName", SqlDbType.NVarChar, 100).Value = (object?)match.WinnerTeamName ?? DBNull.Value;
+                        cmd.Parameters.Add("@Score", SqlDbType.NVarChar, 20).Value = (object?)match.Score ?? DBNull.Value;
+                        cmd.Parameters.Add("@AssignedStationIds", SqlDbType.NVarChar, 100).Value = (object?)match.AssignedStationIds ?? DBNull.Value;
+                        cmd.Parameters.Add("@Status", SqlDbType.NVarChar, 20).Value = match.Status;
 
                         object? result = cmd.ExecuteScalar();
                         trans.Commit();
@@ -407,20 +425,20 @@ namespace GamingCenterManagementSystem.DAL
                     using var trans = conn.BeginTransaction();
                     RequireTournament(conn, trans, match.TournamentId);
 
-                    string sql = @"UPDATE TournamentMatch 
+                    const string sql = @"UPDATE dbo.TournamentMatch 
                                    SET RoundNumber = @RoundNumber, Team1Name = @Team1Name, Team2Name = @Team2Name,
                                        WinnerTeamName = @WinnerTeamName, Score = @Score, AssignedStationIds = @AssignedStationIds, Status = @Status
                                    WHERE MatchId = @MatchId";
                     using (SqlCommand cmd = new SqlCommand(sql, conn, trans))
                     {
-                        cmd.Parameters.AddWithValue("@RoundNumber", match.RoundNumber);
-                        cmd.Parameters.AddWithValue("@Team1Name", match.Team1Name.Trim());
-                        cmd.Parameters.AddWithValue("@Team2Name", match.Team2Name.Trim());
-                        cmd.Parameters.AddWithValue("@WinnerTeamName", (object?)match.WinnerTeamName ?? DBNull.Value);
-                        cmd.Parameters.AddWithValue("@Score", (object?)match.Score ?? DBNull.Value);
-                        cmd.Parameters.AddWithValue("@AssignedStationIds", (object?)match.AssignedStationIds ?? DBNull.Value);
-                        cmd.Parameters.AddWithValue("@Status", match.Status);
-                        cmd.Parameters.AddWithValue("@MatchId", match.MatchId);
+                        cmd.Parameters.Add("@RoundNumber", SqlDbType.Int).Value = match.RoundNumber;
+                        cmd.Parameters.Add("@Team1Name", SqlDbType.NVarChar, 100).Value = match.Team1Name.Trim();
+                        cmd.Parameters.Add("@Team2Name", SqlDbType.NVarChar, 100).Value = match.Team2Name.Trim();
+                        cmd.Parameters.Add("@WinnerTeamName", SqlDbType.NVarChar, 100).Value = (object?)match.WinnerTeamName ?? DBNull.Value;
+                        cmd.Parameters.Add("@Score", SqlDbType.NVarChar, 20).Value = (object?)match.Score ?? DBNull.Value;
+                        cmd.Parameters.Add("@AssignedStationIds", SqlDbType.NVarChar, 100).Value = (object?)match.AssignedStationIds ?? DBNull.Value;
+                        cmd.Parameters.Add("@Status", SqlDbType.NVarChar, 20).Value = match.Status;
+                        cmd.Parameters.Add("@MatchId", SqlDbType.Int).Value = match.MatchId;
 
                         int rows = cmd.ExecuteNonQuery();
                         trans.Commit();
@@ -1147,10 +1165,11 @@ namespace GamingCenterManagementSystem.DAL
             var (tournament, matches) = LoadTournamentAndMatchesForReport(tournamentId);
             var (championTeam, runnerUpTeam) = ResolveTopTeams(tournament, matches);
 
+            var profile = CenterProfileService.Current;
             var viCulture = CultureInfo.GetCultureInfo("vi-VN");
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine("=== BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — MASTER GAME ===");
-            sb.AppendLine("Địa điểm: MASTER GAME — CƠ SỞ HÀ NỘI (KHU CÔNG NGHỆ CAO, HÀ NỘI)");
+            sb.AppendLine($"=== BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — {profile.DisplayCenterName.ToUpperInvariant()} ===");
+            sb.AppendLine($"Địa điểm: {profile.FullVenueLabel.ToUpperInvariant()}");
             sb.AppendLine($"Mã giải đấu: #{tournamentId} | Quỹ thưởng: {totalPrizePool.ToString("N0", viCulture)} VNĐ");
             if (tournament != null)
             {
@@ -1211,16 +1230,7 @@ namespace GamingCenterManagementSystem.DAL
                         using var reader = tCmd.ExecuteReader();
                         if (reader.Read())
                         {
-                            tournament = new Tournament
-                            {
-                                TournamentId = Convert.ToInt32(reader["TournamentId"], CultureInfo.InvariantCulture),
-                                Title = reader["Title"].ToString() ?? string.Empty,
-                                GameTitle = reader["GameTitle"].ToString() ?? string.Empty,
-                                FormatType = reader["FormatType"].ToString() ?? "SingleElimination",
-                                PrizePool = Convert.ToDecimal(reader["PrizePool"], CultureInfo.InvariantCulture),
-                                Status = reader["Status"].ToString() ?? "Upcoming",
-                                StartDate = Convert.ToDateTime(reader["StartDate"], CultureInfo.InvariantCulture)
-                            };
+                            tournament = ReadTournament(reader);
                         }
                     }
 
@@ -1233,18 +1243,7 @@ namespace GamingCenterManagementSystem.DAL
                         using var reader = mCmd.ExecuteReader();
                         while (reader.Read())
                         {
-                            matches.Add(new TournamentMatch
-                            {
-                                MatchId = Convert.ToInt32(reader["MatchId"], CultureInfo.InvariantCulture),
-                                TournamentId = Convert.ToInt32(reader["TournamentId"], CultureInfo.InvariantCulture),
-                                RoundNumber = Convert.ToInt32(reader["RoundNumber"], CultureInfo.InvariantCulture),
-                                Team1Name = reader["Team1Name"].ToString() ?? string.Empty,
-                                Team2Name = reader["Team2Name"].ToString() ?? string.Empty,
-                                WinnerTeamName = reader["WinnerTeamName"] == DBNull.Value ? null : reader["WinnerTeamName"].ToString(),
-                                Score = reader["Score"] == DBNull.Value ? null : reader["Score"].ToString(),
-                                AssignedStationIds = reader["AssignedStationIds"] == DBNull.Value ? null : reader["AssignedStationIds"].ToString(),
-                                Status = reader["Status"].ToString() ?? "Pending"
-                            });
+                            matches.Add(ReadMatch(reader));
                         }
                     }
 
@@ -1412,7 +1411,7 @@ namespace GamingCenterManagementSystem.DAL
                         TeamName NVARCHAR(100) NOT NULL,
                         TournamentTitle NVARCHAR(150) NOT NULL,
                         GameTitle NVARCHAR(100) NOT NULL,
-                        Venue NVARCHAR(200) NOT NULL DEFAULT N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)',
+                        Venue NVARCHAR(200) NOT NULL DEFAULT N'Cyber Gaming Center',
                         MvpScore INT NOT NULL CHECK (MvpScore > 0),
                         PrizeAmount DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PrizeAmount >= 0),
                         AchievementNote NVARCHAR(255) NULL,

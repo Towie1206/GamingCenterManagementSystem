@@ -267,7 +267,7 @@ namespace GamingCenterManagementSystem.Tests
                 loginForm.Show();
                 Application.DoEvents();
 
-                Assert.Contains("Cyber Matrix", loginForm.Text);
+                Assert.Contains("CyberPOS", loginForm.Text);
                 AssertNoEmojisRecursive(loginForm);
 
                 var pnlBanner = Assert.IsType<Panel>(loginForm.Controls.Find("pnlBanner", true).First());

@@ -86,6 +86,7 @@ namespace GamingCenterManagementSystem
             StationRemoteControlService.OnCommandDispatched += _onRemoteCommandHandler;
 
             InitializeComponent();
+            ApplyClientBranding();
             InitializeDefaultSessionAndStation(stationId);
             InitializeGameCatalog();
             SetupEventHandlers();
@@ -1455,6 +1456,13 @@ namespace GamingCenterManagementSystem
             }
         }
 
+        private void ApplyClientBranding()
+        {
+            var profile = CenterProfileService.Current;
+            lblCenterBranding.Text = $"{profile.DisplayCenterName.ToUpperInvariant()} CLIENT";
+            Text = $"{profile.DisplayCenterName} Client HUD - Màn Hình Máy Trạm Khách Chơi";
+        }
+
         public void ForceLockByServer(string reason)
         {
             _isServerForceLocked = true;
@@ -1464,7 +1472,7 @@ namespace GamingCenterManagementSystem
             lblLockTitle.Text = "MÁY TRẠM ĐÃ BỊ KHÓA BỞI MÁY CHỦ";
             lblLockSubtitle.Text = $"Khách hàng: {MemberFullName} ({MemberUsername}) | Máy: {CurrentStation?.StationName ?? "PC-01"}\n" +
                                   $"Lý do khóa: {(string.IsNullOrWhiteSpace(reason) ? "Vi phạm quy định phòng máy" : reason)}\n" +
-                                  "Vui lòng liên hệ Quầy Thu Ngân (Master Game — Cơ sở Hà Nội) để giải quyết.";
+                                  $"Vui lòng liên hệ Quầy Thu Ngân ({CenterProfileService.Current.FullVenueLabel}) để giải quyết.";
             txtUnlockPassword.Visible = false;
             btnUnlock.Visible = false;
             lblUnlockError.Text = "Khóa cưỡng chế từ Máy Chủ. Khách hàng không thể tự mở khóa.";

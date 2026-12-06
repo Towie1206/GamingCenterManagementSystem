@@ -52,7 +52,7 @@ namespace GamingCenterManagementSystem
 
             var lblTitle = new Label
             {
-                Text = "BẢNG ĐÁNH GIÁ CHẤT LƯỢNG MẠNG VÀ ĐỘ TRỄ MÁY TRẠM MASTER GAME",
+                Text = $"BẢNG ĐÁNH GIÁ CHẤT LƯỢNG MẠNG VÀ ĐỘ TRỄ MÁY TRẠM — {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}",
                 Font = new Font("Segoe UI", 11.5f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(15, 23, 42),
                 Dock = DockStyle.Top,

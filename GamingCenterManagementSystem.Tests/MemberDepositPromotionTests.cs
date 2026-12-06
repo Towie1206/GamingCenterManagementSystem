@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 using GamingCenterManagementSystem.DAL;
+using GamingCenterManagementSystem.Models;
 using Xunit;
 
 namespace GamingCenterManagementSystem.Tests
@@ -166,8 +167,9 @@ namespace GamingCenterManagementSystem.Tests
                 cashierLabel: "#1",
                 time: new DateTime(2026, 12, 5, 10, 30, 0));
 
-            Assert.Contains("MASTER GAME", text);
-            Assert.Contains("CƠ SỞ HÀ NỘI", text);
+            var profile = CenterProfileService.Current;
+            Assert.Contains(profile.DisplayCenterName.ToUpperInvariant(), text);
+            Assert.Contains(profile.DisplayBranchName.ToUpperInvariant(), text);
             Assert.DoesNotContain("165", text);
             Assert.Contains("1.000.000 VNĐ", text);
             Assert.Contains("500.000 VNĐ", text);

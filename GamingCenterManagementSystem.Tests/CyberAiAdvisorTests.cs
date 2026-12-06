@@ -72,10 +72,11 @@ namespace GamingCenterManagementSystem.Tests
         public void BuildSystemInstruction_IncludesMasterGamePoliciesAndLiveMetrics()
         {
             var snapshot = CreateSampleSnapshot();
+            var profile = CenterProfileService.Current;
             string instruction = CyberAiAdvisorService.BuildSystemInstruction(snapshot);
 
-            Assert.Contains("MASTER GAME", instruction);
-            Assert.Contains("Cơ sở Hà Nội", instruction);
+            Assert.Contains(profile.DisplayCenterName.ToUpperInvariant(), instruction);
+            Assert.Contains(profile.DisplayBranchName, instruction);
             Assert.Contains("12/30", instruction);
             Assert.Contains("2.450.000 VNĐ", instruction);
             Assert.Contains("Bò Húc (còn 3)", instruction);

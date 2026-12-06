@@ -15,7 +15,34 @@ namespace GamingCenterManagementSystem.Models
     {
         public const string DefaultBankBin = "970422"; // MBBank (Ngân hàng TMCP Quân đội)
         public const string DefaultAccountNumber = "0868888888";
-        public const string DefaultAccountName = "GAMING CENTER CYBER MATRIX";
+        public const string DefaultAccountName = "CYBER GAMING CENTER";
+
+        public static string ActiveBankBin
+        {
+            get
+            {
+                string bin = CenterProfileService.Current.BankBin;
+                return string.IsNullOrWhiteSpace(bin) ? DefaultBankBin : bin.Trim();
+            }
+        }
+
+        public static string ActiveAccountNumber
+        {
+            get
+            {
+                string acct = CenterProfileService.Current.BankAccountNumber;
+                return string.IsNullOrWhiteSpace(acct) ? DefaultAccountNumber : acct.Trim();
+            }
+        }
+
+        public static string ActiveAccountName
+        {
+            get
+            {
+                string name = CenterProfileService.Current.BankAccountName;
+                return string.IsNullOrWhiteSpace(name) ? DefaultAccountName : name.Trim();
+            }
+        }
 
         /// <summary>
         /// Tạo cú pháp chuyển khoản nạp tiền chuẩn Cyber Lounge: "NAP <STATION> <USERNAME>"
@@ -123,9 +150,9 @@ namespace GamingCenterManagementSystem.Models
             string transferContent)
         {
             if (string.IsNullOrWhiteSpace(bankBin))
-                bankBin = DefaultBankBin;
+                bankBin = ActiveBankBin;
             if (string.IsNullOrWhiteSpace(accountNumber))
-                accountNumber = DefaultAccountNumber;
+                accountNumber = ActiveAccountNumber;
             if (string.IsNullOrWhiteSpace(transferContent))
                 transferContent = "NAP TIEN GAMING";
 
@@ -187,25 +214,30 @@ namespace GamingCenterManagementSystem.Models
             string stationName,
             string username,
             decimal amount,
-            string bankBin = DefaultBankBin,
-            string accountNumber = DefaultAccountNumber)
+            string? bankBin = null,
+            string? accountNumber = null)
         {
             string content = BuildTransferSyntax(stationName, username);
-            return GenerateNapas247Payload(bankBin, accountNumber, amount, content);
+            return GenerateNapas247Payload(
+                string.IsNullOrWhiteSpace(bankBin) ? ActiveBankBin : bankBin,
+                string.IsNullOrWhiteSpace(accountNumber) ? ActiveAccountNumber : accountNumber,
+                amount,
+                content);
         }
 
         /// <summary>
         /// Tạo URL gọi ảnh VietQR nhanh phục vụ preview trực tuyến.
         /// </summary>
         public static string GenerateVietQrUrl(
-            string bankBin,
-            string accountNumber,
+            string? bankBin,
+            string? accountNumber,
             decimal amount,
             string transferContent,
-            string accountName = DefaultAccountName)
+            string? accountName = null)
         {
-            if (string.IsNullOrWhiteSpace(bankBin)) bankBin = DefaultBankBin;
-            if (string.IsNullOrWhiteSpace(accountNumber)) accountNumber = DefaultAccountNumber;
+            if (string.IsNullOrWhiteSpace(bankBin)) bankBin = ActiveBankBin;
+            if (string.IsNullOrWhiteSpace(accountNumber)) accountNumber = ActiveAccountNumber;
+            if (string.IsNullOrWhiteSpace(accountName)) accountName = ActiveAccountName;
             long intAmount = (long)Math.Max(0, Math.Round(amount));
             string safeContent = Uri.EscapeDataString(transferContent ?? string.Empty);
             string safeName = Uri.EscapeDataString(accountName ?? string.Empty);

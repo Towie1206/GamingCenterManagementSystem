@@ -96,7 +96,22 @@ namespace GamingCenterManagementSystem
             tip.SetToolTip(btnMoKhoaMay, "Giải phóng các máy đang ở trạng thái TournamentLocked về Available");
             tip.SetToolTip(clbDanMay, "Tích chọn các máy trống Available hoặc chọn preset dàn máy ở ô phía trên");
 
-            Load += (s, e) => RefreshTournamentData();
+            Load += (s, e) =>
+            {
+                if (CurrentUserSession.IsLoggedIn && !CurrentUserSession.CanManageOperations)
+                {
+                    MessageBox.Show(
+                        this,
+                        "Tài khoản hội viên không có quyền truy cập màn hình Quản lý giải đấu!",
+                        "Không đủ quyền truy cập",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    Close();
+                    return;
+                }
+                btnXoaGiai.Enabled = !CurrentUserSession.IsLoggedIn || CurrentUserSession.IsAdmin;
+                RefreshTournamentData();
+            };
             btnTaoGiai.Click += BtnTaoGiai_Click;
             btnCapNhatGiai.Click += BtnCapNhatGiai_Click;
             btnXoaGiai.Click += BtnXoaGiai_Click;
@@ -136,7 +151,7 @@ namespace GamingCenterManagementSystem
                 dlg.ShowDialog(this);
             };
             pnlHeader.Controls.Add(btnVinhDanhMvp);
-            tip.SetToolTip(btnVinhDanhMvp, "Mở Bảng Vinh Danh Top MVP & Thành Tích Giải Đấu Master Game (lưu SQL Server)");
+            tip.SetToolTip(btnVinhDanhMvp, "Mở Bảng Vinh Danh Top MVP & Thành Tích Giải Đấu phòng máy (lưu SQL Server)");
 
             var btnBienBanGiai = new Button
             {
@@ -743,6 +758,16 @@ namespace GamingCenterManagementSystem
 
         private void BtnXoaGiai_Click(object? sender, EventArgs e)
         {
+            if (CurrentUserSession.IsLoggedIn && !CurrentUserSession.IsAdmin)
+            {
+                MessageBox.Show(
+                    this,
+                    "Chỉ Quản trị viên (Admin) mới có quyền xóa giải đấu khỏi hệ thống!",
+                    "Giới hạn phân quyền",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
             if (string.IsNullOrEmpty(txtTournamentId.Text)) return;
             int id = Convert.ToInt32(txtTournamentId.Text);
 

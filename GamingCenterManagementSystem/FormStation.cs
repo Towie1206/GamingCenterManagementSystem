@@ -37,9 +37,59 @@ namespace GamingCenterManagementSystem
             LoadData();
         }
 
+        private bool EnsureStaffOrAdminAccess(string actionName)
+        {
+            if (!CurrentUserSession.IsLoggedIn || CurrentUserSession.CanManageOperations)
+                return true;
+
+            MessageBox.Show(
+                this,
+                $"Tài khoản hội viên không có quyền thực hiện '{actionName}'!",
+                "Không đủ quyền truy cập",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return false;
+        }
+
+        private bool EnsureAdminForInfrastructureSetup(string actionName)
+        {
+            if (!CurrentUserSession.IsLoggedIn || CurrentUserSession.IsAdmin)
+                return true;
+
+            MessageBox.Show(
+                this,
+                $"Chỉ Quản trị viên (Admin) mới có quyền '{actionName}'. Nhân viên thu ngân chỉ được xem danh sách, chuyển máy, bật bảo trì và kiểm kê Gear!",
+                "Giới hạn phân quyền",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return false;
+        }
+
+        private void ApplyRoleRestrictions()
+        {
+            bool canConfigureHardware = !CurrentUserSession.IsLoggedIn || CurrentUserSession.IsAdmin;
+            btnThemMay.Enabled = canConfigureHardware;
+            btnSuaMay.Enabled = canConfigureHardware;
+            btnXoaMay.Enabled = canConfigureHardware;
+            btnThemZone.Enabled = canConfigureHardware;
+            btnSuaZone.Enabled = canConfigureHardware;
+            btnXoaZone.Enabled = canConfigureHardware;
+            if (Controls.Find("btnThemHangLoat", true).FirstOrDefault() is Button btnBatch)
+                btnBatch.Enabled = canConfigureHardware;
+        }
+
         private void SetupEvents()
         {
-            Load += (s, e) => LoadData();
+            Load += (s, e) =>
+            {
+                if (!EnsureStaffOrAdminAccess("Quản lý máy trạm & khu vực"))
+                {
+                    Close();
+                    return;
+                }
+                ApplyRoleRestrictions();
+                LoadData();
+            };
 
             // Sự kiện quản lý Máy trạm
             btnThemMay.Click += BtnThemMay_Click;
@@ -505,6 +555,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnThemHangLoat_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminForInfrastructureSetup("Thêm hàng loạt máy trạm")) return;
             if (_zoneList.Count == 0)
             {
                 MessageBox.Show(
@@ -527,6 +578,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnThemMay_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminForInfrastructureSetup("Thêm máy trạm mới")) return;
             try
             {
                 if (!ValidateStationInput(0, out string stationName, out string ipAddress, out int zoneId, out string status))
@@ -558,6 +610,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnSuaMay_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminForInfrastructureSetup("Sửa cấu hình máy trạm")) return;
             try
             {
                 if (string.IsNullOrEmpty(txtStationId.Text))
@@ -602,6 +655,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnXoaMay_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminForInfrastructureSetup("Xóa máy trạm")) return;
             try
             {
                 if (string.IsNullOrEmpty(txtStationId.Text))
@@ -870,6 +924,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnThemZone_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminForInfrastructureSetup("Thêm khu vực & bảng giá giờ")) return;
             try
             {
                 if (!TryParseZonePriceInput(out decimal price))
@@ -906,6 +961,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnSuaZone_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminForInfrastructureSetup("Sửa khu vực & đơn giá giờ")) return;
             try
             {
                 if (string.IsNullOrEmpty(txtZoneId.Text))
@@ -948,6 +1004,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnXoaZone_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminForInfrastructureSetup("Xóa khu vực phòng máy")) return;
             try
             {
                 if (string.IsNullOrEmpty(txtZoneId.Text))

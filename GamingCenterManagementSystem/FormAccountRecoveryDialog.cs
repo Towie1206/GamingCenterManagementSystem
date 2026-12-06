@@ -77,10 +77,34 @@ namespace GamingCenterManagementSystem
                 return null;
             }
 
+            if (!IsSelfRecoveryAllowed(user))
+            {
+                SetStatus("Tài khoản Quản trị (Admin) và Nhân viên (Staff) không được tự đặt lại mật khẩu tại màn hình đăng nhập. Vui lòng liên hệ Quản trị viên.", isError: true);
+                ClearFoundUserInfo();
+                return null;
+            }
+
             FoundUser = user;
             DisplayFoundUser(user);
-            SetStatus($"Đã tìm thấy tài khoản '{user.Username}' ({user.FullName}).", isError: false);
+            SetStatus($"Đã tìm thấy tài khoản hội viên '{user.Username}' ({user.FullName}).", isError: false);
             return user;
+        }
+
+        public static bool IsSelfRecoveryAllowed(AppUser user) =>
+            user != null && string.Equals(user.Role, "Member", StringComparison.OrdinalIgnoreCase);
+
+        public static string MaskSensitiveValue(string? value, int visiblePrefix = 3, int visibleSuffix = 3)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return string.Empty;
+
+            string trimmed = value.Trim();
+            if (trimmed.Length <= visiblePrefix + visibleSuffix)
+                return new string('*', trimmed.Length);
+
+            return trimmed[..visiblePrefix]
+                   + new string('*', trimmed.Length - visiblePrefix - visibleSuffix)
+                   + trimmed[^visibleSuffix..];
         }
 
         private void PerformLookup()
@@ -92,8 +116,8 @@ namespace GamingCenterManagementSystem
         {
             txtFoundUsername.Text = user.Username;
             txtFoundFullName.Text = user.FullName;
-            txtFoundPhone.Text = string.IsNullOrWhiteSpace(user.PhoneNumber) ? "Chưa đăng ký SĐT" : user.PhoneNumber;
-            txtFoundCccd.Text = string.IsNullOrWhiteSpace(user.CitizenId) ? "Chưa đăng ký CCCD" : user.CitizenId;
+            txtFoundPhone.Text = string.IsNullOrWhiteSpace(user.PhoneNumber) ? "Chưa đăng ký SĐT" : MaskSensitiveValue(user.PhoneNumber, 3, 3);
+            txtFoundCccd.Text = string.IsNullOrWhiteSpace(user.CitizenId) ? "Chưa đăng ký CCCD" : MaskSensitiveValue(user.CitizenId, 3, 3);
             txtFoundStatus.Text = user.IsActive ? "Hoạt động" : "Đã khóa";
             txtFoundStatus.ForeColor = user.IsActive ? UiThemeHelper.StatusAvailable : UiThemeHelper.StatusMaintenance;
 
@@ -153,6 +177,12 @@ namespace GamingCenterManagementSystem
             if (user == null)
             {
                 errorMessage = "Không tìm thấy tài khoản để đặt lại mật khẩu.";
+                return false;
+            }
+
+            if (!IsSelfRecoveryAllowed(user))
+            {
+                errorMessage = "Tài khoản Quản trị (Admin) và Nhân viên (Staff) không được tự đặt lại mật khẩu tại màn hình đăng nhập.";
                 return false;
             }
 

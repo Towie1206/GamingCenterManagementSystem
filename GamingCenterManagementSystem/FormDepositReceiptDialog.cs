@@ -4,6 +4,7 @@ using System.Drawing.Printing;
 using System.Globalization;
 using System.Text;
 using System.Windows.Forms;
+using GamingCenterManagementSystem.Models;
 
 namespace GamingCenterManagementSystem
 {
@@ -35,7 +36,8 @@ namespace GamingCenterManagementSystem
 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Text = "Biên lai nạp ví - Master Game";
+            var profile = CenterProfileService.Current;
+            Text = $"Biên lai nạp ví - {profile.DisplayCenterName}";
             ClientSize = new Size(440, 520);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -109,10 +111,12 @@ namespace GamingCenterManagementSystem
             string cashierLabel,
             DateTime time)
         {
+            var profile = CenterProfileService.Current;
             string line = new('-', ReceiptWidth);
             var sb = new StringBuilder();
-            sb.AppendLine(Center("MASTER GAME"));
-            sb.AppendLine(Center("CƠ SỞ HÀ NỘI"));
+            sb.AppendLine(Center(profile.DisplayCenterName.ToUpperInvariant()));
+            if (!string.IsNullOrWhiteSpace(profile.BranchName))
+                sb.AppendLine(Center(profile.DisplayBranchName.ToUpperInvariant()));
             sb.AppendLine(Center("BIÊN LAI NẠP VÍ HỘI VIÊN"));
             sb.AppendLine(line);
             sb.AppendLine(Row("Thời gian", time.ToString("dd/MM/yyyy HH:mm", ViCulture)));
@@ -150,7 +154,7 @@ namespace GamingCenterManagementSystem
         {
             try
             {
-                using var doc = new PrintDocument { DocumentName = "Bien lai nap vi Master Game" };
+                using var doc = new PrintDocument { DocumentName = $"Bien lai nap vi {CenterProfileService.Current.DisplayCenterName}" };
                 doc.PrintPage += (s, e) =>
                 {
                     using var font = new Font("Consolas", 10F);

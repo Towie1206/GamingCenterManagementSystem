@@ -357,7 +357,7 @@ namespace GamingCenterManagementSystem.Models
             using var brushWhite = new SolidBrush(Color.White);
             using var brushSub = new SolidBrush(Color.FromArgb(148, 163, 184));
 
-            g.DrawString($"MASTER GAME - CƠ SỞ HÀ NỘI - PC-{stationId:00}", titleFont, brushTitle, 25, 25);
+            g.DrawString($"{CenterProfileService.Current.ReceiptHeader} - PC-{stationId:00}", titleFont, brushTitle, 25, 25);
             g.DrawString($"Ảnh chụp màn hình từ xa (Remote Live Capture) • Thời gian: {DateTime.Now:HH:mm:ss dd/MM/yyyy}", subFont, brushSub, 25, 60);
 
             // Giả lập giao diện game đang chạy

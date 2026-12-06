@@ -376,11 +376,11 @@ namespace GamingCenterManagementSystem.Tests
 
                     using var formLogin = new FormLogin();
                     Assert.NotNull(formLogin);
-                    Assert.Contains("Cyber Matrix", formLogin.Text);
+                    Assert.Contains("CyberPOS", formLogin.Text);
 
                     using var form1 = new Form1();
                     Assert.NotNull(form1);
-                    Assert.Contains("Cyber Matrix", form1.Text);
+                    Assert.Contains("CyberPOS", form1.Text);
 
                     using var formStation = new FormStation();
                     Assert.NotNull(formStation);

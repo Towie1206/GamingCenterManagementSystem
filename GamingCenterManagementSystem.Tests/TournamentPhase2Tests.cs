@@ -673,9 +673,9 @@ public class TournamentPhase2Tests
         var db = new DBTournament();
         string report = db.GeneratePrizeReport(1, 10000000m);
 
-        Assert.Contains("BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — MASTER GAME", report);
-        Assert.Contains("CƠ SỞ HÀ NỘI", report);
-        Assert.DoesNotContain("CYBER GAME", report, StringComparison.OrdinalIgnoreCase);
+        var profile = CenterProfileService.Current;
+        Assert.Contains($"BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — {profile.DisplayCenterName.ToUpperInvariant()}", report);
+        Assert.Contains(profile.DisplayBranchName.ToUpperInvariant(), report);
         Assert.Contains("Mã giải đấu: #1", report);
         Assert.Contains("Quỹ thưởng: 10.000.000 VNĐ", report);
         Assert.Contains("Quán Quân", report);

@@ -152,13 +152,8 @@ namespace GamingCenterManagementSystem.Tests
             Assert.Equal("Admin", admin!.Role);
             Assert.Equal(string.Empty, admin.PasswordHash);
 
-            Assert.True(offlineDb.TryAuthenticate("admin", "admin123", out AppUser? adminAlt, out _));
-            Assert.NotNull(adminAlt);
-            Assert.Equal("Admin", adminAlt!.Role);
-
-            Assert.True(offlineDb.TryAuthenticate("admin", "admin", out AppUser? adminAlt2, out _));
-            Assert.NotNull(adminAlt2);
-            Assert.Equal("Admin", adminAlt2!.Role);
+            Assert.False(offlineDb.TryAuthenticate("admin", "admin123", out _, out _));
+            Assert.False(offlineDb.TryAuthenticate("admin", "admin", out _, out _));
 
             Assert.True(offlineDb.TryAuthenticate("0981000001", "123456", out AppUser? adminPhone, out _));
             Assert.NotNull(adminPhone);

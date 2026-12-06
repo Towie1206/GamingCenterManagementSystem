@@ -218,7 +218,7 @@ namespace GamingCenterManagementSystem.Tests
                 actualCash: 700000m,
                 notes: "PC-09 thay chuột mới; Sting Dâu còn 4 lon.");
 
-            Assert.Contains("MASTER GAME - CƠ SỞ HÀ NỘI", report);
+            Assert.Contains(CenterProfileService.Current.ReceiptHeader, report);
             Assert.Contains("Ca Chiều 14:00-22:00", report);
             Assert.Contains("Lê Minh Thu Ngân", report);
             Assert.Contains("Phạm Văn Ca Đêm", report);
@@ -272,7 +272,7 @@ namespace GamingCenterManagementSystem.Tests
                     Assert.Equal(UiThemeHelper.StatusInUse, lblVariance.ForeColor);
 
                     string report = dlg.GetGeneratedReportText();
-                    Assert.Contains("MASTER GAME - CƠ SỞ HÀ NỘI", report);
+                    Assert.Contains(CenterProfileService.Current.ReceiptHeader, report);
                     Assert.Contains("Nguyễn Ca Đêm", report);
                     Assert.Contains("Bàn giao đủ chìa khóa tủ lạnh.", report);
 
@@ -340,7 +340,7 @@ namespace GamingCenterManagementSystem.Tests
                     Application.DoEvents();
 
                     Assert.NotNull(form1.Icon);
-                    Assert.Contains("Cyber Matrix", form1.Text);
+                    Assert.Contains("CyberPOS", form1.Text);
                     Assert.NotNull(form1.btnBanGiaoCa);
                     Assert.Equal("Bàn giao ca", form1.btnBanGiaoCa.Text);
 

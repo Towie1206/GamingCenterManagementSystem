@@ -66,7 +66,7 @@ namespace GamingCenterManagementSystem
             MinimizeBox = false;
             Name = "FormSqlConfigDialog";
             StartPosition = FormStartPosition.CenterParent;
-            Text = "Cấu hình kết nối SQL Server - Master Game";
+            Text = "Cấu hình kết nối SQL Server — CyberPOS";
 
             // Top dark header
             pnlHeader = new Panel

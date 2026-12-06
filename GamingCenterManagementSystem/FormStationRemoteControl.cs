@@ -93,7 +93,7 @@ namespace GamingCenterManagementSystem
 
             lblStationInfo.Text = $"Máy trạm: {_station.StationName} • Khu vực: {zoneName} ({price:N0} đ/h) • Trạng thái: {statusText}";
             lblSourceInfo.Text = $"Máy nguồn: {_station.StationName} (Khu vực: {zoneName} • {price:N0} đ/h)";
-            Text = $"Trung Tâm Điều Khiển & Quản Trị Máy Trạm Từ Xa - {_station.StationName} - Master Game";
+            Text = $"Trung Tâm Điều Khiển & Quản Trị Máy Trạm Từ Xa - {_station.StationName} - {CenterProfileService.Current.DisplayCenterName}";
 
             UpdateLockStatusBadge();
         }
@@ -149,7 +149,7 @@ namespace GamingCenterManagementSystem
             string reason = txtLockReason.Text.Trim();
             if (string.IsNullOrWhiteSpace(reason))
             {
-                reason = "Vi phạm quy định phòng máy Master Game";
+                reason = $"Vi phạm quy định phòng máy {CenterProfileService.Current.DisplayCenterName}";
             }
 
             string operatorName = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "Admin";

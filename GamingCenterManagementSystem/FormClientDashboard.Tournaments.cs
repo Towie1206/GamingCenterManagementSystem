@@ -106,7 +106,7 @@ namespace GamingCenterManagementSystem
 
             var lblBanner = new Label
             {
-                Text = "GIẢI ĐẤU CỘNG ĐỒNG MASTER GAME — ĐĂNG KÝ THI ĐẤU TRỰC TIẾP TẠI MÁY TRẠM",
+                Text = $"GIẢI ĐẤU CỘNG ĐỒNG {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()} — ĐĂNG KÝ THI ĐẤU TRỰC TIẾP TẠI MÁY TRẠM",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(248, 250, 252),
                 Dock = DockStyle.Left,
@@ -417,7 +417,7 @@ namespace GamingCenterManagementSystem
             _lblPromoTitle = new Label
             {
                 Name = "lblPromoTitle",
-                Text = "Master Game Community Cup",
+                Text = $"{CenterProfileService.Current.DisplayCenterName} Community Cup",
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 ForeColor = Color.White,
                 Location = new Point(14, 34),
@@ -705,7 +705,7 @@ namespace GamingCenterManagementSystem
                 tournamentId,
                 uid,
                 string.IsNullOrWhiteSpace(user) ? "guest" : user,
-                string.IsNullOrWhiteSpace(fullName) ? "Hội viên Master Game" : fullName,
+                string.IsNullOrWhiteSpace(fullName) ? $"Hội viên {CenterProfileService.Current.DisplayCenterName}" : fullName,
                 teamName,
                 phone,
                 note);

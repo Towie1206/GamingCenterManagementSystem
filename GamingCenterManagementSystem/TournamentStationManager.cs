@@ -98,7 +98,7 @@ namespace GamingCenterManagementSystem
     /// </summary>
     public class TournamentMachineLockEngine
     {
-        public const string VenueName = "Master Game — Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)";
+        public static string VenueName => CenterProfileService.Current.FullVenueLabel;
 
         // Bảng màu tím / vàng nổi bật dành riêng cho máy ở chế độ thi đấu giải trên sơ đồ phòng máy
         public static readonly Color TournamentBackColor = Color.FromArgb(243, 232, 255);      // Tím lavender nhạt
@@ -433,7 +433,7 @@ namespace GamingCenterManagementSystem
             string clusterId = $"CL-{++_clusterSequence:D4}";
             DateTime now = DateTime.Now;
             string cleanTitle = string.IsNullOrWhiteSpace(tournamentTitle)
-                ? "Giải đấu cộng đồng Master Game"
+                ? $"Giải đấu cộng đồng {CenterProfileService.Current.DisplayCenterName}"
                 : tournamentTitle.Trim();
             string cleanAdmin = string.IsNullOrWhiteSpace(adminName) ? "Admin" : adminName.Trim();
 
@@ -658,7 +658,7 @@ namespace GamingCenterManagementSystem
             if (station.TournamentMode || string.Equals(station.Status, "TournamentLocked", StringComparison.OrdinalIgnoreCase))
             {
                 string matchSuffix = string.IsNullOrWhiteSpace(station.MatchLabel)
-                    ? "Giải đấu Master Game"
+                    ? $"Giải đấu {CenterProfileService.Current.DisplayCenterName}"
                     : station.MatchLabel;
                 string badge = $"Đang thi đấu giải - {matchSuffix}";
 

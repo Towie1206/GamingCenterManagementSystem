@@ -123,7 +123,7 @@ namespace GamingCenterManagementSystem
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(531, 32);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "QUẢN LÝ MÁY TRẠM & DÀN MÁY MASTER GAME";
+            lblTitle.Text = "QUẢN LÝ MÁY TRẠM & KHU VỰC PHÒNG MÁY";
 
             // 
             // pnlStats
@@ -843,7 +843,7 @@ namespace GamingCenterManagementSystem
             MinimumSize = new Size(1026, 745);
             Name = "FormStation";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Quản Lý Máy Trạm & Khu Vực - Master Game";
+            Text = "Quản Lý Máy Trạm & Khu Vực | CyberPOS";
 
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();

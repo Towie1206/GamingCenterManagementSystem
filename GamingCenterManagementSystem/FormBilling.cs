@@ -122,9 +122,31 @@ namespace GamingCenterManagementSystem
             dtpDenNgay.Value = DateTime.Today;
         }
 
+        private bool EnsureAdminAccess(string actionName)
+        {
+            if (!CurrentUserSession.IsLoggedIn || CurrentUserSession.IsAdmin)
+                return true;
+
+            MessageBox.Show(
+                this,
+                $"Chỉ tài khoản Quản trị viên (Admin) mới có quyền thực hiện '{actionName}'!",
+                "Giới hạn phân quyền",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return false;
+        }
+
         private void SetupEvents()
         {
-            Load += (s, e) => LoadData();
+            Load += (s, e) =>
+            {
+                if (!EnsureAdminAccess("Quản lý dịch vụ, gói cước & báo cáo doanh thu"))
+                {
+                    Close();
+                    return;
+                }
+                LoadData();
+            };
             btnLocBaoCao.Click += BtnLocBaoCao_Click;
             btnLamMoi.Click += (s, e) => { dtTuNgayInit(); LoadData(); };
             btnXuatBaoCao.Click += BtnXuatBaoCao_Click;
@@ -536,6 +558,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnThemGoiCuoc_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminAccess("Thêm gói cước")) return;
             if (!TryBuildPlanFromInputs(out TariffPlan? plan) || plan == null) return;
             try
             {
@@ -554,6 +577,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnCapNhatGoiCuoc_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminAccess("Cập nhật gói cước")) return;
             if (dgvGoiCuoc.CurrentRow?.DataBoundItem == null) return;
             if (!TryBuildPlanFromInputs(out TariffPlan? plan) || plan == null) return;
             plan.PlanId = Convert.ToInt32(dgvGoiCuoc.CurrentRow.Cells["MaGoi"].Value);
@@ -574,6 +598,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnXoaGoiCuoc_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminAccess("Xóa gói cước")) return;
             if (dgvGoiCuoc.CurrentRow?.DataBoundItem == null) return;
             int id = Convert.ToInt32(dgvGoiCuoc.CurrentRow.Cells["MaGoi"].Value);
             string name = dgvGoiCuoc.CurrentRow.Cells["TenGoi"].Value?.ToString() ?? "";
@@ -753,6 +778,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnThemMon_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminAccess("Thêm món F&B")) return;
             if (!TryBuildServiceItemFromInputs(out ServiceItem? item) || item == null) return;
             try
             {
@@ -769,6 +795,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnCapNhatMon_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminAccess("Cập nhật món F&B")) return;
             if (dgvDanhMucDichVu.CurrentRow?.DataBoundItem == null) return;
             if (!TryBuildServiceItemFromInputs(out ServiceItem? item) || item == null) return;
             item.ServiceId = Convert.ToInt32(dgvDanhMucDichVu.CurrentRow.Cells["MaDichVu"].Value);
@@ -793,6 +820,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnBatTatMon_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminAccess("Bật/tắt kinh doanh món F&B")) return;
             if (dgvDanhMucDichVu.CurrentRow?.DataBoundItem == null) return;
             int id = Convert.ToInt32(dgvDanhMucDichVu.CurrentRow.Cells["MaDichVu"].Value);
             try
@@ -809,6 +837,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnNhapKho_Click(object? sender, EventArgs e)
         {
+            if (!EnsureAdminAccess("Nhập kho F&B")) return;
             if (dgvDanhMucDichVu.CurrentRow?.DataBoundItem == null) return;
             int id = Convert.ToInt32(dgvDanhMucDichVu.CurrentRow.Cells["MaDichVu"].Value);
             try

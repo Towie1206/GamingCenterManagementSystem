@@ -28,6 +28,7 @@ namespace GamingCenterManagementSystem
             lblMainTitle = new Label();
             pnlNav = new Panel();
             btnLamMoiSoDo = new Button();
+            btnCenterSettings = new Button();
             btnBanGiaoCa = new Button();
             btnAiAdvisor = new Button();
             btnChatHub = new Button();
@@ -124,7 +125,7 @@ namespace GamingCenterManagementSystem
             lblLeaderRole.Name = "lblLeaderRole";
             lblLeaderRole.Size = new Size(490, 18);
             lblLeaderRole.TabIndex = 1;
-            lblLeaderRole.Text = "Cơ sở Hà Nội — Khu Công nghệ Cao  |  Happy Hours 23:00 - 11:00 (-40%)";
+            lblLeaderRole.Text = "Cơ sở chính — Chưa cấu hình địa chỉ  |  Happy Hours 23:00 - 11:00 (-40%)";
             // 
             // lblMainTitle
             // 
@@ -135,12 +136,13 @@ namespace GamingCenterManagementSystem
             lblMainTitle.Name = "lblMainTitle";
             lblMainTitle.Size = new Size(380, 28);
             lblMainTitle.TabIndex = 0;
-            lblMainTitle.Text = "MASTER GAME — QUẢN LÝ PHÒNG MÁY";
+            lblMainTitle.Text = "CYBER GAMING CENTER — QUẢN LÝ PHÒNG MÁY";
             // 
             // pnlNav
             // 
             pnlNav.BackColor = Color.White;
             pnlNav.Controls.Add(btnLamMoiSoDo);
+            pnlNav.Controls.Add(btnCenterSettings);
             pnlNav.Controls.Add(btnBanGiaoCa);
             pnlNav.Controls.Add(btnAiAdvisor);
             pnlNav.Controls.Add(btnChatHub);
@@ -174,6 +176,23 @@ namespace GamingCenterManagementSystem
             btnLamMoiSoDo.Text = "Làm mới (F5)";
             btnLamMoiSoDo.UseVisualStyleBackColor = false;
             // 
+            // btnCenterSettings
+            // 
+            btnCenterSettings.BackColor = Color.White;
+            btnCenterSettings.Cursor = Cursors.Hand;
+            btnCenterSettings.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            btnCenterSettings.FlatAppearance.BorderSize = 1;
+            btnCenterSettings.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
+            btnCenterSettings.FlatStyle = FlatStyle.Flat;
+            btnCenterSettings.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCenterSettings.ForeColor = Color.FromArgb(15, 23, 42);
+            btnCenterSettings.Location = new Point(918, 9);
+            btnCenterSettings.Name = "btnCenterSettings";
+            btnCenterSettings.Size = new Size(106, 36);
+            btnCenterSettings.TabIndex = 8;
+            btnCenterSettings.Text = "Cài đặt quán";
+            btnCenterSettings.UseVisualStyleBackColor = false;
+            // 
             // btnBanGiaoCa
             // 
             btnBanGiaoCa.BackColor = Color.White;
@@ -184,9 +203,9 @@ namespace GamingCenterManagementSystem
             btnBanGiaoCa.FlatStyle = FlatStyle.Flat;
             btnBanGiaoCa.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnBanGiaoCa.ForeColor = Color.FromArgb(15, 23, 42);
-            btnBanGiaoCa.Location = new Point(886, 9);
+            btnBanGiaoCa.Location = new Point(812, 9);
             btnBanGiaoCa.Name = "btnBanGiaoCa";
-            btnBanGiaoCa.Size = new Size(108, 36);
+            btnBanGiaoCa.Size = new Size(100, 36);
             btnBanGiaoCa.TabIndex = 7;
             btnBanGiaoCa.Text = "Bàn giao ca";
             btnBanGiaoCa.UseVisualStyleBackColor = false;
@@ -201,9 +220,9 @@ namespace GamingCenterManagementSystem
             btnAiAdvisor.FlatStyle = FlatStyle.Flat;
             btnAiAdvisor.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnAiAdvisor.ForeColor = Color.FromArgb(55, 48, 163);
-            btnAiAdvisor.Location = new Point(788, 9);
+            btnAiAdvisor.Location = new Point(722, 9);
             btnAiAdvisor.Name = "btnAiAdvisor";
-            btnAiAdvisor.Size = new Size(92, 36);
+            btnAiAdvisor.Size = new Size(84, 36);
             btnAiAdvisor.TabIndex = 6;
             btnAiAdvisor.Text = "Trợ Lý AI";
             btnAiAdvisor.UseVisualStyleBackColor = false;
@@ -218,9 +237,9 @@ namespace GamingCenterManagementSystem
             btnChatHub.FlatStyle = FlatStyle.Flat;
             btnChatHub.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnChatHub.ForeColor = Color.FromArgb(15, 23, 42);
-            btnChatHub.Location = new Point(678, 9);
+            btnChatHub.Location = new Point(622, 9);
             btnChatHub.Name = "btnChatHub";
-            btnChatHub.Size = new Size(104, 36);
+            btnChatHub.Size = new Size(94, 36);
             btnChatHub.TabIndex = 5;
             btnChatHub.Text = "Chat quầy";
             btnChatHub.UseVisualStyleBackColor = false;
@@ -234,9 +253,9 @@ namespace GamingCenterManagementSystem
             btnClientMode.FlatStyle = FlatStyle.Flat;
             btnClientMode.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnClientMode.ForeColor = Color.White;
-            btnClientMode.Location = new Point(546, 9);
+            btnClientMode.Location = new Point(498, 9);
             btnClientMode.Name = "btnClientMode";
-            btnClientMode.Size = new Size(126, 36);
+            btnClientMode.Size = new Size(118, 36);
             btnClientMode.TabIndex = 4;
             btnClientMode.Text = "Máy Trạm Client";
             btnClientMode.UseVisualStyleBackColor = false;
@@ -251,9 +270,9 @@ namespace GamingCenterManagementSystem
             btnNavBilling.FlatStyle = FlatStyle.Flat;
             btnNavBilling.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnNavBilling.ForeColor = Color.FromArgb(15, 23, 42);
-            btnNavBilling.Location = new Point(382, 9);
+            btnNavBilling.Location = new Point(346, 9);
             btnNavBilling.Name = "btnNavBilling";
-            btnNavBilling.Size = new Size(158, 36);
+            btnNavBilling.Size = new Size(146, 36);
             btnNavBilling.TabIndex = 3;
             btnNavBilling.Text = "Dịch vụ & Doanh thu";
             btnNavBilling.UseVisualStyleBackColor = false;
@@ -268,9 +287,9 @@ namespace GamingCenterManagementSystem
             btnNavTournament.FlatStyle = FlatStyle.Flat;
             btnNavTournament.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnNavTournament.ForeColor = Color.FromArgb(15, 23, 42);
-            btnNavTournament.Location = new Point(282, 9);
+            btnNavTournament.Location = new Point(258, 9);
             btnNavTournament.Name = "btnNavTournament";
-            btnNavTournament.Size = new Size(94, 36);
+            btnNavTournament.Size = new Size(82, 36);
             btnNavTournament.TabIndex = 2;
             btnNavTournament.Text = "Giải đấu";
             btnNavTournament.UseVisualStyleBackColor = false;
@@ -285,9 +304,9 @@ namespace GamingCenterManagementSystem
             btnNavMember.FlatStyle = FlatStyle.Flat;
             btnNavMember.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnNavMember.ForeColor = Color.FromArgb(15, 23, 42);
-            btnNavMember.Location = new Point(154, 9);
+            btnNavMember.Location = new Point(140, 9);
             btnNavMember.Name = "btnNavMember";
-            btnNavMember.Size = new Size(122, 36);
+            btnNavMember.Size = new Size(112, 36);
             btnNavMember.TabIndex = 1;
             btnNavMember.Text = "Hội viên & Ví";
             btnNavMember.UseVisualStyleBackColor = false;
@@ -304,7 +323,7 @@ namespace GamingCenterManagementSystem
             btnNavStation.ForeColor = Color.FromArgb(15, 23, 42);
             btnNavStation.Location = new Point(12, 9);
             btnNavStation.Name = "btnNavStation";
-            btnNavStation.Size = new Size(136, 36);
+            btnNavStation.Size = new Size(122, 36);
             btnNavStation.TabIndex = 0;
             btnNavStation.Text = "Máy trạm & Dàn";
             btnNavStation.UseVisualStyleBackColor = false;
@@ -682,7 +701,7 @@ namespace GamingCenterManagementSystem
             MinimumSize = new Size(1180, 760);
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Master Game — Quản lý phòng máy (Cyber Matrix)";
+            Text = "Cyber Gaming Center — Quản lý phòng máy | CyberPOS";
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlNav.ResumeLayout(false);
@@ -711,6 +730,7 @@ namespace GamingCenterManagementSystem
         public Button btnChatHub;
         public Button btnAiAdvisor;
         public Button btnBanGiaoCa;
+        public Button btnCenterSettings;
         private Button btnLamMoiSoDo;
         private Panel pnlLegend;
         private Label lblLegendTitle;

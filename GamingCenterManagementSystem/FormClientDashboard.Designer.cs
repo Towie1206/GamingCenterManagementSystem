@@ -203,7 +203,7 @@ namespace GamingCenterManagementSystem
             lblCenterBranding.Name = "lblCenterBranding";
             lblCenterBranding.Size = new System.Drawing.Size(230, 28);
             lblCenterBranding.TabIndex = 0;
-            lblCenterBranding.Text = "MASTER GAME CLIENT";
+            lblCenterBranding.Text = "CYBER GAMING CLIENT";
             // 
             // pnlSessionTimers
             // 
@@ -1289,7 +1289,7 @@ namespace GamingCenterManagementSystem
             MinimumSize = new System.Drawing.Size(1180, 720);
             Name = "FormClientDashboard";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            Text = "Master Game Client HUD - Màn Hình Máy Trạm Khách Chơi";
+            Text = "Cyber Gaming Client HUD - Màn Hình Máy Trạm Khách Chơi";
             pnlTopHud.ResumeLayout(false);
             pnlStationInfo.ResumeLayout(false);
             pnlStationInfo.PerformLayout();

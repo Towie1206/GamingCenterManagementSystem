@@ -55,8 +55,8 @@ namespace GamingCenterManagementSystem.Tests
         public void DBUser_VerifyPassword_SupportsLegacyPlaintextAndRejectsMalformedHash()
         {
             Assert.True(DBUser.VerifyPassword("123456", "123456"));
-            Assert.True(DBUser.VerifyPassword("admin123", "123456"));
-            Assert.True(DBUser.VerifyPassword("admin", "123456"));
+            Assert.False(DBUser.VerifyPassword("admin123", "123456"));
+            Assert.False(DBUser.VerifyPassword("admin", "123456"));
             Assert.False(DBUser.VerifyPassword("654321", "123456"));
             Assert.False(DBUser.VerifyPassword("123456", "PBKDF2$notanumber$abc$def"));
             Assert.False(DBUser.VerifyPassword("123456", "PBKDF2$100000$invalidbase64$abc"));
@@ -1278,10 +1278,11 @@ namespace GamingCenterManagementSystem.Tests
                     Assert.NotNull(foundByUsername);
                     Assert.Equal("0981000003", foundByUsername!.PhoneNumber);
 
-                    // 3. Lookup by CCCD
-                    var foundByCccd = dlg.LookupUser("001099000001");
+                    // 3. Lookup by CCCD (Member allowed; Admin/Staff blocked from unauthenticated recovery)
+                    Assert.Null(dlg.LookupUser("001099000001"));
+                    var foundByCccd = dlg.LookupUser("001099000004");
                     Assert.NotNull(foundByCccd);
-                    Assert.Equal("admin", foundByCccd!.Username);
+                    Assert.Equal("gamer03", foundByCccd!.Username);
 
                     // 4. Generate OTP and Reset Password flow
                     dlg.LookupUser("0981000002");

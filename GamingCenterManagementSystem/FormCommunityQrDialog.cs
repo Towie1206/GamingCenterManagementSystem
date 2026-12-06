@@ -3,29 +3,32 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using GamingCenterManagementSystem.Models;
 using QRCoder;
 
 namespace GamingCenterManagementSystem
 {
     /// <summary>
-    /// Hộp thoại QR cộng đồng Master Game: nhóm Zalo (nhận giftcode) và Fanpage.
-    /// Dùng thư viện NuGet QRCoder để sinh mã QR trực tiếp từ link, không cần file ảnh.
-    /// Mở bằng: using var dlg = new FormCommunityQrDialog(); dlg.ShowDialog(this);
+    /// Hộp thoại QR cộng đồng của phòng máy: nhóm Zalo (nhận giftcode) và Fanpage.
+    /// Đọc tự động từ cấu hình thương hiệu quán (CenterProfileService) để mỗi quán net dùng link riêng.
     /// </summary>
     public class FormCommunityQrDialog : Form
     {
-        // Link Zalo và Fanpage mô phỏng cho phòng máy Master Game (thay bằng link nhóm thật khi triển khai thực tế).
-        public const string ZaloGroupUrl = "https://zalo.me/mastergame.demo";
-        public const string FanpageUrl = "https://fb.com/mastergame.demo";
+        public static string ZaloGroupUrl => CenterProfileService.Current.ZaloGroupUrl;
+        public static string FanpageUrl => CenterProfileService.Current.FanpageUrl;
 
         private readonly Image? _zaloQr;
         private readonly Image? _fanpageQr;
 
         public FormCommunityQrDialog()
         {
+            var profile = CenterProfileService.Current;
+            string zaloUrl = profile.ZaloGroupUrl;
+            string fanpageUrl = profile.FanpageUrl;
+
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Text = "Cộng đồng Master Game - Quét mã tham gia";
+            Text = $"Cộng đồng {profile.DisplayCenterName} - Quét mã tham gia";
             ClientSize = new Size(640, 470);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -33,12 +36,12 @@ namespace GamingCenterManagementSystem
             StartPosition = FormStartPosition.CenterParent;
             BackColor = Color.FromArgb(241, 245, 249);
 
-            _zaloQr = TryCreateQrImage(ZaloGroupUrl);
-            _fanpageQr = TryCreateQrImage(FanpageUrl);
+            _zaloQr = string.IsNullOrWhiteSpace(zaloUrl) ? null : TryCreateQrImage(zaloUrl);
+            _fanpageQr = string.IsNullOrWhiteSpace(fanpageUrl) ? null : TryCreateQrImage(fanpageUrl);
 
             var lblTitle = new Label
             {
-                Text = "KẾT NỐI CỘNG ĐỒNG MASTER GAME",
+                Text = $"KẾT NỐI CỘNG ĐỒNG {profile.DisplayCenterName.ToUpperInvariant()}",
                 Font = new Font("Segoe UI", 13F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(15, 23, 42),
                 AutoSize = false,
@@ -49,7 +52,7 @@ namespace GamingCenterManagementSystem
 
             var lblSub = new Label
             {
-                Text = "Quét mã để vào nhóm Zalo nhận giftcode và theo dõi Fanpage\nMaster Game — Khu Công nghệ Cao, Hà Nội",
+                Text = $"Quét mã để vào nhóm Zalo nhận giftcode và theo dõi Fanpage\n{profile.FullVenueLabel}",
                 Font = new Font("Segoe UI", 9F, FontStyle.Italic),
                 ForeColor = Color.FromArgb(71, 85, 105),
                 AutoSize = false,
@@ -62,16 +65,16 @@ namespace GamingCenterManagementSystem
             Controls.Add(lblSub);
             Controls.Add(BuildQrCard(
                 left: 25,
-                caption: "Nhóm Zalo Master Game",
-                url: ZaloGroupUrl,
+                caption: $"Nhóm Zalo {profile.DisplayCenterName}",
+                url: zaloUrl,
                 qr: _zaloQr,
                 warnIfPlaceholder: true));
             Controls.Add(BuildQrCard(
                 left: 335,
-                caption: "Fanpage Master Game",
-                url: FanpageUrl,
+                caption: $"Fanpage {profile.DisplayCenterName}",
+                url: fanpageUrl,
                 qr: _fanpageQr,
-                warnIfPlaceholder: false));
+                warnIfPlaceholder: true));
 
             var btnClose = new Button
             {
@@ -119,11 +122,11 @@ namespace GamingCenterManagementSystem
                 BackColor = Color.White
             };
 
-            bool isPlaceholder = warnIfPlaceholder && url.Contains("REPLACE_WITH", StringComparison.Ordinal);
+            bool isPlaceholder = string.IsNullOrWhiteSpace(url) || (warnIfPlaceholder && url.Contains("REPLACE_WITH", StringComparison.Ordinal));
 
             var link = new LinkLabel
             {
-                Text = isPlaceholder ? "(Chưa cấu hình link nhóm Zalo)" : url,
+                Text = isPlaceholder ? "(Chưa cấu hình — cập nhật tại Cài đặt quán)" : url,
                 Font = new Font("Segoe UI", 9F),
                 AutoSize = false,
                 TextAlign = ContentAlignment.MiddleCenter,

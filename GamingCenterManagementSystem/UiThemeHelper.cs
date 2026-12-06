@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using GamingCenterManagementSystem.Models;
 
 namespace GamingCenterManagementSystem
 {
@@ -266,31 +267,61 @@ namespace GamingCenterManagementSystem
             }
         }
 
+        // Bảng màu phân biệt linh hoạt cho mọi khu vực / dàn máy (hỗ trợ không giới hạn số lượng khu vực)
+        private static readonly (Color Accent, Color SoftBg)[] DynamicZonePalette =
+        {
+            (Color.FromArgb(29, 78, 216), Color.FromArgb(239, 246, 255)),   // Xanh dương
+            (Color.FromArgb(22, 163, 74), Color.FromArgb(240, 253, 244)),   // Xanh lá
+            (Color.FromArgb(202, 138, 4), Color.FromArgb(254, 252, 232)),   // Vàng Gold
+            (Color.FromArgb(147, 51, 234), Color.FromArgb(250, 245, 255)),  // Tím
+            (Color.FromArgb(220, 38, 38), Color.FromArgb(254, 242, 242)),   // Đỏ
+            (Color.FromArgb(14, 116, 144), Color.FromArgb(236, 254, 255))   // Xanh ngọc
+        };
+
+        public static (Color Accent, Color SoftBg, string HappyHourPriceText, string ShortSpec) GetZoneVisualMeta(
+            int zoneId,
+            string? zoneName,
+            decimal basePrice,
+            string? description = null)
+        {
+            var profile = CenterProfileService.Current;
+            decimal discountFactor = profile.HappyHourEnabled
+                ? Math.Clamp(1m - (profile.HappyHourDiscountPercent / 100m), 0.1m, 1m)
+                : 1m;
+            decimal happyPrice = decimal.Round(basePrice * discountFactor / 1000m, 0) * 1000m;
+            string happyText = profile.HappyHourEnabled && profile.HappyHourDiscountPercent > 0m
+                ? $"{happyPrice / 1000m:0}K/h"
+                : $"{basePrice / 1000m:0}K/h";
+
+            string spec = string.IsNullOrWhiteSpace(description) ? string.Empty : description.Trim();
+            int paletteIndex = zoneId > 0
+                ? (zoneId - 1) % DynamicZonePalette.Length
+                : Math.Abs((zoneName ?? string.Empty).GetHashCode()) % DynamicZonePalette.Length;
+
+            var (accent, softBg) = DynamicZonePalette[paletteIndex];
+            return (accent, softBg, happyText, spec);
+        }
+
         public static (Color Accent, Color SoftBg, string HappyHourPriceText, string ShortSpec) GetMasterGameZoneMeta(string? zoneName, decimal basePrice)
         {
             string name = zoneName ?? string.Empty;
-            decimal happyPrice = decimal.Round(basePrice * 0.6m / 1000m, 0) * 1000m;
+            var profile = CenterProfileService.Current;
+            decimal discountFactor = profile.HappyHourEnabled
+                ? Math.Clamp(1m - (profile.HappyHourDiscountPercent / 100m), 0.1m, 1m)
+                : 1m;
+            decimal happyPrice = decimal.Round(basePrice * discountFactor / 1000m, 0) * 1000m;
             string happyText = $"{happyPrice / 1000m:0}K/h";
 
             if (name.Contains("Maximum", StringComparison.OrdinalIgnoreCase))
-            {
-                return (ZoneMaximumAccent, ZoneMaximumBg, "9K/h",
-                    "AMD 9800X3D | 64GB DDR5 | RTX 4070Ti Super | 24\" 540Hz | Razer DA V3 8K | DrunkDeer A75 Pro");
-            }
+                return (ZoneMaximumAccent, ZoneMaximumBg, happyText, string.Empty);
 
             if (name.Contains("Master", StringComparison.OrdinalIgnoreCase))
-            {
-                return (ZoneMasterAccent, ZoneMasterBg, "8K/h",
-                    "i7-14700 | 64GB DDR5 | RTX 4070Ti Super | 27\" 2K 400Hz | EndgameGear OP1 | DareU EK108RT");
-            }
+                return (ZoneMasterAccent, ZoneMasterBg, happyText, string.Empty);
 
             if (name.Contains("Standard", StringComparison.OrdinalIgnoreCase))
-            {
-                return (ZoneStandardAccent, ZoneStandardBg, "6K/h",
-                    "i5-14400 | 32GB DDR5 | RTX 4060Ti 8GB | 27\" 2K 240Hz | EndgameGear XM1R | FL-Esport GP 108");
-            }
+                return (ZoneStandardAccent, ZoneStandardBg, happyText, string.Empty);
 
-            return (AccentBlue, Color.FromArgb(239, 246, 255), happyText, string.Empty);
+            return GetZoneVisualMeta(0, zoneName, basePrice, null);
         }
     }
 }

@@ -80,13 +80,13 @@ namespace GamingCenterManagementSystem.Models
         public static readonly IReadOnlyList<(string Label, string Prompt)> QuickPrompts = new List<(string, string)>
         {
             ("Phân tích tình hình quán hôm nay",
-             "Hãy phân tích tổng quan tình hình hoạt động phòng máy Master Game hôm nay dựa trên số liệu thực tế: tỷ lệ lấp đầy từng dàn máy, doanh thu, cảnh báo vận hành và 3 hành động nên làm ngay."),
-            ("Kích cầu khung Happy Hours (23h-11h)",
-             "Dựa trên chính sách Happy Hours 23h-11h giảm 40% (Standard 6K, Master 8K, Maximum 9K) và tình trạng máy trống hiện tại, hãy đề xuất chiến dịch kéo khách cày đêm và tăng doanh thu F&B đi kèm."),
+             "Hãy phân tích tổng quan tình hình hoạt động phòng máy hôm nay dựa trên số liệu thực tế: tỷ lệ lấp đầy từng khu vực/dàn máy, doanh thu, cảnh báo vận hành và 3 hành động nên làm ngay."),
+            ("Kích cầu khung Happy Hours",
+             "Dựa trên chính sách Happy Hours hiện tại của phòng máy và tình trạng máy trống, hãy đề xuất chiến dịch kéo khách khung giờ thấp điểm và tăng doanh thu F&B đi kèm."),
             ("Cảnh báo tồn kho F&B & Combo đêm",
              "Kiểm tra danh sách mặt hàng F&B sắp hết kho hiện tại, đề xuất kế hoạch nhập hàng ưu tiên và cách đẩy mạnh các gói Combo cày đêm (Mì + Nước, Cơm + Cà phê)."),
             ("Ý tưởng giải đấu cộng đồng cuối tuần",
-             "Dựa trên dàn máy Maximum (540Hz) và Master (400Hz) hiện có, hãy đề xuất 1 kế hoạch tổ chức giải đấu cộng đồng cuối tuần tại Master Game Cơ sở Hà Nội (cơ cấu giải thưởng, thể thức, cách dùng máy trống)."),
+             "Dựa trên cơ cấu dàn máy và số máy trống hiện có của phòng máy, hãy đề xuất 1 kế hoạch tổ chức giải đấu cộng đồng cuối tuần (cơ cấu giải thưởng, thể thức, cách ghép cụm máy)."),
             ("Tối ưu gói nạp 500K / 1M / 2M & giữ VIP",
              "Phân tích tổng số dư ví hội viên và số lượng hội viên VIP hiện tại. Đề xuất kịch bản tư vấn thu ngân chốt gói nạp 500K (+20%), 1M (+50%), 2M (+100%) hiệu quả nhất.")
         }.AsReadOnly();
@@ -283,15 +283,25 @@ namespace GamingCenterManagementSystem.Models
         public static string BuildSystemInstruction(CyberCenterSnapshot snapshot)
         {
             ArgumentNullException.ThrowIfNull(snapshot);
+            var profile = CenterProfileService.Current;
             var vi = CultureInfo.GetCultureInfo("vi-VN");
             var sb = new StringBuilder();
 
-            sb.AppendLine("Bạn là Trợ lý AI Quản trị Kinh doanh & Vận hành của phòng máy MASTER GAME (Cơ sở Hà Nội — Khu Công nghệ Cao, Hà Nội).");
+            sb.AppendLine($"Bạn là Trợ lý AI Quản trị Kinh doanh & Vận hành của phòng máy {profile.DisplayCenterName.ToUpperInvariant()} ({profile.FullVenueLabel}).");
             sb.AppendLine("Hãy trả lời bằng tiếng Việt chuyên nghiệp, ngắn gọn, đi thẳng vào hành động thực tế, có gạch đầu dòng rõ ràng và dẫn chứng đúng các con số thực tế dưới đây.");
             sb.AppendLine();
-            sb.AppendLine("=== CHÍNH SÁCH PHÒNG MÁY MASTER GAME ===");
-            sb.AppendLine("- 3 dàn máy: Standard (10K/h, Happy Hour 6K/h), Master (13K/h, Happy Hour 8K/h), Maximum (15K/h, Happy Hour 9K/h).");
-            sb.AppendLine("- Happy Hours: 23:00 - 11:00 hàng ngày (tự động giảm 40% giá giờ chơi).");
+            sb.AppendLine($"=== CHÍNH SÁCH PHÒNG MÁY {profile.DisplayCenterName.ToUpperInvariant()} ===");
+            if (snapshot.ZoneSummaries.Count > 0)
+            {
+                string zonesLine = string.Join(", ", snapshot.ZoneSummaries.Select(z =>
+                    $"{z.ZoneName} ({z.BasePricePerHour.ToString("N0", vi)}đ/h, hiện áp dụng {z.AppliedPricePerHour.ToString("N0", vi)}đ/h)"));
+                sb.AppendLine($"- Danh mục {snapshot.ZoneSummaries.Count} khu vực máy cấu hình trong SQL Server: {zonesLine}.");
+            }
+            else
+            {
+                sb.AppendLine("- Chưa có khu vực máy nào được thiết lập trong cơ sở dữ liệu.");
+            }
+            sb.AppendLine($"- Chính sách giá khung giờ: {profile.HappyHourSummary}.");
             sb.AppendLine("- Khuyến mãi nạp ví: Nạp từ 500K tặng 20%, từ 1.000K tặng 50%, từ 2.000K tặng 100%.");
             sb.AppendLine();
             sb.AppendLine($"=== SỐ LIỆU THỜI GIAN THỰC ({snapshot.CapturedAt:HH:mm dd/MM/yyyy}) ===");
@@ -498,11 +508,12 @@ namespace GamingCenterManagementSystem.Models
 
         public static string BuildOfflineSmartAnalysis(string userQuestion, CyberCenterSnapshot snapshot, string? fallbackReason)
         {
+            var profile = CenterProfileService.Current;
             var vi = CultureInfo.GetCultureInfo("vi-VN");
             string q = (userQuestion ?? string.Empty).ToLowerInvariant();
             var sb = new StringBuilder();
 
-            sb.AppendLine($"BÁO CÁO PHÂN TÍCH PHÒNG MÁY MASTER GAME ({snapshot.CapturedAt:HH:mm dd/MM/yyyy})");
+            sb.AppendLine($"BÁO CÁO PHÂN TÍCH PHÒNG MÁY {profile.DisplayCenterName.ToUpperInvariant()} ({snapshot.CapturedAt:HH:mm dd/MM/yyyy})");
             sb.AppendLine(new string('─', 58));
 
             if (q.Contains("tồn kho") || q.Contains("f&b") || q.Contains("combo") || q.Contains("nhập hàng"))
@@ -511,19 +522,22 @@ namespace GamingCenterManagementSystem.Models
                 if (snapshot.LowStockItems.Count > 0)
                 {
                     sb.AppendLine($"• Cảnh báo có {snapshot.LowStockItems.Count} mặt hàng sắp hết (<= 10): {string.Join(", ", snapshot.LowStockItems)}.");
-                    sb.AppendLine("• Hành động ngay: Lập phiếu nhập bổ sung trước 22:00 để kịp phục vụ cao điểm cày đêm Happy Hours.");
+                    sb.AppendLine("• Hành động ngay: Lập phiếu nhập bổ sung trước giờ cao điểm để không đứt nguồn phục vụ.");
                 }
                 else
                 {
                     sb.AppendLine("• Tồn kho F&B hiện đang ở mức an toàn (chưa có mặt hàng nào dưới 10 đơn vị).");
                 }
-                sb.AppendLine("• Gợi ý tăng doanh thu F&B: Đẩy Combo Cày Đêm (Mì + Bò húc/Sting) và Combo Năng Lượng (Cơm + Cà phê) gửi thông báo pop-up trực tiếp tới các máy đang chơi.");
+                sb.AppendLine("• Gợi ý tăng doanh thu F&B: Đẩy Combo Cày Đêm (Mì + Nước tăng lực) và Combo Năng Lượng (Cơm + Cà phê) gửi thông báo pop-up trực tiếp tới các máy đang chơi.");
             }
             else if (q.Contains("giải đấu") || q.Contains("tournament") || q.Contains("cuối tuần"))
             {
-                sb.AppendLine("1. KẾ HOẠCH GIẢI ĐẤU CỘNG ĐỒNG MASTER GAME:");
+                string featuredZones = snapshot.ZoneSummaries.Count > 0
+                    ? string.Join(", ", snapshot.ZoneSummaries.OrderByDescending(z => z.BasePricePerHour).Take(2).Select(z => z.ZoneName))
+                    : "dàn máy cấu hình cao";
+                sb.AppendLine($"1. KẾ HOẠCH GIẢI ĐẤU CỘNG ĐỒNG {profile.DisplayCenterName.ToUpperInvariant()}:");
                 sb.AppendLine($"• Hiện có {snapshot.ActiveTournaments} giải đang diễn ra, {snapshot.UpcomingTournaments} giải sắp mở, {snapshot.AvailableStations} máy đang trống sẵn sàng ghép cụm.");
-                sb.AppendLine("• Đề xuất: Khóa cụm 10 máy dàn Maximum (540Hz) hoặc Master (400Hz) cho giải Valorant / LMHT 5v5 vào tối Thứ 7.");
+                sb.AppendLine($"• Đề xuất: Khóa cụm 10 máy tại {featuredZones} cho giải Valorant / LMHT 5v5 vào tối Thứ 7.");
                 sb.AppendLine("• Cơ cấu gợi ý: Lệ phí 100K/đội + quán tài trợ 50% quỹ thưởng (Top 1: 50%, Top 2: 30%, Top 3: 20%) + tặng giờ chơi vào ví hội viên để giữ chân khách quay lại.");
             }
             else if (q.Contains("nạp") || q.Contains("vip") || q.Contains("500k") || q.Contains("khuyến mãi"))
@@ -531,14 +545,14 @@ namespace GamingCenterManagementSystem.Models
                 sb.AppendLine("1. PHÂN TÍCH QUỸ VÍ & GÓI NẠP KHUYẾN MÃI:");
                 sb.AppendLine($"• Tổng hội viên: {snapshot.TotalMembers} tài khoản (trong đó có {snapshot.VipMembers} hội viên VIP/Gold/Silver).");
                 sb.AppendLine($"• Tổng số dư ví toàn hệ thống: {snapshot.TotalWalletBalance.ToString("N0", vi)} VNĐ.");
-                sb.AppendLine("• Chiến thuật chốt sale tại quầy: Với khách thường xuyên chơi trên 3 tiếng/ngày, thu ngân gợi ý nâng lên gói Nạp 500K (+20% = 600K) hoặc rủ nhóm bạn góp nạp mốc 1M (+50%) / 2M (+100%) để tối ưu chi phí dàn Master/Maximum.");
+                sb.AppendLine("• Chiến thuật chốt sale tại quầy: Với khách thường xuyên chơi trên 3 tiếng/ngày, thu ngân gợi ý nâng lên gói Nạp 500K (+20% = 600K) hoặc rủ nhóm bạn góp nạp mốc 1M (+50%) / 2M (+100%).");
             }
             else if (q.Contains("happy") || q.Contains("23h") || q.Contains("đêm"))
             {
-                sb.AppendLine("1. PHÂN TÍCH KHUNG GIỜ HAPPY HOURS (23:00 - 11:00):");
+                sb.AppendLine($"1. PHÂN TÍCH KHUNG GIỜ HAPPY HOURS ({profile.HappyHourSummary}):");
                 sb.AppendLine($"• Trạng thái hiện tại: {snapshot.HappyHourBadge}.");
                 sb.AppendLine($"• Công suất hiện tại: {snapshot.InUseStations}/{snapshot.TotalStations} máy ({snapshot.OccupancyRatePercent:0.#}%), còn trống {snapshot.AvailableStations} máy.");
-                sb.AppendLine("• Đề xuất: Phát Broadcast Pop-up lúc 22:45 nhắc khách sắp vào khung giảm 40% (Standard 6K, Master 8K, Maximum 9K) kèm ưu đãi Combo Mì + Nước tăng lực để tăng tỷ lệ ở lại qua đêm.");
+                sb.AppendLine($"• Đề xuất: Phát Broadcast Pop-up trước giờ áp dụng ({profile.HappyHourSummary}) kèm ưu đãi Combo Mì + Nước tăng lực để tăng tỷ lệ khách ở lại khung giờ thấp điểm.");
             }
             else
             {
@@ -559,7 +573,7 @@ namespace GamingCenterManagementSystem.Models
                 if (snapshot.LowStockItems.Count > 0)
                     sb.AppendLine($"   • Nhập gấp mặt hàng F&B sắp hết: {string.Join(", ", snapshot.LowStockItems.Take(4))}.");
                 if (snapshot.OccupancyRatePercent < 50)
-                    sb.AppendLine("   • Tỷ lệ lấp đầy dưới 50%: Đẩy thông báo khuyến mãi nạp 500K (+20%) và quảng bá khung Happy Hours lên nhóm Zalo/Fanpage Master Game.");
+                    sb.AppendLine($"   • Tỷ lệ lấp đầy dưới 50%: Đẩy thông báo khuyến mãi nạp 500K (+20%) và quảng bá khung giờ ưu đãi lên nhóm Zalo/Fanpage {profile.DisplayCenterName}.");
                 else
                     sb.AppendLine("   • Công suất quán đang tốt: Chủ động chăm sóc đồ uống F&B tại máy để tối đa hóa biên lợi nhuận.");
             }

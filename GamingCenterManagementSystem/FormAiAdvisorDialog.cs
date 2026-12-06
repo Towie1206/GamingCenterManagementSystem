@@ -59,7 +59,7 @@ namespace GamingCenterManagementSystem
 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Text = "Trợ Lý AI Quản Trị Phòng Máy — Master Game (Gemini API)";
+            Text = $"Trợ Lý AI Quản Trị Phòng Máy — {CenterProfileService.Current.DisplayCenterName} (Gemini API)";
             ClientSize = new Size(1060, 690);
             MinimumSize = new Size(920, 620);
             StartPosition = FormStartPosition.CenterParent;
@@ -87,7 +87,7 @@ namespace GamingCenterManagementSystem
 
             var lblTitle = new Label
             {
-                Text = "TRỢ LÝ AI QUẢN TRỊ PHÒNG MÁY — MASTER GAME",
+                Text = $"TRỢ LÝ AI QUẢN TRỊ PHÒNG MÁY — {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}",
                 Font = new Font("Segoe UI", 13F, FontStyle.Bold),
                 ForeColor = Color.White,
                 AutoSize = true,
@@ -459,9 +459,10 @@ namespace GamingCenterManagementSystem
 
         private void AppendWelcomeMessage()
         {
+            var profile = CenterProfileService.Current;
             AppendMessage(
-                "TRỢ LÝ AI MASTER GAME",
-                "Xin chào Quản trị viên! Tôi đã đọc xong số liệu thời gian thực từ SQL Server của phòng máy Master Game (Cơ sở Hà Nội).\n" +
+                $"TRỢ LÝ AI {profile.DisplayCenterName.ToUpperInvariant()}",
+                $"Xin chào Quản trị viên! Tôi đã đọc xong số liệu thời gian thực từ SQL Server của phòng máy {profile.FullVenueLabel}.\n" +
                 "• Bạn có thể bấm nhanh 1 trong 5 nút gợi ý bên trái hoặc gõ câu hỏi bất kỳ bên dưới.\n" +
                 "• Dán khóa Google Gemini API ở góc trái dưới để bật trả lời AI trực tuyến; nếu chưa nhập key hoặc mất mạng, hệ thống sẽ tự chuyển mượt sang Bộ phân tích cục bộ.",
                 UiThemeHelper.AccentBlue);

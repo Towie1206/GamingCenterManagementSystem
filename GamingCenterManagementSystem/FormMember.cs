@@ -72,7 +72,7 @@ namespace GamingCenterManagementSystem
             _memberToolTip.SetToolTip(btnCong500k, "Đặt số tiền nạp 500.000 VNĐ (thưởng 20%)");
             _memberToolTip.SetToolTip(btnCong1M, "Đặt số tiền nạp 1.000.000 VNĐ (thưởng 50%)");
             _memberToolTip.SetToolTip(btnCong2M, "Đặt số tiền nạp 2.000.000 VNĐ (thưởng 100%)");
-            _memberToolTip.SetToolTip(btnCongDong, "Hiện QR nhóm Zalo & Fanpage Master Game cho hội viên quét");
+            _memberToolTip.SetToolTip(btnCongDong, "Hiện QR nhóm Zalo & Fanpage phòng máy cho hội viên quét");
             _memberToolTip.SetToolTip(txtSoTienNap, "Nạp từ 500K thưởng 20% - từ 1.000K thưởng 50% - từ 2.000K thưởng 100%");
 
             // Phím tắt: Ctrl+F tìm kiếm, Ctrl+N tạo mới, Ctrl+R tải lại danh sách,
@@ -122,6 +122,16 @@ namespace GamingCenterManagementSystem
             };
             Load += async (s, e) =>
             {
+                if (CurrentUserSession.IsLoggedIn && !CurrentUserSession.CanManageOperations)
+                {
+                    _messageBox(
+                        "Tài khoản hội viên không có quyền truy cập màn hình Quản lý hội viên!",
+                        "Không đủ quyền truy cập",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    Close();
+                    return;
+                }
                 if (_skipInitialLoadEvent)
                 {
                     _skipInitialLoadEvent = false;
@@ -914,7 +924,7 @@ namespace GamingCenterManagementSystem
             string role = cboRole.SelectedItem?.ToString() ?? "Member";
             if (IsStaffSession && string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show("Nhân viên (Staff) không có quyền tạo tài khoản Quản trị viên (Admin)!", "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("Nhân viên (Staff) không có quyền tạo tài khoản Quản trị viên (Admin)!", "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 

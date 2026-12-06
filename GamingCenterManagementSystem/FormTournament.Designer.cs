@@ -110,7 +110,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(517, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Master Game — Cơ sở Hà Nội • Tổ chức giải đấu cộng đồng & trao thưởng";
+            lblSubtitle.Text = "Tổ chức giải đấu cộng đồng, khóa cụm máy thi đấu & trao thưởng";
             // 
             // lblTitle
             // 
@@ -764,7 +764,7 @@ namespace GamingCenterManagementSystem
             MinimumSize = new Size(1000, 700);
             Name = "FormTournament";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Quản Lý Giải Đấu Phòng Máy - Master Game";
+            Text = "Quản Lý Giải Đấu Phòng Máy | CyberPOS";
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlStats.ResumeLayout(false);

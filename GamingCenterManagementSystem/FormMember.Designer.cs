@@ -111,7 +111,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(560, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Master Game — Quản lý tài khoản hội viên, nạp ví ưu đãi (500K +20% / 1M +50% / 2M +100%) & lịch sử giao dịch";
+            lblSubtitle.Text = "Quản lý tài khoản hội viên, nạp ví ưu đãi (500K +20% / 1M +50% / 2M +100%) & lịch sử giao dịch";
             // 
             // lblTitle
             // 

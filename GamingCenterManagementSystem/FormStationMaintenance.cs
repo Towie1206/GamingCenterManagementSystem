@@ -128,7 +128,7 @@ namespace GamingCenterManagementSystem
             };
             var lblTitle = new Label
             {
-                Text = "NHẬT KÝ KIỂM TRA GEAR & KHÓA BẢO TRÌ MÁY TRẠM MASTER GAME",
+                Text = $"NHẬT KÝ KIỂM TRA GEAR & KHÓA BẢO TRÌ MÁY TRẠM — {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}",
                 Font = new Font("Segoe UI", 12f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(15, 23, 42),
                 AutoSize = true,

@@ -234,6 +234,10 @@ namespace GamingCenterManagementSystem.Tests
                 {
                     threadException = ex;
                 }
+                finally
+                {
+                    CurrentUserSession.Clear();
+                }
             });
 
             staThread.SetApartmentState(ApartmentState.STA);
@@ -295,6 +299,10 @@ namespace GamingCenterManagementSystem.Tests
                 catch (Exception ex)
                 {
                     threadException = ex;
+                }
+                finally
+                {
+                    CurrentUserSession.Clear();
                 }
             });
 

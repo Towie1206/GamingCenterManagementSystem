@@ -3,11 +3,14 @@
 -- Gaming Center Management System (.NET 10 WinForms + SQL Server)
 --
 -- Use this script when deploying for a brand-new cyber cafe:
---   - Creates all 14 tables, indexes, and constraints
---   - Seeds ONLY 1 bootstrap Admin account (admin / 123456)
+--   - Creates all 15 tables, foreign keys, indexes, and constraints
+--   - Seeds 1 bootstrap Admin account (PBKDF2-SHA256 hashed, initial password: 123456)
+--   - Seeds 4 standard TariffPlan templates + blank-slate CenterSettings profile
 --   - Contains 0 zones, 0 stations, 0 demo members, 0 demo menus
--- After running, sign in as 'admin' -> open Station Management
--- to define your own Zones, hourly rates, and batch-add your PCs.
+-- After running:
+--   1. Sign in as 'admin' -> change password immediately
+--   2. Click 'Cài đặt quán' to configure your cafe name, branch, address, VietQR bank, and community links
+--   3. Open 'Máy trạm & Dàn' -> create your Zones & prices -> Batch Add Stations
 --
 -- For quick demo/evaluation with sample 30-PC data, run Database.sql instead.
 -- =======================================================
@@ -26,7 +29,7 @@ IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'StationZone')
 BEGIN
     CREATE TABLE StationZone (
         ZoneId INT IDENTITY(1,1) PRIMARY KEY,
-        ZoneName NVARCHAR(50) NOT NULL,
+        ZoneName NVARCHAR(50) NOT NULL UNIQUE,
         BasePricePerHour DECIMAL(18,2) NOT NULL CHECK (BasePricePerHour > 0),
         Description NVARCHAR(255) NULL
     );
@@ -41,13 +44,14 @@ BEGIN
         StationName NVARCHAR(50) NOT NULL UNIQUE,
         ZoneId INT NOT NULL,
         IpAddress VARCHAR(45) NOT NULL,
-        Status NVARCHAR(30) NOT NULL DEFAULT 'Available', -- 'Available', 'InUse', 'Maintenance', 'TournamentLocked'
+        Status NVARCHAR(30) NOT NULL DEFAULT 'Available'
+            CHECK (Status IN ('Available', 'InUse', 'Maintenance', 'TournamentLocked')),
         CONSTRAINT FK_Station_Zone FOREIGN KEY (ZoneId) REFERENCES StationZone(ZoneId)
     );
 END
 GO
 
--- 3. AppUser (Admin, Staff, and Member accounts)
+-- 3. AppUser (Admin, Staff, and Member accounts — PBKDF2-SHA256 hashed passwords)
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'AppUser')
 BEGIN
     CREATE TABLE AppUser (
@@ -55,9 +59,11 @@ BEGIN
         Username NVARCHAR(50) NOT NULL UNIQUE,
         PasswordHash NVARCHAR(255) NOT NULL,
         FullName NVARCHAR(100) NOT NULL,
-        Role NVARCHAR(20) NOT NULL DEFAULT 'Member', -- 'Admin', 'Staff', 'Member'
+        Role NVARCHAR(20) NOT NULL DEFAULT 'Member'
+            CHECK (Role IN ('Admin', 'Staff', 'Member')),
         Balance DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (Balance >= 0),
-        MemberTier NVARCHAR(20) NOT NULL DEFAULT 'Standard', -- 'Standard', 'Silver', 'Gold'
+        MemberTier NVARCHAR(20) NOT NULL DEFAULT 'Standard'
+            CHECK (MemberTier IN ('Standard', 'Silver', 'Gold')),
         PhoneNumber VARCHAR(15) NULL,
         CitizenId VARCHAR(12) NULL,
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
@@ -93,10 +99,10 @@ BEGIN
         PlanId INT IDENTITY(1,1) PRIMARY KEY,
         PlanName NVARCHAR(100) NOT NULL,
         TariffType NVARCHAR(50) NOT NULL, -- 'Hourly', 'NightCombo', 'Tournament', 'MemberTier'
-        FixedPrice DECIMAL(18,2) NULL,
-        DiscountRate FLOAT NOT NULL DEFAULT 0,
-        StartHour INT NULL,
-        EndHour INT NULL
+        FixedPrice DECIMAL(18,2) NULL CHECK (FixedPrice IS NULL OR FixedPrice >= 0),
+        DiscountRate FLOAT NOT NULL DEFAULT 0 CHECK (DiscountRate >= 0 AND DiscountRate <= 1),
+        StartHour INT NULL CHECK (StartHour IS NULL OR (StartHour >= 0 AND StartHour <= 23)),
+        EndHour INT NULL CHECK (EndHour IS NULL OR (EndHour >= 0 AND EndHour <= 23))
     );
 END
 GO
@@ -111,10 +117,11 @@ BEGIN
         StartTime DATETIME NOT NULL DEFAULT GETDATE(),
         EndTime DATETIME NULL,
         TariffType NVARCHAR(50) NOT NULL,
-        PlayCost DECIMAL(18,2) NOT NULL DEFAULT 0,
-        ServiceCost DECIMAL(18,2) NOT NULL DEFAULT 0,
-        TotalCost DECIMAL(18,2) NOT NULL DEFAULT 0,
-        Status NVARCHAR(20) NOT NULL DEFAULT 'Active', -- 'Active', 'Completed'
+        PlayCost DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PlayCost >= 0),
+        ServiceCost DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (ServiceCost >= 0),
+        TotalCost DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (TotalCost >= 0),
+        Status NVARCHAR(20) NOT NULL DEFAULT 'Active'
+            CHECK (Status IN ('Active', 'Completed')),
         CONSTRAINT FK_Session_Station FOREIGN KEY (StationId) REFERENCES ComputerStation(StationId),
         CONSTRAINT FK_Session_User FOREIGN KEY (UserId) REFERENCES AppUser(UserId)
     );
@@ -129,8 +136,9 @@ BEGIN
         Title NVARCHAR(150) NOT NULL,
         GameTitle NVARCHAR(100) NOT NULL,
         FormatType NVARCHAR(50) NOT NULL DEFAULT 'SingleElimination',
-        PrizePool DECIMAL(18,2) NOT NULL DEFAULT 0,
-        Status NVARCHAR(30) NOT NULL DEFAULT 'Upcoming', -- 'Upcoming', 'Ongoing', 'Finished'
+        PrizePool DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PrizePool >= 0),
+        Status NVARCHAR(30) NOT NULL DEFAULT 'Upcoming'
+            CHECK (Status IN ('Upcoming', 'Ongoing', 'Finished')),
         StartDate DATETIME NOT NULL
     );
 END
@@ -142,13 +150,14 @@ BEGIN
     CREATE TABLE TournamentMatch (
         MatchId INT IDENTITY(1,1) PRIMARY KEY,
         TournamentId INT NOT NULL,
-        RoundNumber INT NOT NULL,
+        RoundNumber INT NOT NULL CHECK (RoundNumber > 0),
         Team1Name NVARCHAR(100) NOT NULL,
         Team2Name NVARCHAR(100) NOT NULL,
         WinnerTeamName NVARCHAR(100) NULL,
         Score NVARCHAR(20) NULL,
         AssignedStationIds NVARCHAR(100) NULL,
-        Status NVARCHAR(20) NOT NULL DEFAULT 'Pending',
+        Status NVARCHAR(20) NOT NULL DEFAULT 'Pending'
+            CHECK (Status IN ('Pending', 'Playing', 'Finished')),
         CONSTRAINT FK_Match_Tournament FOREIGN KEY (TournamentId) REFERENCES Tournament(TournamentId)
     );
 END
@@ -217,10 +226,12 @@ BEGIN
         StationName NVARCHAR(50) NOT NULL,
         MemberUsername NVARCHAR(50) NOT NULL,
         Reason NVARCHAR(200) NOT NULL,
-        Status NVARCHAR(20) NOT NULL DEFAULT 'Pending',
+        Status NVARCHAR(20) NOT NULL DEFAULT 'Pending'
+            CHECK (Status IN ('Pending', 'Acknowledged', 'Resolved')),
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
         ResolvedBy NVARCHAR(50) NULL,
-        ResolvedAt DATETIME NULL
+        ResolvedAt DATETIME NULL,
+        CONSTRAINT FK_StaffCallLog_Station FOREIGN KEY (StationId) REFERENCES dbo.ComputerStation(StationId)
     );
 END
 GO
@@ -236,7 +247,8 @@ BEGIN
         HeadsetGear NVARCHAR(100) NOT NULL,
         ConditionStatus NVARCHAR(50) NOT NULL,
         Notes NVARCHAR(255) NULL,
-        UpdatedAt DATETIME NOT NULL DEFAULT GETDATE()
+        UpdatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+        CONSTRAINT FK_StationMaintenance_Station FOREIGN KEY (StationId) REFERENCES dbo.ComputerStation(StationId)
     );
 END
 GO
@@ -251,12 +263,13 @@ BEGIN
         TeamName NVARCHAR(100) NOT NULL,
         TournamentTitle NVARCHAR(150) NOT NULL,
         GameTitle NVARCHAR(100) NOT NULL,
-        Venue NVARCHAR(200) NOT NULL DEFAULT N'Gaming Center',
+        Venue NVARCHAR(200) NOT NULL DEFAULT N'Cyber Gaming Center',
         MvpScore INT NOT NULL CHECK (MvpScore > 0),
         PrizeAmount DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PrizeAmount >= 0),
         AchievementNote NVARCHAR(255) NULL,
         AwardedDate DATE NOT NULL,
-        CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
+        CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+        CONSTRAINT FK_TournamentMvp_Tournament FOREIGN KEY (TournamentId) REFERENCES dbo.Tournament(TournamentId)
     );
 END
 GO
@@ -273,16 +286,73 @@ BEGIN
         TeamName NVARCHAR(100) NOT NULL,
         ContactPhone NVARCHAR(20) NULL,
         Note NVARCHAR(255) NULL,
-        Status NVARCHAR(20) NOT NULL DEFAULT N'Registered',
-        RegisteredAt DATETIME NOT NULL DEFAULT GETDATE()
+        Status NVARCHAR(20) NOT NULL DEFAULT N'Registered'
+            CHECK (Status IN ('Registered', 'Approved', 'Cancelled')),
+        RegisteredAt DATETIME NOT NULL DEFAULT GETDATE(),
+        CONSTRAINT FK_TournamentReg_Tournament FOREIGN KEY (TournamentId) REFERENCES dbo.Tournament(TournamentId),
+        CONSTRAINT FK_TournamentReg_User FOREIGN KEY (UserId) REFERENCES dbo.AppUser(UserId)
     );
 END
 GO
 
--- Bootstrap Administrator Account (change password after first sign-in)
+-- 15. CenterSettings (White-label cafe branding, VietQR bank account, community links & policies)
+IF OBJECT_ID('dbo.CenterSettings', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.CenterSettings (
+        SettingId INT PRIMARY KEY CHECK (SettingId = 1),
+        CenterName NVARCHAR(100) NOT NULL,
+        BranchName NVARCHAR(100) NULL,
+        Address NVARCHAR(200) NULL,
+        Hotline NVARCHAR(30) NULL,
+        BankBin VARCHAR(10) NOT NULL DEFAULT '970422',
+        BankName NVARCHAR(50) NOT NULL DEFAULT N'MBBank',
+        BankAccountNumber VARCHAR(30) NULL,
+        BankAccountName NVARCHAR(100) NULL,
+        ZaloGroupUrl NVARCHAR(255) NULL,
+        FanpageUrl NVARCHAR(255) NULL,
+        DefaultVatPercent DECIMAL(5,2) NOT NULL DEFAULT 8.00 CHECK (DefaultVatPercent >= 0 AND DefaultVatPercent <= 20),
+        HappyHourEnabled BIT NOT NULL DEFAULT 1,
+        HappyHourStartHour INT NOT NULL DEFAULT 23 CHECK (HappyHourStartHour >= 0 AND HappyHourStartHour <= 23),
+        HappyHourEndHour INT NOT NULL DEFAULT 11 CHECK (HappyHourEndHour >= 0 AND HappyHourEndHour <= 23),
+        HappyHourDiscountPercent DECIMAL(5,2) NOT NULL DEFAULT 40.00 CHECK (HappyHourDiscountPercent >= 0 AND HappyHourDiscountPercent <= 90),
+        UpdatedAt DATETIME NOT NULL DEFAULT GETDATE()
+    );
+END
+GO
+
+-- Default blank-slate CenterSettings row (owner customizes via 'Cài đặt quán' after first sign-in)
+IF NOT EXISTS (SELECT 1 FROM dbo.CenterSettings WHERE SettingId = 1)
+BEGIN
+    INSERT INTO dbo.CenterSettings (
+        SettingId, CenterName, BranchName, Address, Hotline,
+        BankBin, BankName, BankAccountNumber, BankAccountName,
+        ZaloGroupUrl, FanpageUrl, DefaultVatPercent,
+        HappyHourEnabled, HappyHourStartHour, HappyHourEndHour, HappyHourDiscountPercent
+    )
+    VALUES (
+        1, N'Cyber Gaming Center', N'Cơ sở chính', N'Chưa cấu hình địa chỉ', N'',
+        '970422', N'MBBank', NULL, N'CYBER GAMING CENTER',
+        NULL, NULL, 8.00,
+        1, 23, 11, 40.00
+    );
+END
+GO
+
+-- Standard TariffPlan templates (owner can edit or add custom plans in FormBilling)
+IF NOT EXISTS (SELECT 1 FROM dbo.TariffPlan)
+BEGIN
+    INSERT INTO dbo.TariffPlan (PlanName, TariffType, FixedPrice, DiscountRate, StartHour, EndHour) VALUES
+    (N'Cước Theo Giờ Thường', 'Hourly', NULL, 0, NULL, NULL),
+    (N'Gói Combo Đêm Trọn Gói', 'NightCombo', 45000, 0, 22, 6),
+    (N'Gói Cước Ưu Đãi Giải Đấu Phòng Máy', 'Tournament', NULL, 0.5, NULL, NULL),
+    (N'Gói Ưu Đãi Hội Viên Vàng', 'MemberTier', NULL, 0.15, NULL, NULL);
+END
+GO
+
+-- Bootstrap Administrator Account (PBKDF2-SHA256 hashed; default initial password: 123456 — change on first sign-in)
 IF NOT EXISTS (SELECT 1 FROM dbo.AppUser WHERE Username = 'admin')
 BEGIN
     INSERT INTO dbo.AppUser (Username, PasswordHash, FullName, Role, Balance, MemberTier, IsActive)
-    VALUES ('admin', '123456', N'Cyber Owner (Admin)', 'Admin', 0, 'Standard', 1);
+    VALUES ('admin', 'PBKDF2$100000$HT2Fz9/BeAfQTzMqnZjP/g==$RC7XFM/ytaI/u/f0Orj5uog92dHVeXzV4++U/PcRN9M=', N'Cyber Owner (Admin)', 'Admin', 0, 'Standard', 1);
 END
 GO

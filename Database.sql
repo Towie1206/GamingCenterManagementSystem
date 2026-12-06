@@ -1,7 +1,10 @@
 ﻿-- =======================================================
--- KỊCH BẢN TẠO CƠ SỞ DỮ LIỆU: GamingCenterDB
--- Đồ án: Development of a Gaming Center Management System
--- Thư viện kết nối: Microsoft.Data.SqlClient
+-- KỊCH BẢN TẠO CƠ SỞ DỮ LIỆU MẪU (DEMO): GamingCenterDB
+-- Phần mềm Quản lý Phòng Máy Thương Mại (CyberPOS)
+-- Thư viện kết nối: Microsoft.Data.SqlClient (.NET 10)
+-- Lưu ý: Mật khẩu tài khoản mẫu đã được băm PBKDF2-SHA256
+--         (100,000 vòng lặp, salt 16 byte), KHÔNG lưu văn bản thuần.
+--         Mật khẩu kiểm thử mẫu: 123456 (đổi sau khi đăng nhập).
 -- =======================================================
 
 IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = 'GamingCenterDB')
@@ -13,12 +16,12 @@ GO
 USE GamingCenterDB;
 GO
 
--- 1. Bảng Khu vực phòng máy (Zone)
+-- 1. Bảng Khu vực phòng máy (StationZone)
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'StationZone')
 BEGIN
     CREATE TABLE StationZone (
         ZoneId INT IDENTITY(1,1) PRIMARY KEY,
-        ZoneName NVARCHAR(50) NOT NULL,
+        ZoneName NVARCHAR(50) NOT NULL UNIQUE,
         BasePricePerHour DECIMAL(18,2) NOT NULL CHECK (BasePricePerHour > 0),
         Description NVARCHAR(255) NULL
     );
@@ -33,7 +36,8 @@ BEGIN
         StationName NVARCHAR(50) NOT NULL UNIQUE,
         ZoneId INT NOT NULL,
         IpAddress VARCHAR(45) NOT NULL,
-        Status NVARCHAR(30) NOT NULL DEFAULT 'Available', -- 'Available', 'InUse', 'Maintenance', 'TournamentLocked'
+        Status NVARCHAR(30) NOT NULL DEFAULT 'Available'
+            CHECK (Status IN ('Available', 'InUse', 'Maintenance', 'TournamentLocked')),
         CONSTRAINT FK_Station_Zone FOREIGN KEY (ZoneId) REFERENCES StationZone(ZoneId)
     );
 END
@@ -47,9 +51,11 @@ BEGIN
         Username NVARCHAR(50) NOT NULL UNIQUE,
         PasswordHash NVARCHAR(255) NOT NULL,
         FullName NVARCHAR(100) NOT NULL,
-        Role NVARCHAR(20) NOT NULL DEFAULT 'Member', -- 'Admin', 'Staff', 'Member'
+        Role NVARCHAR(20) NOT NULL DEFAULT 'Member'
+            CHECK (Role IN ('Admin', 'Staff', 'Member')),
         Balance DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (Balance >= 0),
-        MemberTier NVARCHAR(20) NOT NULL DEFAULT 'Standard', -- 'Standard', 'Silver', 'Gold'
+        MemberTier NVARCHAR(20) NOT NULL DEFAULT 'Standard'
+            CHECK (MemberTier IN ('Standard', 'Silver', 'Gold')),
         PhoneNumber VARCHAR(15) NULL,
         CitizenId VARCHAR(12) NULL, -- Khai báo CCCD 12 số (hoặc CMND 9 số) theo Nghị định 72/2013/NĐ-CP & 27/2018/NĐ-CP
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
@@ -106,10 +112,10 @@ BEGIN
         PlanId INT IDENTITY(1,1) PRIMARY KEY,
         PlanName NVARCHAR(100) NOT NULL,
         TariffType NVARCHAR(50) NOT NULL, -- 'Hourly', 'NightCombo', 'Tournament', 'MemberTier'
-        FixedPrice DECIMAL(18,2) NULL,
-        DiscountRate FLOAT NOT NULL DEFAULT 0,
-        StartHour INT NULL,
-        EndHour INT NULL
+        FixedPrice DECIMAL(18,2) NULL CHECK (FixedPrice IS NULL OR FixedPrice >= 0),
+        DiscountRate FLOAT NOT NULL DEFAULT 0 CHECK (DiscountRate >= 0 AND DiscountRate <= 1),
+        StartHour INT NULL CHECK (StartHour IS NULL OR (StartHour >= 0 AND StartHour <= 23)),
+        EndHour INT NULL CHECK (EndHour IS NULL OR (EndHour >= 0 AND EndHour <= 23))
     );
 END
 GO
@@ -124,10 +130,11 @@ BEGIN
         StartTime DATETIME NOT NULL DEFAULT GETDATE(),
         EndTime DATETIME NULL,
         TariffType NVARCHAR(50) NOT NULL,
-        PlayCost DECIMAL(18,2) NOT NULL DEFAULT 0,
-        ServiceCost DECIMAL(18,2) NOT NULL DEFAULT 0,
-        TotalCost DECIMAL(18,2) NOT NULL DEFAULT 0,
-        Status NVARCHAR(20) NOT NULL DEFAULT 'Active', -- 'Active', 'Completed'
+        PlayCost DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PlayCost >= 0),
+        ServiceCost DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (ServiceCost >= 0),
+        TotalCost DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (TotalCost >= 0),
+        Status NVARCHAR(20) NOT NULL DEFAULT 'Active'
+            CHECK (Status IN ('Active', 'Completed')),
         CONSTRAINT FK_Session_Station FOREIGN KEY (StationId) REFERENCES ComputerStation(StationId),
         CONSTRAINT FK_Session_User FOREIGN KEY (UserId) REFERENCES AppUser(UserId)
     );
@@ -142,8 +149,9 @@ BEGIN
         Title NVARCHAR(150) NOT NULL,
         GameTitle NVARCHAR(100) NOT NULL,
         FormatType NVARCHAR(50) NOT NULL DEFAULT 'SingleElimination',
-        PrizePool DECIMAL(18,2) NOT NULL DEFAULT 0,
-        Status NVARCHAR(30) NOT NULL DEFAULT 'Upcoming', -- 'Upcoming', 'Ongoing', 'Finished'
+        PrizePool DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PrizePool >= 0),
+        Status NVARCHAR(30) NOT NULL DEFAULT 'Upcoming'
+            CHECK (Status IN ('Upcoming', 'Ongoing', 'Finished')),
         StartDate DATETIME NOT NULL
     );
 END
@@ -155,13 +163,14 @@ BEGIN
     CREATE TABLE TournamentMatch (
         MatchId INT IDENTITY(1,1) PRIMARY KEY,
         TournamentId INT NOT NULL,
-        RoundNumber INT NOT NULL,
+        RoundNumber INT NOT NULL CHECK (RoundNumber > 0),
         Team1Name NVARCHAR(100) NOT NULL,
         Team2Name NVARCHAR(100) NOT NULL,
         WinnerTeamName NVARCHAR(100) NULL,
         Score NVARCHAR(20) NULL,
         AssignedStationIds NVARCHAR(100) NULL,
-        Status NVARCHAR(20) NOT NULL DEFAULT 'Pending',
+        Status NVARCHAR(20) NOT NULL DEFAULT 'Pending'
+            CHECK (Status IN ('Pending', 'Playing', 'Finished')),
         CONSTRAINT FK_Match_Tournament FOREIGN KEY (TournamentId) REFERENCES Tournament(TournamentId)
     );
 END
@@ -221,20 +230,183 @@ BEGIN
 END
 GO
 
+-- 11. Bảng Nhật ký gọi nhân viên từ máy trạm (StaffCallLog)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'StaffCallLog')
+BEGIN
+    CREATE TABLE dbo.StaffCallLog (
+        CallId INT IDENTITY(1,1) PRIMARY KEY,
+        StationId INT NOT NULL,
+        StationName NVARCHAR(50) NOT NULL,
+        MemberUsername NVARCHAR(50) NOT NULL,
+        Reason NVARCHAR(200) NOT NULL,
+        Status NVARCHAR(20) NOT NULL DEFAULT 'Pending'
+            CHECK (Status IN ('Pending', 'Acknowledged', 'Resolved')),
+        CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+        ResolvedBy NVARCHAR(50) NULL,
+        ResolvedAt DATETIME NULL,
+        CONSTRAINT FK_StaffCallLog_Station FOREIGN KEY (StationId) REFERENCES dbo.ComputerStation(StationId)
+    );
+END
+GO
+
+-- 12. Bảng Nhật ký bảo trì & kiểm kê linh kiện Gear máy trạm (StationMaintenanceLog)
+IF OBJECT_ID('dbo.StationMaintenanceLog', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.StationMaintenanceLog (
+        StationId INT PRIMARY KEY,
+        StationName NVARCHAR(50) NOT NULL,
+        MouseGear NVARCHAR(100) NOT NULL,
+        KeyboardGear NVARCHAR(100) NOT NULL,
+        HeadsetGear NVARCHAR(100) NOT NULL,
+        ConditionStatus NVARCHAR(50) NOT NULL,
+        Notes NVARCHAR(255) NULL,
+        UpdatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+        CONSTRAINT FK_StationMaintenance_Station FOREIGN KEY (StationId) REFERENCES dbo.ComputerStation(StationId)
+    );
+END
+GO
+
+-- 13. Bảng Vinh danh tuyển thủ MVP giải đấu phòng máy (TournamentMvp)
+IF OBJECT_ID('dbo.TournamentMvp', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.TournamentMvp (
+        EntryId INT IDENTITY(1,1) PRIMARY KEY,
+        TournamentId INT NULL,
+        PlayerName NVARCHAR(100) NOT NULL,
+        TeamName NVARCHAR(100) NOT NULL,
+        TournamentTitle NVARCHAR(150) NOT NULL,
+        GameTitle NVARCHAR(100) NOT NULL,
+        Venue NVARCHAR(200) NOT NULL DEFAULT N'Cyber Gaming Center — Cơ sở chính',
+        MvpScore INT NOT NULL CHECK (MvpScore > 0),
+        PrizeAmount DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PrizeAmount >= 0),
+        AchievementNote NVARCHAR(255) NULL,
+        AwardedDate DATE NOT NULL,
+        CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+        CONSTRAINT FK_TournamentMvp_Tournament FOREIGN KEY (TournamentId) REFERENCES dbo.Tournament(TournamentId)
+    );
+END
+GO
+
+-- 14. Bảng Đăng ký giải đấu cộng đồng (TournamentRegistration)
+IF OBJECT_ID('dbo.TournamentRegistration', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.TournamentRegistration (
+        RegistrationId INT IDENTITY(1,1) PRIMARY KEY,
+        TournamentId INT NOT NULL,
+        UserId INT NULL,
+        Username NVARCHAR(50) NOT NULL,
+        PlayerFullName NVARCHAR(100) NOT NULL,
+        TeamName NVARCHAR(100) NOT NULL,
+        ContactPhone NVARCHAR(20) NULL,
+        Note NVARCHAR(255) NULL,
+        Status NVARCHAR(20) NOT NULL DEFAULT N'Registered'
+            CHECK (Status IN ('Registered', 'Approved', 'Cancelled')),
+        RegisteredAt DATETIME NOT NULL DEFAULT GETDATE(),
+        CONSTRAINT FK_TournamentReg_Tournament FOREIGN KEY (TournamentId) REFERENCES dbo.Tournament(TournamentId),
+        CONSTRAINT FK_TournamentReg_User FOREIGN KEY (UserId) REFERENCES dbo.AppUser(UserId)
+    );
+END
+GO
+
+-- 15. Bảng Cấu hình Thương hiệu Quán Net & Thanh toán VietQR (CenterSettings)
+IF OBJECT_ID('dbo.CenterSettings', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.CenterSettings (
+        SettingId INT PRIMARY KEY CHECK (SettingId = 1),
+        CenterName NVARCHAR(100) NOT NULL,
+        BranchName NVARCHAR(100) NULL,
+        Address NVARCHAR(200) NULL,
+        Hotline NVARCHAR(30) NULL,
+        BankBin VARCHAR(10) NOT NULL DEFAULT '970422',
+        BankName NVARCHAR(50) NOT NULL DEFAULT N'MBBank',
+        BankAccountNumber VARCHAR(30) NULL,
+        BankAccountName NVARCHAR(100) NULL,
+        ZaloGroupUrl NVARCHAR(255) NULL,
+        FanpageUrl NVARCHAR(255) NULL,
+        DefaultVatPercent DECIMAL(5,2) NOT NULL DEFAULT 8.00 CHECK (DefaultVatPercent >= 0 AND DefaultVatPercent <= 20),
+        HappyHourEnabled BIT NOT NULL DEFAULT 1,
+        HappyHourStartHour INT NOT NULL DEFAULT 23 CHECK (HappyHourStartHour >= 0 AND HappyHourStartHour <= 23),
+        HappyHourEndHour INT NOT NULL DEFAULT 11 CHECK (HappyHourEndHour >= 0 AND HappyHourEndHour <= 23),
+        HappyHourDiscountPercent DECIMAL(5,2) NOT NULL DEFAULT 40.00 CHECK (HappyHourDiscountPercent >= 0 AND HappyHourDiscountPercent <= 90),
+        UpdatedAt DATETIME NOT NULL DEFAULT GETDATE()
+    );
+END
+GO
+
+-- Bổ sung khóa ngoại an toàn cho CSDL cũ đã tạo từ phiên bản trước
+IF OBJECT_ID('dbo.FK_StaffCallLog_Station', 'F') IS NULL
+   AND NOT EXISTS (SELECT 1 FROM dbo.StaffCallLog sc WHERE NOT EXISTS (SELECT 1 FROM dbo.ComputerStation cs WHERE cs.StationId = sc.StationId))
+BEGIN
+    ALTER TABLE dbo.StaffCallLog
+    ADD CONSTRAINT FK_StaffCallLog_Station FOREIGN KEY (StationId) REFERENCES dbo.ComputerStation(StationId);
+END
+GO
+
+IF OBJECT_ID('dbo.FK_StationMaintenance_Station', 'F') IS NULL
+   AND NOT EXISTS (SELECT 1 FROM dbo.StationMaintenanceLog sm WHERE NOT EXISTS (SELECT 1 FROM dbo.ComputerStation cs WHERE cs.StationId = sm.StationId))
+BEGIN
+    ALTER TABLE dbo.StationMaintenanceLog
+    ADD CONSTRAINT FK_StationMaintenance_Station FOREIGN KEY (StationId) REFERENCES dbo.ComputerStation(StationId);
+END
+GO
+
+IF OBJECT_ID('dbo.FK_TournamentMvp_Tournament', 'F') IS NULL
+   AND NOT EXISTS (SELECT 1 FROM dbo.TournamentMvp m WHERE m.TournamentId IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.Tournament t WHERE t.TournamentId = m.TournamentId))
+BEGIN
+    ALTER TABLE dbo.TournamentMvp
+    ADD CONSTRAINT FK_TournamentMvp_Tournament FOREIGN KEY (TournamentId) REFERENCES dbo.Tournament(TournamentId);
+END
+GO
+
+IF OBJECT_ID('dbo.FK_TournamentReg_Tournament', 'F') IS NULL
+   AND NOT EXISTS (SELECT 1 FROM dbo.TournamentRegistration r WHERE NOT EXISTS (SELECT 1 FROM dbo.Tournament t WHERE t.TournamentId = r.TournamentId))
+BEGIN
+    ALTER TABLE dbo.TournamentRegistration
+    ADD CONSTRAINT FK_TournamentReg_Tournament FOREIGN KEY (TournamentId) REFERENCES dbo.Tournament(TournamentId);
+END
+GO
+
+IF OBJECT_ID('dbo.FK_TournamentReg_User', 'F') IS NULL
+   AND NOT EXISTS (SELECT 1 FROM dbo.TournamentRegistration r WHERE r.UserId IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.AppUser u WHERE u.UserId = r.UserId))
+BEGIN
+    ALTER TABLE dbo.TournamentRegistration
+    ADD CONSTRAINT FK_TournamentReg_User FOREIGN KEY (UserId) REFERENCES dbo.AppUser(UserId);
+END
+GO
+
 -- =======================================================
--- CHÈN DỮ LIỆU MẪU BAN ĐẦU ĐỂ TEST
+-- CHÈN DỮ LIỆU MẪU BAN ĐẦU ĐỂ KIỂM THỬ & TRÌNH DIỄN
 -- =======================================================
+
+IF NOT EXISTS (SELECT 1 FROM dbo.CenterSettings WHERE SettingId = 1)
+BEGIN
+    INSERT INTO dbo.CenterSettings (
+        SettingId, CenterName, BranchName, Address, Hotline,
+        BankBin, BankName, BankAccountNumber, BankAccountName,
+        ZaloGroupUrl, FanpageUrl, DefaultVatPercent,
+        HappyHourEnabled, HappyHourStartHour, HappyHourEndHour, HappyHourDiscountPercent
+    )
+    VALUES (
+        1, N'Cyber Gaming Center', N'Cơ sở chính', N'Chưa cấu hình địa chỉ', N'1900 0000',
+        '970422', N'MBBank', '0868888888', N'CYBER GAMING CENTER',
+        N'https://zalo.me/cyber-gaming-center', N'https://fb.com/cyber-gaming-center', 8.00,
+        1, 23, 11, 40.00
+    );
+END
+GO
+
 IF NOT EXISTS (SELECT * FROM StationZone)
 BEGIN
-    INSERT INTO StationZone (ZoneName, BasePricePerHour, Description) VALUES 
-    (N'Dàn Standard', 10000, N'CPU i5-14400 | ASUS TUF B760 | 32GB DDR5-6400 | ASUS Dual RTX 4060Ti 8GB | Acer 27" IPS 2K 240Hz | XM1R | FL GP 108 | Somic G936 Pro | Pulsar'),
-    (N'Dàn Master', 13000, N'CPU i7-14700 | ASUS TUF B760 | 64GB DDR5-6400 | ASUS TUF 4070Ti Super 16GB | AOC 27" IPS 2K 400Hz | OP1 | DareU EK108RT | HyperX Cloud 2 | FBB Japan'),
-    (N'Dàn Maximum', 15000, N'CPU AMD 9800X3D | ASUS TUF B850 | 64GB DDR5-6400 CL30 | ASUS TUF 4070Ti Super 16GB | Acer 24" 0.1ms 540Hz | Razer DA V3 8K | DrunkDeer A75 Pro | Cloud 2');
+    INSERT INTO StationZone (ZoneName, BasePricePerHour, Description) VALUES
+    (N'Dàn Standard', 10000, N'CPU i5-14400 | 32GB DDR5 | RTX 4060Ti 8GB | 27" IPS 2K 240Hz'),
+    (N'Dàn Master', 13000, N'CPU i7-14700 | 64GB DDR5 | RTX 4070Ti Super 16GB | 27" IPS 2K 400Hz'),
+    (N'Dàn Maximum', 15000, N'CPU AMD 9800X3D | 64GB DDR5 | RTX 4070Ti Super 16GB | 24" 540Hz');
 END
+GO
 
 IF NOT EXISTS (SELECT * FROM ComputerStation)
 BEGIN
-    INSERT INTO ComputerStation (StationName, ZoneId, IpAddress, Status) VALUES 
+    INSERT INTO ComputerStation (StationName, ZoneId, IpAddress, Status) VALUES
     -- Dàn Standard (Zone 1 - 10K/h)
     ('PC-01', 1, '192.168.1.101', 'Available'),
     ('PC-02', 1, '192.168.1.102', 'InUse'),
@@ -269,21 +441,33 @@ BEGIN
     ('PC-29', 3, '192.168.1.129', 'Available'),
     ('PC-30', 3, '192.168.1.130', 'Available');
 END
+GO
 
+-- Tài khoản mẫu sử dụng hàm băm PBKDF2-SHA256 (mật khẩu mẫu kiểm thử: 123456)
 IF NOT EXISTS (SELECT * FROM AppUser)
 BEGIN
-    INSERT INTO AppUser (Username, PasswordHash, FullName, Role, Balance, MemberTier, PhoneNumber, CitizenId, IsActive) VALUES 
-    ('admin', '123456', N'Quản Lý Cyber', 'Admin', 0, 'Standard', '0981000001', '001099000001', 1),
-    ('gamer01', '123456', N'Nguyễn Văn A', 'Member', 50000, 'Standard', '0981000002', '001099000002', 1),
-    ('gamer02', '123456', N'Trần Thị B', 'Member', 120000, 'Silver', '0981000003', '001099000003', 1),
-    ('gamer03', '123456', N'Lê Hoàng C', 'Member', 300000, 'Gold', '0981000004', '001099000004', 1);
+    INSERT INTO AppUser (Username, PasswordHash, FullName, Role, Balance, MemberTier, PhoneNumber, CitizenId, IsActive) VALUES
+    ('admin',   'PBKDF2$100000$HT2Fz9/BeAfQTzMqnZjP/g==$RC7XFM/ytaI/u/f0Orj5uog92dHVeXzV4++U/PcRN9M=', N'Quản Lý Cyber', 'Admin', 0, 'Standard', '0981000001', '001099000001', 1),
+    ('gamer01', 'PBKDF2$100000$XeYyDCDB1u4BKcoL+kWsvQ==$9TAZhTvTJuFHdZ2dimtzMXvbLQo1AwiEC4LGfTlLp5s=', N'Nguyễn Văn A',  'Member', 50000, 'Standard', '0981000002', '001099000002', 1),
+    ('gamer02', 'PBKDF2$100000$GhmiISxHmIzd2z2ktYJqCw==$4TB39DR0u01NDCC38OSoIVe8eHEy1ANyyA7pixkgIAM=', N'Trần Thị B',    'Member', 120000, 'Silver', '0981000003', '001099000003', 1),
+    ('gamer03', 'PBKDF2$100000$B3EK5+jpt+VtaeVzrmq+OA==$/eXIqO9Vu9rtOqSbR38cG3i8OKYd+3gur7BAeQZuCLg=', N'Lê Hoàng C',    'Member', 300000, 'Gold', '0981000004', '001099000004', 1);
 END
+GO
 
 IF NOT EXISTS (SELECT 1 FROM AppUser WHERE Username = 'staff01')
 BEGIN
     INSERT INTO AppUser (Username, PasswordHash, FullName, Role, Balance, MemberTier, PhoneNumber, CitizenId, IsActive)
-    VALUES ('staff01', '123456', N'Nhân Viên Quầy', 'Staff', 0, 'Standard', '0981000005', '001099000005', 1);
+    VALUES ('staff01', 'PBKDF2$100000$AuxirSAHv8qwTmc6IXd/nw==$QKNbpf7NMkZzEJq6Uy/NI0wLvToAD4SbJVItew6zfQ0=', N'Nhân Viên Quầy', 'Staff', 0, 'Standard', '0981000005', '001099000005', 1);
 END
+GO
+
+-- Nâng cấp tự động mật khẩu cũ dạng văn bản thuần '123456' (nếu DB tạo từ bản cũ) sang PBKDF2-SHA256
+UPDATE AppUser SET PasswordHash = 'PBKDF2$100000$HT2Fz9/BeAfQTzMqnZjP/g==$RC7XFM/ytaI/u/f0Orj5uog92dHVeXzV4++U/PcRN9M=' WHERE Username = 'admin'   AND PasswordHash = '123456';
+UPDATE AppUser SET PasswordHash = 'PBKDF2$100000$XeYyDCDB1u4BKcoL+kWsvQ==$9TAZhTvTJuFHdZ2dimtzMXvbLQo1AwiEC4LGfTlLp5s=' WHERE Username = 'gamer01' AND PasswordHash = '123456';
+UPDATE AppUser SET PasswordHash = 'PBKDF2$100000$GhmiISxHmIzd2z2ktYJqCw==$4TB39DR0u01NDCC38OSoIVe8eHEy1ANyyA7pixkgIAM=' WHERE Username = 'gamer02' AND PasswordHash = '123456';
+UPDATE AppUser SET PasswordHash = 'PBKDF2$100000$B3EK5+jpt+VtaeVzrmq+OA==$/eXIqO9Vu9rtOqSbR38cG3i8OKYd+3gur7BAeQZuCLg=' WHERE Username = 'gamer03' AND PasswordHash = '123456';
+UPDATE AppUser SET PasswordHash = 'PBKDF2$100000$AuxirSAHv8qwTmc6IXd/nw==$QKNbpf7NMkZzEJq6Uy/NI0wLvToAD4SbJVItew6zfQ0=' WHERE Username = 'staff01' AND PasswordHash = '123456';
+GO
 
 -- Đảm bảo dữ liệu mẫu đã có SĐT và CCCD nếu cơ sở dữ liệu đã tồn tại từ trước
 IF COL_LENGTH('dbo.AppUser', 'PhoneNumber') IS NOT NULL
@@ -294,6 +478,7 @@ BEGIN
     UPDATE AppUser SET PhoneNumber = '0981000004' WHERE Username = 'gamer03' AND PhoneNumber IS NULL;
     UPDATE AppUser SET PhoneNumber = '0981000005' WHERE Username = 'staff01' AND PhoneNumber IS NULL;
 END
+GO
 
 IF COL_LENGTH('dbo.AppUser', 'CitizenId') IS NOT NULL
 BEGIN
@@ -303,10 +488,11 @@ BEGIN
     UPDATE AppUser SET CitizenId = '001099000004' WHERE Username = 'gamer03' AND CitizenId IS NULL;
     UPDATE AppUser SET CitizenId = '001099000005' WHERE Username = 'staff01' AND CitizenId IS NULL;
 END
+GO
 
 IF NOT EXISTS (SELECT * FROM TariffPlan)
 BEGIN
-    INSERT INTO TariffPlan (PlanName, TariffType, FixedPrice, DiscountRate, StartHour, EndHour) VALUES 
+    INSERT INTO TariffPlan (PlanName, TariffType, FixedPrice, DiscountRate, StartHour, EndHour) VALUES
     (N'Cước Theo Giờ Thường', 'Hourly', NULL, 0, NULL, NULL),
     (N'Gói Combo Đêm Trọn Gói', 'NightCombo', 45000, 0, 22, 6),
     (N'Gói Cước Ưu Đãi Giải Đấu Phòng Máy', 'Tournament', NULL, 0.5, NULL, NULL),
@@ -317,29 +503,33 @@ BEGIN
     INSERT INTO TariffPlan (PlanName, TariffType, FixedPrice, DiscountRate, StartHour, EndHour)
     VALUES (N'Gói Ưu Đãi Hội Viên Vàng', 'MemberTier', NULL, 0.15, NULL, NULL);
 END
+GO
 
 IF NOT EXISTS (SELECT * FROM Tournament)
 BEGIN
-    INSERT INTO Tournament (Title, GameTitle, FormatType, PrizePool, Status, StartDate) VALUES 
-    (N'Master Game Valorant Community Cup 2026', 'Valorant', 'SingleElimination', 10000000, 'Ongoing', GETDATE()),
-    (N'Master Game League of Legends Cup', 'League of Legends', 'DoubleElimination', 15000000, 'Upcoming', DATEADD(day, 3, GETDATE()));
+    INSERT INTO Tournament (Title, GameTitle, FormatType, PrizePool, Status, StartDate) VALUES
+    (N'Valorant Community Cup 2026', 'Valorant', 'SingleElimination', 10000000, 'Ongoing', GETDATE()),
+    (N'League of Legends Weekend Cup', 'League of Legends', 'DoubleElimination', 15000000, 'Upcoming', DATEADD(day, 3, GETDATE()));
 END
+GO
 
 IF NOT EXISTS (SELECT * FROM TournamentMatch)
 BEGIN
-    INSERT INTO TournamentMatch (TournamentId, RoundNumber, Team1Name, Team2Name, WinnerTeamName, Score, AssignedStationIds, Status) VALUES 
+    INSERT INTO TournamentMatch (TournamentId, RoundNumber, Team1Name, Team2Name, WinnerTeamName, Score, AssignedStationIds, Status) VALUES
     (1, 1, 'Dragon Slayer', 'Cyber Hunters', 'Dragon Slayer', '2 - 1', 'PC-06,PC-07,PC-08,PC-09,PC-10', 'Finished'),
-    (1, 2, 'Dragon Slayer', 'Phoenix Gaming', NULL, '0 - 0', 'PC-06,PC-07,PC-08,PC-09,PC-10', 'Playing');
+    (1, 2, 'Dragon Slayer', 'Phoenix Gaming', NULL, '0 - 0', NULL, 'Pending');
 END
+GO
 
 IF NOT EXISTS (SELECT * FROM GamingSession)
 BEGIN
-    INSERT INTO GamingSession (StationId, UserId, StartTime, EndTime, TariffType, PlayCost, ServiceCost, TotalCost, Status) VALUES 
-    (1, 2, DATEADD(hour, -4, GETDATE()), DATEADD(hour, -1, GETDATE()), 'Hourly', 24000, 15000, 39000, 'Completed'),
-    (4, 3, DATEADD(hour, -3, GETDATE()), DATEADD(hour, -1, GETDATE()), 'Hourly', 24000, 20000, 44000, 'Completed'),
+    INSERT INTO GamingSession (StationId, UserId, StartTime, EndTime, TariffType, PlayCost, ServiceCost, TotalCost, Status) VALUES
+    (1, 2, DATEADD(hour, -4, GETDATE()), DATEADD(hour, -1, GETDATE()), 'Hourly', 30000, 15000, 45000, 'Completed'),
+    (4, 3, DATEADD(hour, -3, GETDATE()), DATEADD(hour, -1, GETDATE()), 'Hourly', 20000, 20000, 40000, 'Completed'),
     (6, 4, DATEADD(hour, -8, GETDATE()), DATEADD(hour, -1, GETDATE()), 'NightCombo', 45000, 25000, 70000, 'Completed'),
     (2, 2, DATEADD(minute, -45, GETDATE()), NULL, 'Hourly', 8000, 10000, 18000, 'Active');
 END
+GO
 
 IF EXISTS (SELECT 1 FROM GamingSession WHERE StationId = 2 AND Status = 'Active')
 BEGIN
@@ -347,6 +537,7 @@ BEGIN
     SET Status = 'InUse'
     WHERE StationId = 2 AND Status = 'Available';
 END
+GO
 
 IF NOT EXISTS (SELECT * FROM ServiceItem)
 BEGIN
@@ -358,6 +549,7 @@ BEGIN
     (N'Cơm Gà Xối Mỡ', N'Đồ ăn', 45000, 20, 1),
     (N'Bánh Mì Trứng Ốp La', N'Đồ ăn', 20000, 25, 1);
 END
+GO
 
 IF NOT EXISTS (SELECT * FROM SessionService)
 BEGIN
@@ -368,6 +560,7 @@ BEGIN
         VALUES (1, 1, 1, 15000, 15000, N'Dịch vụ mẫu phiên 1');
     END
 END
+GO
 
 IF NOT EXISTS (SELECT * FROM WalletTransaction)
 BEGIN
@@ -376,38 +569,6 @@ BEGIN
         INSERT INTO WalletTransaction (UserId, SessionId, TransactionType, Amount, BalanceBefore, BalanceAfter, PaymentMethod, Description, CreatedByUserId)
         VALUES (2, NULL, 'TopUp', 50000, 0, 50000, N'Tiền mặt tại quầy', N'Nạp khởi tạo tài khoản hội viên', 1);
     END
-END
-
--- 11. Bảng Nhật ký gọi nhân viên từ máy trạm (Hỗ trợ theo dõi chất lượng dịch vụ)
-IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'StaffCallLog')
-BEGIN
-    CREATE TABLE dbo.StaffCallLog (
-        CallId INT IDENTITY(1,1) PRIMARY KEY,
-        StationId INT NOT NULL,
-        StationName NVARCHAR(50) NOT NULL,
-        MemberUsername NVARCHAR(50) NOT NULL,
-        Reason NVARCHAR(200) NOT NULL,
-        Status NVARCHAR(20) NOT NULL DEFAULT 'Pending',
-        CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
-        ResolvedBy NVARCHAR(50) NULL,
-        ResolvedAt DATETIME NULL
-    );
-END
-GO
-
--- 12. Bảng Nhật ký bảo trì & kiểm kê linh kiện Gear máy trạm (StationMaintenanceLog)
-IF OBJECT_ID('dbo.StationMaintenanceLog', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.StationMaintenanceLog (
-        StationId INT PRIMARY KEY,
-        StationName NVARCHAR(50) NOT NULL,
-        MouseGear NVARCHAR(100) NOT NULL,
-        KeyboardGear NVARCHAR(100) NOT NULL,
-        HeadsetGear NVARCHAR(100) NOT NULL,
-        ConditionStatus NVARCHAR(50) NOT NULL,
-        Notes NVARCHAR(255) NULL,
-        UpdatedAt DATETIME NOT NULL DEFAULT GETDATE()
-    );
 END
 GO
 
@@ -421,56 +582,14 @@ BEGIN
 END
 GO
 
--- 13. Bảng Vinh danh tuyển thủ MVP giải đấu phòng máy (TournamentMvp)
-IF OBJECT_ID('dbo.TournamentMvp', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.TournamentMvp (
-        EntryId INT IDENTITY(1,1) PRIMARY KEY,
-        TournamentId INT NULL,
-        PlayerName NVARCHAR(100) NOT NULL,
-        TeamName NVARCHAR(100) NOT NULL,
-        TournamentTitle NVARCHAR(150) NOT NULL,
-        GameTitle NVARCHAR(100) NOT NULL,
-        Venue NVARCHAR(200) NOT NULL DEFAULT N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)',
-        MvpScore INT NOT NULL CHECK (MvpScore > 0),
-        PrizeAmount DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PrizeAmount >= 0),
-        AchievementNote NVARCHAR(255) NULL,
-        AwardedDate DATE NOT NULL,
-        CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
-    );
-END
-GO
-
 IF NOT EXISTS (SELECT 1 FROM dbo.TournamentMvp)
 BEGIN
     INSERT INTO dbo.TournamentMvp (TournamentId, PlayerName, TeamName, TournamentTitle, GameTitle, Venue, MvpScore, PrizeAmount, AchievementNote, AwardedDate)
     VALUES
-        (1, N'Nguyễn Minh Quân (QuanV)', N'Master Dragon', N'Master Game Valorant Community Cup Mùa 1', N'Valorant', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 985, 5000000, N'MVP Chung kết — ACS 312 | KDA 26/7/8', '2026-10-18'),
-        (2, N'Trần Đức Anh (DuckA)', N'Alpha Cyber Gaming', N'Master Game LoL Championship 2026', N'League of Legends', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 940, 3000000, N'MVP Vòng Playoffs — 2 Pentakill tại dàn Maximum', '2026-10-25'),
-        (NULL, N'Lê Quang Huy (HuyCS)', N'Nova Esports', N'Master Game CS2 Arena Open', N'CS2', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 910, 2000000, N'MVP Giải đấu — Rating 1.48 | 4 Clutch 1v3', '2026-11-02'),
-        (NULL, N'Phạm Tuấn Kiệt (KietFC)', N'HaNoi Stars FC', N'Master Game FC Online Weekend Cup', N'FC Online', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 865, 1500000, N'Bất bại 6 trận liên tiếp tại dàn Master', '2026-11-10'),
-        (1, N'Vũ Hoàng Long (LongSniper)', N'Phoenix Cyber', N'Master Game Valorant Community Cup Mùa 1', N'Valorant', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 840, 1000000, N'Top Frag Tứ kết & Bán kết', '2026-10-18');
+        (1, N'Nguyễn Minh Quân (QuanV)', N'Dragon Slayer', N'Valorant Community Cup Mùa 1', N'Valorant', N'Cyber Gaming Center — Cơ sở chính', 985, 5000000, N'MVP Chung kết — ACS 312 | KDA 26/7/8', '2026-10-18'),
+        (2, N'Trần Đức Anh (DuckA)', N'Alpha Cyber Gaming', N'League of Legends Championship 2026', N'League of Legends', N'Cyber Gaming Center — Cơ sở chính', 940, 3000000, N'MVP Vòng Playoffs — 2 Pentakill', '2026-10-25'),
+        (NULL, N'Lê Quang Huy (HuyCS)', N'Nova Esports', N'CS2 Arena Open', N'CS2', N'Cyber Gaming Center — Cơ sở chính', 910, 2000000, N'MVP Giải đấu — Rating 1.48 | 4 Clutch 1v3', '2026-11-02'),
+        (NULL, N'Phạm Tuấn Kiệt (KietFC)', N'Stars FC', N'FC Online Weekend Cup', N'FC Online', N'Cyber Gaming Center — Cơ sở chính', 865, 1500000, N'Bất bại 6 trận liên tiếp', '2026-11-10'),
+        (1, N'Vũ Hoàng Long (LongSniper)', N'Phoenix Cyber', N'Valorant Community Cup Mùa 1', N'Valorant', N'Cyber Gaming Center — Cơ sở chính', 840, 1000000, N'Top Frag Tứ kết & Bán kết', '2026-10-18');
 END
 GO
-
--- =============================================
--- 14. BẢNG ĐĂNG KÝ GIẢI ĐẤU CỘNG ĐỒNG (TournamentRegistration)
--- =============================================
-IF OBJECT_ID('dbo.TournamentRegistration', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.TournamentRegistration (
-        RegistrationId INT IDENTITY(1,1) PRIMARY KEY,
-        TournamentId INT NOT NULL,
-        UserId INT NULL,
-        Username NVARCHAR(50) NOT NULL,
-        PlayerFullName NVARCHAR(100) NOT NULL,
-        TeamName NVARCHAR(100) NOT NULL,
-        ContactPhone NVARCHAR(20) NULL,
-        Note NVARCHAR(255) NULL,
-        Status NVARCHAR(20) NOT NULL DEFAULT N'Registered',
-        RegisteredAt DATETIME NOT NULL DEFAULT GETDATE()
-    );
-END
-GO
-
-

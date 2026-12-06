@@ -56,7 +56,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(340, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "HỆ THỐNG QUẢN LÝ PHÒNG MÁY • CƠ SỞ HÀ NỘI";
+            lblSubtitle.Text = "PHẦN MỀM QUẢN LÝ PHÒNG MÁY • CYBERPOS";
             // 
             // lblBrand
             // 
@@ -67,7 +67,7 @@ namespace GamingCenterManagementSystem
             lblBrand.Name = "lblBrand";
             lblBrand.Size = new Size(210, 31);
             lblBrand.TabIndex = 0;
-            lblBrand.Text = "MASTER GAME";
+            lblBrand.Text = "CYBER GAMING CENTER";
             // 
             // pnlCard
             // 
@@ -240,7 +240,7 @@ namespace GamingCenterManagementSystem
             MinimizeBox = false;
             Name = "FormLogin";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Đăng nhập - Master Game (Cyber Matrix)";
+            Text = "Đăng nhập — Cyber Gaming Center | CyberPOS";
             pnlBanner.ResumeLayout(false);
             pnlBanner.PerformLayout();
             pnlCard.ResumeLayout(false);

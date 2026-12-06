@@ -71,7 +71,7 @@ namespace GamingCenterManagementSystem
             this.ClientSize = new System.Drawing.Size(920, 680);
             this.MinimumSize = new System.Drawing.Size(860, 620);
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Trung Tâm Điều Khiển & Quản Trị Máy Trạm Từ Xa - Master Game";
+            this.Text = "Trung Tâm Điều Khiển & Quản Trị Máy Trạm Từ Xa | CyberPOS";
             this.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
             this.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
 
@@ -94,7 +94,7 @@ namespace GamingCenterManagementSystem
             this.lblHeaderSub.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lblHeaderSub.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblHeaderSub.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-            this.lblHeaderSub.Text = "Master Game — Cơ sở Hà Nội • Quyền Quản Trị Máy Tổng • Tắt game, chuyển trạm, khóa cưỡng chế & chụp màn hình";
+            this.lblHeaderSub.Text = "Quyền Quản Trị Máy Tổng • Tắt game, chuyển trạm, khóa cưỡng chế & chụp màn hình";
             this.lblHeaderSub.Height = 20;
 
             // pnlStationBanner

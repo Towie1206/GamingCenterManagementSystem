@@ -61,7 +61,7 @@ namespace GamingCenterManagementSystem
     /// </summary>
     public class TournamentLeaderboardService
     {
-        public const string DefaultVenue = "Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)";
+        public static string DefaultVenue => CenterProfileService.Current.FullVenueLabel;
 
         private readonly DBTournament? _dbTournament;
         private readonly List<TournamentMvpEntry> _entries = new();
@@ -298,7 +298,7 @@ namespace GamingCenterManagementSystem
 
             var sb = new StringBuilder();
             sb.AppendLine("========================================================================");
-            sb.AppendLine("        BẢNG VINH DANH TOP MVP & THÀNH TÍCH GIẢI ĐẤU - MASTER GAME      ");
+            sb.AppendLine($"        BẢNG VINH DANH TOP MVP & THÀNH TÍCH GIẢI ĐẤU - {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}");
             sb.AppendLine("========================================================================");
             sb.AppendLine($"Địa điểm : {DefaultVenue}");
             sb.AppendLine($"Phạm vi  : {scope}");
@@ -462,7 +462,7 @@ namespace GamingCenterManagementSystem
             _service = service ?? throw new ArgumentNullException(nameof(service));
             _prefillTournament = selectedTournament;
 
-            Text = "Bảng Vinh Danh Top MVP & Thành Tích Giải Đấu — Master Game";
+            Text = $"Bảng Vinh Danh Top MVP & Thành Tích Giải Đấu — {CenterProfileService.Current.DisplayCenterName}";
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1140, 720);
@@ -1159,7 +1159,7 @@ namespace GamingCenterManagementSystem
 
                 using var printDoc = new PrintDocument
                 {
-                    DocumentName = "Bang Vinh Danh Top MVP Master Game"
+                    DocumentName = $"Bang Vinh Danh Top MVP {CenterProfileService.Current.DisplayCenterName}"
                 };
                 printDoc.PrintPage += PrintDocument_PrintPage;
 

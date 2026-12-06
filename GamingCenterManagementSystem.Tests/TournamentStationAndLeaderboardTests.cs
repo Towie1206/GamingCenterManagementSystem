@@ -231,10 +231,11 @@ public class TournamentStationAndLeaderboardTests
         var service = new TournamentLeaderboardService(loadSampleData: true);
         var entries = service.GetAllEntries();
 
+        string expectedBranch = CenterProfileService.Current.DisplayBranchName;
         Assert.True(entries.Count >= 3);
         Assert.All(entries, e =>
         {
-            Assert.Contains("Cơ sở Hà Nội", e.Venue);
+            Assert.Contains(expectedBranch, e.Venue);
             Assert.DoesNotContain("LAN", e.TournamentTitle, StringComparison.OrdinalIgnoreCase);
         });
     }
@@ -344,7 +345,7 @@ public class TournamentStationAndLeaderboardTests
 
             string txt = service.BuildHallOfFameExportText(topCount: 3, generatedAt: new DateTime(2026, 11, 25, 10, 0, 0));
             Assert.Contains("BẢNG VINH DANH TOP MVP", txt);
-            Assert.Contains("Cơ sở Hà Nội", txt);
+            Assert.Contains(CenterProfileService.Current.DisplayBranchName, txt);
             Assert.Contains("Top 1", txt);
             Assert.Contains("Top 2", txt);
             Assert.Contains("Top 3", txt);
@@ -583,9 +584,9 @@ public class TournamentStationAndLeaderboardTests
 
             string report = offlineDb.GeneratePrizeReport(tid, 12000000m);
 
-            Assert.Contains("BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — MASTER GAME", report);
-            Assert.Contains("CƠ SỞ HÀ NỘI", report);
-            Assert.DoesNotContain("CYBER GAME", report, StringComparison.OrdinalIgnoreCase);
+            var profile = CenterProfileService.Current;
+            Assert.Contains($"BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — {profile.DisplayCenterName.ToUpperInvariant()}", report);
+            Assert.Contains(profile.DisplayBranchName.ToUpperInvariant(), report);
             Assert.Contains("Master Game Valorant Showdown 2026", report);
             Assert.Contains("Đội vô địch: Master Dragon", report);
             Assert.Contains("Đội á quân : Alpha Cyber Pro", report);
@@ -613,17 +614,17 @@ public class TournamentStationAndLeaderboardTests
             dlg.Show();
             Application.DoEvents();
 
+            var profile = CenterProfileService.Current;
             Assert.Equal(UiThemeHelper.CanvasLight, dlg.BackColor);
             Assert.Equal(AutoScaleMode.Font, dlg.AutoScaleMode);
-            Assert.Contains("Master Game", dlg.Text);
-            Assert.DoesNotContain("Cyber", dlg.Text, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains(profile.DisplayCenterName, dlg.Text);
 
             var txt = dlg.Controls.OfType<TextBox>().FirstOrDefault();
             Assert.NotNull(txt);
             Assert.Equal(UiThemeHelper.SurfaceWhite, txt!.BackColor);
             Assert.Equal(UiThemeHelper.TextPrimary, txt.ForeColor);
-            Assert.Contains("MASTER GAME", txt.Text);
-            Assert.Contains("CƠ SỞ HÀ NỘI", txt.Text);
+            Assert.Contains(profile.DisplayCenterName.ToUpperInvariant(), txt.Text);
+            Assert.Contains(profile.DisplayBranchName.ToUpperInvariant(), txt.Text);
             dlg.Close();
         });
     }

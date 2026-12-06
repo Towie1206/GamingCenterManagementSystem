@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Windows.Forms;
 using GamingCenterManagementSystem.DAL;
+using GamingCenterManagementSystem.Models;
 
 namespace GamingCenterManagementSystem
 {
@@ -25,7 +26,7 @@ namespace GamingCenterManagementSystem
             _tournamentId = tournamentId;
             _prizePool = prizePool;
 
-            Text = $"Biên Bản Trao Giải Master Game - Giải đấu #{tournamentId}";
+            Text = $"Biên Bản Trao Giải {CenterProfileService.Current.DisplayCenterName} - Giải đấu #{tournamentId}";
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(640, 500);
@@ -57,7 +58,7 @@ namespace GamingCenterManagementSystem
 
             var lblTitle = new Label
             {
-                Text = "BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — MASTER GAME",
+                Text = $"BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}",
                 Font = new Font("Segoe UI", 12f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(250, 204, 21),
                 AutoSize = true,
@@ -66,7 +67,7 @@ namespace GamingCenterManagementSystem
 
             var lblSubtitle = new Label
             {
-                Text = "MASTER GAME — CƠ SỞ HÀ NỘI (KHU CÔNG NGHỆ CAO, HÀ NỘI)",
+                Text = CenterProfileService.Current.FullVenueLabel.ToUpperInvariant(),
                 Font = new Font("Segoe UI", 8.5f, FontStyle.Regular),
                 ForeColor = Color.FromArgb(203, 213, 225),
                 AutoSize = true,

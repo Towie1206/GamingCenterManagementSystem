@@ -45,6 +45,7 @@ namespace GamingCenterManagementSystem
         private Func<string, string, MessageBoxButtons, MessageBoxIcon, DialogResult>? _promptHandler;
         private Action<ChatMessage>? _onChatMessageSentHandler;
         private Action<int>? _onChatUnreadChangedHandler;
+        private Action<CenterProfile>? _onProfileChangedHandler;
         private FormCashierChatHub? _activeChatHub;
 
         public bool IsLogoutRequested { get; private set; }
@@ -67,6 +68,7 @@ namespace GamingCenterManagementSystem
 
             InitializeComponent();
             UiThemeHelper.ApplyAppIcon(this);
+            ApplyCenterBranding();
             DoubleBuffered = true;
             KeyPreview = true;
             SetupCenterToolbarAndTableView();
@@ -148,6 +150,23 @@ namespace GamingCenterManagementSystem
             btnChatStation.Click += (s, e) => OpenChatHub(_selectedStation?.StationId ?? 1);
             btnAiAdvisor.Click += (s, e) => OpenAiAdvisorDialog();
             btnBanGiaoCa.Click += (s, e) => OpenShiftHandoverDialog();
+            btnCenterSettings.Click += (s, e) => OpenCenterSettingsDialog();
+
+            _onProfileChangedHandler = _ =>
+            {
+                if (IsDisposed || !IsHandleCreated) return;
+                try
+                {
+                    BeginInvoke(new Action(() =>
+                    {
+                        ApplyCenterBranding();
+                        RenderStationGrid();
+                        if (_selectedStation != null) SelectStation(_selectedStation);
+                    }));
+                }
+                catch { }
+            };
+            CenterProfileService.OnProfileChanged += _onProfileChangedHandler;
 
             _onChatMessageSentHandler = msg =>
             {
@@ -300,6 +319,36 @@ namespace GamingCenterManagementSystem
                 _dbUser,
                 new DBTournament());
             dlg.ShowDialog(this);
+        }
+
+        public void ApplyCenterBranding()
+        {
+            var profile = CenterProfileService.Current;
+            lblMainTitle.Text = $"{profile.DisplayCenterName.ToUpperInvariant()} — QUẢN LÝ PHÒNG MÁY";
+            lblLeaderRole.Text = profile.HeaderSubtitle;
+            Text = $"{profile.DisplayCenterName} — Quản lý phòng máy | CyberPOS";
+        }
+
+        public void OpenCenterSettingsDialog()
+        {
+            if (CurrentUserSession.IsLoggedIn && !CurrentUserSession.IsAdmin)
+            {
+                ShowNotification(
+                    "Chỉ tài khoản Quản trị viên (Admin) mới được phép cấu hình thông tin quán và tài khoản VietQR!",
+                    "Giới hạn phân quyền",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            using var dlg = new FormCenterSettingsDialog();
+            if (dlg.ShowDialog(this) == DialogResult.OK && dlg.IsSaved)
+            {
+                ApplyCenterBranding();
+                RenderStationGrid();
+                if (_selectedStation != null) SelectStation(_selectedStation);
+                ShowToast($"Đã cập nhật thương hiệu quán: {CenterProfileService.Current.DisplayCenterName}.");
+            }
         }
 
         public void OpenShiftHandoverDialog()
@@ -850,6 +899,8 @@ namespace GamingCenterManagementSystem
                     StationChatService.OnMessageSent -= _onChatMessageSentHandler;
                 if (_onChatUnreadChangedHandler != null)
                     StationChatService.OnUnreadCountChanged -= _onChatUnreadChangedHandler;
+                if (_onProfileChangedHandler != null)
+                    CenterProfileService.OnProfileChanged -= _onProfileChangedHandler;
 
                 _realtimeTimer.Stop();
                 _realtimeTimer.Dispose();
@@ -889,6 +940,9 @@ namespace GamingCenterManagementSystem
                 btnAiAdvisor.Enabled = true;
                 btnBanGiaoCa.Visible = true;
                 btnBanGiaoCa.Enabled = true;
+                btnCenterSettings.Visible = true;
+                btnCenterSettings.Enabled = true;
+                btnCenterSettings.Text = "Cài đặt quán";
                 cboKhachHang.Enabled = true;
                 cboGoiCuoc.Enabled = true;
                 return;
@@ -913,6 +967,9 @@ namespace GamingCenterManagementSystem
                 btnAiAdvisor.Enabled = true;
                 btnBanGiaoCa.Visible = true;
                 btnBanGiaoCa.Enabled = true;
+                btnCenterSettings.Visible = true;
+                btnCenterSettings.Enabled = true;
+                btnCenterSettings.Text = "Cài đặt quán";
                 cboKhachHang.Enabled = true;
                 cboGoiCuoc.Enabled = true;
             }
@@ -933,6 +990,9 @@ namespace GamingCenterManagementSystem
                 btnAiAdvisor.Enabled = true;
                 btnBanGiaoCa.Visible = true;
                 btnBanGiaoCa.Enabled = true;
+                btnCenterSettings.Visible = true;
+                btnCenterSettings.Enabled = false;
+                btnCenterSettings.Text = "Cài đặt (Admin)";
                 cboKhachHang.Enabled = true;
                 cboGoiCuoc.Enabled = true;
             }
@@ -953,6 +1013,8 @@ namespace GamingCenterManagementSystem
                 btnAiAdvisor.Enabled = false;
                 btnBanGiaoCa.Visible = false;
                 btnBanGiaoCa.Enabled = false;
+                btnCenterSettings.Visible = false;
+                btnCenterSettings.Enabled = false;
                 btnMoMay.Enabled = false;
                 btnGoiMon.Enabled = false;
                 btnDongMay.Enabled = false;
@@ -967,8 +1029,11 @@ namespace GamingCenterManagementSystem
             }
         }
 
-        public FormCashierChatHub OpenChatHub(int? stationId = null)
+        public FormCashierChatHub? OpenChatHub(int? stationId = null)
         {
+            if (!EnsureStaffOrAdminAccess("Chat quầy thu ngân"))
+                return null;
+
             int targetStationId = stationId ?? _selectedStation?.StationId ?? 1;
 
             if (_activeChatHub != null && !_activeChatHub.IsDisposed)
@@ -1272,10 +1337,19 @@ namespace GamingCenterManagementSystem
             foreach (var z in _zones.OrderBy(z => GetZoneDisplayOrder(z.ZoneName)).ThenBy(z => z.ZoneId))
             {
                 int count = _stations.Count(s => s.ZoneId == z.ZoneId);
-                var meta = UiThemeHelper.GetMasterGameZoneMeta(z.ZoneName, z.BasePricePerHour);
+                var meta = UiThemeHelper.GetZoneVisualMeta(z.ZoneId, z.ZoneName, z.BasePricePerHour, z.Description);
                 string label = $"{z.ZoneName} ({z.BasePricePerHour / 1000m:0}K • {count})";
                 flpFilter.Controls.Add(CreateZoneFilterButton(label, z.ZoneId, meta.Accent));
             }
+
+            var profile = CenterProfileService.Current;
+            string zonePromoPreview = _zones.Count > 0
+                ? string.Join(" • ", _zones.Take(5).Select(z =>
+                {
+                    var m = UiThemeHelper.GetZoneVisualMeta(z.ZoneId, z.ZoneName, z.BasePricePerHour, z.Description);
+                    return $"{z.ZoneName} {(profile.HappyHourEnabled ? m.HappyHourPriceText : $"{z.BasePricePerHour / 1000m:0}K/h")}";
+                }))
+                : "Chưa cấu hình khu vực (mở Máy trạm & Dàn để thiết lập)";
 
             var lblPromo = new Label
             {
@@ -1287,7 +1361,7 @@ namespace GamingCenterManagementSystem
                 BackColor = UiThemeHelper.SurfaceMuted,
                 TextAlign = ContentAlignment.MiddleLeft,
                 Padding = new Padding(8, 2, 8, 2),
-                Text = "Happy Hours 23:00-11:00 (-40%): Standard 6K • Master 8K • Maximum 9K   |   Thưởng nạp: 500K +20% • 1M +50% • 2M +100%"
+                Text = $"{profile.HappyHourSummary}: {zonePromoPreview}   |   Thưởng nạp: 500K +20% • 1M +50% • 2M +100%"
             };
 
             card.Controls.Add(lblPromo);
@@ -1341,7 +1415,7 @@ namespace GamingCenterManagementSystem
                 TextAlign = ContentAlignment.MiddleCenter,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(226, 232, 240),
-                Text = "QUẦY LỄ TÂN (RECEPTION) — KHU TRÁI: DÀN MAXIMUM & MASTER   |   KHU PHẢI: DÀN STANDARD"
+                Text = $"QUẦY LỄ TÂN (RECEPTION) — {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()} • SƠ ĐỒ MÁY TRẠM ĐỘNG"
             };
             bar.Controls.Add(lbl);
             return bar;
@@ -1349,7 +1423,7 @@ namespace GamingCenterManagementSystem
 
         private Panel BuildZoneSectionCard(StationZone zone, List<ComputerStation> zoneStations, int width)
         {
-            var meta = UiThemeHelper.GetMasterGameZoneMeta(zone.ZoneName, zone.BasePricePerHour);
+            var meta = UiThemeHelper.GetZoneVisualMeta(zone.ZoneId, zone.ZoneName, zone.BasePricePerHour, zone.Description);
             string specSummary = !string.IsNullOrWhiteSpace(zone.Description)
                 ? zone.Description
                 : meta.ShortSpec;
@@ -1747,7 +1821,8 @@ namespace GamingCenterManagementSystem
             _selectedStation = station;
             var zone = _zones.FirstOrDefault(z => z.ZoneId == station.ZoneId);
             decimal price = zone?.BasePricePerHour ?? 10000m;
-            var meta = UiThemeHelper.GetMasterGameZoneMeta(zone?.ZoneName, price);
+            var meta = UiThemeHelper.GetZoneVisualMeta(station.ZoneId, zone?.ZoneName, price, zone?.Description);
+            var profile = CenterProfileService.Current;
             bool canOperateStations = !CurrentUserSession.IsLoggedIn || CurrentUserSession.CanManageOperations;
 
             // Cập nhật viền chọn nổi bật trên sơ đồ máy
@@ -1768,7 +1843,9 @@ namespace GamingCenterManagementSystem
             lblMayDangChon.Text = $"Máy trạm: {station.StationName}";
             lblTrangThaiMay.Text = $"Trạng thái: {GetVietnameseStatusLabel(station)}";
             lblKhuVucMay.Text = $"Dàn máy: {zone?.ZoneName ?? "Mặc định"}";
-            lblGiaGio.Text = $"Đơn giá: {price:N0}đ/h  (Happy Hours: {meta.HappyHourPriceText})";
+            lblGiaGio.Text = profile.HappyHourEnabled && profile.HappyHourDiscountPercent > 0m
+                ? $"Đơn giá: {price:N0}đ/h  (Happy Hours: {meta.HappyHourPriceText})"
+                : $"Đơn giá: {price:N0}đ/h";
             string specText = !string.IsNullOrWhiteSpace(zone?.Description) ? zone!.Description! : meta.ShortSpec;
             lblCauHinhMay.Text = string.IsNullOrWhiteSpace(specText)
                 ? $"IP: {station.IpAddress}"

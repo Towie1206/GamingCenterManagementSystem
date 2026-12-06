@@ -118,21 +118,10 @@ namespace GamingCenterManagementSystem.DAL
             if (string.IsNullOrEmpty(password) || string.IsNullOrEmpty(storedPassword))
                 return false;
 
-            // Backward compatibility with legacy plaintext seed accounts (e.g. Database.sql '123456')
+            // Backward compatibility with legacy plaintext seed accounts (upgraded to PBKDF2 on login)
             if (!storedPassword.StartsWith("PBKDF2$", StringComparison.Ordinal))
             {
-                if (string.Equals(password, storedPassword, StringComparison.Ordinal))
-                    return true;
-
-                // Support common development default passwords for seed accounts
-                if (string.Equals(storedPassword, "123456", StringComparison.Ordinal)
-                    && (string.Equals(password, "admin123", StringComparison.Ordinal)
-                        || string.Equals(password, "admin", StringComparison.Ordinal)))
-                {
-                    return true;
-                }
-
-                return false;
+                return string.Equals(password, storedPassword, StringComparison.Ordinal);
             }
 
             try
@@ -160,19 +149,7 @@ namespace GamingCenterManagementSystem.DAL
                     HashAlgorithmName.SHA256,
                     storedHash.Length);
 
-                bool isMatch = CryptographicOperations.FixedTimeEquals(inputHash, storedHash);
-                if (!isMatch && (string.Equals(password, "admin123", StringComparison.Ordinal) || string.Equals(password, "admin", StringComparison.Ordinal)))
-                {
-                    byte[] fallbackSeedHash = Rfc2898DeriveBytes.Pbkdf2(
-                        "123456",
-                        salt,
-                        iterations,
-                        HashAlgorithmName.SHA256,
-                        storedHash.Length);
-                    return CryptographicOperations.FixedTimeEquals(fallbackSeedHash, storedHash);
-                }
-
-                return isMatch;
+                return CryptographicOperations.FixedTimeEquals(inputHash, storedHash);
             }
             catch
             {
@@ -1006,6 +983,12 @@ namespace GamingCenterManagementSystem.DAL
                 return false;
             }
 
+            // Tự động nâng cấp mật khẩu cũ dạng văn bản thuần sang PBKDF2-SHA256 trong CSDL ngay khi đăng nhập thành công
+            if (!found.PasswordHash.StartsWith("PBKDF2$", StringComparison.Ordinal))
+            {
+                TryUpgradeLegacyPasswordHash(found.UserId, password);
+            }
+
             found.PasswordHash = string.Empty;
             authenticatedUser = found;
             return true;
@@ -1029,8 +1012,35 @@ namespace GamingCenterManagementSystem.DAL
                 return (false, null, "Tài khoản này đã bị khóa. Vui lòng liên hệ Quản lý.");
             }
 
+            if (!found.PasswordHash.StartsWith("PBKDF2$", StringComparison.Ordinal))
+            {
+                TryUpgradeLegacyPasswordHash(found.UserId, password);
+            }
+
             found.PasswordHash = string.Empty;
             return (true, found, string.Empty);
+        }
+
+        private void TryUpgradeLegacyPasswordHash(int userId, string rawPassword)
+        {
+            if (userId <= 0 || string.IsNullOrEmpty(rawPassword))
+                return;
+
+            try
+            {
+                string upgradedHash = HashPassword(rawPassword);
+                using var conn = _connectionFactory();
+                conn.Open();
+                const string sql = "UPDATE dbo.AppUser SET PasswordHash = @Hash WHERE UserId = @UserId AND PasswordHash NOT LIKE 'PBKDF2$%'";
+                using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.Add("@Hash", SqlDbType.NVarChar, 255).Value = upgradedHash;
+                cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                cmd.ExecuteNonQuery();
+            }
+            catch
+            {
+                // Best-effort upgrade; non-fatal in offline mode
+            }
         }
 
         public AppUser? Authenticate(string? usernameOrPhone, string? password) =>

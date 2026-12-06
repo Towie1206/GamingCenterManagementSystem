@@ -21,7 +21,16 @@ namespace GamingCenterManagementSystem
             _dbUser = dbUser;
             InitializeComponent();
             UiThemeHelper.ApplyAppIcon(this);
+            ApplyCenterBranding();
             SetupEvents();
+        }
+
+        private void ApplyCenterBranding()
+        {
+            var profile = CenterProfileService.Current;
+            lblBrand.Text = profile.DisplayCenterName.ToUpperInvariant();
+            lblSubtitle.Text = $"QUẢN LÝ PHÒNG MÁY • {profile.DisplayBranchName.ToUpperInvariant()}";
+            Text = $"Đăng nhập — {profile.DisplayCenterName} | CyberPOS";
         }
 
         private void SetupEvents()
