@@ -205,10 +205,7 @@ namespace GamingCenterManagementSystem
             cboCheDoKhoaMay.Items.AddRange(new object[]
             {
                 "5 máy (1 đội)",
-                "10 máy (Trận 5v5)",
-                "Nguyên dàn Standard (PC-01..PC-10)",
-                "Nguyên dàn Maximum (PC-11..PC-20)",
-                "Nguyên dàn Master (PC-21..PC-30)"
+                "10 máy (Trận 5v5)"
             });
             cboCheDoKhoaMay.Location = new Point(15, 42);
             cboCheDoKhoaMay.Name = "cboCheDoKhoaMay";

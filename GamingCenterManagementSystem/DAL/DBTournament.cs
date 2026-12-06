@@ -62,7 +62,7 @@ namespace GamingCenterManagementSystem.DAL
             """, new SqlParameter("@TournamentId", SqlDbType.Int) { Value = tournamentId });
 
         public DataTable GetStations() => ReadTable("""
-            SELECT s.StationId, s.StationName, s.Status,
+            SELECT s.StationId, s.StationName, s.ZoneId, s.Status,
                    CAST(CASE WHEN s.Status = N'InUse' OR EXISTS (
                        SELECT 1 FROM dbo.GamingSession AS gs
                        WHERE gs.StationId = s.StationId

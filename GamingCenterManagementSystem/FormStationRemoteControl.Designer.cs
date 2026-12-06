@@ -238,9 +238,10 @@ namespace GamingCenterManagementSystem
             this.txtAlertMessage.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.txtAlertMessage.PlaceholderText = "Nhập nội dung cảnh báo / nhắc nhở gửi riêng hoặc toàn quán...";
 
+            this.chkBroadcast.Name = "chkBroadcast";
             this.chkBroadcast.Location = new System.Drawing.Point(16, 132);
-            this.chkBroadcast.Size = new System.Drawing.Size(320, 22);
-            this.chkBroadcast.Text = "Gửi cho toàn bộ 30 máy trong quán (Broadcast)";
+            this.chkBroadcast.Size = new System.Drawing.Size(340, 22);
+            this.chkBroadcast.Text = "Gửi cho toàn bộ máy trong quán (Broadcast)";
             this.chkBroadcast.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.chkBroadcast.ForeColor = System.Drawing.Color.FromArgb(180, 83, 9);
 

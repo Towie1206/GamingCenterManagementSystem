@@ -111,7 +111,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(543, 20);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Master Game — Quản lý 3 dàn máy Standard (10K) / Master (13K) / Maximum (15K) & chuyển máy trạm";
+            lblSubtitle.Text = "Quản lý danh sách máy trạm, khu vực / dàn máy, bảng giá theo giờ & chuyển máy từ SQL Server";
 
             // 
             // lblTitle
@@ -227,10 +227,10 @@ namespace GamingCenterManagementSystem
             btnLamMoi.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
             btnLamMoi.FlatStyle = FlatStyle.Flat;
             btnLamMoi.ForeColor = Color.FromArgb(15, 23, 42);
-            btnLamMoi.Location = new Point(183, 513);
+            btnLamMoi.Location = new Point(183, 456);
             btnLamMoi.Margin = new Padding(3, 4, 3, 4);
             btnLamMoi.Name = "btnLamMoi";
-            btnLamMoi.Size = new Size(154, 45);
+            btnLamMoi.Size = new Size(154, 42);
             btnLamMoi.TabIndex = 15;
             btnLamMoi.Text = "Làm Mới";
             btnLamMoi.UseVisualStyleBackColor = false;
@@ -243,10 +243,10 @@ namespace GamingCenterManagementSystem
             btnMoMay.FlatAppearance.MouseOverBackColor = Color.FromArgb(21, 128, 61);
             btnMoMay.FlatStyle = FlatStyle.Flat;
             btnMoMay.ForeColor = Color.White;
-            btnMoMay.Location = new Point(183, 447);
+            btnMoMay.Location = new Point(183, 402);
             btnMoMay.Margin = new Padding(3, 4, 3, 4);
             btnMoMay.Name = "btnMoMay";
-            btnMoMay.Size = new Size(154, 45);
+            btnMoMay.Size = new Size(154, 42);
             btnMoMay.TabIndex = 14;
             btnMoMay.Text = "Mở Sẵn Sàng";
             btnMoMay.UseVisualStyleBackColor = false;
@@ -260,10 +260,10 @@ namespace GamingCenterManagementSystem
             btnBaoTri.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
             btnBaoTri.FlatStyle = FlatStyle.Flat;
             btnBaoTri.ForeColor = Color.FromArgb(15, 23, 42);
-            btnBaoTri.Location = new Point(17, 513);
+            btnBaoTri.Location = new Point(17, 456);
             btnBaoTri.Margin = new Padding(3, 4, 3, 4);
             btnBaoTri.Name = "btnBaoTri";
-            btnBaoTri.Size = new Size(154, 45);
+            btnBaoTri.Size = new Size(154, 42);
             btnBaoTri.TabIndex = 13;
             btnBaoTri.Text = "Đặt Bảo Trì";
             btnBaoTri.UseVisualStyleBackColor = false;
@@ -276,10 +276,10 @@ namespace GamingCenterManagementSystem
             btnXoaMay.FlatAppearance.MouseOverBackColor = Color.FromArgb(185, 28, 28);
             btnXoaMay.FlatStyle = FlatStyle.Flat;
             btnXoaMay.ForeColor = Color.White;
-            btnXoaMay.Location = new Point(17, 447);
+            btnXoaMay.Location = new Point(17, 402);
             btnXoaMay.Margin = new Padding(3, 4, 3, 4);
             btnXoaMay.Name = "btnXoaMay";
-            btnXoaMay.Size = new Size(154, 45);
+            btnXoaMay.Size = new Size(154, 42);
             btnXoaMay.TabIndex = 12;
             btnXoaMay.Text = "Xóa Máy";
             btnXoaMay.UseVisualStyleBackColor = false;
@@ -292,10 +292,10 @@ namespace GamingCenterManagementSystem
             btnSuaMay.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 64, 175);
             btnSuaMay.FlatStyle = FlatStyle.Flat;
             btnSuaMay.ForeColor = Color.White;
-            btnSuaMay.Location = new Point(183, 380);
+            btnSuaMay.Location = new Point(183, 348);
             btnSuaMay.Margin = new Padding(3, 4, 3, 4);
             btnSuaMay.Name = "btnSuaMay";
-            btnSuaMay.Size = new Size(154, 45);
+            btnSuaMay.Size = new Size(154, 42);
             btnSuaMay.TabIndex = 11;
             btnSuaMay.Text = "Cập Nhật";
             btnSuaMay.UseVisualStyleBackColor = false;
@@ -308,10 +308,10 @@ namespace GamingCenterManagementSystem
             btnThemMay.FlatAppearance.MouseOverBackColor = Color.FromArgb(21, 128, 61);
             btnThemMay.FlatStyle = FlatStyle.Flat;
             btnThemMay.ForeColor = Color.White;
-            btnThemMay.Location = new Point(17, 380);
+            btnThemMay.Location = new Point(17, 348);
             btnThemMay.Margin = new Padding(3, 4, 3, 4);
             btnThemMay.Name = "btnThemMay";
-            btnThemMay.Size = new Size(154, 45);
+            btnThemMay.Size = new Size(154, 42);
             btnThemMay.TabIndex = 10;
             btnThemMay.Text = "Thêm Máy";
             btnThemMay.UseVisualStyleBackColor = false;

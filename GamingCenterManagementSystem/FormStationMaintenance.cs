@@ -51,7 +51,7 @@ namespace GamingCenterManagementSystem
 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Text = "Quản Lý Bảo Trì & Nhật Ký Linh Kiện Gear (PC-01 - PC-30)";
+            Text = "Quản Lý Bảo Trì & Nhật Ký Linh Kiện Gear Máy Trạm";
             Size = new Size(980, 600);
             MinimumSize = new Size(880, 520);
             StartPosition = FormStartPosition.CenterParent;
@@ -71,26 +71,12 @@ namespace GamingCenterManagementSystem
         private void InitializeStations()
         {
             var dbList = _dbStation.GetAll();
-            if (dbList.Count >= 30)
-            {
-                _stations.AddRange(dbList.Take(30));
-            }
-            else
-            {
-                _stations.AddRange(dbList);
-                for (int i = _stations.Count + 1; i <= 30; i++)
-                {
-                    int zoneId = i <= 10 ? 1 : (i <= 20 ? 2 : 3);
-                    _stations.Add(new ComputerStation
-                    {
-                        StationId = i,
-                        StationName = $"PC-{i:D2}",
-                        ZoneId = zoneId,
-                        IpAddress = $"192.168.1.{100 + i}",
-                        Status = "Available"
-                    });
-                }
-            }
+            _stations.Clear();
+            _stations.AddRange(dbList.OrderBy(s => s.StationId));
+
+            Text = _stations.Count > 0
+                ? $"Quản Lý Bảo Trì & Nhật Ký Linh Kiện Gear ({_stations.Count} máy trạm)"
+                : "Quản Lý Bảo Trì & Nhật Ký Linh Kiện Gear (Chưa có máy trạm)";
 
             // Đọc nhật ký Gear thật từ SQL Server (nếu có)
             var savedLogs = _dbStation.GetAllMaintenanceLogs();

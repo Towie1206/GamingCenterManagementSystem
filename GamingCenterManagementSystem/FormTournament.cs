@@ -25,6 +25,7 @@ namespace GamingCenterManagementSystem
         private sealed class StationCheckItem
         {
             public int StationId { get; init; }
+            public int ZoneId { get; init; }
             public string StationName { get; init; } = string.Empty;
             public string Status { get; init; } = string.Empty;
             public bool IsOccupied { get; init; }
@@ -32,6 +33,16 @@ namespace GamingCenterManagementSystem
 
             public override string ToString() => $"{StationName} [{(IsOccupied ? "Đang có khách (Active)" : Status)}]";
         }
+
+        private sealed class LockModeOption
+        {
+            public string Label { get; init; } = string.Empty;
+            public int? ZoneId { get; init; }
+            public int TargetCount { get; init; }
+            public override string ToString() => Label;
+        }
+
+        private bool _updatingModeCombo;
 
         // Delegate / Action for tournament events (Chapter 4 Delegate requirement)
         public Action<string>? OnTournamentEvent;
@@ -80,7 +91,7 @@ namespace GamingCenterManagementSystem
             components ??= new System.ComponentModel.Container();
             var tip = new ToolTip(components);
             tip.SetToolTip(btnTaoVongSau, "Tự động lấy các đội thắng vòng hiện tại để ghép cặp cho vòng đấu tiếp theo");
-            tip.SetToolTip(cboCheDoKhoaMay, "Chọn linh hoạt khóa 5 máy, 10 máy (5v5) hoặc nguyên dàn Standard / Maximum / Master");
+            tip.SetToolTip(cboCheDoKhoaMay, "Chọn linh hoạt khóa 5 máy, 10 máy (5v5) hoặc chọn nhanh nguyên khu vực / dàn máy từ SQL Server");
             tip.SetToolTip(btnKhoaMayGiaiDau, "Kích hoạt TournamentMode và khóa cụm máy đã chọn cho trận thi đấu");
             tip.SetToolTip(btnMoKhoaMay, "Giải phóng các máy đang ở trạng thái TournamentLocked về Available");
             tip.SetToolTip(clbDanMay, "Tích chọn các máy trống Available hoặc chọn preset dàn máy ở ô phía trên");
@@ -382,25 +393,73 @@ namespace GamingCenterManagementSystem
 
         private List<StationCheckItem> ReadStationCheckItems()
         {
+            var dbStation = new DBStation();
+            var stationZonesById = dbStation.GetAll().ToDictionary(s => s.StationId, s => s.ZoneId);
+
             using DataTable stations = _dbTournament.GetStations();
             if (stations.Rows.Count > 0)
             {
-                return stations.AsEnumerable().Select(row => new StationCheckItem
+                bool hasZoneCol = stations.Columns.Contains("ZoneId");
+                return stations.AsEnumerable().Select(row =>
                 {
-                    StationId = row.Field<int>("StationId"),
-                    StationName = row.Field<string>("StationName") ?? string.Empty,
-                    Status = row.Field<string>("Status") ?? string.Empty,
-                    IsOccupied = row.Field<bool>("IsOccupied")
+                    int stId = row.Field<int>("StationId");
+                    int zoneId = hasZoneCol && row["ZoneId"] != DBNull.Value
+                        ? Convert.ToInt32(row["ZoneId"])
+                        : (stationZonesById.TryGetValue(stId, out int mappedZone) ? mappedZone : 0);
+
+                    return new StationCheckItem
+                    {
+                        StationId = stId,
+                        ZoneId = zoneId,
+                        StationName = row.Field<string>("StationName") ?? string.Empty,
+                        Status = row.Field<string>("Status") ?? string.Empty,
+                        IsOccupied = row.Field<bool>("IsOccupied")
+                    };
                 }).ToList();
             }
 
-            return new DBStation().GetAll().Select(station => new StationCheckItem
+            return dbStation.GetAll().Select(station => new StationCheckItem
             {
                 StationId = station.StationId,
+                ZoneId = station.ZoneId,
                 StationName = station.StationName,
                 Status = station.Status,
                 IsOccupied = string.Equals(station.Status, "InUse", StringComparison.OrdinalIgnoreCase)
             }).ToList();
+        }
+
+        private void RebuildLockModeOptions(IReadOnlyCollection<StationCheckItem> stations)
+        {
+            int previousIndex = cboCheDoKhoaMay.SelectedIndex;
+            var zones = new DBStation().GetAllZones();
+
+            _updatingModeCombo = true;
+            try
+            {
+                cboCheDoKhoaMay.Items.Clear();
+                cboCheDoKhoaMay.Items.Add(new LockModeOption { Label = "5 máy (1 đội)", ZoneId = null, TargetCount = 5 });
+                cboCheDoKhoaMay.Items.Add(new LockModeOption { Label = "10 máy (Trận 5v5)", ZoneId = null, TargetCount = 10 });
+
+                foreach (var zone in zones)
+                {
+                    int zoneStationCount = stations.Count(s => s.ZoneId == zone.ZoneId);
+                    cboCheDoKhoaMay.Items.Add(new LockModeOption
+                    {
+                        Label = $"Nguyên dàn {zone.ZoneName} ({zoneStationCount} máy)",
+                        ZoneId = zone.ZoneId,
+                        TargetCount = zoneStationCount > 0 ? zoneStationCount : 1
+                    });
+                }
+
+                if (previousIndex >= 0 && previousIndex < cboCheDoKhoaMay.Items.Count)
+                    cboCheDoKhoaMay.SelectedIndex = previousIndex;
+                else if (cboCheDoKhoaMay.Items.Count > 0)
+                    cboCheDoKhoaMay.SelectedIndex = 0;
+            }
+            finally
+            {
+                _updatingModeCombo = false;
+            }
         }
 
         private void LoadStationsChecklist()
@@ -408,6 +467,7 @@ namespace GamingCenterManagementSystem
             var checkedIds = clbDanMay.CheckedItems.Cast<StationCheckItem>().Select(item => item.StationId).ToHashSet();
             var stations = ReadStationCheckItems();
             SyncStationsIntoManager(stations);
+            RebuildLockModeOptions(stations);
             _updatingChecklistProgrammatically = true;
             clbDanMay.BeginUpdate();
             try
@@ -426,40 +486,39 @@ namespace GamingCenterManagementSystem
 
         private void SyncStationsIntoManager(IReadOnlyCollection<StationCheckItem> stations)
         {
+            var dbStation = new DBStation();
+            var zones = dbStation.GetAllZones();
             var models = stations.Select(s => new ComputerStation
             {
                 StationId = s.StationId,
+                ZoneId = s.ZoneId,
                 StationName = s.StationName,
                 Status = s.IsOccupied ? "InUse" : s.Status
             }).ToList();
 
-            EnsureStationManager().SyncFromStations(models);
+            EnsureStationManager().SyncFromStations(models, zones);
         }
 
-        private string? ResolveSelectedZonePreset() => cboCheDoKhoaMay.SelectedIndex switch
+        private int? ResolveSelectedZoneId()
         {
-            2 => "Standard",
-            3 => "Maximum",
-            4 => "Master",
-            _ => null
-        };
+            return cboCheDoKhoaMay.SelectedItem is LockModeOption opt ? opt.ZoneId : null;
+        }
 
-        private int ResolveTargetStationCount() => cboCheDoKhoaMay.SelectedIndex switch
+        private int ResolveTargetStationCount()
         {
-            1 => 10,
-            2 or 3 or 4 => 10,
-            _ => 5
-        };
+            if (cboCheDoKhoaMay.SelectedItem is LockModeOption opt)
+                return opt.TargetCount;
+
+            return cboCheDoKhoaMay.SelectedIndex == 1 ? 10 : 5;
+        }
 
         private void CboCheDoKhoaMay_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            string? zonePreset = ResolveSelectedZonePreset();
-            if (!string.IsNullOrEmpty(zonePreset))
-            {
-                var (startName, endName) = TournamentMachineLockEngine.GetZoneStationRange(zonePreset);
-                var zoneNames = TournamentMachineLockEngine.ParseStationRange(startName, endName)
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (_updatingModeCombo) return;
 
+            int? selectedZoneId = ResolveSelectedZoneId();
+            if (selectedZoneId.HasValue)
+            {
                 _updatingChecklistProgrammatically = true;
                 clbDanMay.BeginUpdate();
                 try
@@ -468,8 +527,7 @@ namespace GamingCenterManagementSystem
                     {
                         if (clbDanMay.Items[i] is StationCheckItem item)
                         {
-                            bool inZone = zoneNames.Contains(TournamentMachineLockEngine.NormalizeStationName(item.StationName));
-                            clbDanMay.SetItemChecked(i, inZone);
+                            clbDanMay.SetItemChecked(i, item.ZoneId == selectedZoneId.Value);
                         }
                     }
                 }
@@ -845,13 +903,13 @@ namespace GamingCenterManagementSystem
             try
             {
                 var checkedItems = clbDanMay.CheckedItems.Cast<StationCheckItem>().ToList();
-                string? zonePreset = ResolveSelectedZonePreset();
+                int? selectedZoneId = ResolveSelectedZoneId();
                 int expectedCount = ResolveTargetStationCount();
 
                 if (checkedItems.Count == 0)
                     throw new ArgumentException("Vui lòng chọn ít nhất một cụm máy thi đấu.");
 
-                if (string.IsNullOrEmpty(zonePreset) && checkedItems.Count != expectedCount)
+                if (!selectedZoneId.HasValue && checkedItems.Count != expectedCount)
                     throw new ArgumentException($"Chế độ hiện tại yêu cầu chọn ĐÚNG {expectedCount} máy thi đấu (hiện đang chọn {checkedItems.Count} máy).");
 
                 var unavailable = checkedItems.Where(item => !item.CanLock).ToList();

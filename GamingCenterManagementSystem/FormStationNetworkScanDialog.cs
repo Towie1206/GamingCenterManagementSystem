@@ -117,7 +117,10 @@ namespace GamingCenterManagementSystem
             _btnScanAgain.Cursor = Cursors.Hand;
             _btnScanAgain.Click += async (s, e) => await RunScanAsync();
 
-            _chkSimulationMode.Text = "Chế độ mô phỏng 30 máy (Demo)";
+            int stationCount = _dbStation.GetAll().Count;
+            _chkSimulationMode.Text = stationCount > 0
+                ? $"Chế độ mô phỏng {stationCount} máy (Demo)"
+                : "Chế độ mô phỏng phòng máy (Demo)";
             _chkSimulationMode.Checked = true;
             _chkSimulationMode.AutoSize = true;
             _chkSimulationMode.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
@@ -204,7 +207,7 @@ namespace GamingCenterManagementSystem
                 }
             }
 
-            string modeText = _chkSimulationMode.Checked ? "Mô phỏng 30 máy" : "Ping ICMP thật";
+            string modeText = _chkSimulationMode.Checked ? $"Mô phỏng {results.Count} máy" : "Ping ICMP thật";
             _lblSummary.Text = $"[{modeText}] Quét {results.Count} máy trạm | {goodCount}/{results.Count} máy kết nối tối ưu (<30ms).";
         }
     }

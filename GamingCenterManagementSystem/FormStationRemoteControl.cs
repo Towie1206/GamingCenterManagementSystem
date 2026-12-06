@@ -226,6 +226,11 @@ namespace GamingCenterManagementSystem
                 }
             };
 
+            int totalCount = _allStations.Count;
+            chkBroadcast.Text = totalCount > 0
+                ? $"Gửi cho toàn bộ {totalCount} máy trong quán (Broadcast)"
+                : "Gửi cho toàn bộ máy trong quán (Broadcast)";
+
             btnSendAlert.Click += (s, e) =>
             {
                 string message = txtAlertMessage.Text.Trim();
@@ -242,7 +247,10 @@ namespace GamingCenterManagementSystem
 
                 StationRemoteControlService.SendAlertPopup(targetId, targetName, message, "THÔNG BÁO TỪ QUẦY THU NGÂN", operatorName, isBroadcast);
 
-                string destStr = isBroadcast ? "toàn bộ 30 máy" : $"máy {_station.StationName}";
+                int broadcastCount = _allStations.Count;
+                string destStr = isBroadcast
+                    ? (broadcastCount > 0 ? $"toàn bộ {broadcastCount} máy" : "toàn bộ phòng máy")
+                    : $"máy {_station.StationName}";
                 MessageBox.Show($"Đã phát thông báo pop-up trực tiếp tới {destStr}!", "Gửi thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
             };
         }

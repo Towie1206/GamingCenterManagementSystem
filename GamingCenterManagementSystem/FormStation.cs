@@ -75,6 +75,35 @@ namespace GamingCenterManagementSystem
             _stationToolTip.SetToolTip(btnXoaZone, "Xóa khu vực đã chọn nếu không còn máy nào trực thuộc");
             _stationToolTip.SetToolTip(btnLamMoiZone, "Làm mới danh mục khu vực phòng máy");
 
+            // Nút thêm nhanh hàng loạt máy trạm theo dàn vào SQL Server (dành cho chủ quán mở dàn / setup mới)
+            int batchX = btnBaoTri.Left;
+            int batchWidth = btnLamMoi.Right - btnBaoTri.Left;
+            int batchY = Math.Max(btnBaoTri.Bottom, btnLamMoi.Bottom) + 12;
+
+            var btnThemHangLoat = new Button
+            {
+                Name = "btnThemHangLoat",
+                Text = "Thêm Hàng Loạt Theo Dàn",
+                Location = new Point(batchX, batchY),
+                Size = new Size(batchWidth, 42),
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold)
+            };
+            UiThemeHelper.StylePrimaryButton(btnThemHangLoat);
+            btnThemHangLoat.Click += BtnThemHangLoat_Click;
+            grpThongTinMay.Controls.Add(btnThemHangLoat);
+            _stationToolTip.SetToolTip(btnThemHangLoat, "Thêm nhanh nhiều máy trạm liên tiếp (tự động đánh số & IPv4) vào một khu vực trong SQL Server");
+
+            var lblBatchHint = new Label
+            {
+                Name = "lblBatchHint",
+                Text = "Mẹo: Tạo khu vực & giá giờ ở tab 'Khu Vực & Bảng Giá', sau đó bấm nút trên để nhập nhanh cả dàn máy vào Database.",
+                Location = new Point(batchX, btnThemHangLoat.Bottom + 6),
+                Size = new Size(batchWidth, 42),
+                Font = new Font("Segoe UI", 8.25F, FontStyle.Regular),
+                ForeColor = UiThemeHelper.TextSecondary
+            };
+            grpThongTinMay.Controls.Add(lblBatchHint);
+
             // Bổ sung cụm nút Quét Ping Mạng & Bảo Trì Gear / Happy Hours trên thanh Header
             var btnBaoTriGear = new Button
             {
@@ -472,6 +501,28 @@ namespace GamingCenterManagementSystem
             }
 
             return true;
+        }
+
+        private void BtnThemHangLoat_Click(object? sender, EventArgs e)
+        {
+            if (_zoneList.Count == 0)
+            {
+                MessageBox.Show(
+                    "Hiện chưa có Khu vực / Dàn máy nào trong cơ sở dữ liệu!\nVui lòng tạo ít nhất 1 khu vực (kèm đơn giá giờ) tại tab 'Khu Vực & Bảng Giá' trước.",
+                    "Chưa có khu vực phòng máy",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                tabControlStation.SelectedTab = tabKhuVuc;
+                return;
+            }
+
+            using var dlg = new FormBatchAddStationsDialog(_dbStation, _zoneList, _stationList);
+            if (dlg.ShowDialog(this) == DialogResult.OK && dlg.InsertResult is { CreatedCount: > 0 } res)
+            {
+                OnStationNotification?.Invoke($"Đã thêm hàng loạt {res.CreatedCount} máy trạm mới.");
+                LoadData();
+                ResetStationInputs();
+            }
         }
 
         private void BtnThemMay_Click(object? sender, EventArgs e)
