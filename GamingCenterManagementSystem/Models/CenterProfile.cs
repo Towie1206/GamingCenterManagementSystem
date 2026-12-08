@@ -336,6 +336,14 @@ namespace GamingCenterManagementSystem.Models
                 RaiseProfileChanged(normalized);
             }
 
+            GamingCenterManagementSystem.DAL.DBAuditLog.RecordSafe(
+                AuditActionType.SettingsChanged,
+                $"Cập nhật cài đặt quán '{normalized.DisplayCenterName}' | VAT: {normalized.DefaultVatPercent:0.##}% | {normalized.HappyHourSummary} | Ngân hàng: {normalized.BankName}",
+                targetEntity: "CenterSettings",
+                targetId: "1",
+                severity: "Warning",
+                connectionFactory: connectionFactory ?? Database.GetConnection);
+
             errorMessage = savedSql
                 ? string.Empty
                 : "Đã lưu cấu hình cục bộ (SQL Server hiện ngoại tuyến; sẽ tự đồng bộ khi kết nối lại).";

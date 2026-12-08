@@ -84,13 +84,26 @@ namespace GamingCenterManagementSystem
                 prices.Add(id, reader.GetDecimal(0));
             }
 
+            bool hasOrderStatus = false;
+            using (var colCmd = new SqlCommand(
+                "SELECT CASE WHEN COL_LENGTH('dbo.SessionService', 'OrderStatus') IS NOT NULL THEN 1 ELSE 0 END",
+                connection, transaction))
+            {
+                object? val = colCmd.ExecuteScalar();
+                hasOrderStatus = val != null && val != DBNull.Value && Convert.ToInt32(val) == 1;
+            }
+
             var allocation = AllocatePrice(combo.Price, prices[foodId], prices[drinkId]);
+            string insertLineSql = hasOrderStatus
+                ? @"UPDATE dbo.ServiceItem SET StockQuantity=StockQuantity-@Quantity WHERE ServiceId=@Id;
+                    INSERT dbo.SessionService(SessionId,ServiceId,Quantity,UnitPrice,TotalPrice,OrderedAt,Note,OrderStatus)
+                    VALUES(@SessionId,@Id,@Quantity,@Price,@Total,GETDATE(),@Note,N'Pending');"
+                : @"UPDATE dbo.ServiceItem SET StockQuantity=StockQuantity-@Quantity WHERE ServiceId=@Id;
+                    INSERT dbo.SessionService(SessionId,ServiceId,Quantity,UnitPrice,TotalPrice,OrderedAt,Note)
+                    VALUES(@SessionId,@Id,@Quantity,@Price,@Total,GETDATE(),@Note);";
             foreach (var line in new[] { (Id: foodId, Price: allocation.Food), (Id: drinkId, Price: allocation.Drink) })
             {
-                using var command = new SqlCommand(@"
-                    UPDATE dbo.ServiceItem SET StockQuantity=StockQuantity-@Quantity WHERE ServiceId=@Id;
-                    INSERT dbo.SessionService(SessionId,ServiceId,Quantity,UnitPrice,TotalPrice,OrderedAt,Note)
-                    VALUES(@SessionId,@Id,@Quantity,@Price,@Total,GETDATE(),@Note);", connection, transaction);
+                using var command = new SqlCommand(insertLineSql, connection, transaction);
                 command.Parameters.Add("@Id", SqlDbType.Int).Value = line.Id;
                 command.Parameters.Add("@SessionId", SqlDbType.Int).Value = sessionId;
                 command.Parameters.Add("@Quantity", SqlDbType.Int).Value = quantity;
@@ -100,10 +113,11 @@ namespace GamingCenterManagementSystem
                 command.ExecuteNonQuery();
             }
 
-            using (var command = new SqlCommand(@"
+            string statusWhere = hasOrderStatus ? " AND ISNULL(OrderStatus, N'Pending') <> N'Cancelled'" : string.Empty;
+            using (var command = new SqlCommand($@"
                 UPDATE gs SET ServiceCost=totals.Amount,TotalCost=gs.PlayCost+totals.Amount
                 FROM dbo.GamingSession gs
-                CROSS APPLY (SELECT SUM(TotalPrice) AS Itemized FROM dbo.SessionService WHERE SessionId=gs.SessionId) items
+                CROSS APPLY (SELECT ISNULL(SUM(TotalPrice), 0) AS Itemized FROM dbo.SessionService WHERE SessionId=gs.SessionId{statusWhere}) items
                 CROSS APPLY (SELECT CASE WHEN gs.ServiceCost+@Charge>items.Itemized
                     THEN gs.ServiceCost+@Charge ELSE items.Itemized END AS Amount) totals
                 WHERE gs.SessionId=@Id;", connection, transaction))

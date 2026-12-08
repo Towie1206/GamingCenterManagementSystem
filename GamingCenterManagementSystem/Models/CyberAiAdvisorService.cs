@@ -190,11 +190,14 @@ namespace GamingCenterManagementSystem.Models
                 IsHappyHourActive = HappyHourPricingEngine.IsHappyHour(checkTime)
             };
 
+            var profile = CenterProfileService.Current;
             var pricingEngine = new HappyHourPricingEngine();
-            var remainingHh = HappyHourPricingEngine.GetRemainingHappyHour(checkTime);
+            var remainingHh = HappyHourPricingEngine.GetRemainingHappyHour(checkTime, profile);
             snapshot.HappyHourBadge = snapshot.IsHappyHourActive
-                ? $"Đang mở Happy Hours (-40%, còn {(int)remainingHh.TotalHours:D2}h {remainingHh.Minutes:D2}p)"
-                : "Giờ tiêu chuẩn (Happy Hours mở lúc 23:00 - 11:00)";
+                ? $"Đang mở Happy Hours (-{profile.HappyHourDiscountPercent:0.##}%, còn {(int)remainingHh.TotalHours:D2}h {remainingHh.Minutes:D2}p)"
+                : (profile.HappyHourEnabled
+                    ? $"Giờ tiêu chuẩn (Happy Hours mở lúc {profile.HappyHourStartHour:D2}:00 - {profile.HappyHourEndHour:D2}:00)"
+                    : "Giờ tiêu chuẩn (Happy Hours đang tắt)");
 
             // 1. Stations & Zones
             try

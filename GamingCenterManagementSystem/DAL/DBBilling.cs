@@ -49,6 +49,26 @@ namespace GamingCenterManagementSystem.DAL
         public decimal TotalPrice { get; set; }
         public DateTime OrderedAt { get; set; }
         public string? Note { get; set; }
+        public string OrderStatus { get; set; } = "Pending";
+        public string OrderStatusDisplay => SessionService.GetOrderStatusDisplay(OrderStatus);
+    }
+
+    public sealed class PendingServiceOrderDetail
+    {
+        public int SessionServiceId { get; set; }
+        public int SessionId { get; set; }
+        public int StationId { get; set; }
+        public string StationName { get; set; } = string.Empty;
+        public int ServiceId { get; set; }
+        public string ServiceName { get; set; } = string.Empty;
+        public string Category { get; set; } = string.Empty;
+        public int Quantity { get; set; }
+        public decimal UnitPrice { get; set; }
+        public decimal TotalPrice { get; set; }
+        public DateTime OrderedAt { get; set; }
+        public string? Note { get; set; }
+        public string OrderStatus { get; set; } = "Pending";
+        public string OrderStatusDisplay => SessionService.GetOrderStatusDisplay(OrderStatus);
     }
 
     public sealed class SessionCloseResult
@@ -62,6 +82,9 @@ namespace GamingCenterManagementSystem.DAL
         public string TariffDisplayName { get; set; } = string.Empty;
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
+        public decimal AppliedHourlyRate { get; set; }
+        public bool IsHappyHourApplied { get; set; }
+        public decimal VatPercent { get; set; }
         public decimal PlayCost { get; set; }
         public decimal ServiceCost { get; set; }
         public decimal TotalCost { get; set; }
@@ -186,7 +209,17 @@ namespace GamingCenterManagementSystem.DAL
                         cmd.Parameters.Add("@StartHour", SqlDbType.Int).Value = (object?)plan.StartHour ?? DBNull.Value;
                         cmd.Parameters.Add("@EndHour", SqlDbType.Int).Value = (object?)plan.EndHour ?? DBNull.Value;
 
-                        return cmd.ExecuteNonQuery() > 0;
+                        bool ok = cmd.ExecuteNonQuery() > 0;
+                        if (ok)
+                        {
+                            DBAuditLog.RecordSafe(
+                                AuditActionType.PricingChanged,
+                                $"Thêm gói cước '{plan.PlanName}' ({plan.TariffType}, giá trọn gói: {plan.FixedPrice?.ToString("N0") ?? "--"}, CK: {plan.DiscountRate * 100:0.##}%)",
+                                targetEntity: "TariffPlan",
+                                severity: "Warning",
+                                connectionFactory: _connectionFactory);
+                        }
+                        return ok;
                     }
                 }
             }
@@ -196,8 +229,15 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     plan.PlanId = _fallbackPlans.Count > 0 ? _fallbackPlans[^1].PlanId + 1 : 1;
                     _fallbackPlans.Add(plan);
-                    return true;
                 }
+                DBAuditLog.RecordSafe(
+                    AuditActionType.PricingChanged,
+                    $"Thêm gói cước '{plan.PlanName}' ({plan.TariffType})",
+                    targetEntity: "TariffPlan",
+                    targetId: plan.PlanId.ToString(CultureInfo.InvariantCulture),
+                    severity: "Warning",
+                    connectionFactory: _connectionFactory);
+                return true;
             }
         }
 
@@ -230,12 +270,24 @@ namespace GamingCenterManagementSystem.DAL
                         cmd.Parameters.Add("@EndHour", SqlDbType.Int).Value = (object?)plan.EndHour ?? DBNull.Value;
                         cmd.Parameters.Add("@PlanId", SqlDbType.Int).Value = plan.PlanId;
 
-                        return cmd.ExecuteNonQuery() > 0;
+                        bool ok = cmd.ExecuteNonQuery() > 0;
+                        if (ok)
+                        {
+                            DBAuditLog.RecordSafe(
+                                AuditActionType.PricingChanged,
+                                $"Cập nhật gói cước #{plan.PlanId} '{plan.PlanName}' ({plan.TariffType}, giá: {plan.FixedPrice?.ToString("N0") ?? "--"}, CK: {plan.DiscountRate * 100:0.##}%)",
+                                targetEntity: "TariffPlan",
+                                targetId: plan.PlanId.ToString(CultureInfo.InvariantCulture),
+                                severity: "Warning",
+                                connectionFactory: _connectionFactory);
+                        }
+                        return ok;
                     }
                 }
             }
             catch when (!opened)
             {
+                bool updated = false;
                 lock (_fallbackLock)
                 {
                     var idx = _fallbackPlans.FindIndex(p => p.PlanId == plan.PlanId);
@@ -247,10 +299,20 @@ namespace GamingCenterManagementSystem.DAL
                         _fallbackPlans[idx].DiscountRate = plan.DiscountRate;
                         _fallbackPlans[idx].StartHour = plan.StartHour;
                         _fallbackPlans[idx].EndHour = plan.EndHour;
-                        return true;
+                        updated = true;
                     }
-                    return false;
                 }
+                if (updated)
+                {
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.PricingChanged,
+                        $"Cập nhật gói cước #{plan.PlanId} '{plan.PlanName}' ({plan.TariffType})",
+                        targetEntity: "TariffPlan",
+                        targetId: plan.PlanId.ToString(CultureInfo.InvariantCulture),
+                        severity: "Warning",
+                        connectionFactory: _connectionFactory);
+                }
+                return updated;
             }
         }
 
@@ -268,14 +330,37 @@ namespace GamingCenterManagementSystem.DAL
                 opened = true;
                 using var cmd = new SqlCommand("DELETE FROM dbo.TariffPlan WHERE PlanId = @PlanId", conn);
                 cmd.Parameters.Add("@PlanId", SqlDbType.Int).Value = planId;
-                return cmd.ExecuteNonQuery() == 1;
+                bool ok = cmd.ExecuteNonQuery() == 1;
+                if (ok)
+                {
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.PricingChanged,
+                        $"Xóa gói cước #{planId}",
+                        targetEntity: "TariffPlan",
+                        targetId: planId.ToString(CultureInfo.InvariantCulture),
+                        severity: "Warning",
+                        connectionFactory: _connectionFactory);
+                }
+                return ok;
             }
             catch (Exception ex) when (!opened && ex is not (ArgumentException or InvalidOperationException))
             {
+                bool removed;
                 lock (_fallbackLock)
                 {
-                    return _fallbackPlans.RemoveAll(p => p.PlanId == planId) > 0;
+                    removed = _fallbackPlans.RemoveAll(p => p.PlanId == planId) > 0;
                 }
+                if (removed)
+                {
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.PricingChanged,
+                        $"Xóa gói cước #{planId}",
+                        targetEntity: "TariffPlan",
+                        targetId: planId.ToString(CultureInfo.InvariantCulture),
+                        severity: "Warning",
+                        connectionFactory: _connectionFactory);
+                }
+                return removed;
             }
         }
 
@@ -414,10 +499,18 @@ namespace GamingCenterManagementSystem.DAL
                 .ToList();
         }
 
+        private static string ResolveStationName(int stationId, IReadOnlyDictionary<int, string>? stationNames)
+        {
+            if (stationNames != null && stationNames.TryGetValue(stationId, out string? name) && !string.IsNullOrWhiteSpace(name))
+                return name.Trim();
+            return $"PC-{stationId:D2}";
+        }
+
         // Khôi - Logic 3: Build the TXT report from the SAME filtered rows as the grid.
         // The Form handles SaveFileDialog and File.WriteAllText.
         public static string BuildRevenueShiftReport(
-            IEnumerable<GamingSession> filteredSessions, DateTime fromDate, DateTime toDate)
+            IEnumerable<GamingSession> filteredSessions, DateTime fromDate, DateTime toDate,
+            IReadOnlyDictionary<int, string>? stationNames = null)
         {
             if (filteredSessions == null)
                 throw new ArgumentNullException(nameof(filteredSessions));
@@ -428,7 +521,7 @@ namespace GamingCenterManagementSystem.DAL
             var vn = CultureInfo.GetCultureInfo("vi-VN");
             var report = new StringBuilder();
 
-            report.AppendLine("BÁO CÁO DOANH THU CA TRỰC - CYBER GAME");
+            report.AppendLine($"BÁO CÁO DOANH THU CA TRỰC - {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}");
             report.AppendLine($"Từ ngày: {fromDate:dd/MM/yyyy} | Đến ngày: {toDate:dd/MM/yyyy}");
             report.AppendLine($"Xuất lúc: {DateTime.Now:dd/MM/yyyy HH:mm:ss}");
             report.AppendLine(new string('-', 100));
@@ -439,7 +532,7 @@ namespace GamingCenterManagementSystem.DAL
                 report.AppendLine(string.Join("\t", new[]
                 {
                     s.SessionId.ToString(),
-                    $"PC-{s.StationId:D2}",
+                    ResolveStationName(s.StationId, stationNames),
                     s.UserId?.ToString() ?? "Khách vãng lai",
                     s.StartTime.ToString("dd/MM/yyyy HH:mm", vn),
                     s.EndTime!.Value.ToString("dd/MM/yyyy HH:mm", vn),
@@ -459,10 +552,10 @@ namespace GamingCenterManagementSystem.DAL
             report.AppendLine("THỐNG KÊ DOANH THU THEO MÁY (CAO NHẤT TRƯỚC)");
             report.AppendLine("Máy\tSố phiên\tDoanh thu (VNĐ)");
             foreach (StationRevenueSummary item in byStation)
-                report.AppendLine($"PC-{item.StationId:D2}\t{item.SessionCount}\t{item.Revenue.ToString("N0", vn)}");
+                report.AppendLine($"{ResolveStationName(item.StationId, stationNames)}\t{item.SessionCount}\t{item.Revenue.ToString("N0", vn)}");
 
             if (byStation.Count > 0)
-                report.AppendLine($"MÁY DOANH THU CAO NHẤT: PC-{byStation[0].StationId:D2} - {byStation[0].Revenue.ToString("N0", vn)} VNĐ");
+                report.AppendLine($"MÁY DOANH THU CAO NHẤT: {ResolveStationName(byStation[0].StationId, stationNames)} - {byStation[0].Revenue.ToString("N0", vn)} VNĐ");
             else
                 report.AppendLine("Không có phiên chơi hoàn thành trong khoảng ngày đã chọn.");
 
@@ -480,6 +573,41 @@ namespace GamingCenterManagementSystem.DAL
                 report.AppendLine($"{item.TariffType}\t{item.SessionCount}\t{item.PlayRevenue.ToString("N0", vn)}\t{item.ServiceRevenue.ToString("N0", vn)}\t{item.Revenue.ToString("N0", vn)}");
 
             return report.ToString();
+        }
+
+        public static string BuildRevenueCsvReport(
+            IEnumerable<GamingSession> filteredSessions,
+            DateTime fromDate,
+            DateTime toDate,
+            IReadOnlyDictionary<int, string>? stationNames = null)
+        {
+            ArgumentNullException.ThrowIfNull(filteredSessions);
+
+            List<GamingSession> sessions = FilterCompletedRevenueSessions(filteredSessions, fromDate, toDate);
+            var sb = new StringBuilder();
+            sb.AppendLine("Mã phiên,Máy trạm,Hội viên,Bắt đầu,Kết thúc,Gói cước,Tiền giờ (VNĐ),Dịch vụ F&B (VNĐ),Tổng cộng (VNĐ),Trạng thái");
+
+            foreach (GamingSession s in sessions)
+            {
+                sb.AppendLine(string.Join(",", new[]
+                {
+                    DBAuditLog.CsvEscape(s.SessionId.ToString(CultureInfo.InvariantCulture)),
+                    DBAuditLog.CsvEscape(ResolveStationName(s.StationId, stationNames)),
+                    DBAuditLog.CsvEscape(s.UserId.HasValue ? $"User #{s.UserId.Value}" : "Khách vãng lai"),
+                    DBAuditLog.CsvEscape(s.StartTime.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)),
+                    DBAuditLog.CsvEscape(s.EndTime?.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture) ?? string.Empty),
+                    DBAuditLog.CsvEscape(s.TariffType),
+                    DBAuditLog.CsvEscape(s.PlayCost.ToString("0.##", CultureInfo.InvariantCulture)),
+                    DBAuditLog.CsvEscape(s.ServiceCost.ToString("0.##", CultureInfo.InvariantCulture)),
+                    DBAuditLog.CsvEscape(s.TotalCost.ToString("0.##", CultureInfo.InvariantCulture)),
+                    DBAuditLog.CsvEscape(s.Status)
+                }));
+            }
+
+            sb.AppendLine();
+            sb.AppendLine($"TỔNG HỢP ({fromDate:dd/MM/yyyy} - {toDate:dd/MM/yyyy}),Số phiên: {sessions.Count},,,,,{sessions.Sum(s => s.PlayCost).ToString("0.##", CultureInfo.InvariantCulture)},{sessions.Sum(s => s.ServiceCost).ToString("0.##", CultureInfo.InvariantCulture)},{sessions.Sum(s => s.TotalCost).ToString("0.##", CultureInfo.InvariantCulture)},");
+
+            return sb.ToString();
         }
 
         public static string NormalizeTariffType(string? tariffType)
@@ -500,20 +628,156 @@ namespace GamingCenterManagementSystem.DAL
             throw new ArgumentException("Loại gói cước không hợp lệ (Hourly, NightCombo, Tournament, MemberTier).", nameof(tariffType));
         }
 
-        public static TariffCalculatorBase CreateTariffCalculator(string? tariffType, string? memberTier = null)
+        public static bool IsWithinTariffHourWindow(DateTime timestamp, int? startHour, int? endHour)
+        {
+            if (!startHour.HasValue || !endHour.HasValue)
+                return true;
+
+            int s = Math.Clamp(startHour.Value, 0, 23);
+            int e = Math.Clamp(endHour.Value, 0, 23);
+            if (s == e) return true;
+
+            int h = timestamp.Hour;
+            return s > e ? (h >= s || h < e) : (h >= s && h < e);
+        }
+
+        public static TariffCalculatorBase CreateTariffCalculator(string? tariffType, string? memberTier = null) =>
+            CreateTariffCalculator(tariffType, memberTier, configuredPlan: null, referenceTime: null);
+
+        public static TariffCalculatorBase CreateTariffCalculator(
+            string? tariffType,
+            string? memberTier,
+            TariffPlan? configuredPlan,
+            DateTime? referenceTime = null)
         {
             if (string.IsNullOrWhiteSpace(tariffType))
-                return new HourlyTariff();
+                return BuildHourlyCalculator(configuredPlan, referenceTime);
 
             string trimmed = tariffType.Trim();
             if (trimmed.Equals("NightCombo", StringComparison.OrdinalIgnoreCase))
+            {
+                if (configuredPlan != null)
+                {
+                    decimal fixedPrice = configuredPlan.FixedPrice ?? NightComboTariff.DefaultFixedPrice;
+                    int startH = configuredPlan.StartHour ?? NightComboTariff.DefaultStartHour;
+                    int endH = configuredPlan.EndHour ?? NightComboTariff.DefaultEndHour;
+                    return new NightComboTariff(fixedPrice, startH, endH, configuredPlan.PlanName);
+                }
                 return new NightComboTariff();
-            if (trimmed.Equals("Tournament", StringComparison.OrdinalIgnoreCase))
-                return new TournamentTariff();
-            if (trimmed.Equals("MemberTier", StringComparison.OrdinalIgnoreCase))
-                return new MemberTierTariff(string.IsNullOrWhiteSpace(memberTier) ? "Standard" : memberTier);
+            }
 
+            if (trimmed.Equals("Tournament", StringComparison.OrdinalIgnoreCase))
+            {
+                if (configuredPlan != null)
+                {
+                    double discount = configuredPlan.DiscountRate >= 0d && configuredPlan.DiscountRate <= 1d
+                        ? configuredPlan.DiscountRate
+                        : TournamentTariff.DefaultDiscountRate;
+                    return new TournamentTariff(discount, configuredPlan.PlanName);
+                }
+                return new TournamentTariff();
+            }
+
+            if (trimmed.Equals("MemberTier", StringComparison.OrdinalIgnoreCase))
+            {
+                string tier = string.IsNullOrWhiteSpace(memberTier) ? "Standard" : memberTier.Trim();
+                if (configuredPlan != null && configuredPlan.DiscountRate >= 0d && configuredPlan.DiscountRate <= 1d)
+                {
+                    string normalizedTier = MemberTierTariff.NormalizeTier(tier);
+                    decimal goldRate = (decimal)configuredPlan.DiscountRate;
+                    decimal effectiveRate = normalizedTier switch
+                    {
+                        "Gold" => goldRate,
+                        "Silver" => Math.Abs(configuredPlan.DiscountRate - 0.15d) < 0.0001d
+                            ? 0.10m
+                            : Math.Clamp(Math.Round(goldRate * 0.65m, 2), 0m, 1m),
+                        _ => 0m
+                    };
+                    return new MemberTierTariff(normalizedTier, effectiveRate);
+                }
+                return new MemberTierTariff(tier);
+            }
+
+            return BuildHourlyCalculator(configuredPlan, referenceTime);
+        }
+
+        private static HourlyTariff BuildHourlyCalculator(TariffPlan? configuredPlan, DateTime? referenceTime)
+        {
+            if (configuredPlan != null && configuredPlan.DiscountRate > 0d && configuredPlan.DiscountRate <= 1d)
+            {
+                DateTime checkTime = referenceTime ?? DateTime.Now;
+                if (IsWithinTariffHourWindow(checkTime, configuredPlan.StartHour, configuredPlan.EndHour))
+                {
+                    return new HourlyTariff(configuredPlan.DiscountRate, configuredPlan.PlanName);
+                }
+            }
             return new HourlyTariff();
+        }
+
+        public static decimal ResolveEffectiveHourlyRate(
+            string? tariffType,
+            decimal basePricePerHour,
+            DateTime referenceTime,
+            out bool isHappyHourApplied,
+            CenterProfile? profile = null)
+        {
+            isHappyHourApplied = false;
+            if (basePricePerHour <= 0m)
+                return 0m;
+
+            string normalized = string.IsNullOrWhiteSpace(tariffType) ? "Hourly" : tariffType.Trim();
+            if (!normalized.Equals("Hourly", StringComparison.OrdinalIgnoreCase))
+                return basePricePerHour;
+
+            var effectiveProfile = profile ?? CenterProfileService.Current;
+            if (!HappyHourPricingEngine.IsHappyHour(referenceTime, effectiveProfile))
+                return basePricePerHour;
+
+            decimal happyRate = HappyHourPricingEngine.GetEffectiveHourlyRate(basePricePerHour, referenceTime, effectiveProfile);
+            isHappyHourApplied = happyRate < basePricePerHour;
+            return happyRate;
+        }
+
+        public TariffPlan? FindActivePlanForTariff(string? tariffType)
+        {
+            string normalized = string.IsNullOrWhiteSpace(tariffType) ? "Hourly" : tariffType.Trim();
+            return GetAllPlans()
+                .Where(p => string.Equals(p.TariffType, normalized, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(p => p.PlanId)
+                .FirstOrDefault();
+        }
+
+        private static TariffPlan? QueryPlanInTransaction(SqlConnection conn, SqlTransaction trans, string tariffType)
+        {
+            const string sql = @"IF OBJECT_ID('dbo.TariffPlan', 'U') IS NOT NULL
+                                     SELECT TOP 1 PlanId, PlanName, TariffType, FixedPrice, DiscountRate, StartHour, EndHour
+                                     FROM dbo.TariffPlan
+                                     WHERE LOWER(TariffType) = LOWER(@TariffType)
+                                     ORDER BY PlanId DESC;";
+            using var cmd = new SqlCommand(sql, conn, trans);
+            cmd.Parameters.Add("@TariffType", SqlDbType.NVarChar, 50).Value = tariffType;
+            using var reader = cmd.ExecuteReader();
+            if (!reader.Read())
+                return null;
+
+            return new TariffPlan
+            {
+                PlanId = reader.GetInt32(0),
+                PlanName = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
+                TariffType = reader.IsDBNull(2) ? tariffType : reader.GetString(2),
+                FixedPrice = reader.IsDBNull(3) ? null : reader.GetDecimal(3),
+                DiscountRate = reader.IsDBNull(4) ? 0d : reader.GetDouble(4),
+                StartHour = reader.IsDBNull(5) ? null : reader.GetInt32(5),
+                EndHour = reader.IsDBNull(6) ? null : reader.GetInt32(6)
+            };
+        }
+
+        private static bool HasSessionServiceOrderStatusColumn(SqlConnection conn, SqlTransaction? trans = null)
+        {
+            const string sql = "SELECT CASE WHEN COL_LENGTH('dbo.SessionService', 'OrderStatus') IS NOT NULL THEN 1 ELSE 0 END";
+            using var cmd = new SqlCommand(sql, conn, trans);
+            object? val = cmd.ExecuteScalar();
+            return val != null && val != DBNull.Value && Convert.ToInt32(val, CultureInfo.InvariantCulture) == 1;
         }
 
         private static SqlParameter CreateDecimalParameter(string name, decimal value)
@@ -784,6 +1048,10 @@ namespace GamingCenterManagementSystem.DAL
 
         private static SessionServiceDetail MapSessionService(SqlDataReader reader)
         {
+            string status = "Pending";
+            if (reader.FieldCount > 10 && !reader.IsDBNull(10))
+                status = reader.GetString(10);
+
             return new SessionServiceDetail
             {
                 SessionServiceId = reader.GetInt32(0),
@@ -795,7 +1063,8 @@ namespace GamingCenterManagementSystem.DAL
                 UnitPrice = reader.GetDecimal(6),
                 TotalPrice = reader.GetDecimal(7),
                 OrderedAt = reader.GetDateTime(8),
-                Note = reader.IsDBNull(9) ? null : reader.GetString(9)
+                Note = reader.IsDBNull(9) ? null : reader.GetString(9),
+                OrderStatus = status
             };
         }
 
@@ -809,10 +1078,16 @@ namespace GamingCenterManagementSystem.DAL
                 using var conn = _connectionFactory();
                 conn.Open();
                 opened = true;
-                const string sql = @"SELECT ss.SessionServiceId, ss.SessionId, ss.ServiceId, si.ServiceName,
-                       si.Category, ss.Quantity, ss.UnitPrice, ss.TotalPrice, ss.OrderedAt, ss.Note
-                    FROM dbo.SessionService ss INNER JOIN dbo.ServiceItem si ON ss.ServiceId = si.ServiceId
-                    WHERE ss.SessionId = @SessionId ORDER BY ss.OrderedAt DESC, ss.SessionServiceId DESC";
+                bool hasStatus = HasSessionServiceOrderStatusColumn(conn);
+                string sql = hasStatus
+                    ? @"SELECT ss.SessionServiceId, ss.SessionId, ss.ServiceId, si.ServiceName,
+                           si.Category, ss.Quantity, ss.UnitPrice, ss.TotalPrice, ss.OrderedAt, ss.Note, ss.OrderStatus
+                        FROM dbo.SessionService ss INNER JOIN dbo.ServiceItem si ON ss.ServiceId = si.ServiceId
+                        WHERE ss.SessionId = @SessionId ORDER BY ss.OrderedAt DESC, ss.SessionServiceId DESC"
+                    : @"SELECT ss.SessionServiceId, ss.SessionId, ss.ServiceId, si.ServiceName,
+                           si.Category, ss.Quantity, ss.UnitPrice, ss.TotalPrice, ss.OrderedAt, ss.Note
+                        FROM dbo.SessionService ss INNER JOIN dbo.ServiceItem si ON ss.ServiceId = si.ServiceId
+                        WHERE ss.SessionId = @SessionId ORDER BY ss.OrderedAt DESC, ss.SessionServiceId DESC";
                 using var cmd = new SqlCommand(sql, conn);
                 cmd.Parameters.Add("@SessionId", SqlDbType.Int).Value = sessionId;
                 using var reader = cmd.ExecuteReader();
@@ -840,10 +1115,346 @@ namespace GamingCenterManagementSystem.DAL
                                 UnitPrice = ss.UnitPrice,
                                 TotalPrice = ss.TotalPrice,
                                 OrderedAt = ss.OrderedAt,
-                                Note = ss.Note
+                                Note = ss.Note,
+                                OrderStatus = ss.OrderStatus
                             };
                         }).ToList();
                 }
+            }
+        }
+
+        public List<PendingServiceOrderDetail> GetPendingServiceOrders(bool includeAllActiveSessionOrders = false)
+        {
+            bool opened = false;
+            try
+            {
+                using var conn = _connectionFactory();
+                conn.Open();
+                opened = true;
+                bool hasStatus = HasSessionServiceOrderStatusColumn(conn);
+                string statusExpr = hasStatus ? "ISNULL(ss.OrderStatus, N'Pending')" : "N'Pending'";
+                string statusFilter = (hasStatus && !includeAllActiveSessionOrders)
+                    ? "AND ISNULL(ss.OrderStatus, N'Pending') = N'Pending'"
+                    : string.Empty;
+
+                string sql = $@"
+                    SELECT ss.SessionServiceId, ss.SessionId, gs.StationId,
+                           COALESCE(NULLIF(cs.StationName, N''), CONCAT(N'PC-', RIGHT(CONCAT('00', gs.StationId), 2))) AS StationName,
+                           ss.ServiceId, si.ServiceName, si.Category,
+                           ss.Quantity, ss.UnitPrice, ss.TotalPrice, ss.OrderedAt, ss.Note, {statusExpr} AS OrderStatus
+                    FROM dbo.SessionService ss
+                    INNER JOIN dbo.ServiceItem si ON ss.ServiceId = si.ServiceId
+                    INNER JOIN dbo.GamingSession gs ON ss.SessionId = gs.SessionId
+                    LEFT JOIN dbo.ComputerStation cs ON gs.StationId = cs.StationId
+                    WHERE gs.Status = N'Active' {statusFilter}
+                    ORDER BY ss.OrderedAt ASC, ss.SessionServiceId ASC;";
+
+                using var cmd = new SqlCommand(sql, conn);
+                using var reader = cmd.ExecuteReader();
+                var list = new List<PendingServiceOrderDetail>();
+                while (reader.Read())
+                {
+                    list.Add(new PendingServiceOrderDetail
+                    {
+                        SessionServiceId = reader.GetInt32(0),
+                        SessionId = reader.GetInt32(1),
+                        StationId = reader.GetInt32(2),
+                        StationName = reader.IsDBNull(3) ? $"PC-{reader.GetInt32(2):D2}" : reader.GetString(3),
+                        ServiceId = reader.GetInt32(4),
+                        ServiceName = reader.IsDBNull(5) ? string.Empty : reader.GetString(5),
+                        Category = reader.IsDBNull(6) ? string.Empty : reader.GetString(6),
+                        Quantity = reader.GetInt32(7),
+                        UnitPrice = reader.GetDecimal(8),
+                        TotalPrice = reader.GetDecimal(9),
+                        OrderedAt = reader.GetDateTime(10),
+                        Note = reader.IsDBNull(11) ? null : reader.GetString(11),
+                        OrderStatus = reader.IsDBNull(12) ? "Pending" : reader.GetString(12)
+                    });
+                }
+                return list;
+            }
+            catch (Exception ex) when (!opened && ex is not (ArgumentException or InvalidOperationException))
+            {
+                var stations = DBStation.GetFallbackStationsSnapshot()
+                    .GroupBy(s => s.StationId)
+                    .ToDictionary(g => g.Key, g => g.First().StationName);
+
+                lock (_fallbackLock)
+                {
+                    var activeIds = _fallbackSessions
+                        .Where(s => string.Equals(s.Status, "Active", StringComparison.OrdinalIgnoreCase))
+                        .ToDictionary(s => s.SessionId, s => s.StationId);
+
+                    return _fallbackSessionServices
+                        .Where(ss => activeIds.ContainsKey(ss.SessionId)
+                            && (includeAllActiveSessionOrders || string.Equals(ss.OrderStatus, "Pending", StringComparison.OrdinalIgnoreCase)))
+                        .OrderBy(ss => ss.OrderedAt).ThenBy(ss => ss.SessionServiceId)
+                        .Select(ss =>
+                        {
+                            int stId = activeIds[ss.SessionId];
+                            ServiceItem? item = _fallbackServiceItems.FirstOrDefault(x => x.ServiceId == ss.ServiceId);
+                            return new PendingServiceOrderDetail
+                            {
+                                SessionServiceId = ss.SessionServiceId,
+                                SessionId = ss.SessionId,
+                                StationId = stId,
+                                StationName = stations.TryGetValue(stId, out string? n) ? n : $"PC-{stId:D2}",
+                                ServiceId = ss.ServiceId,
+                                ServiceName = item?.ServiceName ?? string.Empty,
+                                Category = item?.Category ?? string.Empty,
+                                Quantity = ss.Quantity,
+                                UnitPrice = ss.UnitPrice,
+                                TotalPrice = ss.TotalPrice,
+                                OrderedAt = ss.OrderedAt,
+                                Note = ss.Note,
+                                OrderStatus = ss.OrderStatus
+                            };
+                        }).ToList();
+                }
+            }
+        }
+
+        public bool UpdateSessionServiceStatus(int sessionServiceId, string newStatus, out string message)
+        {
+            message = string.Empty;
+            if (sessionServiceId <= 0)
+            {
+                message = "Mã đơn gọi món không hợp lệ.";
+                return false;
+            }
+
+            string normalized;
+            try
+            {
+                normalized = SessionService.NormalizeOrderStatus(newStatus);
+            }
+            catch (ArgumentException ex)
+            {
+                message = ex.Message;
+                return false;
+            }
+
+            if (string.Equals(normalized, "Pending", StringComparison.OrdinalIgnoreCase))
+            {
+                message = "Chỉ hỗ trợ chuyển trạng thái đơn sang Đã phục vụ (Served) hoặc Hủy & hoàn kho (Cancelled).";
+                return false;
+            }
+
+            bool opened = false;
+            try
+            {
+                using var conn = _connectionFactory();
+                conn.Open();
+                opened = true;
+                if (!HasSessionServiceOrderStatusColumn(conn))
+                {
+                    message = "CSDL chưa có cột OrderStatus trên bảng SessionService. Vui lòng chạy cập nhật Database.sql.";
+                    return false;
+                }
+
+                using var trans = conn.BeginTransaction();
+                try
+                {
+                    int sessionId;
+                    int serviceId;
+                    int quantity;
+                    decimal totalPrice;
+                    string currentOrderStatus;
+                    string sessionStatus;
+                    string serviceName;
+
+                    const string selectSql = @"
+                        SELECT ss.SessionId, ss.ServiceId, ss.Quantity, ss.TotalPrice, ISNULL(ss.OrderStatus, N'Pending'),
+                               gs.Status, si.ServiceName
+                        FROM dbo.SessionService ss WITH (UPDLOCK, HOLDLOCK)
+                        INNER JOIN dbo.GamingSession gs WITH (UPDLOCK, HOLDLOCK) ON ss.SessionId = gs.SessionId
+                        INNER JOIN dbo.ServiceItem si WITH (UPDLOCK, HOLDLOCK) ON ss.ServiceId = si.ServiceId
+                        WHERE ss.SessionServiceId = @Id;";
+
+                    using (var selectCmd = new SqlCommand(selectSql, conn, trans))
+                    {
+                        selectCmd.Parameters.Add("@Id", SqlDbType.Int).Value = sessionServiceId;
+                        using var reader = selectCmd.ExecuteReader();
+                        if (!reader.Read())
+                        {
+                            message = "Không tìm thấy đơn gọi món cần cập nhật.";
+                            return false;
+                        }
+
+                        sessionId = reader.GetInt32(0);
+                        serviceId = reader.GetInt32(1);
+                        quantity = reader.GetInt32(2);
+                        totalPrice = reader.GetDecimal(3);
+                        currentOrderStatus = reader.IsDBNull(4) ? "Pending" : reader.GetString(4);
+                        sessionStatus = reader.IsDBNull(5) ? "Active" : reader.GetString(5);
+                        serviceName = reader.IsDBNull(6) ? $"#{serviceId}" : reader.GetString(6);
+                    }
+
+                    if (!string.Equals(sessionStatus, "Active", StringComparison.OrdinalIgnoreCase))
+                    {
+                        message = "Phiên chơi đã thanh toán/đóng, không thể thay đổi trạng thái đơn F&B.";
+                        return false;
+                    }
+
+                    if (string.Equals(currentOrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                    {
+                        message = "Đơn gọi món này đã bị hủy và hoàn kho trước đó.";
+                        return false;
+                    }
+
+                    if (string.Equals(currentOrderStatus, "Served", StringComparison.OrdinalIgnoreCase))
+                    {
+                        message = string.Equals(normalized, "Served", StringComparison.OrdinalIgnoreCase)
+                            ? "Đơn gọi món này đã ở trạng thái Đã phục vụ."
+                            : "Đơn đã giao cho khách (Served), không thể hủy hoàn kho.";
+                        return false;
+                    }
+
+                    const string updateOrderSql = @"UPDATE dbo.SessionService SET OrderStatus = @OrderStatus WHERE SessionServiceId = @Id;";
+                    using (var updateCmd = new SqlCommand(updateOrderSql, conn, trans))
+                    {
+                        updateCmd.Parameters.Add("@OrderStatus", SqlDbType.NVarChar, 20).Value = normalized;
+                        updateCmd.Parameters.Add("@Id", SqlDbType.Int).Value = sessionServiceId;
+                        if (updateCmd.ExecuteNonQuery() != 1)
+                        {
+                            message = "Không thể cập nhật trạng thái đơn gọi món.";
+                            return false;
+                        }
+                    }
+
+                    if (string.Equals(normalized, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                    {
+                        const string restoreStockSql = @"UPDATE dbo.ServiceItem
+                                                         SET StockQuantity = StockQuantity + @Quantity
+                                                         WHERE ServiceId = @ServiceId;";
+                        using (var stockCmd = new SqlCommand(restoreStockSql, conn, trans))
+                        {
+                            stockCmd.Parameters.Add("@Quantity", SqlDbType.Int).Value = quantity;
+                            stockCmd.Parameters.Add("@ServiceId", SqlDbType.Int).Value = serviceId;
+                            stockCmd.ExecuteNonQuery();
+                        }
+
+                        const string recalcSessionSql = @"
+                            UPDATE gs
+                            SET ServiceCost = totals.NewServiceCost,
+                                TotalCost = gs.PlayCost + totals.NewServiceCost
+                            FROM dbo.GamingSession gs
+                            CROSS APPLY (
+                                SELECT ISNULL(SUM(ss.TotalPrice), 0) AS ActiveItemized
+                                FROM dbo.SessionService ss
+                                WHERE ss.SessionId = gs.SessionId AND ISNULL(ss.OrderStatus, N'Pending') <> N'Cancelled'
+                            ) items
+                            CROSS APPLY (
+                                SELECT CASE
+                                    WHEN gs.ServiceCost - @CancelledAmount > items.ActiveItemized
+                                        THEN CASE WHEN gs.ServiceCost - @CancelledAmount > 0 THEN gs.ServiceCost - @CancelledAmount ELSE 0 END
+                                    ELSE items.ActiveItemized
+                                END AS NewServiceCost
+                            ) totals
+                            WHERE gs.SessionId = @SessionId;";
+                        using (var sessionCmd = new SqlCommand(recalcSessionSql, conn, trans))
+                        {
+                            sessionCmd.Parameters.Add("@SessionId", SqlDbType.Int).Value = sessionId;
+                            sessionCmd.Parameters.Add(CreateDecimalParameter("@CancelledAmount", totalPrice));
+                            sessionCmd.ExecuteNonQuery();
+                        }
+                    }
+
+                    trans.Commit();
+
+                    bool isCancelled = string.Equals(normalized, "Cancelled", StringComparison.OrdinalIgnoreCase);
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.OrderStatusChanged,
+                        isCancelled
+                            ? $"Hủy đơn F&B #{sessionServiceId} ({quantity}x {serviceName}, phiên #{sessionId}) — đã hoàn {quantity} vào kho và trừ {totalPrice:N0}đ"
+                            : $"Xác nhận đã giao đơn F&B #{sessionServiceId} ({quantity}x {serviceName}, phiên #{sessionId})",
+                        targetEntity: "SessionService",
+                        targetId: sessionServiceId.ToString(CultureInfo.InvariantCulture),
+                        severity: isCancelled ? "Warning" : "Info",
+                        connectionFactory: _connectionFactory);
+
+                    message = isCancelled
+                        ? $"Đã hủy đơn #{sessionServiceId} ({quantity}x {serviceName}), hoàn lại {quantity} tồn kho và cập nhật tiền phiên."
+                        : $"Đã xác nhận giao món thành công cho đơn #{sessionServiceId} ({quantity}x {serviceName}).";
+                    return true;
+                }
+                catch
+                {
+                    try { trans.Rollback(); } catch { }
+                    throw;
+                }
+            }
+            catch (Exception ex) when (!opened && ex is not (ArgumentException or InvalidOperationException))
+            {
+                bool isCancelled = string.Equals(normalized, "Cancelled", StringComparison.OrdinalIgnoreCase);
+                string svcName;
+                int qty;
+                decimal amt;
+                int sessId;
+                lock (_fallbackLock)
+                {
+                    var order = _fallbackSessionServices.FirstOrDefault(x => x.SessionServiceId == sessionServiceId);
+                    if (order == null)
+                    {
+                        message = "Không tìm thấy đơn gọi món cần cập nhật.";
+                        return false;
+                    }
+
+                    var session = _fallbackSessions.FirstOrDefault(s => s.SessionId == order.SessionId);
+                    if (session == null || !string.Equals(session.Status, "Active", StringComparison.OrdinalIgnoreCase))
+                    {
+                        message = "Phiên chơi đã thanh toán/đóng, không thể thay đổi trạng thái đơn F&B.";
+                        return false;
+                    }
+
+                    if (string.Equals(order.OrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                    {
+                        message = "Đơn gọi món này đã bị hủy và hoàn kho trước đó.";
+                        return false;
+                    }
+
+                    if (string.Equals(order.OrderStatus, "Served", StringComparison.OrdinalIgnoreCase))
+                    {
+                        message = isCancelled
+                            ? "Đơn đã giao cho khách (Served), không thể hủy hoàn kho."
+                            : "Đơn gọi món này đã ở trạng thái Đã phục vụ.";
+                        return false;
+                    }
+
+                    var item = _fallbackServiceItems.FirstOrDefault(x => x.ServiceId == order.ServiceId);
+                    svcName = item?.ServiceName ?? $"#{order.ServiceId}";
+                    qty = order.Quantity;
+                    amt = order.TotalPrice;
+                    sessId = order.SessionId;
+                    order.OrderStatus = normalized;
+
+                    if (isCancelled)
+                    {
+                        if (item != null)
+                            item.StockQuantity += order.Quantity;
+
+                        decimal activeItemized = _fallbackSessionServices
+                            .Where(s => s.SessionId == session.SessionId && !string.Equals(s.OrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                            .Sum(s => s.TotalPrice);
+                        session.ServiceCost = Math.Max(activeItemized, Math.Max(0m, session.ServiceCost - order.TotalPrice));
+                        session.TotalCost = session.PlayCost + session.ServiceCost;
+                    }
+                }
+
+                DBAuditLog.RecordSafe(
+                    AuditActionType.OrderStatusChanged,
+                    isCancelled
+                        ? $"Hủy đơn F&B #{sessionServiceId} ({qty}x {svcName}, phiên #{sessId}) — hoàn kho {qty}"
+                        : $"Xác nhận đã giao đơn F&B #{sessionServiceId} ({qty}x {svcName}, phiên #{sessId})",
+                    targetEntity: "SessionService",
+                    targetId: sessionServiceId.ToString(CultureInfo.InvariantCulture),
+                    severity: isCancelled ? "Warning" : "Info",
+                    connectionFactory: _connectionFactory);
+
+                message = isCancelled
+                    ? $"Đã hủy đơn #{sessionServiceId} ({qty}x {svcName}), hoàn lại {qty} tồn kho và cập nhật tiền phiên."
+                    : $"Đã xác nhận giao món thành công cho đơn #{sessionServiceId} ({qty}x {svcName}).";
+                return true;
             }
         }
 
@@ -922,7 +1533,13 @@ namespace GamingCenterManagementSystem.DAL
                 };
                 order.TotalPrice = order.CalculateLineTotal();
 
-                const string insertSql = @"INSERT INTO dbo.SessionService
+                bool hasOrderStatus = HasSessionServiceOrderStatusColumn(conn, trans);
+                string insertSql = hasOrderStatus
+                    ? @"INSERT INTO dbo.SessionService
+                        (SessionId, ServiceId, Quantity, UnitPrice, TotalPrice, OrderedAt, Note, OrderStatus)
+                        OUTPUT INSERTED.SessionServiceId
+                        VALUES (@SessionId, @ServiceId, @Quantity, @UnitPrice, @TotalPrice, @OrderedAt, @Note, N'Pending')"
+                    : @"INSERT INTO dbo.SessionService
                         (SessionId, ServiceId, Quantity, UnitPrice, TotalPrice, OrderedAt, Note)
                         OUTPUT INSERTED.SessionServiceId
                         VALUES (@SessionId, @ServiceId, @Quantity, @UnitPrice, @TotalPrice, @OrderedAt, @Note)";
@@ -941,11 +1558,12 @@ namespace GamingCenterManagementSystem.DAL
                 }
 
                 // Older sessions can include charges without itemized orders.
-                const string updateSessionSql = @"UPDATE gs
+                string statusWhere = hasOrderStatus ? " AND ISNULL(ss.OrderStatus, N'Pending') <> N'Cancelled'" : string.Empty;
+                string updateSessionSql = $@"UPDATE gs
                     SET ServiceCost = totals.Amount, TotalCost = gs.PlayCost + totals.Amount
                     FROM dbo.GamingSession gs
-                    CROSS APPLY (SELECT SUM(ss.TotalPrice) AS Itemized FROM dbo.SessionService ss
-                                 WHERE ss.SessionId = gs.SessionId) items
+                    CROSS APPLY (SELECT ISNULL(SUM(ss.TotalPrice), 0) AS Itemized FROM dbo.SessionService ss
+                                 WHERE ss.SessionId = gs.SessionId{statusWhere}) items
                     CROSS APPLY (SELECT CASE WHEN gs.ServiceCost + @Charge > items.Itemized
                                         THEN gs.ServiceCost + @Charge ELSE items.Itemized END AS Amount) totals
                     WHERE gs.SessionId = @SessionId";
@@ -982,10 +1600,12 @@ namespace GamingCenterManagementSystem.DAL
                     {
                         SessionServiceId = _fallbackSessionServices.Count == 0 ? 1 : _fallbackSessionServices.Max(s => s.SessionServiceId) + 1,
                         SessionId = sessionId, ServiceId = serviceId, Quantity = quantity,
-                        UnitPrice = item.UnitPrice, OrderedAt = DateTime.Now, Note = cleanNote
+                        UnitPrice = item.UnitPrice, OrderedAt = DateTime.Now, Note = cleanNote, OrderStatus = "Pending"
                     };
                     order.TotalPrice = order.CalculateLineTotal();
-                    decimal itemized = _fallbackSessionServices.Where(s => s.SessionId == sessionId).Sum(s => s.TotalPrice);
+                    decimal itemized = _fallbackSessionServices
+                        .Where(s => s.SessionId == sessionId && !string.Equals(s.OrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                        .Sum(s => s.TotalPrice);
                     decimal totalService = Math.Max(session.ServiceCost, itemized) + order.TotalPrice;
                     item.StockQuantity -= quantity;
                     _fallbackSessionServices.Add(order);
@@ -1085,23 +1705,25 @@ namespace GamingCenterManagementSystem.DAL
                 using var conn = _connectionFactory();
                 conn.Open();
                 opened = true;
-                const string sql = @"IF OBJECT_ID('dbo.SessionService', 'U') IS NOT NULL
-                                         SELECT TOP 1
-                                             gs.SessionId, gs.StationId, gs.UserId, gs.StartTime, gs.EndTime, gs.TariffType, gs.PlayCost,
-                                             CASE
-                                                 WHEN (SELECT SUM(ss.TotalPrice) FROM dbo.SessionService ss WHERE ss.SessionId = gs.SessionId) > gs.ServiceCost
-                                                 THEN ISNULL((SELECT SUM(ss.TotalPrice) FROM dbo.SessionService ss WHERE ss.SessionId = gs.SessionId), 0)
-                                                 ELSE gs.ServiceCost
-                                             END AS ServiceCost,
-                                             gs.TotalCost, gs.Status
-                                         FROM dbo.GamingSession gs
-                                         WHERE gs.StationId = @StationId AND gs.Status = N'Active'
-                                         ORDER BY gs.SessionId DESC;
-                                     ELSE
-                                         SELECT TOP 1 SessionId, StationId, UserId, StartTime, EndTime, TariffType, PlayCost, ServiceCost, TotalCost, Status
-                                         FROM dbo.GamingSession
-                                         WHERE StationId = @StationId AND Status = N'Active'
-                                         ORDER BY SessionId DESC;";
+                bool hasOrderStatus = HasSessionServiceOrderStatusColumn(conn);
+                string statusFilter = hasOrderStatus ? " AND ISNULL(ss.OrderStatus, N'Pending') <> N'Cancelled'" : string.Empty;
+                string sql = $@"IF OBJECT_ID('dbo.SessionService', 'U') IS NOT NULL
+                                     SELECT TOP 1
+                                         gs.SessionId, gs.StationId, gs.UserId, gs.StartTime, gs.EndTime, gs.TariffType, gs.PlayCost,
+                                         CASE
+                                             WHEN ISNULL((SELECT SUM(ss.TotalPrice) FROM dbo.SessionService ss WHERE ss.SessionId = gs.SessionId{statusFilter}), 0) > gs.ServiceCost
+                                             THEN ISNULL((SELECT SUM(ss.TotalPrice) FROM dbo.SessionService ss WHERE ss.SessionId = gs.SessionId{statusFilter}), 0)
+                                             ELSE gs.ServiceCost
+                                         END AS ServiceCost,
+                                         gs.TotalCost, gs.Status
+                                     FROM dbo.GamingSession gs
+                                     WHERE gs.StationId = @StationId AND gs.Status = N'Active'
+                                     ORDER BY gs.SessionId DESC;
+                                 ELSE
+                                     SELECT TOP 1 SessionId, StationId, UserId, StartTime, EndTime, TariffType, PlayCost, ServiceCost, TotalCost, Status
+                                     FROM dbo.GamingSession
+                                     WHERE StationId = @StationId AND Status = N'Active'
+                                     ORDER BY SessionId DESC;";
                 using var cmd = new SqlCommand(sql, conn);
                 cmd.Parameters.Add("@StationId", SqlDbType.Int).Value = stationId;
                 using var reader = cmd.ExecuteReader();
@@ -1129,23 +1751,25 @@ namespace GamingCenterManagementSystem.DAL
                 using var conn = _connectionFactory();
                 conn.Open();
                 opened = true;
-                const string sql = @"IF OBJECT_ID('dbo.SessionService', 'U') IS NOT NULL
-                                         SELECT
-                                             gs.SessionId, gs.StationId, gs.UserId, gs.StartTime, gs.EndTime, gs.TariffType, gs.PlayCost,
-                                             CASE
-                                                 WHEN (SELECT SUM(ss.TotalPrice) FROM dbo.SessionService ss WHERE ss.SessionId = gs.SessionId) > gs.ServiceCost
-                                                 THEN ISNULL((SELECT SUM(ss.TotalPrice) FROM dbo.SessionService ss WHERE ss.SessionId = gs.SessionId), 0)
-                                                 ELSE gs.ServiceCost
-                                             END AS ServiceCost,
-                                             gs.TotalCost, gs.Status
-                                         FROM dbo.GamingSession gs
-                                         WHERE gs.Status = N'Active'
-                                         ORDER BY gs.SessionId DESC;
-                                     ELSE
-                                         SELECT SessionId, StationId, UserId, StartTime, EndTime, TariffType, PlayCost, ServiceCost, TotalCost, Status
-                                         FROM dbo.GamingSession
-                                         WHERE Status = N'Active'
-                                         ORDER BY SessionId DESC;";
+                bool hasOrderStatus = HasSessionServiceOrderStatusColumn(conn);
+                string statusFilter = hasOrderStatus ? " AND ISNULL(ss.OrderStatus, N'Pending') <> N'Cancelled'" : string.Empty;
+                string sql = $@"IF OBJECT_ID('dbo.SessionService', 'U') IS NOT NULL
+                                     SELECT
+                                         gs.SessionId, gs.StationId, gs.UserId, gs.StartTime, gs.EndTime, gs.TariffType, gs.PlayCost,
+                                         CASE
+                                             WHEN ISNULL((SELECT SUM(ss.TotalPrice) FROM dbo.SessionService ss WHERE ss.SessionId = gs.SessionId{statusFilter}), 0) > gs.ServiceCost
+                                             THEN ISNULL((SELECT SUM(ss.TotalPrice) FROM dbo.SessionService ss WHERE ss.SessionId = gs.SessionId{statusFilter}), 0)
+                                             ELSE gs.ServiceCost
+                                         END AS ServiceCost,
+                                         gs.TotalCost, gs.Status
+                                     FROM dbo.GamingSession gs
+                                     WHERE gs.Status = N'Active'
+                                     ORDER BY gs.SessionId DESC;
+                                 ELSE
+                                     SELECT SessionId, StationId, UserId, StartTime, EndTime, TariffType, PlayCost, ServiceCost, TotalCost, Status
+                                     FROM dbo.GamingSession
+                                     WHERE Status = N'Active'
+                                     ORDER BY SessionId DESC;";
                 using var cmd = new SqlCommand(sql, conn);
                 using var reader = cmd.ExecuteReader();
                 while (reader.Read())
@@ -1483,12 +2107,14 @@ namespace GamingCenterManagementSystem.DAL
                 decimal serviceCost = existingServiceCost;
                 if (sessionId > 0)
                 {
-                    const string serviceSql = @"IF OBJECT_ID('dbo.SessionService', 'U') IS NOT NULL
-                                                    SELECT COUNT(1), ISNULL(SUM(TotalPrice), 0)
-                                                    FROM dbo.SessionService
-                                                    WHERE SessionId = @SessionId
-                                                ELSE
-                                                    SELECT 0, CAST(0 AS DECIMAL(18,2));";
+                    bool hasOrderStatus = HasSessionServiceOrderStatusColumn(conn, trans);
+                    string activeOrderFilter = hasOrderStatus ? " AND ISNULL(OrderStatus, N'Pending') <> N'Cancelled'" : string.Empty;
+                    string serviceSql = $@"IF OBJECT_ID('dbo.SessionService', 'U') IS NOT NULL
+                                               SELECT COUNT(1), ISNULL(SUM(TotalPrice), 0)
+                                               FROM dbo.SessionService
+                                               WHERE SessionId = @SessionId{activeOrderFilter}
+                                           ELSE
+                                               SELECT 0, CAST(0 AS DECIMAL(18,2));";
                     using var svcCmd = new SqlCommand(serviceSql, conn, trans);
                     svcCmd.Parameters.Add("@SessionId", SqlDbType.Int).Value = sessionId;
                     using var svcReader = svcCmd.ExecuteReader();
@@ -1523,9 +2149,18 @@ namespace GamingCenterManagementSystem.DAL
                     memberTier = userReader.IsDBNull(2) ? "Standard" : userReader.GetString(2);
                 }
 
-                TariffCalculatorBase calculator = CreateTariffCalculator(tariffType, memberTier);
-                decimal playCost = calculator.CalculateCost(startTime, effectiveEnd, basePricePerHour);
+                var centerProfile = CenterProfileService.Current;
+                TariffPlan? configuredPlan = QueryPlanInTransaction(conn, trans, tariffType);
+                decimal appliedHourlyRate = ResolveEffectiveHourlyRate(tariffType, basePricePerHour, effectiveEnd, out bool isHappyHourApplied, centerProfile);
+                TariffPlan? planForCalculator = isHappyHourApplied && tariffType.Equals("Hourly", StringComparison.OrdinalIgnoreCase)
+                    ? null
+                    : configuredPlan;
+                TariffCalculatorBase calculator = CreateTariffCalculator(tariffType, memberTier, planForCalculator, effectiveEnd);
+                decimal playCost = calculator.CalculateCost(startTime, effectiveEnd, appliedHourlyRate);
                 decimal totalCost = playCost + serviceCost;
+                string tariffDisplayName = isHappyHourApplied
+                    ? $"{calculator.TariffName} (Happy Hours -{centerProfile.HappyHourDiscountPercent:0.##}%)"
+                    : calculator.TariffName;
 
                 decimal walletDeducted = 0m;
                 decimal cashDue = totalCost;
@@ -1645,6 +2280,15 @@ namespace GamingCenterManagementSystem.DAL
 
                 trans.Commit();
 
+                DBAuditLog.RecordSafe(
+                    AuditActionType.SessionClose,
+                    $"Chốt phiên #{sessionId} ({stationName}) | Gói: {tariffDisplayName} | Giờ: {playCost:N0}đ + F&B: {serviceCost:N0}đ = {totalCost:N0}đ | Trừ ví: {walletDeducted:N0}đ | Tiền mặt: {cashDue:N0}đ",
+                    targetEntity: "GamingSession",
+                    targetId: sessionId.ToString(CultureInfo.InvariantCulture),
+                    severity: cashDue > 0m ? "Warning" : "Info",
+                    actorUserId: processedByUserId,
+                    connectionFactory: _connectionFactory);
+
                 return new SessionCloseResult
                 {
                     SessionId = sessionId,
@@ -1653,9 +2297,12 @@ namespace GamingCenterManagementSystem.DAL
                     UserId = userId,
                     Username = username,
                     TariffType = tariffType,
-                    TariffDisplayName = calculator.TariffName,
+                    TariffDisplayName = tariffDisplayName,
                     StartTime = startTime,
                     EndTime = effectiveEnd,
+                    AppliedHourlyRate = appliedHourlyRate,
+                    IsHappyHourApplied = isHappyHourApplied,
+                    VatPercent = centerProfile.DefaultVatPercent,
                     PlayCost = playCost,
                     ServiceCost = serviceCost,
                     TotalCost = totalCost,
@@ -1672,6 +2319,7 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch (Exception ex) when (!opened && ex is not (ArgumentException or InvalidOperationException or StationInUseException or InsufficientBalanceException))
             {
+                SessionCloseResult offlineResult;
                 lock (_fallbackLock)
                 {
                     var active = _fallbackSessions.Find(s => s.StationId == stationId && s.Status == "Active");
@@ -1680,9 +2328,21 @@ namespace GamingCenterManagementSystem.DAL
                     string tariffType = active?.TariffType ?? (string.IsNullOrWhiteSpace(fallbackTariffType) ? "Hourly" : fallbackTariffType);
                     decimal serviceCost = active?.ServiceCost ?? 0m;
 
-                    TariffCalculatorBase calculator = CreateTariffCalculator(tariffType, "Standard");
-                    decimal playCost = calculator.CalculateCost(startTime, effectiveEnd, basePricePerHour);
+                    var centerProfile = CenterProfileService.Current;
+                    TariffPlan? configuredPlan = _fallbackPlans
+                        .Where(p => string.Equals(p.TariffType, tariffType, StringComparison.OrdinalIgnoreCase))
+                        .OrderByDescending(p => p.PlanId)
+                        .FirstOrDefault();
+                    decimal appliedHourlyRate = ResolveEffectiveHourlyRate(tariffType, basePricePerHour, effectiveEnd, out bool isHappyHourApplied, centerProfile);
+                    TariffPlan? planForCalculator = isHappyHourApplied && tariffType.Equals("Hourly", StringComparison.OrdinalIgnoreCase)
+                        ? null
+                        : configuredPlan;
+                    TariffCalculatorBase calculator = CreateTariffCalculator(tariffType, "Standard", planForCalculator, effectiveEnd);
+                    decimal playCost = calculator.CalculateCost(startTime, effectiveEnd, appliedHourlyRate);
                     decimal totalCost = playCost + serviceCost;
+                    string tariffDisplayName = isHappyHourApplied
+                        ? $"{calculator.TariffName} (Happy Hours -{centerProfile.HappyHourDiscountPercent:0.##}%)"
+                        : calculator.TariffName;
 
                     if (active != null)
                     {
@@ -1693,16 +2353,22 @@ namespace GamingCenterManagementSystem.DAL
                         active.Status = "Completed";
                     }
 
-                    return new SessionCloseResult
+                    string fallbackStationName = DBStation.GetFallbackStationsSnapshot()
+                        .FirstOrDefault(s => s.StationId == stationId)?.StationName ?? $"PC-{stationId:D2}";
+
+                    offlineResult = new SessionCloseResult
                     {
                         SessionId = active?.SessionId ?? 0,
                         StationId = stationId,
-                        StationName = $"PC-{stationId:D2}",
+                        StationName = fallbackStationName,
                         UserId = userId,
                         TariffType = tariffType,
-                        TariffDisplayName = calculator.TariffName,
+                        TariffDisplayName = tariffDisplayName,
                         StartTime = startTime,
                         EndTime = effectiveEnd,
+                        AppliedHourlyRate = appliedHourlyRate,
+                        IsHappyHourApplied = isHappyHourApplied,
+                        VatPercent = centerProfile.DefaultVatPercent,
                         PlayCost = playCost,
                         ServiceCost = serviceCost,
                         TotalCost = totalCost,
@@ -1711,6 +2377,17 @@ namespace GamingCenterManagementSystem.DAL
                         RemainingBalance = null
                     };
                 }
+
+                DBAuditLog.RecordSafe(
+                    AuditActionType.SessionClose,
+                    $"Chốt phiên #{offlineResult.SessionId} ({offlineResult.StationName}) [Offline] | Tổng: {offlineResult.TotalCost:N0}đ | Tiền mặt: {offlineResult.CashDue:N0}đ",
+                    targetEntity: "GamingSession",
+                    targetId: offlineResult.SessionId.ToString(CultureInfo.InvariantCulture),
+                    severity: "Info",
+                    actorUserId: processedByUserId,
+                    connectionFactory: _connectionFactory);
+
+                return offlineResult;
             }
         }
 

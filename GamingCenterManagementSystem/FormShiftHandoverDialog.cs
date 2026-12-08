@@ -77,6 +77,16 @@ namespace GamingCenterManagementSystem
         private readonly DBBilling _dbBilling;
         private readonly DBStation _dbStation;
         private readonly DBUser _dbUser;
+        private readonly DBShiftHandover _dbShiftHandover;
+
+        private TabControl _tabShiftMain = null!;
+        private TabPage _tabChotCa = null!;
+        private TabPage _tabLichSuCa = null!;
+        private DateTimePicker _dtpHistFrom = null!;
+        private DateTimePicker _dtpHistTo = null!;
+        private DataGridView _dgvLichSuCa = null!;
+        private Label _lblHistSummary = null!;
+        private List<ShiftHandoverRecord> _historyRecords = new();
 
         private ComboBox _cboCaLamViec = null!;
         private Label _lblThoiGianChot = null!;
@@ -99,6 +109,7 @@ namespace GamingCenterManagementSystem
         private Label _lblChenhLechKet = null!;
         private TextBox _txtGhiChuBanGiao = null!;
 
+        private Button _btnLuuChotCa = null!;
         private Button _btnXuatBienBan = null!;
         private Button _btnInBienBan = null!;
         private Button _btnLamMoi = null!;
@@ -108,25 +119,48 @@ namespace GamingCenterManagementSystem
         private int _printLineIndex;
 
         public ShiftHandoverSummary CurrentSummary { get; private set; } = new();
+        public IReadOnlyList<ShiftHandoverRecord> HistoryRecords => _historyRecords;
 
         public FormShiftHandoverDialog()
-            : this(new DBBilling(), new DBStation(), new DBUser())
+            : this(new DBBilling(), new DBStation(), new DBUser(), new DBShiftHandover())
         {
         }
 
         public FormShiftHandoverDialog(DBBilling dbBilling, DBStation dbStation, DBUser dbUser)
+            : this(dbBilling, dbStation, dbUser, new DBShiftHandover())
+        {
+        }
+
+        public FormShiftHandoverDialog(DBBilling dbBilling, DBStation dbStation, DBUser dbUser, DBShiftHandover dbShiftHandover)
         {
             ArgumentNullException.ThrowIfNull(dbBilling);
             ArgumentNullException.ThrowIfNull(dbStation);
             ArgumentNullException.ThrowIfNull(dbUser);
+            ArgumentNullException.ThrowIfNull(dbShiftHandover);
 
             _dbBilling = dbBilling;
             _dbStation = dbStation;
             _dbUser = dbUser;
+            _dbShiftHandover = dbShiftHandover;
 
             InitializeLayout();
             UiThemeHelper.StyleSecondaryForm(this);
+            Load += (_, _) =>
+            {
+                if (CurrentUserSession.IsLoggedIn && !CurrentUserSession.CanManageOperations)
+                {
+                    MessageBox.Show(
+                        this,
+                        "Chỉ Quản trị viên (Admin) hoặc Nhân viên thu ngân (Staff) mới có quyền chốt ca & bàn giao ca!",
+                        "Giới hạn phân quyền",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    DialogResult = DialogResult.Cancel;
+                    Close();
+                }
+            };
             LoadShiftData();
+            LoadShiftHistory();
         }
 
         public static string DetectShiftName(DateTime timestamp)
@@ -344,8 +378,8 @@ namespace GamingCenterManagementSystem
             Text = $"Chốt Ca & Bàn Giao Ca Thu Ngân - {profile.DisplayCenterName}";
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(880, 690);
-            MinimumSize = new Size(840, 650);
+            ClientSize = new Size(920, 730);
+            MinimumSize = new Size(880, 680);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -416,19 +450,30 @@ namespace GamingCenterManagementSystem
                 Name = "btnLamMoiSoLieu",
                 Text = "Làm mới số liệu",
                 Location = new Point(16, 11),
-                Size = new Size(136, 36),
+                Size = new Size(130, 36),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold)
             };
             UiThemeHelper.StyleSecondaryButton(_btnLamMoi);
-            _btnLamMoi.Click += (s, e) => LoadShiftData();
+            _btnLamMoi.Click += (s, e) => { LoadShiftData(); LoadShiftHistory(); };
+
+            _btnLuuChotCa = new Button
+            {
+                Name = "btnLuuChotCa",
+                Text = "Lưu chốt ca vào CSDL",
+                Location = new Point(154, 11),
+                Size = new Size(176, 36),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold)
+            };
+            UiThemeHelper.StylePrimaryButton(_btnLuuChotCa);
+            _btnLuuChotCa.Click += BtnLuuChotCa_Click;
 
             _btnDong = new Button
             {
                 Name = "btnDong",
                 Text = "Đóng",
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(772, 11),
-                Size = new Size(92, 36),
+                Location = new Point(814, 11),
+                Size = new Size(90, 36),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 DialogResult = DialogResult.Cancel
             };
@@ -440,8 +485,8 @@ namespace GamingCenterManagementSystem
                 Name = "btnInBienBan",
                 Text = "In biên bản",
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(642, 11),
-                Size = new Size(122, 36),
+                Location = new Point(692, 11),
+                Size = new Size(114, 36),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold)
             };
             UiThemeHelper.StyleSecondaryButton(_btnInBienBan);
@@ -450,24 +495,48 @@ namespace GamingCenterManagementSystem
             _btnXuatBienBan = new Button
             {
                 Name = "btnXuatBienBan",
-                Text = "Xuất biên bản bàn giao (.txt)",
+                Text = "Xuất biên bản (.txt)",
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(422, 11),
-                Size = new Size(212, 36),
+                Location = new Point(526, 11),
+                Size = new Size(158, 36),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold)
             };
-            UiThemeHelper.StylePrimaryButton(_btnXuatBienBan);
+            UiThemeHelper.StyleSecondaryButton(_btnXuatBienBan);
             _btnXuatBienBan.Click += BtnXuatBienBan_Click;
 
-            pnlActions.Controls.AddRange(new Control[] { _btnLamMoi, _btnXuatBienBan, _btnInBienBan, _btnDong });
+            pnlActions.Controls.AddRange(new Control[] { _btnLamMoi, _btnLuuChotCa, _btnXuatBienBan, _btnInBienBan, _btnDong });
             CancelButton = _btnDong;
 
-            // Main content panel
+            // TabControl: Tab 1 = Chốt ca hiện tại, Tab 2 = Lịch sử chốt ca (SQL)
+            _tabShiftMain = new TabControl
+            {
+                Name = "tabShiftMain",
+                Dock = DockStyle.Fill,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold)
+            };
+            _tabChotCa = new TabPage("Chốt Ca Hiện Tại")
+            {
+                Name = "tabChotCa",
+                BackColor = UiThemeHelper.CanvasLight
+            };
+            _tabLichSuCa = new TabPage("Lịch Sử Bàn Giao Ca (SQL)")
+            {
+                Name = "tabLichSuChotCa",
+                BackColor = UiThemeHelper.CanvasLight
+            };
+            _tabShiftMain.SelectedIndexChanged += (_, _) =>
+            {
+                if (_tabShiftMain.SelectedTab == _tabLichSuCa)
+                    LoadShiftHistory();
+            };
+
+            // Main content panel inside Tab 1
             var pnlBody = new Panel
             {
                 Name = "pnlBody",
                 Dock = DockStyle.Fill,
-                Padding = new Padding(16, 12, 16, 12),
+                AutoScroll = true,
+                Padding = new Padding(12, 8, 12, 8),
                 BackColor = UiThemeHelper.CanvasLight
             };
 
@@ -676,10 +745,288 @@ namespace GamingCenterManagementSystem
             pnlBody.Controls.Add(grpCash);
             pnlBody.Controls.Add(tblKpi);
             pnlBody.Controls.Add(grpShiftInfo);
+            _tabChotCa.Controls.Add(pnlBody);
 
-            Controls.Add(pnlBody);
+            // Build Tab 2: History view
+            BuildHistoryTabLayout();
+
+            _tabShiftMain.TabPages.Add(_tabChotCa);
+            _tabShiftMain.TabPages.Add(_tabLichSuCa);
+
+            Controls.Add(_tabShiftMain);
             Controls.Add(pnlActions);
             Controls.Add(pnlHeader);
+        }
+
+        private void BuildHistoryTabLayout()
+        {
+            var pnlHistFilter = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 56,
+                BackColor = UiThemeHelper.SurfaceWhite,
+                Padding = new Padding(12, 12, 12, 8)
+            };
+
+            var lblFrom = new Label { Text = "Từ ngày:", Location = new Point(12, 17), AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold) };
+            _dtpHistFrom = new DateTimePicker
+            {
+                Name = "dtpLichSuTu",
+                Format = DateTimePickerFormat.Short,
+                Location = new Point(76, 13),
+                Width = 115,
+                Font = new Font("Segoe UI", 9F),
+                Value = DateTime.Today.AddDays(-30)
+            };
+
+            var lblTo = new Label { Text = "Đến ngày:", Location = new Point(202, 17), AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold) };
+            _dtpHistTo = new DateTimePicker
+            {
+                Name = "dtpLichSuDen",
+                Format = DateTimePickerFormat.Short,
+                Location = new Point(272, 13),
+                Width = 115,
+                Font = new Font("Segoe UI", 9F),
+                Value = DateTime.Today
+            };
+
+            var btnLocLichSu = new Button
+            {
+                Name = "btnLocLichSuCa",
+                Text = "Lọc lịch sử",
+                Location = new Point(398, 11),
+                Size = new Size(98, 30),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
+            };
+            UiThemeHelper.StylePrimaryButton(btnLocLichSu);
+            btnLocLichSu.Click += (_, _) => LoadShiftHistory();
+
+            var btnXemBienBanCu = new Button
+            {
+                Name = "btnXemLaiBienBanCa",
+                Text = "Xuất lại biên bản (.txt)",
+                Location = new Point(504, 11),
+                Size = new Size(165, 30),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
+            };
+            UiThemeHelper.StyleSecondaryButton(btnXemBienBanCu);
+            btnXemBienBanCu.Click += (_, _) => ExportSelectedHistoricalHandover();
+
+            _lblHistSummary = new Label
+            {
+                Name = "lblLichSuCaSummary",
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Location = new Point(678, 16),
+                Size = new Size(216, 22),
+                TextAlign = ContentAlignment.MiddleRight,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = UiThemeHelper.AccentBlue,
+                Text = "0 phiếu chốt ca"
+            };
+
+            pnlHistFilter.Controls.AddRange(new Control[] { lblFrom, _dtpHistFrom, lblTo, _dtpHistTo, btnLocLichSu, btnXemBienBanCu, _lblHistSummary });
+
+            var pnlHistGrid = new Panel
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(12, 8, 12, 10)
+            };
+            _dgvLichSuCa = new DataGridView
+            {
+                Name = "dgvLichSuChotCa",
+                Dock = DockStyle.Fill,
+                ReadOnly = true,
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                MultiSelect = false,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+            };
+            UiThemeHelper.StyleDataGridView(_dgvLichSuCa);
+            pnlHistGrid.Controls.Add(_dgvLichSuCa);
+
+            _tabLichSuCa.Controls.Add(pnlHistGrid);
+            _tabLichSuCa.Controls.Add(pnlHistFilter);
+        }
+
+        public bool SaveCurrentShiftHandover(out string message)
+        {
+            SyncHeaderFieldsIntoSummary();
+            decimal actualCash = ParseActualCashInput();
+            CashVarianceResult variance = CalculateVariance(CurrentSummary.ExpectedCashInDrawer, actualCash);
+
+            var record = new ShiftHandoverRecord
+            {
+                HandoverTime = DateTime.Now,
+                ShiftName = CurrentSummary.ShiftName,
+                CashierUserId = CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null,
+                CashierName = CurrentSummary.CashierName,
+                ReceiverName = string.IsNullOrWhiteSpace(CurrentSummary.ReceiverName) ? null : CurrentSummary.ReceiverName,
+                CompletedSessionCount = CurrentSummary.CompletedSessionCount,
+                ActiveSessionCount = CurrentSummary.ActiveSessionCount,
+                PlayRevenue = CurrentSummary.PlayRevenue,
+                ServiceRevenue = CurrentSummary.ServiceRevenue,
+                WalletTopUpCashReceived = CurrentSummary.WalletTopUpCashReceived,
+                WalletTopUpCashDrawer = CurrentSummary.WalletTopUpCashDrawer,
+                WalletTopUpTransfer = CurrentSummary.WalletTopUpTransfer,
+                WalletTopUpPromoBonus = CurrentSummary.WalletTopUpPromoBonus,
+                WalkInCashRevenue = CurrentSummary.WalkInCashRevenue,
+                ExpectedCash = CurrentSummary.ExpectedCashInDrawer,
+                ActualCash = actualCash,
+                Variance = variance.Variance,
+                StatusLabel = variance.StatusLabel,
+                Notes = string.IsNullOrWhiteSpace(_txtGhiChuBanGiao.Text) ? null : _txtGhiChuBanGiao.Text.Trim()
+            };
+
+            bool ok = _dbShiftHandover.SaveHandover(record);
+            if (!ok)
+            {
+                message = "Không thể lưu phiếu bàn giao ca vào cơ sở dữ liệu.";
+                return false;
+            }
+
+            LoadShiftHistory();
+            message = $"Đã lưu phiếu bàn giao ca #{record.HandoverId} ({record.ShiftName} — {record.StatusLabel}) thành công!";
+            return true;
+        }
+
+        public void LoadShiftHistory()
+        {
+            if (_dgvLichSuCa == null || _dgvLichSuCa.IsDisposed)
+                return;
+
+            try
+            {
+                if (_dtpHistFrom.Value.Date > _dtpHistTo.Value.Date)
+                    return;
+
+                _historyRecords = _dbShiftHandover.GetHistory(_dtpHistFrom.Value.Date, _dtpHistTo.Value.Date);
+                _dgvLichSuCa.DataSource = _historyRecords.Select(r => new
+                {
+                    MaPhieu = r.HandoverId,
+                    ThoiGian = r.HandoverTime.ToString("dd/MM/yyyy HH:mm"),
+                    CaTruc = r.ShiftName,
+                    BanGiao = r.CashierName,
+                    NhanCa = string.IsNullOrWhiteSpace(r.ReceiverName) ? "--" : r.ReceiverName,
+                    Phien = r.CompletedSessionCount,
+                    DoanhThu = $"{r.TotalSessionRevenue:N0} đ",
+                    DuKienKet = $"{r.ExpectedCash:N0} đ",
+                    ThucDem = $"{r.ActualCash:N0} đ",
+                    ChenhLech = $"{r.Variance:+#,0;-#,0;0} đ",
+                    TrangThai = r.StatusLabel,
+                    GhiChu = r.Notes ?? string.Empty
+                }).ToList();
+
+                SetHistHeader("MaPhieu", "Mã");
+                SetHistHeader("ThoiGian", "Thời gian chốt");
+                SetHistHeader("CaTruc", "Ca trực");
+                SetHistHeader("BanGiao", "Người bàn giao");
+                SetHistHeader("NhanCa", "Người nhận ca");
+                SetHistHeader("Phien", "Phiên");
+                SetHistHeader("DoanhThu", "DT phiên");
+                SetHistHeader("DuKienKet", "Dự kiến két");
+                SetHistHeader("ThucDem", "Thực đếm");
+                SetHistHeader("ChenhLech", "Chênh lệch");
+                SetHistHeader("TrangThai", "Đối soát");
+                SetHistHeader("GhiChu", "Ghi chú");
+
+                foreach (DataGridViewRow row in _dgvLichSuCa.Rows)
+                {
+                    string st = row.Cells["TrangThai"].Value?.ToString() ?? string.Empty;
+                    if (st.Contains("Thiếu", StringComparison.OrdinalIgnoreCase))
+                    {
+                        row.DefaultCellStyle.BackColor = Color.FromArgb(254, 242, 242);
+                        row.DefaultCellStyle.ForeColor = Color.FromArgb(153, 27, 27);
+                    }
+                    else if (st.Contains("Thừa", StringComparison.OrdinalIgnoreCase))
+                    {
+                        row.DefaultCellStyle.BackColor = Color.FromArgb(255, 247, 237);
+                        row.DefaultCellStyle.ForeColor = Color.FromArgb(154, 52, 18);
+                    }
+                }
+
+                _lblHistSummary.Text = $"{_historyRecords.Count} phiếu chốt ca";
+            }
+            catch (Exception ex)
+            {
+                _lblHistSummary.Text = $"Lỗi tải lịch sử: {ex.Message}";
+            }
+        }
+
+        private void SetHistHeader(string name, string header)
+        {
+            if (_dgvLichSuCa.Columns[name] is DataGridViewColumn col)
+                col.HeaderText = header;
+        }
+
+        private void BtnLuuChotCa_Click(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (SaveCurrentShiftHandover(out string msg))
+                {
+                    MessageBox.Show(this, msg, "Lưu chốt ca thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    _tabShiftMain.SelectedTab = _tabLichSuCa;
+                }
+                else
+                {
+                    MessageBox.Show(this, msg, "Lưu chốt ca thất bại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, $"Lỗi lưu lịch sử bàn giao ca: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ExportSelectedHistoricalHandover()
+        {
+            if (_dgvLichSuCa.CurrentRow == null || !_dgvLichSuCa.Columns.Contains("MaPhieu"))
+            {
+                MessageBox.Show(this, "Vui lòng chọn một phiếu chốt ca trong danh sách lịch sử.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            int id = Convert.ToInt32(_dgvLichSuCa.CurrentRow.Cells["MaPhieu"].Value);
+            var rec = _historyRecords.FirstOrDefault(r => r.HandoverId == id);
+            if (rec == null) return;
+
+            var summary = new ShiftHandoverSummary
+            {
+                ReportDate = rec.HandoverTime,
+                ShiftName = rec.ShiftName,
+                CashierName = rec.CashierName,
+                ReceiverName = rec.ReceiverName ?? string.Empty,
+                CompletedSessionCount = rec.CompletedSessionCount,
+                ActiveSessionCount = rec.ActiveSessionCount,
+                PlayRevenue = rec.PlayRevenue,
+                ServiceRevenue = rec.ServiceRevenue,
+                WalletTopUpCashReceived = rec.WalletTopUpCashReceived,
+                WalletTopUpCashDrawer = rec.WalletTopUpCashDrawer,
+                WalletTopUpTransfer = rec.WalletTopUpTransfer,
+                WalletTopUpPromoBonus = rec.WalletTopUpPromoBonus,
+                WalkInCashRevenue = rec.WalkInCashRevenue
+            };
+            string report = BuildHandoverReportText(summary, rec.ActualCash, rec.Notes);
+
+            using var sfd = new SaveFileDialog
+            {
+                Title = $"Xuất lại biên bản chốt ca #{rec.HandoverId}",
+                Filter = "Tệp văn bản (*.txt)|*.txt",
+                DefaultExt = "txt",
+                FileName = $"BienBanBanGiaoCa_{rec.HandoverId}_{rec.HandoverTime:yyyyMMdd_HHmm}.txt"
+            };
+            if (sfd.ShowDialog(this) != DialogResult.OK) return;
+
+            try
+            {
+                File.WriteAllText(sfd.FileName, report, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+                MessageBox.Show(this, $"Đã xuất lại biên bản chốt ca #{rec.HandoverId} tại:\n{sfd.FileName}", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, $"Không thể lưu tệp: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private static Panel CreateKpiCard(

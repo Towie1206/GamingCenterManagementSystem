@@ -42,11 +42,11 @@ namespace GamingCenterManagementSystem.DAL
         // Mock fallback data in case database is offline
         private static readonly List<AppUser> _fallbackUsers = new()
         {
-            new AppUser { UserId = 1, Username = "admin", PasswordHash = HashPassword("123456"), FullName = "Quản Lý Cyber", Role = "Admin", Balance = 0, MemberTier = "Standard", PhoneNumber = "0981000001", CitizenId = "001099000001", CreatedAt = DateTime.Now.AddMonths(-3), IsActive = true },
-            new AppUser { UserId = 2, Username = "gamer01", PasswordHash = HashPassword("123456"), FullName = "Nguyễn Văn A", Role = "Member", Balance = 50000, MemberTier = "Standard", PhoneNumber = "0981000002", CitizenId = "001099000002", CreatedAt = DateTime.Now.AddDays(-20), IsActive = true },
-            new AppUser { UserId = 3, Username = "gamer02", PasswordHash = HashPassword("123456"), FullName = "Trần Thị B", Role = "Member", Balance = 120000, MemberTier = "Silver", PhoneNumber = "0981000003", CitizenId = "001099000003", CreatedAt = DateTime.Now.AddDays(-10), IsActive = true },
-            new AppUser { UserId = 4, Username = "gamer03", PasswordHash = HashPassword("123456"), FullName = "Lê Hoàng C", Role = "Member", Balance = 300000, MemberTier = "Gold", PhoneNumber = "0981000004", CitizenId = "001099000004", CreatedAt = DateTime.Now.AddDays(-5), IsActive = true },
-            new AppUser { UserId = 5, Username = "staff01", PasswordHash = HashPassword("123456"), FullName = "Nhân Viên Quầy", Role = "Staff", Balance = 0, MemberTier = "Standard", PhoneNumber = "0981000005", CitizenId = "001099000005", CreatedAt = DateTime.Now.AddDays(-2), IsActive = true }
+            new AppUser { UserId = 1, Username = "admin", PasswordHash = HashPassword("123456"), FullName = "Quản Lý Cyber", Role = "Admin", Balance = 0, MemberTier = "Standard", PhoneNumber = "0981000001", CitizenId = "001099000001", LoyaltyPoints = 0, CreatedAt = DateTime.Now.AddMonths(-3), IsActive = true },
+            new AppUser { UserId = 2, Username = "gamer01", PasswordHash = HashPassword("123456"), FullName = "Nguyễn Văn A", Role = "Member", Balance = 50000, MemberTier = "Standard", PhoneNumber = "0981000002", CitizenId = "001099000002", LoyaltyPoints = 50, CreatedAt = DateTime.Now.AddDays(-20), IsActive = true },
+            new AppUser { UserId = 3, Username = "gamer02", PasswordHash = HashPassword("123456"), FullName = "Trần Thị B", Role = "Member", Balance = 120000, MemberTier = "Silver", PhoneNumber = "0981000003", CitizenId = "001099000003", LoyaltyPoints = 180, CreatedAt = DateTime.Now.AddDays(-10), IsActive = true },
+            new AppUser { UserId = 4, Username = "gamer03", PasswordHash = HashPassword("123456"), FullName = "Lê Hoàng C", Role = "Member", Balance = 300000, MemberTier = "Gold", PhoneNumber = "0981000004", CitizenId = "001099000004", LoyaltyPoints = 600, CreatedAt = DateTime.Now.AddDays(-5), IsActive = true },
+            new AppUser { UserId = 5, Username = "staff01", PasswordHash = HashPassword("123456"), FullName = "Nhân Viên Quầy", Role = "Staff", Balance = 0, MemberTier = "Standard", PhoneNumber = "0981000005", CitizenId = "001099000005", LoyaltyPoints = 0, CreatedAt = DateTime.Now.AddDays(-2), IsActive = true }
         };
 
         public static bool IsValidCitizenId(string? citizenId)
@@ -229,6 +229,11 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     user.PhoneNumber = reader.IsDBNull(i) ? null : reader.GetString(i);
                 }
+                else if (string.Equals(colName, "LoyaltyPoints", StringComparison.OrdinalIgnoreCase))
+                {
+                    int pts = reader.IsDBNull(i) ? 0 : reader.GetInt32(i);
+                    user.LoyaltyPoints = Math.Max(0, pts);
+                }
             }
 
             return user;
@@ -282,7 +287,23 @@ namespace GamingCenterManagementSystem.DAL
             return result != null && result != DBNull.Value && Convert.ToInt32(result, CultureInfo.InvariantCulture) == 1;
         }
 
-        private static string GetUserSelectColumns(bool includeIsActive, bool includeCitizenId = false, bool includePhoneNumber = false)
+        private static bool HasLoyaltyPointsColumn(SqlConnection conn, SqlTransaction? trans = null)
+        {
+            const string sql = "SELECT CASE WHEN COL_LENGTH('dbo.AppUser', 'LoyaltyPoints') IS NOT NULL THEN 1 ELSE 0 END";
+            using var cmd = new SqlCommand(sql, conn, trans);
+            object? result = cmd.ExecuteScalar();
+            return result != null && result != DBNull.Value && Convert.ToInt32(result, CultureInfo.InvariantCulture) == 1;
+        }
+
+        private static async Task<bool> HasLoyaltyPointsColumnAsync(SqlConnection conn, SqlTransaction? trans = null)
+        {
+            const string sql = "SELECT CASE WHEN COL_LENGTH('dbo.AppUser', 'LoyaltyPoints') IS NOT NULL THEN 1 ELSE 0 END";
+            using var cmd = new SqlCommand(sql, conn, trans);
+            object? result = await cmd.ExecuteScalarAsync().ConfigureAwait(false);
+            return result != null && result != DBNull.Value && Convert.ToInt32(result, CultureInfo.InvariantCulture) == 1;
+        }
+
+        private static string GetUserSelectColumns(bool includeIsActive, bool includeCitizenId = false, bool includePhoneNumber = false, bool includeLoyaltyPoints = false)
         {
             var cols = new List<string>
             {
@@ -291,6 +312,7 @@ namespace GamingCenterManagementSystem.DAL
             if (includeIsActive) cols.Add("IsActive");
             if (includeCitizenId) cols.Add("CitizenId");
             if (includePhoneNumber) cols.Add("PhoneNumber");
+            if (includeLoyaltyPoints) cols.Add("LoyaltyPoints");
             return string.Join(", ", cols);
         }
 
@@ -347,7 +369,7 @@ namespace GamingCenterManagementSystem.DAL
                 using var conn = _connectionFactory();
                 conn.Open();
                 opened = true;
-                string cols = GetUserSelectColumns(HasIsActiveColumn(conn), HasCitizenIdColumn(conn), HasPhoneNumberColumn(conn));
+                string cols = GetUserSelectColumns(HasIsActiveColumn(conn), HasCitizenIdColumn(conn), HasPhoneNumberColumn(conn), HasLoyaltyPointsColumn(conn));
                 string sql = $@"SELECT {cols}
                                 FROM AppUser
                                 ORDER BY UserId";
@@ -377,7 +399,8 @@ namespace GamingCenterManagementSystem.DAL
                 bool hasIsActive = await HasIsActiveColumnAsync(conn).ConfigureAwait(false);
                 bool hasCitizenId = await HasCitizenIdColumnAsync(conn).ConfigureAwait(false);
                 bool hasPhoneNumber = await HasPhoneNumberColumnAsync(conn).ConfigureAwait(false);
-                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber);
+                bool hasLoyaltyPoints = await HasLoyaltyPointsColumnAsync(conn).ConfigureAwait(false);
+                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber, hasLoyaltyPoints);
                 string sql = $@"SELECT {cols}
                                 FROM AppUser
                                 ORDER BY UserId";
@@ -403,7 +426,7 @@ namespace GamingCenterManagementSystem.DAL
                 using var conn = _connectionFactory();
                 conn.Open();
                 opened = true;
-                string cols = GetUserSelectColumns(HasIsActiveColumn(conn), HasCitizenIdColumn(conn), HasPhoneNumberColumn(conn));
+                string cols = GetUserSelectColumns(HasIsActiveColumn(conn), HasCitizenIdColumn(conn), HasPhoneNumberColumn(conn), HasLoyaltyPointsColumn(conn));
                 string sql = $@"SELECT {cols}
                                 FROM AppUser
                                 WHERE UserId = @UserId";
@@ -437,7 +460,8 @@ namespace GamingCenterManagementSystem.DAL
                 bool hasIsActive = await HasIsActiveColumnAsync(conn).ConfigureAwait(false);
                 bool hasCitizenId = await HasCitizenIdColumnAsync(conn).ConfigureAwait(false);
                 bool hasPhoneNumber = await HasPhoneNumberColumnAsync(conn).ConfigureAwait(false);
-                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber);
+                bool hasLoyaltyPoints = await HasLoyaltyPointsColumnAsync(conn).ConfigureAwait(false);
+                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber, hasLoyaltyPoints);
                 string sql = $@"SELECT {cols}
                                 FROM AppUser
                                 WHERE UserId = @UserId";
@@ -475,7 +499,8 @@ namespace GamingCenterManagementSystem.DAL
                 bool hasIsActive = HasIsActiveColumn(conn);
                 bool hasCitizenId = HasCitizenIdColumn(conn);
                 bool hasPhoneNumber = HasPhoneNumberColumn(conn);
-                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber);
+                bool hasLoyaltyPoints = HasLoyaltyPointsColumn(conn);
+                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber, hasLoyaltyPoints);
                 string sql = hasPhoneNumber
                     ? $@"SELECT {cols}
                         FROM AppUser
@@ -519,7 +544,8 @@ namespace GamingCenterManagementSystem.DAL
                 bool hasIsActive = await HasIsActiveColumnAsync(conn).ConfigureAwait(false);
                 bool hasCitizenId = await HasCitizenIdColumnAsync(conn).ConfigureAwait(false);
                 bool hasPhoneNumber = await HasPhoneNumberColumnAsync(conn).ConfigureAwait(false);
-                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber);
+                bool hasLoyaltyPoints = await HasLoyaltyPointsColumnAsync(conn).ConfigureAwait(false);
+                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber, hasLoyaltyPoints);
                 string sql = hasPhoneNumber
                     ? $@"SELECT {cols}
                         FROM AppUser
@@ -563,7 +589,7 @@ namespace GamingCenterManagementSystem.DAL
                 if (!HasPhoneNumberColumn(conn))
                     return null;
 
-                string cols = GetUserSelectColumns(HasIsActiveColumn(conn), HasCitizenIdColumn(conn), true);
+                string cols = GetUserSelectColumns(HasIsActiveColumn(conn), HasCitizenIdColumn(conn), true, HasLoyaltyPointsColumn(conn));
                 string sql = $@"SELECT {cols}
                                 FROM AppUser
                                 WHERE PhoneNumber = @PhoneNumber";
@@ -603,7 +629,8 @@ namespace GamingCenterManagementSystem.DAL
 
                 bool hasIsActive = await HasIsActiveColumnAsync(conn).ConfigureAwait(false);
                 bool hasCitizenId = await HasCitizenIdColumnAsync(conn).ConfigureAwait(false);
-                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, true);
+                bool hasLoyaltyPoints = await HasLoyaltyPointsColumnAsync(conn).ConfigureAwait(false);
+                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, true, hasLoyaltyPoints);
                 string sql = $@"SELECT {cols}
                                 FROM AppUser
                                 WHERE PhoneNumber = @PhoneNumber";
@@ -641,7 +668,8 @@ namespace GamingCenterManagementSystem.DAL
                 bool hasIsActive = HasIsActiveColumn(conn);
                 bool hasCitizenId = HasCitizenIdColumn(conn);
                 bool hasPhoneNumber = HasPhoneNumberColumn(conn);
-                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber);
+                bool hasLoyaltyPoints = HasLoyaltyPointsColumn(conn);
+                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber, hasLoyaltyPoints);
 
                 var whereClauses = new List<string> { "Username = @Identifier" };
                 if (hasPhoneNumber) whereClauses.Add("PhoneNumber = @Identifier");
@@ -688,7 +716,8 @@ namespace GamingCenterManagementSystem.DAL
                 bool hasIsActive = await HasIsActiveColumnAsync(conn).ConfigureAwait(false);
                 bool hasCitizenId = await HasCitizenIdColumnAsync(conn).ConfigureAwait(false);
                 bool hasPhoneNumber = await HasPhoneNumberColumnAsync(conn).ConfigureAwait(false);
-                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber);
+                bool hasLoyaltyPoints = await HasLoyaltyPointsColumnAsync(conn).ConfigureAwait(false);
+                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber, hasLoyaltyPoints);
 
                 var whereClauses = new List<string> { "Username = @Identifier" };
                 if (hasPhoneNumber) whereClauses.Add("PhoneNumber = @Identifier");
@@ -736,7 +765,8 @@ namespace GamingCenterManagementSystem.DAL
                     return null;
 
                 bool hasPhoneNumber = HasPhoneNumberColumn(conn);
-                string cols = GetUserSelectColumns(HasIsActiveColumn(conn), true, hasPhoneNumber);
+                bool hasLoyaltyPoints = HasLoyaltyPointsColumn(conn);
+                string cols = GetUserSelectColumns(HasIsActiveColumn(conn), true, hasPhoneNumber, hasLoyaltyPoints);
                 string sql = $@"SELECT {cols}
                                 FROM AppUser
                                 WHERE CitizenId = @CitizenId";
@@ -776,7 +806,8 @@ namespace GamingCenterManagementSystem.DAL
 
                 bool hasIsActive = await HasIsActiveColumnAsync(conn).ConfigureAwait(false);
                 bool hasPhoneNumber = await HasPhoneNumberColumnAsync(conn).ConfigureAwait(false);
-                string cols = GetUserSelectColumns(hasIsActive, true, hasPhoneNumber);
+                bool hasLoyaltyPoints = await HasLoyaltyPointsColumnAsync(conn).ConfigureAwait(false);
+                string cols = GetUserSelectColumns(hasIsActive, true, hasPhoneNumber, hasLoyaltyPoints);
                 string sql = $@"SELECT {cols}
                                 FROM AppUser
                                 WHERE CitizenId = @CitizenId";
@@ -973,12 +1004,32 @@ namespace GamingCenterManagementSystem.DAL
             AppUser? found = GetByUsername(usernameOrPhone.Trim());
             if (found == null || !VerifyPassword(password, found.PasswordHash))
             {
+                DBAuditLog.RecordSafe(
+                    AuditActionType.LoginFailed,
+                    $"Đăng nhập thất bại cho tài khoản '{usernameOrPhone.Trim()}' (sai tên đăng nhập hoặc mật khẩu)",
+                    targetEntity: "AppUser",
+                    targetId: found?.UserId.ToString(CultureInfo.InvariantCulture),
+                    severity: "Warning",
+                    actorUserId: found?.UserId,
+                    actorUsername: usernameOrPhone.Trim(),
+                    actorRole: found?.Role ?? "Guest",
+                    connectionFactory: _connectionFactory);
                 errorMessage = "Tên đăng nhập hoặc mật khẩu không chính xác.";
                 return false;
             }
 
             if (!found.IsActive)
             {
+                DBAuditLog.RecordSafe(
+                    AuditActionType.LoginFailed,
+                    $"Từ chối đăng nhập vì tài khoản '{found.Username}' đang bị khóa",
+                    targetEntity: "AppUser",
+                    targetId: found.UserId.ToString(CultureInfo.InvariantCulture),
+                    severity: "Warning",
+                    actorUserId: found.UserId,
+                    actorUsername: found.Username,
+                    actorRole: found.Role,
+                    connectionFactory: _connectionFactory);
                 errorMessage = "Tài khoản này đã bị khóa. Vui lòng liên hệ Quản lý.";
                 return false;
             }
@@ -991,6 +1042,16 @@ namespace GamingCenterManagementSystem.DAL
 
             found.PasswordHash = string.Empty;
             authenticatedUser = found;
+            DBAuditLog.RecordSafe(
+                AuditActionType.LoginSuccess,
+                $"Đăng nhập thành công vào hệ thống ({found.FullName} — {found.Role})",
+                targetEntity: "AppUser",
+                targetId: found.UserId.ToString(CultureInfo.InvariantCulture),
+                severity: "Info",
+                actorUserId: found.UserId,
+                actorUsername: found.Username,
+                actorRole: found.Role,
+                connectionFactory: _connectionFactory);
             return true;
         }
 
@@ -1004,11 +1065,31 @@ namespace GamingCenterManagementSystem.DAL
             AppUser? found = await GetByUsernameAsync(usernameOrPhone.Trim()).ConfigureAwait(false);
             if (found == null || !VerifyPassword(password, found.PasswordHash))
             {
+                DBAuditLog.RecordSafe(
+                    AuditActionType.LoginFailed,
+                    $"Đăng nhập thất bại cho tài khoản '{usernameOrPhone.Trim()}' (sai tên đăng nhập hoặc mật khẩu)",
+                    targetEntity: "AppUser",
+                    targetId: found?.UserId.ToString(CultureInfo.InvariantCulture),
+                    severity: "Warning",
+                    actorUserId: found?.UserId,
+                    actorUsername: usernameOrPhone.Trim(),
+                    actorRole: found?.Role ?? "Guest",
+                    connectionFactory: _connectionFactory);
                 return (false, null, "Tên đăng nhập hoặc mật khẩu không chính xác.");
             }
 
             if (!found.IsActive)
             {
+                DBAuditLog.RecordSafe(
+                    AuditActionType.LoginFailed,
+                    $"Từ chối đăng nhập vì tài khoản '{found.Username}' đang bị khóa",
+                    targetEntity: "AppUser",
+                    targetId: found.UserId.ToString(CultureInfo.InvariantCulture),
+                    severity: "Warning",
+                    actorUserId: found.UserId,
+                    actorUsername: found.Username,
+                    actorRole: found.Role,
+                    connectionFactory: _connectionFactory);
                 return (false, null, "Tài khoản này đã bị khóa. Vui lòng liên hệ Quản lý.");
             }
 
@@ -1018,6 +1099,16 @@ namespace GamingCenterManagementSystem.DAL
             }
 
             found.PasswordHash = string.Empty;
+            DBAuditLog.RecordSafe(
+                AuditActionType.LoginSuccess,
+                $"Đăng nhập thành công vào hệ thống ({found.FullName} — {found.Role})",
+                targetEntity: "AppUser",
+                targetId: found.UserId.ToString(CultureInfo.InvariantCulture),
+                severity: "Info",
+                actorUserId: found.UserId,
+                actorUsername: found.Username,
+                actorRole: found.Role,
+                connectionFactory: _connectionFactory);
             return (true, found, string.Empty);
         }
 
@@ -1068,10 +1159,22 @@ namespace GamingCenterManagementSystem.DAL
                 using var cmd = new SqlCommand(sql, conn);
                 cmd.Parameters.Add("@IsActive", SqlDbType.Bit).Value = isActive;
                 cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
-                return cmd.ExecuteNonQuery() > 0;
+                bool ok = cmd.ExecuteNonQuery() > 0;
+                if (ok)
+                {
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.AccountLockToggle,
+                        isActive ? $"Mở khóa tài khoản UserId #{userId}" : $"Khóa tài khoản UserId #{userId}",
+                        targetEntity: "AppUser",
+                        targetId: userId.ToString(CultureInfo.InvariantCulture),
+                        severity: isActive ? "Warning" : "Critical",
+                        connectionFactory: _connectionFactory);
+                }
+                return ok;
             }
             catch when (!opened)
             {
+                bool ok;
                 lock (_fallbackLock)
                 {
                     var found = _fallbackUsers.Find(u => u.UserId == userId);
@@ -1079,8 +1182,19 @@ namespace GamingCenterManagementSystem.DAL
                         return false;
 
                     found.IsActive = isActive;
-                    return true;
+                    ok = true;
                 }
+                if (ok)
+                {
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.AccountLockToggle,
+                        isActive ? $"Mở khóa tài khoản UserId #{userId}" : $"Khóa tài khoản UserId #{userId}",
+                        targetEntity: "AppUser",
+                        targetId: userId.ToString(CultureInfo.InvariantCulture),
+                        severity: isActive ? "Warning" : "Critical",
+                        connectionFactory: _connectionFactory);
+                }
+                return ok;
             }
         }
 
@@ -1106,18 +1220,41 @@ namespace GamingCenterManagementSystem.DAL
                 using var cmd = new SqlCommand(sql, conn);
                 cmd.Parameters.Add("@IsActive", SqlDbType.Bit).Value = isActive;
                 cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
-                return await cmd.ExecuteNonQueryAsync().ConfigureAwait(false) > 0;
+                bool ok = await cmd.ExecuteNonQueryAsync().ConfigureAwait(false) > 0;
+                if (ok)
+                {
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.AccountLockToggle,
+                        isActive ? $"Mở khóa tài khoản UserId #{userId}" : $"Khóa tài khoản UserId #{userId}",
+                        targetEntity: "AppUser",
+                        targetId: userId.ToString(CultureInfo.InvariantCulture),
+                        severity: isActive ? "Warning" : "Critical",
+                        connectionFactory: _connectionFactory);
+                }
+                return ok;
             }
             catch when (!opened)
             {
+                bool ok;
                 lock (_fallbackLock)
                 {
                     var found = _fallbackUsers.Find(u => u.UserId == userId);
                     if (found == null)
                         return false;
                     found.IsActive = isActive;
-                    return true;
+                    ok = true;
                 }
+                if (ok)
+                {
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.AccountLockToggle,
+                        isActive ? $"Mở khóa tài khoản UserId #{userId}" : $"Khóa tài khoản UserId #{userId}",
+                        targetEntity: "AppUser",
+                        targetId: userId.ToString(CultureInfo.InvariantCulture),
+                        severity: isActive ? "Warning" : "Critical",
+                        connectionFactory: _connectionFactory);
+                }
+                return ok;
             }
         }
 
@@ -2000,6 +2137,16 @@ namespace GamingCenterManagementSystem.DAL
                     {
                         errorMessage = "Không thể cập nhật mật khẩu.";
                     }
+                    else
+                    {
+                        DBAuditLog.RecordSafe(
+                            AuditActionType.PasswordReset,
+                            $"Đổi mật khẩu cho tài khoản '{trimmedUsername}' (UserId #{userId})",
+                            targetEntity: "AppUser",
+                            targetId: userId.ToString(CultureInfo.InvariantCulture),
+                            severity: "Info",
+                            connectionFactory: _connectionFactory);
+                    }
                     return updated;
                 }
             }
@@ -2065,6 +2212,16 @@ namespace GamingCenterManagementSystem.DAL
                     cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
                     bool updated = await cmd.ExecuteNonQueryAsync().ConfigureAwait(false) > 0;
                     await trans.CommitAsync().ConfigureAwait(false);
+                    if (updated)
+                    {
+                        DBAuditLog.RecordSafe(
+                            AuditActionType.PasswordReset,
+                            $"Đổi mật khẩu cho tài khoản '{trimmedUsername}' (UserId #{userId})",
+                            targetEntity: "AppUser",
+                            targetId: userId.ToString(CultureInfo.InvariantCulture),
+                            severity: "Info",
+                            connectionFactory: _connectionFactory);
+                    }
                     return updated
                         ? (true, string.Empty)
                         : (false, "Không thể cập nhật mật khẩu.");
@@ -2224,6 +2381,110 @@ namespace GamingCenterManagementSystem.DAL
             }
         }
 
+        /// <summary>
+        /// Kiểm tra phân quyền RBAC khi Admin/Staff cấp lại mật khẩu cho tài khoản tại quầy:
+        /// - Hội viên (Member) bị cấm thực hiện.
+        /// - Nhân viên (Staff) không được cấp lại mật khẩu của tài khoản Quản trị viên (Admin).
+        /// </summary>
+        public static bool CanResetTargetPassword(string? actorRole, string? targetRole, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+            string actor = (actorRole ?? string.Empty).Trim();
+            string target = (targetRole ?? string.Empty).Trim();
+
+            bool isAdmin = actor.Equals("Admin", StringComparison.OrdinalIgnoreCase);
+            bool isStaff = actor.Equals("Staff", StringComparison.OrdinalIgnoreCase);
+
+            if (!isAdmin && !isStaff)
+            {
+                errorMessage = "Chỉ Quản trị viên (Admin) hoặc Nhân viên (Staff) mới có quyền cấp lại mật khẩu tại quầy.";
+                return false;
+            }
+
+            if (isStaff && target.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                errorMessage = "Nhân viên (Staff) không có quyền cấp lại mật khẩu cho tài khoản Quản trị viên (Admin)!";
+                return false;
+            }
+
+            return true;
+        }
+
+        public bool AdminResetPassword(
+            int targetUserId,
+            string newPassword,
+            string? actorRole,
+            string? actorUsername,
+            int? actorUserId,
+            out string errorMessage)
+        {
+            errorMessage = string.Empty;
+            if (targetUserId <= 0)
+            {
+                errorMessage = "Mã tài khoản cần cấp lại mật khẩu không hợp lệ.";
+                return false;
+            }
+
+            AppUser? target = GetById(targetUserId);
+            if (target == null)
+            {
+                errorMessage = "Không tìm thấy tài khoản cần cấp lại mật khẩu.";
+                return false;
+            }
+
+            if (!CanResetTargetPassword(actorRole, target.Role, out errorMessage))
+                return false;
+
+            if (!ResetPassword(targetUserId, newPassword, out errorMessage))
+                return false;
+
+            DBAuditLog.RecordSafe(
+                AuditActionType.PasswordReset,
+                $"Cấp lại mật khẩu tại quầy cho tài khoản '{target.Username}' ({target.FullName} — vai trò {target.Role})",
+                targetEntity: "AppUser",
+                targetId: target.UserId.ToString(CultureInfo.InvariantCulture),
+                severity: "Critical",
+                actorUserId: actorUserId,
+                actorUsername: actorUsername,
+                actorRole: actorRole,
+                connectionFactory: _connectionFactory);
+            return true;
+        }
+
+        public async Task<(bool Success, string ErrorMessage)> AdminResetPasswordAsync(
+            int targetUserId,
+            string newPassword,
+            string? actorRole,
+            string? actorUsername,
+            int? actorUserId)
+        {
+            if (targetUserId <= 0)
+                return (false, "Mã tài khoản cần cấp lại mật khẩu không hợp lệ.");
+
+            AppUser? target = await GetByIdAsync(targetUserId).ConfigureAwait(false);
+            if (target == null)
+                return (false, "Không tìm thấy tài khoản cần cấp lại mật khẩu.");
+
+            if (!CanResetTargetPassword(actorRole, target.Role, out string rbacError))
+                return (false, rbacError);
+
+            var (ok, err) = await ResetPasswordAsync(targetUserId, newPassword).ConfigureAwait(false);
+            if (!ok)
+                return (false, err);
+
+            DBAuditLog.RecordSafe(
+                AuditActionType.PasswordReset,
+                $"Cấp lại mật khẩu tại quầy cho tài khoản '{target.Username}' ({target.FullName} — vai trò {target.Role})",
+                targetEntity: "AppUser",
+                targetId: target.UserId.ToString(CultureInfo.InvariantCulture),
+                severity: "Critical",
+                actorUserId: actorUserId,
+                actorUsername: actorUsername,
+                actorRole: actorRole,
+                connectionFactory: _connectionFactory);
+            return (true, string.Empty);
+        }
+
         // ==========================================
         // LOGIC 2: INSTANT LINQ SEARCH & FILTERING
         // ==========================================
@@ -2286,7 +2547,8 @@ namespace GamingCenterManagementSystem.DAL
                 bool hasIsActive = HasIsActiveColumn(conn);
                 bool hasCitizenId = HasCitizenIdColumn(conn);
                 bool hasPhoneNumber = HasPhoneNumberColumn(conn);
-                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber);
+                bool hasLoyaltyPoints = HasLoyaltyPointsColumn(conn);
+                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber, hasLoyaltyPoints);
 
                 var whereClauses = new List<string>();
                 using var cmd = new SqlCommand();
@@ -2360,7 +2622,8 @@ namespace GamingCenterManagementSystem.DAL
                 bool hasIsActive = await HasIsActiveColumnAsync(conn).ConfigureAwait(false);
                 bool hasCitizenId = await HasCitizenIdColumnAsync(conn).ConfigureAwait(false);
                 bool hasPhoneNumber = await HasPhoneNumberColumnAsync(conn).ConfigureAwait(false);
-                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber);
+                bool hasLoyaltyPoints = await HasLoyaltyPointsColumnAsync(conn).ConfigureAwait(false);
+                string cols = GetUserSelectColumns(hasIsActive, hasCitizenId, hasPhoneNumber, hasLoyaltyPoints);
 
                 var whereClauses = new List<string>();
                 using var cmd = new SqlCommand();
@@ -3123,19 +3386,28 @@ namespace GamingCenterManagementSystem.DAL
 
                 decimal balanceAfter = balanceBefore + amount;
                 string nextTier = AppUser.ResolveUpgradedTier(currentTier, balanceAfter);
+                bool hasLoyalty = HasLoyaltyPointsColumn(conn, trans);
+                int earnedPoints = IsPromoBonusTransaction(paymentMethod) ? 0 : LoyaltyReward.CalculatePoints(amount, nextTier);
 
-                const string updateSql = @"UPDATE dbo.AppUser
-                                           SET Balance = @BalanceAfter, MemberTier = @MemberTier
-                                           WHERE UserId = @UserId";
+                string updateSql = hasLoyalty
+                    ? @"UPDATE dbo.AppUser
+                        SET Balance = @BalanceAfter, MemberTier = @MemberTier, LoyaltyPoints = LoyaltyPoints + @EarnedPoints
+                        WHERE UserId = @UserId"
+                    : @"UPDATE dbo.AppUser
+                        SET Balance = @BalanceAfter, MemberTier = @MemberTier
+                        WHERE UserId = @UserId";
                 using (var updateCmd = new SqlCommand(updateSql, conn, trans))
                 {
                     updateCmd.Parameters.Add(CreateDecimalParameter("@BalanceAfter", balanceAfter));
                     updateCmd.Parameters.Add("@MemberTier", SqlDbType.NVarChar, 20).Value = nextTier;
+                    if (hasLoyalty)
+                        updateCmd.Parameters.Add("@EarnedPoints", SqlDbType.Int).Value = earnedPoints;
                     updateCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
                     if (updateCmd.ExecuteNonQuery() <= 0)
                         return false;
                 }
 
+                string safeMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "Tiền mặt tại quầy" : paymentMethod.Trim();
                 InsertWalletTransactionIfTableExists(
                     conn,
                     trans,
@@ -3145,16 +3417,34 @@ namespace GamingCenterManagementSystem.DAL
                     amount: amount,
                     balanceBefore: balanceBefore,
                     balanceAfter: balanceAfter,
-                    paymentMethod: string.IsNullOrWhiteSpace(paymentMethod) ? "Tiền mặt tại quầy" : paymentMethod.Trim(),
+                    paymentMethod: safeMethod,
                     description: $"Nạp tiền vào ví (+{amount:N0} VNĐ)",
                     createdByUserId: CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null);
 
                 trans.Commit();
+                DBAuditLog.RecordSafe(
+                    AuditActionType.WalletTopUp,
+                    $"Nạp ví UserId #{userId}: +{amount:N0}đ ({safeMethod}) | Tích +{earnedPoints} điểm | Số dư sau: {balanceAfter:N0}đ",
+                    targetEntity: "AppUser",
+                    targetId: userId.ToString(CultureInfo.InvariantCulture),
+                    severity: "Info",
+                    connectionFactory: _connectionFactory);
                 return true;
             }
             catch when (!opened)
             {
-                return TopUpFallback(userId, amount, paymentMethod);
+                bool ok = TopUpFallback(userId, amount, paymentMethod);
+                if (ok)
+                {
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.WalletTopUp,
+                        $"Nạp ví UserId #{userId} [Offline]: +{amount:N0}đ ({paymentMethod ?? "Tiền mặt tại quầy"})",
+                        targetEntity: "AppUser",
+                        targetId: userId.ToString(CultureInfo.InvariantCulture),
+                        severity: "Info",
+                        connectionFactory: _connectionFactory);
+                }
+                return ok;
             }
         }
 
@@ -3187,19 +3477,28 @@ namespace GamingCenterManagementSystem.DAL
 
                 decimal balanceAfter = balanceBefore + amount;
                 string nextTier = AppUser.ResolveUpgradedTier(currentTier, balanceAfter);
+                bool hasLoyalty = await HasLoyaltyPointsColumnAsync(conn, trans).ConfigureAwait(false);
+                int earnedPoints = IsPromoBonusTransaction(paymentMethod) ? 0 : LoyaltyReward.CalculatePoints(amount, nextTier);
 
-                const string updateSql = @"UPDATE dbo.AppUser
-                                           SET Balance = @BalanceAfter, MemberTier = @MemberTier
-                                           WHERE UserId = @UserId";
+                string updateSql = hasLoyalty
+                    ? @"UPDATE dbo.AppUser
+                        SET Balance = @BalanceAfter, MemberTier = @MemberTier, LoyaltyPoints = LoyaltyPoints + @EarnedPoints
+                        WHERE UserId = @UserId"
+                    : @"UPDATE dbo.AppUser
+                        SET Balance = @BalanceAfter, MemberTier = @MemberTier
+                        WHERE UserId = @UserId";
                 using (var updateCmd = new SqlCommand(updateSql, conn, trans))
                 {
                     updateCmd.Parameters.Add(CreateDecimalParameter("@BalanceAfter", balanceAfter));
                     updateCmd.Parameters.Add("@MemberTier", SqlDbType.NVarChar, 20).Value = nextTier;
+                    if (hasLoyalty)
+                        updateCmd.Parameters.Add("@EarnedPoints", SqlDbType.Int).Value = earnedPoints;
                     updateCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
                     if (await updateCmd.ExecuteNonQueryAsync().ConfigureAwait(false) <= 0)
                         return false;
                 }
 
+                string safeMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "Tiền mặt tại quầy" : paymentMethod.Trim();
                 await InsertWalletTransactionIfTableExistsAsync(
                     conn,
                     trans,
@@ -3209,16 +3508,34 @@ namespace GamingCenterManagementSystem.DAL
                     amount: amount,
                     balanceBefore: balanceBefore,
                     balanceAfter: balanceAfter,
-                    paymentMethod: string.IsNullOrWhiteSpace(paymentMethod) ? "Tiền mặt tại quầy" : paymentMethod.Trim(),
+                    paymentMethod: safeMethod,
                     description: $"Nạp tiền vào ví (+{amount:N0} VNĐ)",
                     createdByUserId: CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null).ConfigureAwait(false);
 
                 await trans.CommitAsync().ConfigureAwait(false);
+                DBAuditLog.RecordSafe(
+                    AuditActionType.WalletTopUp,
+                    $"Nạp ví UserId #{userId}: +{amount:N0}đ ({safeMethod}) | Tích +{earnedPoints} điểm | Số dư sau: {balanceAfter:N0}đ",
+                    targetEntity: "AppUser",
+                    targetId: userId.ToString(CultureInfo.InvariantCulture),
+                    severity: "Info",
+                    connectionFactory: _connectionFactory);
                 return true;
             }
             catch when (!opened)
             {
-                return TopUpFallback(userId, amount, paymentMethod);
+                bool ok = TopUpFallback(userId, amount, paymentMethod);
+                if (ok)
+                {
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.WalletTopUp,
+                        $"Nạp ví UserId #{userId} [Offline]: +{amount:N0}đ ({paymentMethod ?? "Tiền mặt tại quầy"})",
+                        targetEntity: "AppUser",
+                        targetId: userId.ToString(CultureInfo.InvariantCulture),
+                        severity: "Info",
+                        connectionFactory: _connectionFactory);
+                }
+                return ok;
             }
         }
 
@@ -3279,14 +3596,22 @@ namespace GamingCenterManagementSystem.DAL
                 decimal balanceAfterCash = balanceBefore + promo.CashAmount;
                 decimal balanceAfter = balanceAfterCash + promo.BonusAmount;
                 string nextTier = AppUser.ResolveUpgradedTier(currentTier, balanceAfter);
+                bool hasLoyalty = await HasLoyaltyPointsColumnAsync(conn, trans).ConfigureAwait(false);
+                int earnedPoints = LoyaltyReward.CalculatePoints(promo.CashAmount, nextTier);
 
-                const string updateSql = @"UPDATE dbo.AppUser
-                                           SET Balance = @BalanceAfter, MemberTier = @MemberTier
-                                           WHERE UserId = @UserId";
+                string updateSql = hasLoyalty
+                    ? @"UPDATE dbo.AppUser
+                        SET Balance = @BalanceAfter, MemberTier = @MemberTier, LoyaltyPoints = LoyaltyPoints + @EarnedPoints
+                        WHERE UserId = @UserId"
+                    : @"UPDATE dbo.AppUser
+                        SET Balance = @BalanceAfter, MemberTier = @MemberTier
+                        WHERE UserId = @UserId";
                 using (var updateCmd = new SqlCommand(updateSql, conn, trans))
                 {
                     updateCmd.Parameters.Add(CreateDecimalParameter("@BalanceAfter", balanceAfter));
                     updateCmd.Parameters.Add("@MemberTier", SqlDbType.NVarChar, 20).Value = nextTier;
+                    if (hasLoyalty)
+                        updateCmd.Parameters.Add("@EarnedPoints", SqlDbType.Int).Value = earnedPoints;
                     updateCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
                     if (await updateCmd.ExecuteNonQueryAsync().ConfigureAwait(false) <= 0)
                         return false;
@@ -3313,15 +3638,34 @@ namespace GamingCenterManagementSystem.DAL
                     createdByUserId: createdBy).ConfigureAwait(false);
 
                 await trans.CommitAsync().ConfigureAwait(false);
+                DBAuditLog.RecordSafe(
+                    AuditActionType.WalletTopUp,
+                    $"Nạp ví KM UserId #{userId}: thực thu {promo.CashAmount:N0}đ + thưởng {promo.BonusAmount:N0}đ ({cashMethod}) | Tích +{earnedPoints} điểm | Số dư sau: {balanceAfter:N0}đ",
+                    targetEntity: "AppUser",
+                    targetId: userId.ToString(CultureInfo.InvariantCulture),
+                    severity: "Info",
+                    connectionFactory: _connectionFactory);
                 return true;
             }
             catch when (!opened)
             {
+                bool ok;
                 lock (_fallbackLock)
                 {
-                    return TopUpFallback(userId, promo.CashAmount, cashMethod)
+                    ok = TopUpFallback(userId, promo.CashAmount, cashMethod)
                         && TopUpFallback(userId, promo.BonusAmount, DepositPromotionEngine.BonusPaymentMethod);
                 }
+                if (ok)
+                {
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.WalletTopUp,
+                        $"Nạp ví KM UserId #{userId} [Offline]: {promo.CashAmount:N0}đ + KM {promo.BonusAmount:N0}đ ({cashMethod})",
+                        targetEntity: "AppUser",
+                        targetId: userId.ToString(CultureInfo.InvariantCulture),
+                        severity: "Info",
+                        connectionFactory: _connectionFactory);
+                }
+                return ok;
             }
         }
 
@@ -3337,6 +3681,10 @@ namespace GamingCenterManagementSystem.DAL
                 decimal balanceAfter = balanceBefore + amount;
                 user.Balance = balanceAfter;
                 user.MemberTier = AppUser.ResolveUpgradedTier(user.MemberTier, user.Balance);
+                if (!IsPromoBonusTransaction(paymentMethod))
+                {
+                    user.LoyaltyPoints += LoyaltyReward.CalculatePoints(amount, user.MemberTier);
+                }
 
                 _fallbackWalletTransactions.Add(new WalletTransaction
                 {
@@ -3354,6 +3702,209 @@ namespace GamingCenterManagementSystem.DAL
                 });
                 return true;
             }
+        }
+
+        public bool RedeemLoyaltyPoints(int userId, int pointsToRedeem, out decimal cashCredited, out string errorMessage)
+        {
+            cashCredited = 0m;
+            errorMessage = string.Empty;
+
+            if (userId <= 0)
+            {
+                errorMessage = "Mã tài khoản hội viên không hợp lệ.";
+                return false;
+            }
+
+            if (pointsToRedeem < LoyaltyReward.MinimumRedeemPoints)
+            {
+                errorMessage = $"Số điểm quy đổi tối thiểu là {LoyaltyReward.MinimumRedeemPoints} điểm.";
+                return false;
+            }
+
+            decimal expectedCash = LoyaltyReward.RedeemPointsToCash(pointsToRedeem);
+            if (expectedCash <= 0m)
+            {
+                errorMessage = "Số điểm quy đổi không hợp lệ.";
+                return false;
+            }
+
+            bool opened = false;
+            try
+            {
+                using var conn = _connectionFactory();
+                conn.Open();
+                opened = true;
+                if (!HasLoyaltyPointsColumn(conn))
+                {
+                    errorMessage = "CSDL chưa có cột LoyaltyPoints. Vui lòng cập nhật Database.sql.";
+                    return false;
+                }
+
+                using var trans = conn.BeginTransaction();
+                try
+                {
+                    string username;
+                    decimal balanceBefore;
+                    string currentTier;
+                    int currentPoints;
+                    bool isActive;
+                    bool hasIsActive = HasIsActiveColumn(conn, trans);
+
+                    string selectSql = hasIsActive
+                        ? @"SELECT Username, Balance, MemberTier, LoyaltyPoints, IsActive
+                            FROM dbo.AppUser WITH (UPDLOCK, HOLDLOCK)
+                            WHERE UserId = @UserId"
+                        : @"SELECT Username, Balance, MemberTier, LoyaltyPoints
+                            FROM dbo.AppUser WITH (UPDLOCK, HOLDLOCK)
+                            WHERE UserId = @UserId";
+
+                    using (var cmd = new SqlCommand(selectSql, conn, trans))
+                    {
+                        cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                        using var reader = cmd.ExecuteReader();
+                        if (!reader.Read())
+                        {
+                            errorMessage = "Không tìm thấy tài khoản hội viên.";
+                            return false;
+                        }
+
+                        username = reader.IsDBNull(0) ? string.Empty : reader.GetString(0);
+                        balanceBefore = reader.IsDBNull(1) ? 0m : reader.GetDecimal(1);
+                        currentTier = reader.IsDBNull(2) ? "Standard" : reader.GetString(2);
+                        currentPoints = reader.IsDBNull(3) ? 0 : reader.GetInt32(3);
+                        isActive = !hasIsActive || reader.IsDBNull(4) || reader.GetBoolean(4);
+                    }
+
+                    if (!isActive)
+                    {
+                        errorMessage = "Tài khoản đang bị khóa, không thể đổi điểm thưởng.";
+                        return false;
+                    }
+
+                    if (currentPoints < pointsToRedeem)
+                    {
+                        errorMessage = $"Điểm thưởng hiện có ({currentPoints:N0} điểm) không đủ để đổi {pointsToRedeem:N0} điểm.";
+                        return false;
+                    }
+
+                    decimal balanceAfter = balanceBefore + expectedCash;
+                    string nextTier = AppUser.ResolveUpgradedTier(currentTier, balanceAfter);
+
+                    const string updateSql = @"UPDATE dbo.AppUser
+                                               SET LoyaltyPoints = LoyaltyPoints - @Points,
+                                                   Balance = @BalanceAfter,
+                                                   MemberTier = @MemberTier
+                                               WHERE UserId = @UserId AND LoyaltyPoints >= @Points";
+                    using (var updateCmd = new SqlCommand(updateSql, conn, trans))
+                    {
+                        updateCmd.Parameters.Add("@Points", SqlDbType.Int).Value = pointsToRedeem;
+                        updateCmd.Parameters.Add(CreateDecimalParameter("@BalanceAfter", balanceAfter));
+                        updateCmd.Parameters.Add("@MemberTier", SqlDbType.NVarChar, 20).Value = nextTier;
+                        updateCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                        if (updateCmd.ExecuteNonQuery() != 1)
+                        {
+                            errorMessage = "Không thể trừ điểm thưởng (số điểm đã thay đổi).";
+                            return false;
+                        }
+                    }
+
+                    InsertWalletTransactionIfTableExists(
+                        conn,
+                        trans,
+                        userId,
+                        sessionId: null,
+                        transactionType: "Refund",
+                        amount: expectedCash,
+                        balanceBefore: balanceBefore,
+                        balanceAfter: balanceAfter,
+                        paymentMethod: LoyaltyReward.RedemptionPaymentMethod,
+                        description: $"Quy đổi {pointsToRedeem:N0} điểm thưởng thành +{expectedCash:N0} VNĐ vào ví",
+                        createdByUserId: CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null);
+
+                    trans.Commit();
+                    cashCredited = expectedCash;
+
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.LoyaltyRedeem,
+                        $"Hội viên '{username}' (UserId #{userId}) đổi {pointsToRedeem:N0} điểm -> +{expectedCash:N0}đ vào ví (còn {currentPoints - pointsToRedeem:N0} điểm)",
+                        targetEntity: "AppUser",
+                        targetId: userId.ToString(CultureInfo.InvariantCulture),
+                        severity: "Info",
+                        connectionFactory: _connectionFactory);
+                    return true;
+                }
+                catch
+                {
+                    try { trans.Rollback(); } catch { }
+                    throw;
+                }
+            }
+            catch when (!opened)
+            {
+                string username;
+                int remainingPoints;
+                lock (_fallbackLock)
+                {
+                    var user = _fallbackUsers.Find(u => u.UserId == userId);
+                    if (user == null)
+                    {
+                        errorMessage = "Không tìm thấy tài khoản hội viên.";
+                        return false;
+                    }
+                    if (!user.IsActive)
+                    {
+                        errorMessage = "Tài khoản đang bị khóa, không thể đổi điểm thưởng.";
+                        return false;
+                    }
+                    if (user.LoyaltyPoints < pointsToRedeem)
+                    {
+                        errorMessage = $"Điểm thưởng hiện có ({user.LoyaltyPoints:N0} điểm) không đủ để đổi {pointsToRedeem:N0} điểm.";
+                        return false;
+                    }
+
+                    decimal balanceBefore = user.Balance;
+                    decimal balanceAfter = balanceBefore + expectedCash;
+                    user.LoyaltyPoints -= pointsToRedeem;
+                    user.Balance = balanceAfter;
+                    user.MemberTier = AppUser.ResolveUpgradedTier(user.MemberTier, user.Balance);
+                    username = user.Username;
+                    remainingPoints = user.LoyaltyPoints;
+
+                    _fallbackWalletTransactions.Add(new WalletTransaction
+                    {
+                        TransactionId = _fallbackWalletTransactions.Count > 0
+                            ? _fallbackWalletTransactions.Max(t => t.TransactionId) + 1 : 1,
+                        UserId = userId,
+                        TransactionType = "Refund",
+                        Amount = expectedCash,
+                        BalanceBefore = balanceBefore,
+                        BalanceAfter = balanceAfter,
+                        PaymentMethod = LoyaltyReward.RedemptionPaymentMethod,
+                        Description = $"Quy đổi {pointsToRedeem:N0} điểm thưởng thành +{expectedCash:N0} VNĐ vào ví",
+                        CreatedByUserId = CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null,
+                        CreatedAt = DateTime.Now
+                    });
+                }
+
+                cashCredited = expectedCash;
+                DBAuditLog.RecordSafe(
+                    AuditActionType.LoyaltyRedeem,
+                    $"Hội viên '{username}' (UserId #{userId}) [Offline] đổi {pointsToRedeem:N0} điểm -> +{expectedCash:N0}đ (còn {remainingPoints:N0} điểm)",
+                    targetEntity: "AppUser",
+                    targetId: userId.ToString(CultureInfo.InvariantCulture),
+                    severity: "Info",
+                    connectionFactory: _connectionFactory);
+                return true;
+            }
+        }
+
+        public Task<(bool Success, decimal CashCredited, string ErrorMessage)> RedeemLoyaltyPointsAsync(int userId, int pointsToRedeem)
+        {
+            return Task.Run(() =>
+            {
+                bool ok = RedeemLoyaltyPoints(userId, pointsToRedeem, out decimal cash, out string err);
+                return (ok, cash, err);
+            });
         }
 
         public bool DeductBalance(int userId, decimal amount)
@@ -3412,10 +3963,18 @@ namespace GamingCenterManagementSystem.DAL
                     createdByUserId: CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null);
 
                 trans.Commit();
+                DBAuditLog.RecordSafe(
+                    AuditActionType.WalletDeduct,
+                    $"Trừ / điều chỉnh ví UserId #{userId}: -{amount:N0}đ (số dư sau: {balanceAfter:N0}đ)",
+                    targetEntity: "AppUser",
+                    targetId: userId.ToString(CultureInfo.InvariantCulture),
+                    severity: "Warning",
+                    connectionFactory: _connectionFactory);
                 return true;
             }
             catch when (!opened)
             {
+                decimal fallbackBalanceAfter;
                 lock (_fallbackLock)
                 {
                     var user = _fallbackUsers.Find(u => u.UserId == userId);
@@ -3424,6 +3983,7 @@ namespace GamingCenterManagementSystem.DAL
 
                     decimal balanceBefore = user.Balance;
                     decimal balanceAfter = balanceBefore - amount;
+                    fallbackBalanceAfter = balanceAfter;
                     user.Balance = balanceAfter;
                     _fallbackWalletTransactions.Add(new WalletTransaction
                     {
@@ -3439,8 +3999,15 @@ namespace GamingCenterManagementSystem.DAL
                         CreatedByUserId = CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null,
                         CreatedAt = DateTime.Now
                     });
-                    return true;
                 }
+                DBAuditLog.RecordSafe(
+                    AuditActionType.WalletDeduct,
+                    $"Trừ / điều chỉnh ví UserId #{userId} [Offline]: -{amount:N0}đ (còn {fallbackBalanceAfter:N0}đ)",
+                    targetEntity: "AppUser",
+                    targetId: userId.ToString(CultureInfo.InvariantCulture),
+                    severity: "Warning",
+                    connectionFactory: _connectionFactory);
+                return true;
             }
         }
 
@@ -3557,6 +4124,7 @@ namespace GamingCenterManagementSystem.DAL
                 MemberTier = source.MemberTier,
                 PhoneNumber = source.PhoneNumber,
                 CitizenId = source.CitizenId,
+                LoyaltyPoints = source.LoyaltyPoints,
                 CreatedAt = source.CreatedAt,
                 IsActive = source.IsActive
             };

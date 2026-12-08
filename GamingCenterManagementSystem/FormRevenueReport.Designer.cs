@@ -12,7 +12,7 @@ namespace GamingCenterManagementSystem
         private DataGridView revenue = null!;
         private Panel chart = null!;
         private Label totalKpi = null!, happyKpi = null!, normalKpi = null!;
-        private Label deposits = null!, ingredients = null!;
+        private Label deposits = null!, ingredients = null!, ruleLabel = null!;
 
         private void InitializeComponent()
         {
@@ -50,8 +50,8 @@ namespace GamingCenterManagementSystem
             cards.Controls.Add(normalKpi, 2, 0); cards.Controls.Add(deposits, 3, 0);
             chart = new Panel { Dock = DockStyle.Fill, BackColor = UiThemeHelper.SurfaceWhite };
             chart.Resize += (_, _) => chart.Invalidate();
-            var rule = new Label { Dock = DockStyle.Bottom, Height = 65,
-                Text = "Doanh thu phiên được xếp ca theo lúc thanh toán: Happy Hours [23:00–11:00), giờ thường [11:00–23:00).\nTiền nạp và tiền thưởng được thống kê riêng theo thời điểm nạp." };
+            ruleLabel = new Label { Dock = DockStyle.Bottom, Height = 65,
+                Text = "Doanh thu phiên được xếp ca theo lúc thanh toán theo khung giờ Happy Hours cấu hình trong Cài đặt quán.\nTiền nạp và tiền thưởng được thống kê riêng theo thời điểm nạp." };
             var reportLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 5, ColumnCount = 1, AutoScroll = true };
             reportLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
             reportLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 96));
@@ -60,7 +60,7 @@ namespace GamingCenterManagementSystem
             reportLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
             reportLayout.Controls.Add(filters, 0, 0); reportLayout.Controls.Add(cards, 0, 1);
             reportLayout.Controls.Add(chart, 0, 2); reportLayout.Controls.Add(revenue, 0, 3);
-            reportLayout.Controls.Add(rule, 0, 4);
+            reportLayout.Controls.Add(ruleLabel, 0, 4);
             report.Controls.Add(reportLayout);
             var inputs = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown,
                 WrapContents = false, AutoScroll = true, Padding = new Padding(16) };

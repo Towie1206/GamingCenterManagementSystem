@@ -36,7 +36,28 @@ namespace GamingCenterManagementSystem.Models
         public decimal TotalPrice { get; set; }
         public DateTime OrderedAt { get; set; } = DateTime.Now;
         public string? Note { get; set; }
+        public string OrderStatus { get; set; } = "Pending"; // Pending, Served, Cancelled
 
         public decimal CalculateLineTotal() => Quantity * UnitPrice;
+
+        public static string NormalizeOrderStatus(string? status)
+        {
+            if (string.IsNullOrWhiteSpace(status))
+                return "Pending";
+
+            string trimmed = status.Trim();
+            if (trimmed.Equals("Pending", StringComparison.OrdinalIgnoreCase)) return "Pending";
+            if (trimmed.Equals("Served", StringComparison.OrdinalIgnoreCase)) return "Served";
+            if (trimmed.Equals("Cancelled", StringComparison.OrdinalIgnoreCase)) return "Cancelled";
+
+            throw new ArgumentException("Trạng thái đơn F&B không hợp lệ (Pending, Served, Cancelled).", nameof(status));
+        }
+
+        public static string GetOrderStatusDisplay(string? status) => (status ?? "Pending").Trim().ToLowerInvariant() switch
+        {
+            "served" => "Đã phục vụ",
+            "cancelled" => "Đã hủy (Hoàn kho)",
+            _ => "Chờ phục vụ"
+        };
     }
 }

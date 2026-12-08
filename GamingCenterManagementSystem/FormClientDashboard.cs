@@ -1299,10 +1299,17 @@ namespace GamingCenterManagementSystem
             });
             dgvSessionOrders.Columns.Add(new DataGridViewTextBoxColumn
             {
-                Name = "Notes",
+                Name = "Note",
                 HeaderText = "Ghi chú",
-                DataPropertyName = "Notes",
-                FillWeight = 80
+                DataPropertyName = "Note",
+                FillWeight = 70
+            });
+            dgvSessionOrders.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "OrderStatus",
+                HeaderText = "Trạng thái",
+                DataPropertyName = "OrderStatusDisplay",
+                FillWeight = 55
             });
 
             dgvSessionOrders.DataSource = SessionServices;
@@ -1323,10 +1330,11 @@ namespace GamingCenterManagementSystem
             TimeSpan elapsed = now - start;
             lblPlayedTime.Text = $"Đã chơi: {(int)elapsed.TotalHours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2}";
 
-            // Calculate Play Cost
+            // Calculate Play Cost (đồng bộ Happy Hours & TariffCalculator giống POS và CloseStationSession)
             string memberTier = MemberTier;
-            TariffCalculatorBase calculator = DBBilling.CreateTariffCalculator(CurrentSession.TariffType, memberTier);
-            decimal estimatedPlayCost = calculator.CalculateCost(start, now, BasePricePerHour);
+            decimal effectiveRate = DBBilling.ResolveEffectiveHourlyRate(CurrentSession.TariffType, BasePricePerHour, now, out _);
+            TariffCalculatorBase calculator = DBBilling.CreateTariffCalculator(CurrentSession.TariffType, memberTier, configuredPlan: null, referenceTime: now);
+            decimal estimatedPlayCost = calculator.CalculateCost(start, now, effectiveRate);
 
             lblPlayCost.Text = $"Tiền giờ: {estimatedPlayCost:N0} VNĐ";
             lblServiceCost.Text = $"Dịch vụ F&B: {CurrentSession.ServiceCost:N0} VNĐ";
@@ -1338,7 +1346,7 @@ namespace GamingCenterManagementSystem
 
             // Estimate Remaining Time
             decimal discount = MemberTierTariff.GetDefaultDiscountRate(memberTier);
-            decimal hourlyRate = BasePricePerHour * (1m - discount);
+            decimal hourlyRate = effectiveRate * (1m - discount);
             if (hourlyRate <= 0m) hourlyRate = 8000m;
 
             if (remainingBalance > 0m)

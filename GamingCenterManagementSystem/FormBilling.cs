@@ -17,6 +17,8 @@ namespace GamingCenterManagementSystem
     public partial class FormBilling : Form
     {
         private readonly DBBilling _dbBilling = new();
+        private readonly DBStation _dbStation = new();
+        private Dictionary<int, string> _stationNameMap = new();
         private List<GamingSession> _sessionList = new();
         private List<GamingSession> _filteredRevenueSessions = new();
         private readonly Label _lblTopRevenueStation = new();
@@ -24,6 +26,17 @@ namespace GamingCenterManagementSystem
         private List<ServiceItem> _serviceItems = new();
         private bool _loadingFnB;
         private int? _selectedServiceId;
+        private Func<string, string, MessageBoxButtons, MessageBoxIcon, DialogResult> _messageBox = MessageBox.Show;
+
+        internal void SetPromptHandler(Func<string, string, MessageBoxButtons, MessageBoxIcon, DialogResult>? handler)
+        {
+            _messageBox = handler ?? MessageBox.Show;
+        }
+
+        private string GetStationName(int stationId) =>
+            _stationNameMap.TryGetValue(stationId, out string? name) && !string.IsNullOrWhiteSpace(name)
+                ? name
+                : $"PC-{stationId:D2}";
 
         private sealed class ServiceOption
         {
@@ -67,7 +80,17 @@ namespace GamingCenterManagementSystem
             foreach (var grid in new[] { dgvDoanhThu, dgvGoiCuoc, dgvDoanhThuTheoMay, dgvDoanhThuTheoNgay,
                 dgvDoanhThuTheoGoiCuoc, dgvDanhMucDichVu, dgvDichVuTheoPhien })
                 grid.DataBindingComplete += (_, _) => FormRevenueReport.FormatGrid(grid);
-            var previewPos = new Button { Text = "Xem hóa đơn POS", Dock = DockStyle.Bottom, Height = 40 };
+            var fnbBottomBar = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 46,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                Padding = new Padding(8, 5, 8, 5),
+                BackColor = UiThemeHelper.SurfaceWhite
+            };
+            var previewPos = new Button { Name = "btnXemHoaDonPos", Text = "Xem hóa đơn POS", Size = new Size(150, 34) };
+            UiThemeHelper.StyleSecondaryButton(previewPos);
             previewPos.Click += (_, _) =>
             {
                 if (cboPhienDangChoi.SelectedItem is not SessionOption session)
@@ -77,8 +100,10 @@ namespace GamingCenterManagementSystem
                 }
                 try
                 {
-                    var items = _dbBilling.GetSessionServices(session.SessionId).Select(x => new ReceiptItem
-                    { ItemName = x.ServiceName, Quantity = x.Quantity, UnitPrice = x.UnitPrice }).ToList();
+                    var items = _dbBilling.GetSessionServices(session.SessionId)
+                        .Where(x => !string.Equals(x.OrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                        .Select(x => new ReceiptItem
+                        { ItemName = x.ServiceName, Quantity = x.Quantity, UnitPrice = x.UnitPrice }).ToList();
                     if (items.Count == 0) { MessageBox.Show("Phiên chưa có món đã gọi."); return; }
                     using var receipt = new FormPosThermalReceiptDialog($"FB-{session.SessionId}",
                         session.Display, CurrentUserSession.Username, items);
@@ -86,10 +111,56 @@ namespace GamingCenterManagementSystem
                 }
                 catch (Exception ex) { MessageBox.Show("Không thể tải hóa đơn: " + ex.Message); }
             };
-            tabDichVuFnB.Controls.Add(previewPos);
-            previewPos.BringToFront();
+
+            var btnServeOrder = new Button { Name = "btnDuyetDonFnB", Text = "Đã giao món (Served)", Size = new Size(168, 34) };
+            UiThemeHelper.StylePrimaryButton(btnServeOrder);
+            btnServeOrder.Click += (_, _) => UpdateSelectedSessionOrderStatus("Served");
+
+            var btnCancelOrder = new Button { Name = "btnHuyDonFnB", Text = "Hủy & Hoàn kho", Size = new Size(140, 34) };
+            UiThemeHelper.StyleDangerButton(btnCancelOrder);
+            btnCancelOrder.Click += (_, _) => UpdateSelectedSessionOrderStatus("Cancelled");
+
+            fnbBottomBar.Controls.AddRange(new Control[] { previewPos, btnServeOrder, btnCancelOrder });
+            tabDichVuFnB.Controls.Add(fnbBottomBar);
+            fnbBottomBar.BringToFront();
             SetupEvents();
             InitDefaults();
+        }
+
+        private void UpdateSelectedSessionOrderStatus(string targetStatus)
+        {
+            if (dgvDichVuTheoPhien.CurrentRow == null || !dgvDichVuTheoPhien.Columns.Contains("MaDon"))
+            {
+                _messageBox("Vui lòng chọn một đơn F&B trong bảng lịch sử phiên.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int orderId = Convert.ToInt32(dgvDichVuTheoPhien.CurrentRow.Cells["MaDon"].Value);
+            if (string.Equals(targetStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
+            {
+                var confirm = _messageBox(
+                    $"Xác nhận hủy đơn F&B #{orderId} và hoàn lại tồn kho, đồng thời trừ tiền dịch vụ của phiên?",
+                    "Xác nhận hủy đơn & hoàn kho",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+                if (confirm != DialogResult.Yes) return;
+            }
+
+            try
+            {
+                bool ok = _dbBilling.UpdateSessionServiceStatus(orderId, targetStatus, out string msg);
+                _messageBox(msg, ok ? "Cập nhật đơn F&B" : "Không thể cập nhật",
+                    MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                if (ok)
+                {
+                    LoadFnBData();
+                    OnBillingNotification?.Invoke(msg);
+                }
+            }
+            catch (Exception ex)
+            {
+                _messageBox($"Lỗi cập nhật trạng thái đơn F&B: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void InitDefaults()
@@ -109,6 +180,24 @@ namespace GamingCenterManagementSystem
             _lblTopRevenueStation.ForeColor = Color.FromArgb(135, 210, 255);
             _lblTopRevenueStation.Location = new Point(20, 44);
             pnlStats.Controls.Add(_lblTopRevenueStation);
+
+            var btnAuditLog = new Button
+            {
+                Name = "btnMoNhatKyAudit",
+                Text = "Nhật ký hệ thống (Audit)",
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Size = new Size(176, 32),
+                Location = new Point(Math.Max(680, pnlStats.ClientSize.Width - 192), 20),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
+            };
+            UiThemeHelper.StyleSecondaryButton(btnAuditLog);
+            btnAuditLog.Click += (_, _) =>
+            {
+                if (!EnsureAdminAccess("Xem Nhật ký hệ thống (Audit Log)")) return;
+                using var auditDlg = new FormAuditLogDialog();
+                auditDlg.ShowDialog(this);
+            };
+            pnlStats.Controls.Add(btnAuditLog);
             cboTariffType.SelectedIndex = 0;
             cboServiceCategory.SelectedIndex = 0;
             chkServiceActive.Checked = true;
@@ -127,8 +216,7 @@ namespace GamingCenterManagementSystem
             if (!CurrentUserSession.IsLoggedIn || CurrentUserSession.IsAdmin)
                 return true;
 
-            MessageBox.Show(
-                this,
+            _messageBox(
                 $"Chỉ tài khoản Quản trị viên (Admin) mới có quyền thực hiện '{actionName}'!",
                 "Giới hạn phân quyền",
                 MessageBoxButtons.OK,
@@ -185,6 +273,9 @@ namespace GamingCenterManagementSystem
         {
             try
             {
+                _stationNameMap = _dbStation.GetAll()
+                    .GroupBy(x => x.StationId)
+                    .ToDictionary(g => g.Key, g => g.First().StationName);
                 _planList = _dbBilling.GetAllPlans();
                 _sessionList = _dbBilling.GetAllSessions();
 
@@ -194,7 +285,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi tải dữ liệu cước & doanh thu: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _messageBox($"Lỗi tải dữ liệu cước & doanh thu: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -226,7 +317,7 @@ namespace GamingCenterManagementSystem
             var displaySessions = sessions.Select(s => new
             {
                 MaPhien = s.SessionId,
-                MayTram = $"PC-{s.StationId:D2}",
+                MayTram = GetStationName(s.StationId),
                 MaNguoiDung = s.UserId.HasValue ? $"User #{s.UserId}" : "Khách vãng lai",
                 BatDau = s.StartTime.ToString("dd/MM/yyyy HH:mm"),
                 KetThuc = s.EndTime.HasValue ? s.EndTime.Value.ToString("dd/MM/yyyy HH:mm") : "Đang chơi...",
@@ -268,12 +359,12 @@ namespace GamingCenterManagementSystem
             List<StationRevenueSummary> byStation = DBBilling.GroupRevenueByStation(sessions);
             _lblTopRevenueStation.Text = byStation.Count == 0
                 ? "Máy doanh thu cao nhất: Chưa có phiên hoàn thành"
-                : $"Máy doanh thu cao nhất: PC-{byStation[0].StationId:D2} - {byStation[0].Revenue:N0} VNĐ ({byStation[0].SessionCount} phiên)";
+                : $"Máy doanh thu cao nhất: {GetStationName(byStation[0].StationId)} - {byStation[0].Revenue:N0} VNĐ ({byStation[0].SessionCount} phiên)";
 
             // Phase 2: three summaries always follow the same filtered sessions.
             dgvDoanhThuTheoMay.DataSource = byStation.Select(x => new
             {
-                May = $"PC-{x.StationId:D2}", SoPhien = x.SessionCount,
+                May = GetStationName(x.StationId), SoPhien = x.SessionCount,
                 DoanhThu = x.Revenue
             }).ToList();
             dgvDoanhThuTheoNgay.DataSource = DBBilling.GroupRevenueByDay(sessions).Select(x => new
@@ -318,7 +409,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi lọc doanh thu: {ex.Message}",
+                _messageBox($"Lỗi lọc doanh thu: {ex.Message}",
                     "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
@@ -343,12 +434,12 @@ namespace GamingCenterManagementSystem
 
             using var sfd = new SaveFileDialog
             {
-                Filter = "JSON Files (*.json)|*.json|Text Files (*.txt)|*.txt|All Files (*.*)|*.*",
-                FileName = $"BaoCaoDoanhThu_{DateTime.Now:yyyyMMdd_HHmmss}.json",
-                DefaultExt = "json",
+                Filter = "Excel CSV (*.csv)|*.csv|JSON Files (*.json)|*.json|Text Files (*.txt)|*.txt|All Files (*.*)|*.*",
+                FileName = $"BaoCaoDoanhThu_{DateTime.Now:yyyyMMdd_HHmmss}.csv",
+                DefaultExt = "csv",
                 AddExtension = true,
                 OverwritePrompt = true,
-                Title = "Xuất Báo Cáo Doanh Thu (JSON / TXT)"
+                Title = "Xuất Báo Cáo Doanh Thu (Excel CSV / JSON / TXT)"
             };
 
             if (sfd.ShowDialog(this) != DialogResult.OK)
@@ -359,10 +450,16 @@ namespace GamingCenterManagementSystem
                 decimal total = _filteredRevenueSessions.Sum(s => s.TotalCost);
                 string ext = Path.GetExtension(sfd.FileName).ToLowerInvariant();
 
-                if (ext == ".txt")
+                if (ext == ".csv")
+                {
+                    string csvReport = DBBilling.BuildRevenueCsvReport(
+                        _filteredRevenueSessions, dtpTuNgay.Value.Date, dtpDenNgay.Value.Date, _stationNameMap);
+                    File.WriteAllText(sfd.FileName, csvReport, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+                }
+                else if (ext == ".txt")
                 {
                     string reportText = DBBilling.BuildRevenueShiftReport(
-                        _filteredRevenueSessions, dtpTuNgay.Value.Date, dtpDenNgay.Value.Date);
+                        _filteredRevenueSessions, dtpTuNgay.Value.Date, dtpDenNgay.Value.Date, _stationNameMap);
                     File.WriteAllText(sfd.FileName, reportText, new UTF8Encoding(true));
                 }
                 else
@@ -370,7 +467,7 @@ namespace GamingCenterManagementSystem
                     List<StationRevenueSummary> byStation = DBBilling.GroupRevenueByStation(_filteredRevenueSessions);
                     var reportData = new
                     {
-                        TieuDe = "BÁO CÁO DOANH THU CA TRỰC - CYBER GAME",
+                        TieuDe = $"BÁO CÁO DOANH THU CA TRỰC - {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}",
                         NgayXuat = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss"),
                         TuNgay = dtpTuNgay.Value.ToString("dd/MM/yyyy"),
                         DenNgay = dtpDenNgay.Value.ToString("dd/MM/yyyy"),
@@ -378,14 +475,20 @@ namespace GamingCenterManagementSystem
                         TongTienGio = _filteredRevenueSessions.Sum(s => s.PlayCost),
                         TongTienDichVu = _filteredRevenueSessions.Sum(s => s.ServiceCost),
                         TongDoanhThu = total,
-                        MayDoanhThuCaoNhat = byStation.Count > 0 ? $"PC-{byStation[0].StationId:D2} ({byStation[0].Revenue:N0} VNĐ)" : "N/A",
-                        ThongKeTheoMay = byStation,
+                        MayDoanhThuCaoNhat = byStation.Count > 0 ? $"{GetStationName(byStation[0].StationId)} ({byStation[0].Revenue:N0} VNĐ)" : "N/A",
+                        ThongKeTheoMay = byStation.Select(b => new
+                        {
+                            b.StationId,
+                            StationName = GetStationName(b.StationId),
+                            b.SessionCount,
+                            b.Revenue
+                        }).ToList(),
                         ThongKeTheoNgay = DBBilling.GroupRevenueByDay(_filteredRevenueSessions),
                         ThongKeTheoGoiCuoc = DBBilling.GroupRevenueByTariffType(_filteredRevenueSessions),
                         DanhSachPhien = _filteredRevenueSessions.Select(s => new
                         {
                             MaPhien = s.SessionId,
-                            MayTram = $"PC-{s.StationId:D2}",
+                            MayTram = GetStationName(s.StationId),
                             HoiVien = s.UserId.HasValue ? $"User #{s.UserId}" : "Khách vãng lai",
                             GoiCuoc = s.TariffType,
                             ThoiGianBatDau = s.StartTime.ToString("dd/MM/yyyy HH:mm"),
@@ -435,30 +538,28 @@ namespace GamingCenterManagementSystem
             DateTime startTime = DateTime.Now;
             DateTime endTime = startTime.AddHours(hours);
 
-            // POLYMORPHISM IN ACTION (Tính đa hình OOP):
-            // Reference to abstract base class TariffCalculatorBase
-            TariffCalculatorBase calculator;
-            int choice = cboThuatToanDaHinh.SelectedIndex;
-
-            switch (choice)
+            // POLYMORPHISM IN ACTION (Tính đa hình OOP) kết nối bảng TariffPlan & Happy Hours:
+            string selectedType = cboThuatToanDaHinh.SelectedIndex switch
             {
-                case 1:
-                    calculator = new NightComboTariff();
-                    break;
-                case 2:
-                    calculator = new TournamentTariff();
-                    break;
-                case 0:
-                default:
-                    calculator = new HourlyTariff();
-                    break;
-            }
+                1 => "NightCombo",
+                2 => "Tournament",
+                _ => "Hourly"
+            };
+            TariffPlan? configuredPlan = _planList
+                .Where(p => string.Equals(p.TariffType, selectedType, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(p => p.PlanId)
+                .FirstOrDefault();
+            decimal effectiveRate = DBBilling.ResolveEffectiveHourlyRate(selectedType, basePrice, endTime, out bool isHappyApplied);
+            TariffCalculatorBase calculator = DBBilling.CreateTariffCalculator(selectedType, "Standard", configuredPlan, endTime);
 
             // Polymorphic method invocation: CalculateCost()
-            decimal cost = calculator.CalculateCost(startTime, endTime, basePrice);
+            decimal cost = calculator.CalculateCost(startTime, endTime, effectiveRate);
+            string rateInfo = isHappyApplied
+                ? $"{effectiveRate:N0}đ/h (Happy Hours từ {basePrice:N0}đ/h)"
+                : $"{basePrice:N0}đ/h";
 
             lblKetQuaTinh.Text = $"Gói: {calculator.TariffName}\n" +
-                                 $"Thời lượng: {hours:F1} giờ | Đơn giá: {basePrice:N0}đ/h\n" +
+                                 $"Thời lượng: {hours:F1} giờ | Đơn giá: {rateInfo}\n" +
                                  $"Thành tiền: {cost:N0} VNĐ";
         }
 
@@ -625,7 +726,7 @@ namespace GamingCenterManagementSystem
         private void SafeLoadFnBData()
         {
             try { LoadFnBData(); }
-            catch (Exception ex) { MessageBox.Show($"Lỗi tải danh mục F&B: {ex.Message}"); }
+            catch (Exception ex) { _messageBox($"Lỗi tải danh mục F&B: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         }
 
         // Load both the menu and active sessions whenever the form is refreshed.
@@ -736,15 +837,19 @@ namespace GamingCenterManagementSystem
                     MaDon = x.SessionServiceId, TenMon = x.ServiceName,
                     SoLuong = x.Quantity, DonGia = x.UnitPrice,
                     ThanhTien = x.TotalPrice,
+                    TrangThai = SessionService.GetOrderStatusDisplay(x.OrderStatus),
                     ThoiGian = x.OrderedAt.ToString("dd/MM/yyyy HH:mm"),
                     GhiChu = x.Note
                 }).ToList();
-                lblTongDichVuPhien.Text = $"Tổng các món trong lịch sử: {orders.Sum(x => x.TotalPrice):N0} VNĐ";
+                decimal activeSum = orders
+                    .Where(x => !string.Equals(x.OrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                    .Sum(x => x.TotalPrice);
+                lblTongDichVuPhien.Text = $"Tổng các món hợp lệ trong phiên: {activeSum:N0} VNĐ";
                 btnGoiMonVaoPhien.Enabled = cboMonGoi.SelectedItem is ServiceOption;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Không tải được món của phiên: {ex.Message}");
+                _messageBox($"Không tải được món của phiên: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

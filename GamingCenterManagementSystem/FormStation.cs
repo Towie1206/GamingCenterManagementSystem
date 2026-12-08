@@ -229,7 +229,8 @@ namespace GamingCenterManagementSystem
                 _txtSearchStation.Width = 200;
                 _txtSearchStation.TextChanged += (s, e) => ApplyFilter();
 
-                _chkDemoHappyHour.Text = "Demo Happy Hours (23:30 -40%)";
+                var profile = CenterProfileService.Current;
+                _chkDemoHappyHour.Text = $"Demo Happy Hours ({profile.HappyHourStartHour:D2}:30 -{profile.HappyHourDiscountPercent:0.##}%)";
                 _chkDemoHappyHour.AutoSize = true;
                 _chkDemoHappyHour.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
                 _chkDemoHappyHour.ForeColor = Color.FromArgb(234, 88, 12);
@@ -298,26 +299,29 @@ namespace GamingCenterManagementSystem
 
         private void BindGrid(List<ComputerStation> stations)
         {
+            var profile = CenterProfileService.Current;
             DateTime checkTime = _chkDemoHappyHour.Checked
-                ? new DateTime(2026, 11, 23, 23, 30, 0)
+                ? new DateTime(2026, 11, 23, Math.Clamp(profile.HappyHourStartHour, 0, 23), 30, 0)
                 : DateTime.Now;
 
-            bool isHappyActive = HappyHourPricingEngine.IsHappyHour(checkTime);
+            bool isHappyActive = HappyHourPricingEngine.IsHappyHour(checkTime, profile);
             _lblHappyHourStatus.Text = isHappyActive
-                ? "Đang áp dụng giá Happy Hours (-40%)"
-                : "Đang áp dụng giá giờ tiêu chuẩn";
+                ? $"Đang áp dụng giá Happy Hours (-{profile.HappyHourDiscountPercent:0.##}%)"
+                : (profile.HappyHourEnabled
+                    ? $"Đang áp dụng giá giờ tiêu chuẩn ({profile.HappyHourStartHour:D2}h–{profile.HappyHourEndHour:D2}h)"
+                    : "Đang áp dụng giá giờ tiêu chuẩn (Happy Hours tắt)");
 
             var displayData = (from s in stations
                                join z in _zoneList on s.ZoneId equals z.ZoneId into zoneGroup
                                from zg in zoneGroup.DefaultIfEmpty()
-                               let quote = zg != null ? _pricingEngine.EvaluateZoneQuote(zg, checkTime) : null
+                               let quote = zg != null ? _pricingEngine.EvaluateZoneQuote(zg, checkTime, profile) : null
                                select new
                                {
                                    MaMay = s.StationId,
                                    TenMay = s.StationName,
                                    KhuVuc = zg?.ZoneName ?? $"Zone {s.ZoneId}",
                                    GiaMoiGio = quote != null
-                                       ? (quote.IsHappyHourActive ? $"{quote.AppliedPricePerHour:N0} VNĐ (-40%)" : $"{quote.AppliedPricePerHour:N0} VNĐ")
+                                       ? (quote.IsHappyHourActive ? $"{quote.AppliedPricePerHour:N0} VNĐ (-{quote.DiscountPercent:0.##}%)" : $"{quote.AppliedPricePerHour:N0} VNĐ")
                                        : "N/A",
                                    DiaChiIP = s.IpAddress,
                                    TrangThai = s.Status

@@ -16,6 +16,10 @@ GO
 USE GamingCenterDB;
 GO
 
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
 -- 1. Bảng Khu vực phòng máy (StationZone)
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'StationZone')
 BEGIN
@@ -58,6 +62,7 @@ BEGIN
             CHECK (MemberTier IN ('Standard', 'Silver', 'Gold')),
         PhoneNumber VARCHAR(15) NULL,
         CitizenId VARCHAR(12) NULL, -- Khai báo CCCD 12 số (hoặc CMND 9 số) theo Nghị định 72/2013/NĐ-CP & 27/2018/NĐ-CP
+        LoyaltyPoints INT NOT NULL DEFAULT 0 CHECK (LoyaltyPoints >= 0),
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
         IsActive BIT NOT NULL DEFAULT 1
     );
@@ -82,6 +87,13 @@ IF COL_LENGTH('dbo.AppUser', 'CitizenId') IS NULL
 BEGIN
     ALTER TABLE dbo.AppUser
     ADD CitizenId VARCHAR(12) NULL;
+END
+GO
+
+IF COL_LENGTH('dbo.AppUser', 'LoyaltyPoints') IS NULL
+BEGIN
+    ALTER TABLE dbo.AppUser
+    ADD LoyaltyPoints INT NOT NULL CONSTRAINT DF_AppUser_LoyaltyPoints DEFAULT 0 WITH VALUES;
 END
 GO
 
@@ -202,9 +214,18 @@ BEGIN
         TotalPrice DECIMAL(18,2) NOT NULL CHECK (TotalPrice >= 0),
         OrderedAt DATETIME NOT NULL DEFAULT GETDATE(),
         Note NVARCHAR(255) NULL,
+        OrderStatus NVARCHAR(20) NOT NULL DEFAULT N'Pending'
+            CHECK (OrderStatus IN ('Pending', 'Served', 'Cancelled')),
         CONSTRAINT FK_SessionService_Session FOREIGN KEY (SessionId) REFERENCES GamingSession(SessionId),
         CONSTRAINT FK_SessionService_Item FOREIGN KEY (ServiceId) REFERENCES ServiceItem(ServiceId)
     );
+END
+GO
+
+IF COL_LENGTH('dbo.SessionService', 'OrderStatus') IS NULL
+BEGIN
+    ALTER TABLE dbo.SessionService
+    ADD OrderStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_SessionService_OrderStatus DEFAULT N'Served' WITH VALUES;
 END
 GO
 
@@ -329,6 +350,55 @@ BEGIN
         HappyHourEndHour INT NOT NULL DEFAULT 11 CHECK (HappyHourEndHour >= 0 AND HappyHourEndHour <= 23),
         HappyHourDiscountPercent DECIMAL(5,2) NOT NULL DEFAULT 40.00 CHECK (HappyHourDiscountPercent >= 0 AND HappyHourDiscountPercent <= 90),
         UpdatedAt DATETIME NOT NULL DEFAULT GETDATE()
+    );
+END
+GO
+
+-- 16. Bảng Lịch sử Bàn giao ca & Đối soát két thu ngân (ShiftHandoverLog)
+IF OBJECT_ID('dbo.ShiftHandoverLog', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.ShiftHandoverLog (
+        HandoverId INT IDENTITY(1,1) PRIMARY KEY,
+        HandoverTime DATETIME NOT NULL DEFAULT GETDATE(),
+        ShiftName NVARCHAR(60) NOT NULL,
+        CashierUserId INT NULL,
+        CashierName NVARCHAR(100) NOT NULL,
+        ReceiverName NVARCHAR(100) NULL,
+        CompletedSessionCount INT NOT NULL DEFAULT 0 CHECK (CompletedSessionCount >= 0),
+        ActiveSessionCount INT NOT NULL DEFAULT 0 CHECK (ActiveSessionCount >= 0),
+        PlayRevenue DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PlayRevenue >= 0),
+        ServiceRevenue DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (ServiceRevenue >= 0),
+        WalletTopUpCashReceived DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (WalletTopUpCashReceived >= 0),
+        WalletTopUpCashDrawer DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (WalletTopUpCashDrawer >= 0),
+        WalletTopUpTransfer DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (WalletTopUpTransfer >= 0),
+        WalletTopUpPromoBonus DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (WalletTopUpPromoBonus >= 0),
+        WalkInCashRevenue DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (WalkInCashRevenue >= 0),
+        ExpectedCash DECIMAL(18,2) NOT NULL DEFAULT 0,
+        ActualCash DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (ActualCash >= 0),
+        Variance DECIMAL(18,2) NOT NULL DEFAULT 0,
+        StatusLabel NVARCHAR(30) NOT NULL DEFAULT N'Khớp két',
+        Notes NVARCHAR(500) NULL,
+        CONSTRAINT FK_ShiftHandoverLog_Cashier FOREIGN KEY (CashierUserId) REFERENCES dbo.AppUser(UserId) ON DELETE SET NULL
+    );
+END
+GO
+
+-- 17. Bảng Nhật ký hệ thống & Bảo mật (AuditLog)
+IF OBJECT_ID('dbo.AuditLog', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.AuditLog (
+        AuditId INT IDENTITY(1,1) PRIMARY KEY,
+        CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+        ActorUserId INT NULL,
+        ActorUsername NVARCHAR(50) NOT NULL,
+        ActorRole NVARCHAR(20) NOT NULL DEFAULT N'System',
+        ActionType NVARCHAR(50) NOT NULL,
+        TargetEntity NVARCHAR(100) NULL,
+        TargetId NVARCHAR(50) NULL,
+        Details NVARCHAR(500) NOT NULL,
+        Severity NVARCHAR(20) NOT NULL DEFAULT N'Info'
+            CHECK (Severity IN ('Info', 'Warning', 'Critical')),
+        CONSTRAINT FK_AuditLog_Actor FOREIGN KEY (ActorUserId) REFERENCES dbo.AppUser(UserId) ON DELETE SET NULL
     );
 END
 GO

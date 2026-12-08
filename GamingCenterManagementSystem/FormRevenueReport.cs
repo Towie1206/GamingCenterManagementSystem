@@ -25,41 +25,77 @@ namespace GamingCenterManagementSystem
             return new DepositRevenue(createdAt, amount, 0m);
         }
 
-        // Attribute receipts to the shift when the session was settled.
-        public static bool IsHappyHour(DateTime time) => time.Hour >= 23 || time.Hour < 11;
+        // Attribute receipts to the shift when the session was settled using dynamic CenterProfile Happy Hours [Start, End).
+        public static bool IsHappyHour(DateTime time) =>
+            IsHappyHour(time, CenterProfileService.Current);
 
-        public static List<ShiftRevenue> Summarize(IEnumerable<GamingSession> sessions, DateTime from, DateTime to)
+        public static bool IsHappyHour(DateTime time, CenterProfile? profile)
+        {
+            var effective = profile ?? CenterProfileService.Current;
+            if (!effective.HappyHourEnabled)
+                return false;
+
+            int start = Math.Clamp(effective.HappyHourStartHour, 0, 23);
+            int end = Math.Clamp(effective.HappyHourEndHour, 0, 23);
+            if (start == end)
+                return false;
+
+            if (start > end)
+                return time.Hour >= start || time.Hour < end;
+
+            return time.Hour >= start && time.Hour < end;
+        }
+
+        public static List<ShiftRevenue> Summarize(IEnumerable<GamingSession> sessions, DateTime from, DateTime to, CenterProfile? profile = null)
         {
             ArgumentNullException.ThrowIfNull(sessions);
             if (from.Date > to.Date) throw new ArgumentException("Khoảng ngày không hợp lệ.");
+            var effective = profile ?? CenterProfileService.Current;
             return sessions.Where(s => s.EndTime.HasValue && s.EndTime.Value.Date >= from.Date
                     && s.EndTime.Value.Date <= to.Date && string.Equals(s.Status, "Completed", StringComparison.OrdinalIgnoreCase))
-                .GroupBy(s => IsHappyHour(s.EndTime!.Value))
+                .GroupBy(s => IsHappyHour(s.EndTime!.Value, effective))
                 .Select(g => new ShiftRevenue(g.Key ? "Happy Hours" : "Giờ tiêu chuẩn", g.Count(),
                     g.Sum(s => s.PlayCost), g.Sum(s => s.ServiceCost), g.Sum(s => s.TotalCost)))
                 .OrderBy(s => s.Period).ToList();
         }
 
         public static (decimal Cash, decimal Bonus) SumDeposits(IEnumerable<DepositRevenue> deposits,
-            DateTime from, DateTime to, bool? happyHour)
+            DateTime from, DateTime to, bool? happyHour, CenterProfile? profile = null)
         {
             ArgumentNullException.ThrowIfNull(deposits);
             if (from.Date > to.Date) throw new ArgumentException("Khoảng ngày không hợp lệ.");
+            var effective = profile ?? CenterProfileService.Current;
             var selected = deposits.Where(d => d.CreatedAt.Date >= from.Date && d.CreatedAt.Date <= to.Date
-                && (!happyHour.HasValue || IsHappyHour(d.CreatedAt) == happyHour.Value)).ToList();
+                && (!happyHour.HasValue || IsHappyHour(d.CreatedAt, effective) == happyHour.Value)).ToList();
             return (selected.Sum(d => d.Cash), selected.Sum(d => d.Bonus));
         }
     }
 
     public partial class FormRevenueReport : Form
     {
-        private readonly DBBilling billing = new();
+        private readonly DBBilling billing;
+        private readonly DBStation stationDal;
+        private readonly DBUser userDal;
+        private readonly Func<SqlConnection> connectionFactory;
+
         private sealed record SessionChoice(int SessionId, string Display);
         private List<ShiftRevenue> chartRows = new();
         public event Action? ComboOrdered;
 
+        public bool IsOfflineMode { get; private set; }
+
         public FormRevenueReport()
+            : this(new DBBilling(), new DBStation(), new DBUser(), Database.GetConnection)
         {
+        }
+
+        public FormRevenueReport(DBBilling dbBilling, DBStation dbStation, DBUser dbUser, Func<SqlConnection>? sqlConnectionFactory = null)
+        {
+            billing = dbBilling ?? throw new ArgumentNullException(nameof(dbBilling));
+            stationDal = dbStation ?? throw new ArgumentNullException(nameof(dbStation));
+            userDal = dbUser ?? throw new ArgumentNullException(nameof(dbUser));
+            connectionFactory = sqlConnectionFactory ?? Database.GetConnection;
+
             InitializeComponent();
             UiThemeHelper.StyleSecondaryForm(this);
             revenue.DataBindingComplete += (_, _) => FormatGrid(revenue);
@@ -74,24 +110,44 @@ namespace GamingCenterManagementSystem
             quantity.ValueChanged += (_, _) => UpdateOrderAvailability();
         }
 
+        private static (string HappyRange, string NormalRange) GetShiftRangeLabels(CenterProfile profile)
+        {
+            if (!profile.HappyHourEnabled)
+                return ("Happy Hours (Đang tắt)", "Giờ tiêu chuẩn (24/24)");
+
+            int start = Math.Clamp(profile.HappyHourStartHour, 0, 23);
+            int end = Math.Clamp(profile.HappyHourEndHour, 0, 23);
+            return ($"Happy Hours {start:D2}h–{end:D2}h", $"Giờ chuẩn {end:D2}h–{start:D2}h");
+        }
+
         public void Reload()
         {
             order.Enabled = false;
             revenue.DataSource = null;
             chartRows.Clear();
             chart.Invalidate();
+            IsOfflineMode = false;
             totalKpi.Text = happyKpi.Text = normalKpi.Text = "Chưa tải dữ liệu";
             deposits.Text = "Tiền nạp / thưởng: chưa tải dữ liệu";
             try
             {
                 if (from.Value.Date > to.Value.Date) throw new ArgumentException("Từ ngày phải trước hoặc bằng đến ngày.");
-                var summaries = HappyHourRevenueAnalysis.Summarize(LoadRevenueSessions(), from.Value, to.Value);
+                var profile = CenterProfileService.Current;
+                var (happyRange, normalRange) = GetShiftRangeLabels(profile);
+
+                var summaries = HappyHourRevenueAnalysis.Summarize(LoadRevenueSessions(), from.Value, to.Value, profile);
                 string? period = shift.SelectedIndex == 1 ? "Happy Hours" : shift.SelectedIndex == 2 ? "Giờ tiêu chuẩn" : null;
                 revenue.DataSource = summaries.Where(s => period == null || s.Period == period).ToList();
                 chartRows = summaries;
                 totalKpi.Text = $"Tổng doanh thu\n{summaries.Sum(s => s.Revenue):N0} đ";
-                happyKpi.Text = $"Happy Hours 23h–11h\n{summaries.Where(s => s.Period == "Happy Hours").Sum(s => s.Revenue):N0} đ";
-                normalKpi.Text = $"Giờ chuẩn 11h–23h\n{summaries.Where(s => s.Period == "Giờ tiêu chuẩn").Sum(s => s.Revenue):N0} đ";
+                happyKpi.Text = $"{happyRange}\n{summaries.Where(s => s.Period == "Happy Hours").Sum(s => s.Revenue):N0} đ";
+                normalKpi.Text = $"{normalRange}\n{summaries.Where(s => s.Period == "Giờ tiêu chuẩn").Sum(s => s.Revenue):N0} đ";
+
+                string offlineNote = IsOfflineMode ? " [Đang dùng dữ liệu Demo Offline]" : string.Empty;
+                ruleLabel.Text = profile.HappyHourEnabled
+                    ? $"Doanh thu phiên được xếp ca theo lúc thanh toán: Happy Hours [{profile.HappyHourStartHour:D2}:00–{profile.HappyHourEndHour:D2}:00) (-{profile.HappyHourDiscountPercent:0.##}%), giờ thường [{profile.HappyHourEndHour:D2}:00–{profile.HappyHourStartHour:D2}:00).{offlineNote}\nTiền nạp và tiền thưởng được thống kê riêng theo thời điểm nạp."
+                    : $"Happy Hours hiện đang tắt trong Cài đặt quán — toàn bộ phiên được tính vào Giờ tiêu chuẩn.{offlineNote}\nTiền nạp và tiền thưởng được thống kê riêng theo thời điểm nạp.";
+
                 chart.Invalidate();
                 int? previousSession = (sessions.SelectedItem as SessionChoice)?.SessionId;
                 sessions.DataSource = LoadSessionChoices();
@@ -117,31 +173,87 @@ namespace GamingCenterManagementSystem
 
         private List<GamingSession> LoadRevenueSessions()
         {
-            using var connection = Database.GetConnection();
-            connection.Open();
-            using var cmd = new SqlCommand(@"SELECT EndTime,PlayCost,ServiceCost,TotalCost FROM dbo.GamingSession
-                WHERE Status=N'Completed' AND EndTime>=@From AND EndTime<@Until", connection);
-            cmd.Parameters.Add("@From", SqlDbType.DateTime2).Value = from.Value.Date;
-            cmd.Parameters.Add("@Until", SqlDbType.DateTime2).Value = to.Value.Date.AddDays(1);
-            using var reader = cmd.ExecuteReader();
-            var result = new List<GamingSession>();
-            while (reader.Read()) result.Add(new GamingSession { EndTime = reader.GetDateTime(0),
-                PlayCost = reader.GetDecimal(1), ServiceCost = reader.GetDecimal(2), TotalCost = reader.GetDecimal(3), Status = "Completed" });
-            return result;
+            bool opened = false;
+            try
+            {
+                using var connection = connectionFactory();
+                connection.Open();
+                opened = true;
+                using var cmd = new SqlCommand(@"SELECT EndTime,PlayCost,ServiceCost,TotalCost FROM dbo.GamingSession
+                    WHERE Status=N'Completed' AND EndTime>=@From AND EndTime<@Until", connection);
+                cmd.Parameters.Add("@From", SqlDbType.DateTime2).Value = from.Value.Date;
+                cmd.Parameters.Add("@Until", SqlDbType.DateTime2).Value = to.Value.Date.AddDays(1);
+                using var reader = cmd.ExecuteReader();
+                var result = new List<GamingSession>();
+                while (reader.Read()) result.Add(new GamingSession { EndTime = reader.GetDateTime(0),
+                    PlayCost = reader.GetDecimal(1), ServiceCost = reader.GetDecimal(2), TotalCost = reader.GetDecimal(3), Status = "Completed" });
+                return result;
+            }
+            catch when (!opened)
+            {
+                IsOfflineMode = true;
+                DateTime start = from.Value.Date;
+                DateTime until = to.Value.Date.AddDays(1);
+                return billing.GetAllSessions()
+                    .Where(s => string.Equals(s.Status, "Completed", StringComparison.OrdinalIgnoreCase)
+                                && s.EndTime.HasValue && s.EndTime.Value >= start && s.EndTime.Value < until)
+                    .ToList();
+            }
         }
 
         private List<SessionChoice> LoadSessionChoices()
         {
-            using var connection = Database.GetConnection();
-            connection.Open();
-            using var cmd = new SqlCommand(@"SELECT gs.SessionId,gs.StationId,COALESCE(NULLIF(u.FullName,N''),u.Username,N'Khách vãng lai')
-                FROM dbo.GamingSession gs LEFT JOIN dbo.AppUser u ON gs.UserId=u.UserId
-                WHERE gs.Status=N'Active' ORDER BY gs.StationId", connection);
-            using var reader = cmd.ExecuteReader();
-            var result = new List<SessionChoice>();
-            while (reader.Read()) result.Add(new SessionChoice(reader.GetInt32(0),
-                $"Phiên #{reader.GetInt32(0)} — PC-{reader.GetInt32(1):D2} ({reader.GetString(2)})"));
-            return result;
+            bool opened = false;
+            try
+            {
+                using var connection = connectionFactory();
+                connection.Open();
+                opened = true;
+                using var cmd = new SqlCommand(@"
+                    SELECT gs.SessionId, gs.StationId,
+                           COALESCE(NULLIF(cs.StationName, N''), CONCAT(N'PC-', RIGHT(CONCAT('00', gs.StationId), 2))) AS StationName,
+                           COALESCE(NULLIF(u.FullName, N''), u.Username, N'Khách vãng lai') AS CustomerName
+                    FROM dbo.GamingSession gs
+                    LEFT JOIN dbo.ComputerStation cs ON gs.StationId = cs.StationId
+                    LEFT JOIN dbo.AppUser u ON gs.UserId = u.UserId
+                    WHERE gs.Status = N'Active'
+                    ORDER BY cs.StationName, gs.StationId", connection);
+                using var reader = cmd.ExecuteReader();
+                var result = new List<SessionChoice>();
+                while (reader.Read())
+                {
+                    int sessionId = reader.GetInt32(0);
+                    int stationId = reader.GetInt32(1);
+                    string stationName = reader.IsDBNull(2) ? $"PC-{stationId:D2}" : reader.GetString(2);
+                    string customer = reader.IsDBNull(3) ? "Khách vãng lai" : reader.GetString(3);
+                    result.Add(new SessionChoice(sessionId, $"Phiên #{sessionId} — {stationName} ({customer})"));
+                }
+                return result;
+            }
+            catch when (!opened)
+            {
+                IsOfflineMode = true;
+                var stationMap = stationDal.GetAll()
+                    .GroupBy(s => s.StationId)
+                    .ToDictionary(g => g.Key, g => g.First().StationName);
+                var userMap = userDal.GetAll()
+                    .GroupBy(u => u.UserId)
+                    .ToDictionary(g => g.Key, g => string.IsNullOrWhiteSpace(g.First().FullName) ? g.First().Username : g.First().FullName);
+
+                return billing.GetActiveSessions()
+                    .OrderBy(s => s.StationId)
+                    .Select(s =>
+                    {
+                        string stName = stationMap.TryGetValue(s.StationId, out string? n) && !string.IsNullOrWhiteSpace(n)
+                            ? n
+                            : $"PC-{s.StationId:D2}";
+                        string cust = s.UserId.HasValue && userMap.TryGetValue(s.UserId.Value, out string? uName)
+                            ? uName
+                            : "Khách vãng lai";
+                        return new SessionChoice(s.SessionId, $"Phiên #{s.SessionId} — {stName} ({cust})");
+                    })
+                    .ToList();
+            }
         }
 
         internal static void FormatGrid(DataGridView grid)
@@ -174,6 +286,9 @@ namespace GamingCenterManagementSystem
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             g.Clear(UiThemeHelper.SurfaceWhite);
 
+            var profile = CenterProfileService.Current;
+            var (happyRange, normalRange) = GetShiftRangeLabels(profile);
+
             decimal happy = chartRows.Where(r => r.Period == "Happy Hours").Sum(r => r.Revenue);
             decimal normal = chartRows.Where(r => r.Period == "Giờ tiêu chuẩn").Sum(r => r.Revenue);
             decimal total = happy + normal;
@@ -203,7 +318,7 @@ namespace GamingCenterManagementSystem
             g.DrawLine(axisPen, 16, baseLineY, chart.ClientSize.Width - 16, baseLineY);
 
             var values = new[] { happy, normal };
-            var names = new[] { "Happy Hours (23h–11h)", "Giờ tiêu chuẩn (11h–23h)" };
+            var names = new[] { happyRange, normalRange };
             var brushes = new[] { blue, green };
 
             for (int i = 0; i < 2; i++)
@@ -288,30 +403,54 @@ namespace GamingCenterManagementSystem
         private void LoadDeposits()
         {
             deposits.Text = "Tiền nạp thực thu / thưởng: chưa có dữ liệu tách riêng.";
-            using var connection = Database.GetConnection();
-            connection.Open();
-            using var schema = new SqlCommand(@"SELECT COUNT(*) FROM sys.columns
-                WHERE object_id=OBJECT_ID('dbo.WalletTransaction') AND name IN ('GiaTriNap','TienKhuyenMai')", connection);
-            bool legacy = Convert.ToInt32(schema.ExecuteScalar()) == 2;
-            using var command = new SqlCommand(@"SELECT CreatedAt,Amount,PaymentMethod," +
-                (legacy ? "GiaTriNap,TienKhuyenMai" : "CAST(NULL AS decimal(18,2)),CAST(NULL AS decimal(18,2))") + @"
-                FROM dbo.WalletTransaction WHERE TransactionType=N'TopUp'
-                AND CreatedAt>=@From AND CreatedAt<@Until", connection);
-            command.Parameters.Add("@From", SqlDbType.DateTime2).Value = from.Value.Date;
-            command.Parameters.Add("@Until", SqlDbType.DateTime2).Value = to.Value.Date.AddDays(1);
-            var rows = new List<DepositRevenue>();
-            using var reader = command.ExecuteReader();
+            var profile = CenterProfileService.Current;
             bool? happy = shift.SelectedIndex == 0 ? null : shift.SelectedIndex == 1;
-            while (reader.Read())
+            var rows = new List<DepositRevenue>();
+
+            bool opened = false;
+            try
             {
-                if (happy.HasValue && HappyHourRevenueAnalysis.IsHappyHour(reader.GetDateTime(0)) != happy.Value)
-                    continue;
-                rows.Add(HappyHourRevenueAnalysis.ClassifyDeposit(reader.GetDateTime(0), reader.GetDecimal(1),
-                    reader.IsDBNull(2) ? null : reader.GetString(2),
-                    reader.IsDBNull(3) ? null : reader.GetDecimal(3),
-                    reader.IsDBNull(4) ? null : reader.GetDecimal(4)));
+                using var connection = connectionFactory();
+                connection.Open();
+                opened = true;
+                using var schema = new SqlCommand(@"SELECT COUNT(*) FROM sys.columns
+                    WHERE object_id=OBJECT_ID('dbo.WalletTransaction') AND name IN ('GiaTriNap','TienKhuyenMai')", connection);
+                bool legacy = Convert.ToInt32(schema.ExecuteScalar()) == 2;
+                using var command = new SqlCommand(@"SELECT CreatedAt,Amount,PaymentMethod," +
+                    (legacy ? "GiaTriNap,TienKhuyenMai" : "CAST(NULL AS decimal(18,2)),CAST(NULL AS decimal(18,2))") + @"
+                    FROM dbo.WalletTransaction WHERE TransactionType=N'TopUp'
+                    AND CreatedAt>=@From AND CreatedAt<@Until", connection);
+                command.Parameters.Add("@From", SqlDbType.DateTime2).Value = from.Value.Date;
+                command.Parameters.Add("@Until", SqlDbType.DateTime2).Value = to.Value.Date.AddDays(1);
+                using var reader = command.ExecuteReader();
+                while (reader.Read())
+                {
+                    DateTime createdAt = reader.GetDateTime(0);
+                    if (happy.HasValue && HappyHourRevenueAnalysis.IsHappyHour(createdAt, profile) != happy.Value)
+                        continue;
+                    rows.Add(HappyHourRevenueAnalysis.ClassifyDeposit(createdAt, reader.GetDecimal(1),
+                        reader.IsDBNull(2) ? null : reader.GetString(2),
+                        reader.IsDBNull(3) ? null : reader.GetDecimal(3),
+                        reader.IsDBNull(4) ? null : reader.GetDecimal(4)));
+                }
             }
-            var totals = HappyHourRevenueAnalysis.SumDeposits(rows, from.Value, to.Value, happy);
+            catch when (!opened)
+            {
+                IsOfflineMode = true;
+                DateTime start = from.Value.Date;
+                DateTime until = to.Value.Date.AddDays(1);
+                var txs = userDal.GetWalletTransactions()
+                    .Where(t => string.Equals(t.TransactionType, "TopUp", StringComparison.OrdinalIgnoreCase)
+                                && t.CreatedAt >= start && t.CreatedAt < until);
+                foreach (var tx in txs)
+                {
+                    if (happy.HasValue && HappyHourRevenueAnalysis.IsHappyHour(tx.CreatedAt, profile) != happy.Value)
+                        continue;
+                    rows.Add(HappyHourRevenueAnalysis.ClassifyDeposit(tx.CreatedAt, tx.Amount, tx.PaymentMethod));
+                }
+            }
+
+            var totals = HappyHourRevenueAnalysis.SumDeposits(rows, from.Value, to.Value, happy, profile);
             deposits.Text = $"Tiền nạp thực thu: {totals.Cash:N0}đ | Thưởng vào ví: {totals.Bonus:N0}đ";
         }
     }

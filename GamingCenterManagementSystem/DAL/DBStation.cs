@@ -431,6 +431,12 @@ namespace GamingCenterManagementSystem.DAL
                     zone.ZoneId = Convert.ToInt32(newId);
                     zone.ZoneName = cleanName;
                     zone.Description = cleanDescription;
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.PricingChanged,
+                        $"Thêm khu vực dàn máy '{cleanName}' — đơn giá {zone.BasePricePerHour:N0}đ/giờ",
+                        targetEntity: "StationZone",
+                        targetId: zone.ZoneId.ToString(),
+                        severity: "Warning");
                     return true;
                 }
 
@@ -520,6 +526,12 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     zone.ZoneName = cleanName;
                     zone.Description = cleanDescription;
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.PricingChanged,
+                        $"Cập nhật khu vực #{zone.ZoneId} '{cleanName}' — đơn giá mới {zone.BasePricePerHour:N0}đ/giờ",
+                        targetEntity: "StationZone",
+                        targetId: zone.ZoneId.ToString(),
+                        severity: "Warning");
                     return true;
                 }
 
@@ -591,6 +603,12 @@ namespace GamingCenterManagementSystem.DAL
 
                 if (deleteCmd.ExecuteNonQuery() > 0)
                 {
+                    DBAuditLog.RecordSafe(
+                        AuditActionType.PricingChanged,
+                        $"Xóa khu vực dàn máy #{zoneId}",
+                        targetEntity: "StationZone",
+                        targetId: zoneId.ToString(),
+                        severity: "Warning");
                     return true;
                 }
 

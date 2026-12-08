@@ -12,7 +12,7 @@ namespace GamingCenterManagementSystem
 {
     public partial class FormMember : Form
     {
-        private readonly DBUser _dbUser = new();
+        private readonly DBUser _dbUser;
         private readonly ToolTip _memberToolTip = new();
         private List<AppUser> _userList = new();
         private AppUser? _selectedUser = null;
@@ -20,6 +20,12 @@ namespace GamingCenterManagementSystem
         private bool _isBindingGrid = false;
         private Func<string, string, MessageBoxButtons, MessageBoxIcon, DialogResult> _messageBox = MessageBox.Show;
         private Label? _lblWalletTotals;
+        private Button? _btnCapLaiMatKhau;
+        private GroupBox? _grpDiemThuong;
+        private Label? _lblDiemHienCo;
+        private NumericUpDown? _nudDiemDoi;
+        private Label? _lblQuyDoiPreview;
+        private Button? _btnDoiDiem;
 
         internal void SetPromptHandler(Func<string, string, MessageBoxButtons, MessageBoxIcon, DialogResult>? handler)
         {
@@ -30,8 +36,13 @@ namespace GamingCenterManagementSystem
         public Action<string, decimal>? OnBalanceTopUpSuccess;
         public Action<string>? OnMemberChanged;
 
-        public FormMember()
+        public FormMember() : this(null)
         {
+        }
+
+        public FormMember(DBUser? dbUser)
+        {
+            _dbUser = dbUser ?? new DBUser();
             InitializeComponent();
             BuildPhase2Tabs();
             UiThemeHelper.StyleSecondaryForm(this);
@@ -64,6 +75,10 @@ namespace GamingCenterManagementSystem
             _memberToolTip.SetToolTip(btnLamMoi, "Xóa bộ lọc, tải lại danh sách hội viên (Ctrl+R)");
             _memberToolTip.SetToolTip(btnDatLaiTimKiem, "Đặt lại ô tìm kiếm và các bộ lọc về mặc định");
             _memberToolTip.SetToolTip(btnDoiMatKhau, "Đổi mật khẩu cho tài khoản đang chọn");
+            if (_btnCapLaiMatKhau != null)
+                _memberToolTip.SetToolTip(_btnCapLaiMatKhau, "Admin/Staff cấp lại mật khẩu mới cho hội viên quên mật khẩu (không cần mật khẩu cũ, có ghi Audit Log)");
+            if (_btnDoiDiem != null)
+                _memberToolTip.SetToolTip(_btnDoiDiem, "Quy đổi điểm thưởng Loyalty thành tiền mặt cộng trực tiếp vào ví hội viên (tối thiểu 50 điểm)");
             _memberToolTip.SetToolTip(btnTaiLaiLichSu, "Tải lại lịch sử giao dịch ví của hội viên đang chọn");
             _memberToolTip.SetToolTip(btnCong20k, "Nạp nhanh 20.000 VNĐ");
             _memberToolTip.SetToolTip(btnCong50k, "Nạp nhanh 50.000 VNĐ");
@@ -135,11 +150,13 @@ namespace GamingCenterManagementSystem
                 if (_skipInitialLoadEvent)
                 {
                     _skipInitialLoadEvent = false;
-                    await LoadTopMembersAsync();
+                    if (tabMain.SelectedTab == tabTopHoiVien)
+                        await LoadTopMembersAsync();
                     return;
                 }
                 await LoadDataAsync();
-                await LoadTopMembersAsync();
+                if (tabMain.SelectedTab == tabTopHoiVien)
+                    await LoadTopMembersAsync();
             };
 
             btnThemHoiVien.Click += async (s, e) => await BtnThemHoiVien_ClickAsync();
@@ -198,6 +215,12 @@ namespace GamingCenterManagementSystem
 
             btnNapTien.Click += async (s, e) => await BtnNapTien_ClickAsync();
             btnDoiMatKhau.Click += async (s, e) => await BtnDoiMatKhau_ClickAsync();
+            if (_btnCapLaiMatKhau != null)
+                _btnCapLaiMatKhau.Click += async (s, e) => await BtnCapLaiMatKhau_ClickAsync();
+            if (_btnDoiDiem != null)
+                _btnDoiDiem.Click += async (s, e) => await BtnDoiDiem_ClickAsync();
+            if (_nudDiemDoi != null)
+                _nudDiemDoi.ValueChanged += (s, e) => UpdateLoyaltyPreview();
             btnTaiLaiLichSu.Click += async (s, e) => await LoadWalletTransactionsForSelectedUserAsync();
             tabMain.SelectedIndexChanged += async (s, e) =>
             {
@@ -365,6 +388,107 @@ namespace GamingCenterManagementSystem
             btnXoaHoiVien.Text = "Khóa / Mở khóa";
             btnKhoaThe = btnXoaHoiVien;
             btnMoThe = btnXoaHoiVien;
+
+            BuildLoyaltyAndResetControls();
+        }
+
+        private void BuildLoyaltyAndResetControls()
+        {
+            // Mở rộng khung Đổi Mật Khẩu để bổ sung nút Cấp Lại Mật Khẩu tại quầy (Admin/Staff)
+            grpDoiMatKhau.Size = new Size(330, 214);
+            _btnCapLaiMatKhau = new Button
+            {
+                Name = "btnCapLaiMatKhau",
+                Text = "CẤP LẠI MẬT KHẨU (QUẦY)",
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                BackColor = Color.FromArgb(180, 83, 9),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Location = new Point(15, 166),
+                Size = new Size(295, 34),
+                UseVisualStyleBackColor = false,
+                Enabled = false
+            };
+            _btnCapLaiMatKhau.FlatAppearance.BorderSize = 0;
+            grpDoiMatKhau.Controls.Add(_btnCapLaiMatKhau);
+
+            // Khung Tích Điểm & Đổi Thưởng (LoyaltyReward) đặt trong pnlLeft (AutoScroll = true)
+            _grpDiemThuong = new GroupBox
+            {
+                Name = "grpDiemThuong",
+                Text = "Tích Điểm & Đổi Thưởng (Loyalty)",
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(15, 76, 129),
+                BackColor = Color.FromArgb(240, 249, 255),
+                Location = new Point(10, 898),
+                Size = new Size(330, 150),
+                TabIndex = 3,
+                TabStop = false
+            };
+
+            _lblDiemHienCo = new Label
+            {
+                Name = "lblDiemHienCo",
+                AutoSize = false,
+                Location = new Point(14, 26),
+                Size = new Size(302, 34),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(15, 23, 42),
+                Text = "Điểm hiện có: 0 điểm (Chưa chọn hội viên)"
+            };
+
+            var lblDiemDoi = new Label
+            {
+                Name = "lblDiemDoi",
+                AutoSize = true,
+                Location = new Point(14, 68),
+                Font = new Font("Segoe UI", 9F, FontStyle.Regular),
+                Text = "Điểm đổi:"
+            };
+
+            _nudDiemDoi = new NumericUpDown
+            {
+                Name = "nudDiemDoi",
+                Location = new Point(82, 65),
+                Size = new Size(92, 24),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Minimum = LoyaltyReward.MinimumRedeemPoints,
+                Maximum = 1000000,
+                Increment = 50,
+                Value = LoyaltyReward.MinimumRedeemPoints
+            };
+
+            _lblQuyDoiPreview = new Label
+            {
+                Name = "lblQuyDoiPreview",
+                AutoSize = false,
+                Location = new Point(180, 68),
+                Size = new Size(138, 22),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(22, 163, 74),
+                Text = $"= +{LoyaltyReward.RedeemPointsToCash(LoyaltyReward.MinimumRedeemPoints):N0} VNĐ"
+            };
+
+            _btnDoiDiem = new Button
+            {
+                Name = "btnDoiDiem",
+                Text = "ĐỔI ĐIỂM RA TIỀN VÍ",
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                BackColor = Color.FromArgb(14, 116, 144),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Location = new Point(15, 100),
+                Size = new Size(295, 36),
+                UseVisualStyleBackColor = false,
+                Enabled = false
+            };
+            _btnDoiDiem.FlatAppearance.BorderSize = 0;
+
+            _grpDiemThuong.Controls.AddRange(new Control[]
+            {
+                _lblDiemHienCo, lblDiemDoi, _nudDiemDoi, _lblQuyDoiPreview, _btnDoiDiem
+            });
+            pnlLeft.Controls.Add(_grpDiemThuong);
         }
 
         private static DataGridView CreateReadOnlyGrid(string name)
@@ -407,7 +531,8 @@ namespace GamingCenterManagementSystem
 
         private void BindTopBalanceGrid()
         {
-            if (IsDisposed || Disposing || dgvTopSoDu == null || dgvTopSoDu.IsDisposed)
+            if (IsDisposed || Disposing || !IsHandleCreated || tabMain == null || tabMain.IsDisposed ||
+                tabMain.SelectedTab != tabTopHoiVien || dgvTopSoDu == null || dgvTopSoDu.IsDisposed)
                 return;
 
             try
@@ -432,14 +557,16 @@ namespace GamingCenterManagementSystem
 
         private async Task LoadTopMembersAsync()
         {
-            if (IsDisposed || Disposing)
+            if (IsDisposed || Disposing || !IsHandleCreated || tabMain == null || tabMain.IsDisposed ||
+                tabMain.SelectedTab != tabTopHoiVien)
                 return;
 
             BindTopBalanceGrid();
             try
             {
                 var topTopUp = await _dbUser.GetTopMembersByTopUpAsync(_userList, 5);
-                if (IsDisposed || Disposing || dgvTopNapTien == null || dgvTopNapTien.IsDisposed)
+                if (IsDisposed || Disposing || !IsHandleCreated || tabMain == null || tabMain.IsDisposed ||
+                    tabMain.SelectedTab != tabTopHoiVien || dgvTopNapTien == null || dgvTopNapTien.IsDisposed)
                     return;
 
                 dgvTopNapTien.DataSource = topTopUp.Select((u, index) => new
@@ -658,12 +785,15 @@ namespace GamingCenterManagementSystem
             }
 
             var promo = DepositPromotionEngine.Calculate(amount);
+            string tier = _selectedUser?.MemberTier ?? "Standard";
+            int earnPoints = LoyaltyReward.CalculatePoints(amount, tier);
             lblKhuyenMaiPreview.ForeColor = promo.HasBonus
                 ? Color.FromArgb(0, 128, 0)
                 : Color.FromArgb(0, 51, 102);
             lblKhuyenMaiPreview.Text =
                 DepositPromotionEngine.BuildPreviewText(amount) + Environment.NewLine +
-                DepositPromotionEngine.BuildNextTierHint(amount);
+                DepositPromotionEngine.BuildNextTierHint(amount) +
+                $" | Tích +{earnPoints:N0} điểm ({tier})";
         }
 
         private void LoadData(int? selectUserId = null)
@@ -715,6 +845,7 @@ namespace GamingCenterManagementSystem
                     VaiTro = u.Role,
                     SoDuVi = $"{u.Balance:N0} VNĐ",
                     HangThe = u.MemberTier,
+                    DiemThuong = u.LoyaltyPoints,
                     NgayTao = u.CreatedAt.ToString("dd/MM/yyyy HH:mm"),
                     TrangThai = u.IsActive ? "Hoạt động" : "Đã khóa"
                 }).ToList();
@@ -729,6 +860,11 @@ namespace GamingCenterManagementSystem
                 if (dgvHoiVien.Columns["VaiTro"] is DataGridViewColumn col4) col4.HeaderText = "Vai Trò";
                 if (dgvHoiVien.Columns["SoDuVi"] is DataGridViewColumn col5) col5.HeaderText = "Số Dư Ví";
                 if (dgvHoiVien.Columns["HangThe"] is DataGridViewColumn col6) col6.HeaderText = "Hạng Thẻ";
+                if (dgvHoiVien.Columns["DiemThuong"] is DataGridViewColumn colPts)
+                {
+                    colPts.HeaderText = "Điểm Thưởng";
+                    colPts.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                }
                 if (dgvHoiVien.Columns["NgayTao"] is DataGridViewColumn col7) col7.HeaderText = "Ngày Đăng Ký";
                 if (dgvHoiVien.Columns["TrangThai"] is DataGridViewColumn col8) col8.HeaderText = "Trạng Thái";
 
@@ -811,6 +947,8 @@ namespace GamingCenterManagementSystem
             txtDoiMatKhauUser.Clear();
             lblDangChon.Text = "Tài khoản nhận: Chưa chọn tài khoản";
             UpdateLockButtonState(null);
+            UpdateLoyaltyAndResetControls(null);
+            UpdateDepositPromotionPreview();
             dgvLichSuVi.DataSource = null;
             UpdateWalletTotals(Array.Empty<WalletTransaction>());
             lblLichSuUser.Text = "Lịch sử giao dịch ví: Chưa chọn hội viên";
@@ -868,6 +1006,8 @@ namespace GamingCenterManagementSystem
                 txtDoiMatKhauUser.Text = _selectedUser.Username;
                 lblDangChon.Text = $"Tài khoản nhận: {_selectedUser.Username} ({_selectedUser.FullName})";
                 UpdateLockButtonState(_selectedUser);
+                UpdateLoyaltyAndResetControls(_selectedUser);
+                UpdateDepositPromotionPreview();
                 lblLichSuUser.Text = $"Lịch sử giao dịch ví: {_selectedUser.Username} ({_selectedUser.FullName})";
                 if (IsHandleCreated && tabMain.SelectedTab == tabLichSuVi)
                     _ = LoadWalletTransactionsForSelectedUserAsync();
@@ -1379,6 +1519,194 @@ namespace GamingCenterManagementSystem
             {
                 _messageBox($"Lỗi đổi mật khẩu: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void UpdateLoyaltyPreview()
+        {
+            if (_nudDiemDoi == null || _lblQuyDoiPreview == null)
+                return;
+
+            int pts = (int)_nudDiemDoi.Value;
+            decimal cash = LoyaltyReward.RedeemPointsToCash(pts);
+            _lblQuyDoiPreview.Text = $"= +{cash:N0} VNĐ";
+        }
+
+        private void UpdateLoyaltyAndResetControls(AppUser? user)
+        {
+            if (_lblDiemHienCo != null && _nudDiemDoi != null && _btnDoiDiem != null)
+            {
+                if (user == null)
+                {
+                    _lblDiemHienCo.Text = "Điểm hiện có: 0 điểm (Chưa chọn hội viên)";
+                    _btnDoiDiem.Enabled = false;
+                }
+                else
+                {
+                    double mult = LoyaltyReward.GetTierMultiplier(user.MemberTier);
+                    decimal cashEquivalent = LoyaltyReward.RedeemPointsToCash(user.LoyaltyPoints);
+                    _lblDiemHienCo.Text = $"Điểm hiện có: {user.LoyaltyPoints:N0} điểm (~{cashEquivalent:N0}đ)\nHạng {user.MemberTier} (hệ số tích điểm x{mult:0.#})";
+                    _btnDoiDiem.Enabled = user.IsActive && user.LoyaltyPoints >= LoyaltyReward.MinimumRedeemPoints;
+                    if (user.LoyaltyPoints >= LoyaltyReward.MinimumRedeemPoints)
+                    {
+                        decimal suggested = Math.Min(user.LoyaltyPoints, Math.Max(LoyaltyReward.MinimumRedeemPoints, (int)_nudDiemDoi.Value));
+                        _nudDiemDoi.Value = Math.Clamp(suggested, _nudDiemDoi.Minimum, _nudDiemDoi.Maximum);
+                    }
+                    else
+                    {
+                        _nudDiemDoi.Value = LoyaltyReward.MinimumRedeemPoints;
+                    }
+                }
+                UpdateLoyaltyPreview();
+            }
+
+            if (_btnCapLaiMatKhau != null)
+            {
+                if (user == null)
+                {
+                    _btnCapLaiMatKhau.Enabled = false;
+                }
+                else
+                {
+                    string actorRole = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Role : "Admin";
+                    _btnCapLaiMatKhau.Enabled = DBUser.CanResetTargetPassword(actorRole, user.Role, out _);
+                }
+            }
+        }
+
+        private async Task BtnDoiDiem_ClickAsync()
+        {
+            if (_selectedUser == null || _nudDiemDoi == null)
+            {
+                _messageBox("Vui lòng chọn tài khoản hội viên để đổi điểm thưởng!", "Chưa chọn tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (!_selectedUser.IsActive)
+            {
+                _messageBox("Tài khoản đang bị khóa, không thể quy đổi điểm thưởng.", "Tài khoản bị khóa", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int points = (int)_nudDiemDoi.Value;
+            if (points < LoyaltyReward.MinimumRedeemPoints)
+            {
+                _messageBox($"Số điểm quy đổi tối thiểu là {LoyaltyReward.MinimumRedeemPoints} điểm.", "Điểm chưa đủ mức tối thiểu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (_selectedUser.LoyaltyPoints < points)
+            {
+                _messageBox($"Hội viên '{_selectedUser.Username}' chỉ có {_selectedUser.LoyaltyPoints:N0} điểm, không đủ để đổi {points:N0} điểm.", "Không đủ điểm thưởng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            decimal cashPreview = LoyaltyReward.RedeemPointsToCash(points);
+            var confirm = _messageBox(
+                $"Xác nhận quy đổi {points:N0} điểm thưởng của hội viên '{_selectedUser.Username}' thành +{cashPreview:N0} VNĐ cộng vào ví?",
+                "Xác nhận đổi điểm thưởng",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+            if (confirm != DialogResult.Yes)
+                return;
+
+            int targetUserId = _selectedUser.UserId;
+            string targetUsername = _selectedUser.Username;
+            try
+            {
+                var (ok, cashCredited, err) = await _dbUser.RedeemLoyaltyPointsAsync(targetUserId, points);
+                if (!ok)
+                {
+                    _messageBox(err, "Đổi điểm thất bại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                _messageBox(
+                    $"Đã quy đổi {points:N0} điểm thưởng thành +{cashCredited:N0} VNĐ vào ví của '{targetUsername}'!",
+                    "Đổi điểm thành công",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                OnBalanceTopUpSuccess?.Invoke(targetUsername, cashCredited);
+                OnMemberChanged?.Invoke($"Đổi {points:N0} điểm thưởng (+{cashCredited:N0}đ) cho {targetUsername}");
+                await LoadDataAsync(targetUserId);
+                if (tabMain.SelectedTab == tabLichSuVi)
+                    await LoadWalletTransactionsForSelectedUserAsync();
+            }
+            catch (Exception ex)
+            {
+                _messageBox($"Lỗi đổi điểm thưởng: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        internal async Task<bool> ResetSelectedPasswordAtCounterAsync(string newPassword)
+        {
+            AppUser? target = _selectedUser;
+            if (target == null && !string.IsNullOrWhiteSpace(txtDoiMatKhauUser.Text))
+            {
+                string uname = txtDoiMatKhauUser.Text.Trim();
+                target = _userList.FirstOrDefault(u => u.Username.Equals(uname, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (target == null)
+            {
+                _messageBox("Vui lòng chọn tài khoản cần cấp lại mật khẩu từ bảng hội viên!", "Chưa chọn tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(newPassword) || newPassword.Length < 6)
+            {
+                _messageBox("Vui lòng nhập Mật khẩu mới (tối thiểu 6 ký tự) vào ô 'Mật khẩu mới' trước khi cấp lại!", "Mật khẩu mới chưa hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtMatKhauMoi.Focus();
+                return false;
+            }
+
+            string actorRole = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Role : "Admin";
+            string actorUsername = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "admin";
+            int? actorUserId = CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null;
+
+            if (!DBUser.CanResetTargetPassword(actorRole, target.Role, out string rbacErr))
+            {
+                _messageBox(rbacErr, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
+            var confirm = _messageBox(
+                $"Xác nhận CẤP LẠI MẬT KHẨU tại quầy cho tài khoản '{target.Username}' ({target.FullName} — {target.Role})?\nThao tác này không yêu cầu mật khẩu cũ và sẽ được ghi vào Nhật ký hệ thống (Audit Log).",
+                "Xác nhận cấp lại mật khẩu",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+            if (confirm != DialogResult.Yes)
+                return false;
+
+            try
+            {
+                var (ok, err) = await _dbUser.AdminResetPasswordAsync(target.UserId, newPassword, actorRole, actorUsername, actorUserId);
+                if (!ok)
+                {
+                    _messageBox(err, "Cấp lại mật khẩu thất bại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return false;
+                }
+
+                txtMatKhauCu.Clear();
+                txtMatKhauMoi.Clear();
+                _messageBox(
+                    $"Đã cấp lại mật khẩu mới (PBKDF2) cho tài khoản '{target.Username}' thành công!\nSự kiện đã được ghi vào Nhật ký hệ thống (Audit Log).",
+                    "Cấp lại mật khẩu thành công",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                OnMemberChanged?.Invoke($"Đã cấp lại mật khẩu cho {target.Username}");
+                await LoadDataAsync(target.UserId);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _messageBox($"Lỗi cấp lại mật khẩu: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        private async Task BtnCapLaiMatKhau_ClickAsync()
+        {
+            await ResetSelectedPasswordAtCounterAsync(txtMatKhauMoi.Text);
         }
     }
 }
