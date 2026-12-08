@@ -26,7 +26,7 @@ namespace GamingCenterManagementSystem
             _tournamentId = tournamentId;
             _prizePool = prizePool;
 
-            Text = $"Biên Bản Trao Giải {CenterProfileService.Current.DisplayCenterName} - Giải đấu #{tournamentId}";
+            Text = $"Prize Award Report - {CenterProfileService.Current.DisplayCenterName} - Tournament #{tournamentId}";
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(640, 500);
@@ -58,7 +58,7 @@ namespace GamingCenterManagementSystem
 
             var lblTitle = new Label
             {
-                Text = $"BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}",
+                Text = $"PRIZE POOL DISTRIBUTION REPORT - {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}",
                 Font = new Font("Segoe UI", 12f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(250, 204, 21),
                 AutoSize = true,
@@ -96,14 +96,14 @@ namespace GamingCenterManagementSystem
             };
 
             _btnSaveFile.Name = "btnSaveFile";
-            _btnSaveFile.Text = "Lưu Tệp Văn Bản (.txt)";
+            _btnSaveFile.Text = "Save Text File (.txt)";
             _btnSaveFile.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             _btnSaveFile.Size = new Size(190, 36);
             _btnSaveFile.Location = new Point(16, 11);
             _btnSaveFile.Click += BtnSaveFile_Click;
 
             _btnClose.Name = "btnClose";
-            _btnClose.Text = "Đóng";
+            _btnClose.Text = "Close";
             _btnClose.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             _btnClose.Size = new Size(96, 36);
             _btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -131,7 +131,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                _txtReport.Text = $"Lỗi tạo báo cáo giải thưởng: {ex.Message}";
+                _txtReport.Text = $"Failed to generate prize report: {ex.Message}";
             }
         }
 
@@ -140,13 +140,13 @@ namespace GamingCenterManagementSystem
             using var sfd = new SaveFileDialog
             {
                 Filter = "Text Files (*.txt)|*.txt",
-                FileName = $"BienBanTraoGiai_MasterGame_Tournament_{_tournamentId}.txt"
+                FileName = $"PrizeReport_Tournament_{_tournamentId}.txt"
             };
 
             if (sfd.ShowDialog(this) == DialogResult.OK)
             {
                 File.WriteAllText(sfd.FileName, _txtReport.Text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
-                MessageBox.Show(this, "Lưu biên bản giải đấu thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "Prize report saved successfully.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
     }

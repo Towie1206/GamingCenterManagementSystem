@@ -57,7 +57,7 @@ namespace GamingCenterManagementSystem.Models
             {
                 Tournament = tournament,
                 CustomMessage = string.IsNullOrWhiteSpace(customMessage)
-                    ? $"Giải cộng đồng bộ môn {tournament.GameTitle} đang mở đăng ký trực tiếp tại máy trạm!"
+                    ? $"Community {tournament.GameTitle} tournament is now open for registration at your station!"
                     : customMessage.Trim(),
                 BroadcastAt = DateTime.Now
             };

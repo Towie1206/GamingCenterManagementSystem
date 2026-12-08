@@ -42,11 +42,11 @@ namespace GamingCenterManagementSystem.DAL
         // Mock fallback data in case database is offline
         private static readonly List<AppUser> _fallbackUsers = new()
         {
-            new AppUser { UserId = 1, Username = "admin", PasswordHash = HashPassword("123456"), FullName = "Quản Lý Cyber", Role = "Admin", Balance = 0, MemberTier = "Standard", PhoneNumber = "0981000001", CitizenId = "001099000001", LoyaltyPoints = 0, CreatedAt = DateTime.Now.AddMonths(-3), IsActive = true },
-            new AppUser { UserId = 2, Username = "gamer01", PasswordHash = HashPassword("123456"), FullName = "Nguyễn Văn A", Role = "Member", Balance = 50000, MemberTier = "Standard", PhoneNumber = "0981000002", CitizenId = "001099000002", LoyaltyPoints = 50, CreatedAt = DateTime.Now.AddDays(-20), IsActive = true },
-            new AppUser { UserId = 3, Username = "gamer02", PasswordHash = HashPassword("123456"), FullName = "Trần Thị B", Role = "Member", Balance = 120000, MemberTier = "Silver", PhoneNumber = "0981000003", CitizenId = "001099000003", LoyaltyPoints = 180, CreatedAt = DateTime.Now.AddDays(-10), IsActive = true },
-            new AppUser { UserId = 4, Username = "gamer03", PasswordHash = HashPassword("123456"), FullName = "Lê Hoàng C", Role = "Member", Balance = 300000, MemberTier = "Gold", PhoneNumber = "0981000004", CitizenId = "001099000004", LoyaltyPoints = 600, CreatedAt = DateTime.Now.AddDays(-5), IsActive = true },
-            new AppUser { UserId = 5, Username = "staff01", PasswordHash = HashPassword("123456"), FullName = "Nhân Viên Quầy", Role = "Staff", Balance = 0, MemberTier = "Standard", PhoneNumber = "0981000005", CitizenId = "001099000005", LoyaltyPoints = 0, CreatedAt = DateTime.Now.AddDays(-2), IsActive = true }
+            new AppUser { UserId = 1, Username = "admin", PasswordHash = HashPassword("123456"), FullName = "Cyber Administrator", Role = "Admin", Balance = 0, MemberTier = "Standard", PhoneNumber = "0981000001", CitizenId = "001099000001", LoyaltyPoints = 0, CreatedAt = DateTime.Now.AddMonths(-3), IsActive = true },
+            new AppUser { UserId = 2, Username = "gamer01", PasswordHash = HashPassword("123456"), FullName = "Nguyen Van A", Role = "Member", Balance = 50000, MemberTier = "Standard", PhoneNumber = "0981000002", CitizenId = "001099000002", LoyaltyPoints = 50, CreatedAt = DateTime.Now.AddDays(-20), IsActive = true },
+            new AppUser { UserId = 3, Username = "gamer02", PasswordHash = HashPassword("123456"), FullName = "Tran Thi B", Role = "Member", Balance = 120000, MemberTier = "Silver", PhoneNumber = "0981000003", CitizenId = "001099000003", LoyaltyPoints = 180, CreatedAt = DateTime.Now.AddDays(-10), IsActive = true },
+            new AppUser { UserId = 4, Username = "gamer03", PasswordHash = HashPassword("123456"), FullName = "Le Hoang C", Role = "Member", Balance = 300000, MemberTier = "Gold", PhoneNumber = "0981000004", CitizenId = "001099000004", LoyaltyPoints = 600, CreatedAt = DateTime.Now.AddDays(-5), IsActive = true },
+            new AppUser { UserId = 5, Username = "staff01", PasswordHash = HashPassword("123456"), FullName = "Counter Cashier", Role = "Staff", Balance = 0, MemberTier = "Standard", PhoneNumber = "0981000005", CitizenId = "001099000005", LoyaltyPoints = 0, CreatedAt = DateTime.Now.AddDays(-2), IsActive = true }
         };
 
         public static bool IsValidCitizenId(string? citizenId)
@@ -76,8 +76,8 @@ namespace GamingCenterManagementSystem.DAL
                 Amount = 50000m,
                 BalanceBefore = 0m,
                 BalanceAfter = 50000m,
-                PaymentMethod = "Tiền mặt tại quầy",
-                Description = "Nạp khởi tạo tài khoản hội viên",
+                PaymentMethod = "Cash at Counter",
+                Description = "Initial member account top-up",
                 CreatedByUserId = 1,
                 CreatedAt = DateTime.Now.AddDays(-20)
             }
@@ -100,7 +100,7 @@ namespace GamingCenterManagementSystem.DAL
         public static string HashPassword(string password)
         {
             if (string.IsNullOrEmpty(password))
-                throw new ArgumentException("Mật khẩu không được để trống.", nameof(password));
+                throw new ArgumentException("Password cannot be empty.", nameof(password));
 
             byte[] salt = RandomNumberGenerator.GetBytes(16);
             byte[] hash = Rfc2898DeriveBytes.Pbkdf2(
@@ -997,7 +997,7 @@ namespace GamingCenterManagementSystem.DAL
 
             if (string.IsNullOrWhiteSpace(usernameOrPhone) || string.IsNullOrEmpty(password))
             {
-                errorMessage = "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.";
+                errorMessage = "Please enter both username and password.";
                 return false;
             }
 
@@ -1006,7 +1006,7 @@ namespace GamingCenterManagementSystem.DAL
             {
                 DBAuditLog.RecordSafe(
                     AuditActionType.LoginFailed,
-                    $"Đăng nhập thất bại cho tài khoản '{usernameOrPhone.Trim()}' (sai tên đăng nhập hoặc mật khẩu)",
+                    $"Failed login attempt for '{usernameOrPhone.Trim()}' (invalid username or password)",
                     targetEntity: "AppUser",
                     targetId: found?.UserId.ToString(CultureInfo.InvariantCulture),
                     severity: "Warning",
@@ -1014,7 +1014,7 @@ namespace GamingCenterManagementSystem.DAL
                     actorUsername: usernameOrPhone.Trim(),
                     actorRole: found?.Role ?? "Guest",
                     connectionFactory: _connectionFactory);
-                errorMessage = "Tên đăng nhập hoặc mật khẩu không chính xác.";
+                errorMessage = "Invalid username or password.";
                 return false;
             }
 
@@ -1022,7 +1022,7 @@ namespace GamingCenterManagementSystem.DAL
             {
                 DBAuditLog.RecordSafe(
                     AuditActionType.LoginFailed,
-                    $"Từ chối đăng nhập vì tài khoản '{found.Username}' đang bị khóa",
+                    $"Login denied because account '{found.Username}' is locked",
                     targetEntity: "AppUser",
                     targetId: found.UserId.ToString(CultureInfo.InvariantCulture),
                     severity: "Warning",
@@ -1030,11 +1030,11 @@ namespace GamingCenterManagementSystem.DAL
                     actorUsername: found.Username,
                     actorRole: found.Role,
                     connectionFactory: _connectionFactory);
-                errorMessage = "Tài khoản này đã bị khóa. Vui lòng liên hệ Quản lý.";
+                errorMessage = "This account is locked. Please contact the Manager.";
                 return false;
             }
 
-            // Tự động nâng cấp mật khẩu cũ dạng văn bản thuần sang PBKDF2-SHA256 trong CSDL ngay khi đăng nhập thành công
+            // Automatically upgrade legacy plaintext seed passwords to PBKDF2-SHA256 upon login
             if (!found.PasswordHash.StartsWith("PBKDF2$", StringComparison.Ordinal))
             {
                 TryUpgradeLegacyPasswordHash(found.UserId, password);
@@ -1044,7 +1044,7 @@ namespace GamingCenterManagementSystem.DAL
             authenticatedUser = found;
             DBAuditLog.RecordSafe(
                 AuditActionType.LoginSuccess,
-                $"Đăng nhập thành công vào hệ thống ({found.FullName} — {found.Role})",
+                $"Signed in successfully ({found.FullName} — {found.Role})",
                 targetEntity: "AppUser",
                 targetId: found.UserId.ToString(CultureInfo.InvariantCulture),
                 severity: "Info",
@@ -1059,7 +1059,7 @@ namespace GamingCenterManagementSystem.DAL
         {
             if (string.IsNullOrWhiteSpace(usernameOrPhone) || string.IsNullOrEmpty(password))
             {
-                return (false, null, "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.");
+                return (false, null, "Please enter both username and password.");
             }
 
             AppUser? found = await GetByUsernameAsync(usernameOrPhone.Trim()).ConfigureAwait(false);
@@ -1067,7 +1067,7 @@ namespace GamingCenterManagementSystem.DAL
             {
                 DBAuditLog.RecordSafe(
                     AuditActionType.LoginFailed,
-                    $"Đăng nhập thất bại cho tài khoản '{usernameOrPhone.Trim()}' (sai tên đăng nhập hoặc mật khẩu)",
+                    $"Failed login attempt for '{usernameOrPhone.Trim()}' (invalid username or password)",
                     targetEntity: "AppUser",
                     targetId: found?.UserId.ToString(CultureInfo.InvariantCulture),
                     severity: "Warning",
@@ -1075,14 +1075,14 @@ namespace GamingCenterManagementSystem.DAL
                     actorUsername: usernameOrPhone.Trim(),
                     actorRole: found?.Role ?? "Guest",
                     connectionFactory: _connectionFactory);
-                return (false, null, "Tên đăng nhập hoặc mật khẩu không chính xác.");
+                return (false, null, "Invalid username or password.");
             }
 
             if (!found.IsActive)
             {
                 DBAuditLog.RecordSafe(
                     AuditActionType.LoginFailed,
-                    $"Từ chối đăng nhập vì tài khoản '{found.Username}' đang bị khóa",
+                    $"Login denied because account '{found.Username}' is locked",
                     targetEntity: "AppUser",
                     targetId: found.UserId.ToString(CultureInfo.InvariantCulture),
                     severity: "Warning",
@@ -1090,7 +1090,7 @@ namespace GamingCenterManagementSystem.DAL
                     actorUsername: found.Username,
                     actorRole: found.Role,
                     connectionFactory: _connectionFactory);
-                return (false, null, "Tài khoản này đã bị khóa. Vui lòng liên hệ Quản lý.");
+                return (false, null, "This account is locked. Please contact the Manager.");
             }
 
             if (!found.PasswordHash.StartsWith("PBKDF2$", StringComparison.Ordinal))
@@ -1101,7 +1101,7 @@ namespace GamingCenterManagementSystem.DAL
             found.PasswordHash = string.Empty;
             DBAuditLog.RecordSafe(
                 AuditActionType.LoginSuccess,
-                $"Đăng nhập thành công vào hệ thống ({found.FullName} — {found.Role})",
+                $"Signed in successfully ({found.FullName} — {found.Role})",
                 targetEntity: "AppUser",
                 targetId: found.UserId.ToString(CultureInfo.InvariantCulture),
                 severity: "Info",
@@ -1164,7 +1164,7 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     DBAuditLog.RecordSafe(
                         AuditActionType.AccountLockToggle,
-                        isActive ? $"Mở khóa tài khoản UserId #{userId}" : $"Khóa tài khoản UserId #{userId}",
+                        isActive ? $"Unlocked account UserId #{userId}" : $"Locked account UserId #{userId}",
                         targetEntity: "AppUser",
                         targetId: userId.ToString(CultureInfo.InvariantCulture),
                         severity: isActive ? "Warning" : "Critical",
@@ -1188,7 +1188,7 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     DBAuditLog.RecordSafe(
                         AuditActionType.AccountLockToggle,
-                        isActive ? $"Mở khóa tài khoản UserId #{userId}" : $"Khóa tài khoản UserId #{userId}",
+                        isActive ? $"Unlocked account UserId #{userId}" : $"Locked account UserId #{userId}",
                         targetEntity: "AppUser",
                         targetId: userId.ToString(CultureInfo.InvariantCulture),
                         severity: isActive ? "Warning" : "Critical",
@@ -1199,8 +1199,8 @@ namespace GamingCenterManagementSystem.DAL
         }
 
         /// <summary>
-        /// Phiên bản bất đồng bộ của <see cref="SetUserActiveStatus"/>: khóa hoặc kích hoạt lại tài khoản hội viên (IsActive).
-        /// Trả về false nếu userId không hợp lệ (&lt;= 0), DB chưa có cột IsActive hoặc không tìm thấy tài khoản.
+        /// Async version of <see cref="SetUserActiveStatus"/>: locks or unlocks a member account (IsActive).
+        /// Returns false if userId is invalid (&lt;= 0), the database lacks IsActive, or the account is not found.
         /// </summary>
         public async Task<bool> SetUserActiveStatusAsync(int userId, bool isActive)
         {
@@ -1225,7 +1225,7 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     DBAuditLog.RecordSafe(
                         AuditActionType.AccountLockToggle,
-                        isActive ? $"Mở khóa tài khoản UserId #{userId}" : $"Khóa tài khoản UserId #{userId}",
+                        isActive ? $"Unlocked account UserId #{userId}" : $"Locked account UserId #{userId}",
                         targetEntity: "AppUser",
                         targetId: userId.ToString(CultureInfo.InvariantCulture),
                         severity: isActive ? "Warning" : "Critical",
@@ -1248,7 +1248,7 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     DBAuditLog.RecordSafe(
                         AuditActionType.AccountLockToggle,
-                        isActive ? $"Mở khóa tài khoản UserId #{userId}" : $"Khóa tài khoản UserId #{userId}",
+                        isActive ? $"Unlocked account UserId #{userId}" : $"Locked account UserId #{userId}",
                         targetEntity: "AppUser",
                         targetId: userId.ToString(CultureInfo.InvariantCulture),
                         severity: isActive ? "Warning" : "Critical",
@@ -1542,7 +1542,7 @@ namespace GamingCenterManagementSystem.DAL
                         SELECT UserId, COUNT(1) AS TopUpCount, SUM(Amount) AS TotalTopUp
                         FROM dbo.WalletTransaction
                         WHERE TransactionType = N'TopUp'
-                          AND ISNULL(PaymentMethod, N'') <> @BonusMethod
+                          AND ISNULL(PaymentMethod, N'') NOT IN (@BonusMethod, N'Khuyến mãi nạp ví')
                         GROUP BY UserId;";
                 var totals = new Dictionary<int, (int Count, decimal Amount)>();
                 using var cmd = new SqlCommand(sql, conn);
@@ -1658,22 +1658,22 @@ namespace GamingCenterManagementSystem.DAL
             string phoneNumber = entity.PhoneNumber?.Trim() ?? string.Empty;
 
             if (string.IsNullOrWhiteSpace(username) || username.Length > 50 || username.Any(char.IsWhiteSpace))
-                throw new ArgumentException("Tên đăng nhập không hợp lệ.", nameof(entity));
+                throw new ArgumentException("Invalid username.", nameof(entity));
             if (string.IsNullOrWhiteSpace(fullName) || fullName.Length > 100)
-                throw new ArgumentException("Họ và tên không hợp lệ.", nameof(entity));
+                throw new ArgumentException("Invalid full name.", nameof(entity));
             if (entity.Balance < 0 || decimal.Round(entity.Balance, 2) != entity.Balance)
-                throw new ArgumentException("Số dư tài khoản không hợp lệ.", nameof(entity));
+                throw new ArgumentException("Invalid account balance.", nameof(entity));
             if (!string.IsNullOrEmpty(citizenId) && !IsValidCitizenId(citizenId))
-                throw new ArgumentException("Số CCCD/CMND không đúng định dạng (phải gồm 12 số CCCD hoặc 9 số CMND cũ).", nameof(entity));
+                throw new ArgumentException("Invalid Citizen ID format (must be 12-digit CCCD or 9-digit legacy ID).", nameof(entity));
             if (!string.IsNullOrEmpty(phoneNumber) && !IsValidPhoneNumber(phoneNumber))
-                throw new ArgumentException("Số điện thoại không đúng định dạng (phải gồm 10 số, bắt đầu bằng 03, 05, 07, 08, 09).", nameof(entity));
+                throw new ArgumentException("Invalid phone number format (must be 10 digits starting with 03, 05, 07, 08, or 09).", nameof(entity));
 
             string role = NormalizeRole(entity.Role);
             if (string.IsNullOrEmpty(role))
-                throw new ArgumentException("Vai trò tài khoản không hợp lệ.", nameof(entity));
+                throw new ArgumentException("Invalid account role.", nameof(entity));
 
             if (!TryNormalizeTier(entity.MemberTier, out string normalizedTier))
-                throw new ArgumentException("Hạng thẻ không hợp lệ (Standard, Silver, Gold).", nameof(entity));
+                throw new ArgumentException("Invalid member tier (Standard, Silver, Gold).", nameof(entity));
 
             string tier = AppUser.ResolveUpgradedTier(normalizedTier, entity.Balance);
             string passwordHash = EnsurePasswordHash(entity.PasswordHash);
@@ -1743,23 +1743,23 @@ namespace GamingCenterManagementSystem.DAL
             catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
             {
                 if (ex.Message.Contains("PhoneNumber", StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException("Số điện thoại đã tồn tại trong hệ thống.", ex);
+                    throw new InvalidOperationException("Phone number is already registered.", ex);
                 if (ex.Message.Contains("CitizenId", StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException("Số CCCD/CMND đã tồn tại trong hệ thống.", ex);
-                throw new InvalidOperationException("Tên đăng nhập đã tồn tại trong hệ thống.", ex);
+                    throw new InvalidOperationException("Citizen ID is already registered.", ex);
+                throw new InvalidOperationException("Username already exists.", ex);
             }
             catch (Exception ex) when (!opened && ex is not (ArgumentException or InvalidOperationException))
             {
                 lock (_fallbackLock)
                 {
                     if (_fallbackUsers.Any(u => u.Username.Equals(username, StringComparison.OrdinalIgnoreCase)))
-                        throw new InvalidOperationException("Tên đăng nhập đã tồn tại trong hệ thống.", ex);
+                        throw new InvalidOperationException("Username already exists.", ex);
 
                     if (!string.IsNullOrEmpty(phoneNumber) && _fallbackUsers.Any(u => !string.IsNullOrEmpty(u.PhoneNumber) && u.PhoneNumber.Equals(phoneNumber, StringComparison.OrdinalIgnoreCase)))
-                        throw new InvalidOperationException("Số điện thoại đã tồn tại trong hệ thống.", ex);
+                        throw new InvalidOperationException("Phone number is already registered.", ex);
 
                     if (!string.IsNullOrEmpty(citizenId) && _fallbackUsers.Any(u => !string.IsNullOrEmpty(u.CitizenId) && u.CitizenId.Equals(citizenId, StringComparison.OrdinalIgnoreCase)))
-                        throw new InvalidOperationException("Số CCCD/CMND đã tồn tại trong hệ thống.", ex);
+                        throw new InvalidOperationException("Citizen ID is already registered.", ex);
 
                     entity.UserId = _fallbackUsers.Count > 0 ? _fallbackUsers.Max(u => u.UserId) + 1 : 1;
                     entity.CreatedAt = DateTime.Now;
@@ -1829,10 +1829,10 @@ namespace GamingCenterManagementSystem.DAL
             catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
             {
                 if (ex.Message.Contains("PhoneNumber", StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException("Số điện thoại mới đã thuộc về một tài khoản khác.", ex);
+                    throw new InvalidOperationException("The new phone number already belongs to another account.", ex);
                 if (ex.Message.Contains("CitizenId", StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException("Số CCCD/CMND mới đã thuộc về một tài khoản khác.", ex);
-                throw new InvalidOperationException("Tên đăng nhập mới đã thuộc về một tài khoản khác.", ex);
+                    throw new InvalidOperationException("The new Citizen ID already belongs to another account.", ex);
+                throw new InvalidOperationException("The new username already belongs to another account.", ex);
             }
             catch (Exception ex) when (!opened && ex is not (ArgumentException or InvalidOperationException))
             {
@@ -1893,10 +1893,10 @@ namespace GamingCenterManagementSystem.DAL
             catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
             {
                 if (ex.Message.Contains("PhoneNumber", StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException("Số điện thoại mới đã thuộc về một tài khoản khác.", ex);
+                    throw new InvalidOperationException("The new phone number already belongs to another account.", ex);
                 if (ex.Message.Contains("CitizenId", StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException("Số CCCD/CMND mới đã thuộc về một tài khoản khác.", ex);
-                throw new InvalidOperationException("Tên đăng nhập mới đã thuộc về một tài khoản khác.", ex);
+                    throw new InvalidOperationException("The new Citizen ID already belongs to another account.", ex);
+                throw new InvalidOperationException("The new username already belongs to another account.", ex);
             }
             catch (Exception ex) when (!opened && ex is not (ArgumentException or InvalidOperationException))
             {
@@ -1912,7 +1912,7 @@ namespace GamingCenterManagementSystem.DAL
             try
             {
                 bool ok = Update(entity);
-                errorMessage = ok ? string.Empty : "Không tìm thấy người dùng để cập nhật.";
+                errorMessage = ok ? string.Empty : "User not found to update.";
                 return ok;
             }
             catch (Exception ex)
@@ -1934,30 +1934,30 @@ namespace GamingCenterManagementSystem.DAL
             username = entity.Username?.Trim() ?? string.Empty;
             fullName = entity.FullName?.Trim() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(username) || username.Length > 50 || username.Any(char.IsWhiteSpace))
-                throw new ArgumentException("Tên đăng nhập không hợp lệ.", nameof(entity));
+                throw new ArgumentException("Invalid username.", nameof(entity));
             if (string.IsNullOrWhiteSpace(fullName) || fullName.Length > 100)
-                throw new ArgumentException("Họ và tên không hợp lệ.", nameof(entity));
+                throw new ArgumentException("Invalid full name.", nameof(entity));
 
             if (!string.IsNullOrWhiteSpace(entity.CitizenId))
             {
                 string cleanCccd = entity.CitizenId.Trim();
                 if (!IsValidCitizenId(cleanCccd))
-                    throw new ArgumentException("Số CCCD/CMND không đúng định dạng (phải gồm 12 số CCCD hoặc 9 số CMND cũ).", nameof(entity));
+                    throw new ArgumentException("Invalid Citizen ID format (must be 12-digit CCCD or 9-digit legacy ID).", nameof(entity));
             }
 
             if (!string.IsNullOrWhiteSpace(entity.PhoneNumber))
             {
                 string cleanPhone = entity.PhoneNumber.Trim();
                 if (!IsValidPhoneNumber(cleanPhone))
-                    throw new ArgumentException("Số điện thoại không đúng định dạng (phải gồm 10 số, bắt đầu bằng 03, 05, 07, 08, 09).", nameof(entity));
+                    throw new ArgumentException("Invalid phone number format (must be 10 digits starting with 03, 05, 07, 08, or 09).", nameof(entity));
             }
 
             role = NormalizeRole(entity.Role);
             if (string.IsNullOrEmpty(role))
-                throw new ArgumentException("Vai trò tài khoản không hợp lệ.", nameof(entity));
+                throw new ArgumentException("Invalid account role.", nameof(entity));
 
             if (!TryNormalizeTier(entity.MemberTier, out tier))
-                throw new ArgumentException("Hạng thẻ không hợp lệ (Standard, Silver, Gold).", nameof(entity));
+                throw new ArgumentException("Invalid member tier (Standard, Silver, Gold).", nameof(entity));
         }
 
         private static bool UpdateFallback(
@@ -1972,15 +1972,15 @@ namespace GamingCenterManagementSystem.DAL
             {
                 int userId = entity.UserId;
                 if (_fallbackUsers.Any(u => u.UserId != userId && u.Username.Equals(username, StringComparison.OrdinalIgnoreCase)))
-                    throw new InvalidOperationException("Tên đăng nhập mới đã thuộc về một tài khoản khác.", inner);
+                    throw new InvalidOperationException("The new username already belongs to another account.", inner);
 
                 string? cleanPhone = string.IsNullOrWhiteSpace(entity.PhoneNumber) ? null : entity.PhoneNumber.Trim();
                 if (cleanPhone != null && _fallbackUsers.Any(u => u.UserId != userId && !string.IsNullOrEmpty(u.PhoneNumber) && u.PhoneNumber.Equals(cleanPhone, StringComparison.OrdinalIgnoreCase)))
-                    throw new InvalidOperationException("Số điện thoại mới đã thuộc về một tài khoản khác.", inner);
+                    throw new InvalidOperationException("The new phone number already belongs to another account.", inner);
 
                 string? cleanCccd = string.IsNullOrWhiteSpace(entity.CitizenId) ? null : entity.CitizenId.Trim();
                 if (cleanCccd != null && _fallbackUsers.Any(u => u.UserId != userId && !string.IsNullOrEmpty(u.CitizenId) && u.CitizenId.Equals(cleanCccd, StringComparison.OrdinalIgnoreCase)))
-                    throw new InvalidOperationException("Số CCCD/CMND mới đã thuộc về một tài khoản khác.", inner);
+                    throw new InvalidOperationException("The new Citizen ID already belongs to another account.", inner);
 
                 var idx = _fallbackUsers.FindIndex(u => u.UserId == userId);
                 if (idx >= 0)
@@ -2015,7 +2015,7 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch (SqlException ex) when (ex.Number == 547)
             {
-                throw new InvalidOperationException("Không thể xóa hội viên đã có lịch sử phiên chơi trong hệ thống.", ex);
+                throw new InvalidOperationException("Cannot delete a member who has existing play session history.", ex);
             }
             catch (Exception ex) when (!opened && ex is not InvalidOperationException)
             {
@@ -2045,7 +2045,7 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch (SqlException ex) when (ex.Number == 547)
             {
-                throw new InvalidOperationException("Không thể xóa hội viên đã có lịch sử phiên chơi trong hệ thống.", ex);
+                throw new InvalidOperationException("Cannot delete a member who has existing play session history.", ex);
             }
             catch (Exception ex) when (!opened && ex is not InvalidOperationException)
             {
@@ -2067,12 +2067,12 @@ namespace GamingCenterManagementSystem.DAL
                 string.IsNullOrEmpty(oldPassword) ||
                 string.IsNullOrEmpty(newPassword))
             {
-                throw new ArgumentException("Vui lòng nhập đầy đủ tên đăng nhập, mật khẩu cũ và mật khẩu mới.");
+                throw new ArgumentException("Please enter username, current password, and new password.");
             }
 
             if (newPassword.Length < 6 || newPassword.Length > 100)
             {
-                throw new ArgumentException("Mật khẩu mới phải có độ dài từ 6 đến 100 ký tự.", nameof(newPassword));
+                throw new ArgumentException("New password must be between 6 and 100 characters.", nameof(newPassword));
             }
 
             return ChangePassword(username, oldPassword, newPassword, out _);
@@ -2108,7 +2108,7 @@ namespace GamingCenterManagementSystem.DAL
                     using var reader = cmd.ExecuteReader();
                     if (!reader.Read())
                     {
-                        errorMessage = "Tên đăng nhập hoặc mật khẩu hiện tại không chính xác.";
+                        errorMessage = "Invalid username or current password.";
                         return false;
                     }
 
@@ -2118,7 +2118,7 @@ namespace GamingCenterManagementSystem.DAL
 
                 if (!VerifyPassword(oldPassword, storedPassword))
                 {
-                    errorMessage = "Tên đăng nhập hoặc mật khẩu hiện tại không chính xác.";
+                    errorMessage = "Invalid username or current password.";
                     return false;
                 }
 
@@ -2135,13 +2135,13 @@ namespace GamingCenterManagementSystem.DAL
                     trans.Commit();
                     if (!updated)
                     {
-                        errorMessage = "Không thể cập nhật mật khẩu.";
+                        errorMessage = "Unable to update password.";
                     }
                     else
                     {
                         DBAuditLog.RecordSafe(
                             AuditActionType.PasswordReset,
-                            $"Đổi mật khẩu cho tài khoản '{trimmedUsername}' (UserId #{userId})",
+                            $"Changed password for '{trimmedUsername}' (UserId #{userId})",
                             targetEntity: "AppUser",
                             targetId: userId.ToString(CultureInfo.InvariantCulture),
                             severity: "Info",
@@ -2189,7 +2189,7 @@ namespace GamingCenterManagementSystem.DAL
                     using var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false);
                     if (!await reader.ReadAsync().ConfigureAwait(false))
                     {
-                        return (false, "Tên đăng nhập hoặc mật khẩu hiện tại không chính xác.");
+                        return (false, "Invalid username or current password.");
                     }
 
                     userId = reader.GetInt32(0);
@@ -2198,7 +2198,7 @@ namespace GamingCenterManagementSystem.DAL
 
                 if (!VerifyPassword(oldPassword, storedPassword))
                 {
-                    return (false, "Tên đăng nhập hoặc mật khẩu hiện tại không chính xác.");
+                    return (false, "Invalid username or current password.");
                 }
 
                 string newHash = HashPassword(newPassword);
@@ -2216,7 +2216,7 @@ namespace GamingCenterManagementSystem.DAL
                     {
                         DBAuditLog.RecordSafe(
                             AuditActionType.PasswordReset,
-                            $"Đổi mật khẩu cho tài khoản '{trimmedUsername}' (UserId #{userId})",
+                            $"Changed password for '{trimmedUsername}' (UserId #{userId})",
                             targetEntity: "AppUser",
                             targetId: userId.ToString(CultureInfo.InvariantCulture),
                             severity: "Info",
@@ -2224,7 +2224,7 @@ namespace GamingCenterManagementSystem.DAL
                     }
                     return updated
                         ? (true, string.Empty)
-                        : (false, "Không thể cập nhật mật khẩu.");
+                        : (false, "Unable to update password.");
                 }
             }
             catch when (!opened)
@@ -2248,19 +2248,19 @@ namespace GamingCenterManagementSystem.DAL
                 string.IsNullOrEmpty(oldPassword) ||
                 string.IsNullOrEmpty(newPassword))
             {
-                errorMessage = "Vui lòng nhập đầy đủ tên đăng nhập, mật khẩu hiện tại và mật khẩu mới.";
+                errorMessage = "Please enter username, current password, and new password.";
                 return false;
             }
 
             if (newPassword.Length < 6 || newPassword.Length > 100)
             {
-                errorMessage = "Mật khẩu mới phải có độ dài từ 6 đến 100 ký tự.";
+                errorMessage = "New password must be between 6 and 100 characters.";
                 return false;
             }
 
             if (string.Equals(oldPassword, newPassword, StringComparison.Ordinal))
             {
-                errorMessage = "Mật khẩu mới phải khác mật khẩu hiện tại.";
+                errorMessage = "New password must be different from the current password.";
                 return false;
             }
 
@@ -2281,7 +2281,7 @@ namespace GamingCenterManagementSystem.DAL
                     (!string.IsNullOrEmpty(u.PhoneNumber) && u.PhoneNumber.Equals(trimmedUsername, StringComparison.OrdinalIgnoreCase)));
                 if (user == null || !VerifyPassword(oldPassword, user.PasswordHash))
                 {
-                    errorMessage = "Tên đăng nhập hoặc mật khẩu hiện tại không chính xác.";
+                    errorMessage = "Invalid username or current password.";
                     return false;
                 }
 
@@ -2295,13 +2295,13 @@ namespace GamingCenterManagementSystem.DAL
             errorMessage = string.Empty;
             if (userId <= 0)
             {
-                errorMessage = "Mã người dùng không hợp lệ.";
+                errorMessage = "Invalid user ID.";
                 return false;
             }
 
             if (string.IsNullOrEmpty(newPassword) || newPassword.Length < 6 || newPassword.Length > 100)
             {
-                errorMessage = "Mật khẩu mới phải có độ dài từ 6 đến 100 ký tự.";
+                errorMessage = "New password must be between 6 and 100 characters.";
                 return false;
             }
 
@@ -2319,7 +2319,7 @@ namespace GamingCenterManagementSystem.DAL
                 cmd.Parameters.Add("@NewPassword", SqlDbType.NVarChar, 255).Value = newHash;
                 cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
                 bool ok = cmd.ExecuteNonQuery() > 0;
-                if (!ok) errorMessage = "Không tìm thấy người dùng để đặt lại mật khẩu.";
+                if (!ok) errorMessage = "User not found for password reset.";
                 return ok;
             }
             catch when (!opened)
@@ -2329,7 +2329,7 @@ namespace GamingCenterManagementSystem.DAL
                     var user = _fallbackUsers.Find(u => u.UserId == userId);
                     if (user == null)
                     {
-                        errorMessage = "Không tìm thấy người dùng để đặt lại mật khẩu.";
+                        errorMessage = "User not found for password reset.";
                         return false;
                     }
                     user.PasswordHash = newHash;
@@ -2342,12 +2342,12 @@ namespace GamingCenterManagementSystem.DAL
         {
             if (userId <= 0)
             {
-                return (false, "Mã người dùng không hợp lệ.");
+                return (false, "Invalid user ID.");
             }
 
             if (string.IsNullOrEmpty(newPassword) || newPassword.Length < 6 || newPassword.Length > 100)
             {
-                return (false, "Mật khẩu mới phải có độ dài từ 6 đến 100 ký tự.");
+                return (false, "New password must be between 6 and 100 characters.");
             }
 
             string newHash = HashPassword(newPassword);
@@ -2364,7 +2364,7 @@ namespace GamingCenterManagementSystem.DAL
                 cmd.Parameters.Add("@NewPassword", SqlDbType.NVarChar, 255).Value = newHash;
                 cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
                 bool ok = await cmd.ExecuteNonQueryAsync().ConfigureAwait(false) > 0;
-                return ok ? (true, string.Empty) : (false, "Không tìm thấy người dùng để đặt lại mật khẩu.");
+                return ok ? (true, string.Empty) : (false, "User not found for password reset.");
             }
             catch when (!opened)
             {
@@ -2373,7 +2373,7 @@ namespace GamingCenterManagementSystem.DAL
                     var user = _fallbackUsers.Find(u => u.UserId == userId);
                     if (user == null)
                     {
-                        return (false, "Không tìm thấy người dùng để đặt lại mật khẩu.");
+                        return (false, "User not found for password reset.");
                     }
                     user.PasswordHash = newHash;
                     return (true, string.Empty);
@@ -2382,9 +2382,9 @@ namespace GamingCenterManagementSystem.DAL
         }
 
         /// <summary>
-        /// Kiểm tra phân quyền RBAC khi Admin/Staff cấp lại mật khẩu cho tài khoản tại quầy:
-        /// - Hội viên (Member) bị cấm thực hiện.
-        /// - Nhân viên (Staff) không được cấp lại mật khẩu của tài khoản Quản trị viên (Admin).
+        /// Checks RBAC permissions for Admin/Staff counter password resets:
+        /// - Members cannot perform counter resets.
+        /// - Staff cannot reset Admin passwords.
         /// </summary>
         public static bool CanResetTargetPassword(string? actorRole, string? targetRole, out string errorMessage)
         {
@@ -2397,13 +2397,13 @@ namespace GamingCenterManagementSystem.DAL
 
             if (!isAdmin && !isStaff)
             {
-                errorMessage = "Chỉ Quản trị viên (Admin) hoặc Nhân viên (Staff) mới có quyền cấp lại mật khẩu tại quầy.";
+                errorMessage = "Only Admin or Staff accounts can reset passwords at the counter.";
                 return false;
             }
 
             if (isStaff && target.Equals("Admin", StringComparison.OrdinalIgnoreCase))
             {
-                errorMessage = "Nhân viên (Staff) không có quyền cấp lại mật khẩu cho tài khoản Quản trị viên (Admin)!";
+                errorMessage = "Staff accounts do not have permission to reset Admin passwords.";
                 return false;
             }
 
@@ -2421,14 +2421,14 @@ namespace GamingCenterManagementSystem.DAL
             errorMessage = string.Empty;
             if (targetUserId <= 0)
             {
-                errorMessage = "Mã tài khoản cần cấp lại mật khẩu không hợp lệ.";
+                errorMessage = "Invalid target user ID for password reset.";
                 return false;
             }
 
             AppUser? target = GetById(targetUserId);
             if (target == null)
             {
-                errorMessage = "Không tìm thấy tài khoản cần cấp lại mật khẩu.";
+                errorMessage = "Target account not found for password reset.";
                 return false;
             }
 
@@ -2440,7 +2440,7 @@ namespace GamingCenterManagementSystem.DAL
 
             DBAuditLog.RecordSafe(
                 AuditActionType.PasswordReset,
-                $"Cấp lại mật khẩu tại quầy cho tài khoản '{target.Username}' ({target.FullName} — vai trò {target.Role})",
+                $"Counter password reset for '{target.Username}' ({target.FullName} — role {target.Role})",
                 targetEntity: "AppUser",
                 targetId: target.UserId.ToString(CultureInfo.InvariantCulture),
                 severity: "Critical",
@@ -2459,11 +2459,11 @@ namespace GamingCenterManagementSystem.DAL
             int? actorUserId)
         {
             if (targetUserId <= 0)
-                return (false, "Mã tài khoản cần cấp lại mật khẩu không hợp lệ.");
+                return (false, "Invalid target user ID for password reset.");
 
             AppUser? target = await GetByIdAsync(targetUserId).ConfigureAwait(false);
             if (target == null)
-                return (false, "Không tìm thấy tài khoản cần cấp lại mật khẩu.");
+                return (false, "Target account not found for password reset.");
 
             if (!CanResetTargetPassword(actorRole, target.Role, out string rbacError))
                 return (false, rbacError);
@@ -2474,7 +2474,7 @@ namespace GamingCenterManagementSystem.DAL
 
             DBAuditLog.RecordSafe(
                 AuditActionType.PasswordReset,
-                $"Cấp lại mật khẩu tại quầy cho tài khoản '{target.Username}' ({target.FullName} — vai trò {target.Role})",
+                $"Counter password reset for '{target.Username}' ({target.FullName} — role {target.Role})",
                 targetEntity: "AppUser",
                 targetId: target.UserId.ToString(CultureInfo.InvariantCulture),
                 severity: "Critical",
@@ -2488,6 +2488,19 @@ namespace GamingCenterManagementSystem.DAL
         // ==========================================
         // LOGIC 2: INSTANT LINQ SEARCH & FILTERING
         // ==========================================
+
+        private static bool IsAllFilter(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return true;
+
+            string trimmed = value.Trim();
+            return string.Equals(trimmed, "All", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(trimmed, "All roles", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(trimmed, "All tiers", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(trimmed, "Tất cả", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(trimmed, "Tất cả hạng", StringComparison.OrdinalIgnoreCase);
+        }
 
         public static List<AppUser> SearchUsers(
             IEnumerable<AppUser> users,
@@ -2511,17 +2524,14 @@ namespace GamingCenterManagementSystem.DAL
                     (!string.IsNullOrEmpty(u.CitizenId) && u.CitizenId.Contains(trimmedKeyword, StringComparison.OrdinalIgnoreCase)));
             }
 
-            if (!string.IsNullOrWhiteSpace(roleFilter) &&
-                !string.Equals(roleFilter, "Tất cả", StringComparison.OrdinalIgnoreCase))
+            if (!IsAllFilter(roleFilter))
             {
-                query = query.Where(u => string.Equals(u.Role, roleFilter.Trim(), StringComparison.OrdinalIgnoreCase));
+                query = query.Where(u => string.Equals(u.Role, roleFilter!.Trim(), StringComparison.OrdinalIgnoreCase));
             }
 
-            if (!string.IsNullOrWhiteSpace(tierFilter) &&
-                !string.Equals(tierFilter, "Tất cả hạng", StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(tierFilter, "Tất cả", StringComparison.OrdinalIgnoreCase))
+            if (!IsAllFilter(tierFilter))
             {
-                query = query.Where(u => string.Equals(u.MemberTier, tierFilter.Trim(), StringComparison.OrdinalIgnoreCase));
+                query = query.Where(u => string.Equals(u.MemberTier, tierFilter!.Trim(), StringComparison.OrdinalIgnoreCase));
             }
 
             return query.OrderBy(u => u.UserId).ToList();
@@ -2530,11 +2540,11 @@ namespace GamingCenterManagementSystem.DAL
         public List<AppUser> SearchUsers(string? keyword, string? roleFilter = null, string? tierFilter = null)
         {
             string trimmedKeyword = keyword?.Trim() ?? string.Empty;
-            string? normalizedRole = !string.IsNullOrWhiteSpace(roleFilter) && !string.Equals(roleFilter, "Tất cả", StringComparison.OrdinalIgnoreCase)
-                ? roleFilter.Trim()
+            string? normalizedRole = !IsAllFilter(roleFilter)
+                ? roleFilter!.Trim()
                 : null;
-            string? normalizedTier = !string.IsNullOrWhiteSpace(tierFilter) && !string.Equals(tierFilter, "Tất cả hạng", StringComparison.OrdinalIgnoreCase) && !string.Equals(tierFilter, "Tất cả", StringComparison.OrdinalIgnoreCase)
-                ? tierFilter.Trim()
+            string? normalizedTier = !IsAllFilter(tierFilter)
+                ? tierFilter!.Trim()
                 : null;
 
             bool opened = false;
@@ -2605,11 +2615,11 @@ namespace GamingCenterManagementSystem.DAL
         public async Task<List<AppUser>> SearchUsersAsync(string? keyword, string? roleFilter = null, string? tierFilter = null)
         {
             string trimmedKeyword = keyword?.Trim() ?? string.Empty;
-            string? normalizedRole = !string.IsNullOrWhiteSpace(roleFilter) && !string.Equals(roleFilter, "Tất cả", StringComparison.OrdinalIgnoreCase)
-                ? roleFilter.Trim()
+            string? normalizedRole = !IsAllFilter(roleFilter)
+                ? roleFilter!.Trim()
                 : null;
-            string? normalizedTier = !string.IsNullOrWhiteSpace(tierFilter) && !string.Equals(tierFilter, "Tất cả hạng", StringComparison.OrdinalIgnoreCase) && !string.Equals(tierFilter, "Tất cả", StringComparison.OrdinalIgnoreCase)
-                ? tierFilter.Trim()
+            string? normalizedTier = !IsAllFilter(tierFilter)
+                ? tierFilter!.Trim()
                 : null;
 
             bool opened = false;
@@ -2720,50 +2730,50 @@ namespace GamingCenterManagementSystem.DAL
 
             if (string.IsNullOrWhiteSpace(trimmedUsername))
             {
-                errorMessage = "Tên đăng nhập không được để trống.";
+                errorMessage = "Username cannot be empty.";
                 return false;
             }
 
             if (trimmedUsername.Any(char.IsWhiteSpace))
             {
-                errorMessage = "Tên đăng nhập không được chứa khoảng trắng.";
+                errorMessage = "Username cannot contain whitespace.";
                 return false;
             }
 
             if (trimmedUsername.Length > 50)
             {
-                errorMessage = "Tên đăng nhập không được vượt quá 50 ký tự.";
+                errorMessage = "Username cannot exceed 50 characters.";
                 return false;
             }
 
             if (string.IsNullOrWhiteSpace(trimmedFullName))
             {
-                errorMessage = "Họ và tên không được để trống.";
+                errorMessage = "Full name cannot be empty.";
                 return false;
             }
 
             if (trimmedFullName.Length > 100)
             {
-                errorMessage = "Họ và tên không được vượt quá 100 ký tự.";
+                errorMessage = "Full name cannot exceed 100 characters.";
                 return false;
             }
 
             if (string.IsNullOrEmpty(password) || password.Length < 6)
             {
-                errorMessage = "Mật khẩu phải có ít nhất 6 ký tự.";
+                errorMessage = "Password must be at least 6 characters.";
                 return false;
             }
 
             if (password.Length > 100)
             {
-                errorMessage = "Mật khẩu không được vượt quá 100 ký tự.";
+                errorMessage = "Password cannot exceed 100 characters.";
                 return false;
             }
 
             string normalizedRole = NormalizeRole(role);
             if (string.IsNullOrEmpty(normalizedRole))
             {
-                errorMessage = "Vai trò tài khoản phải là Member, Staff hoặc Admin.";
+                errorMessage = "Account role must be Member, Staff, or Admin.";
                 return false;
             }
 
@@ -2771,19 +2781,19 @@ namespace GamingCenterManagementSystem.DAL
             {
                 if (string.IsNullOrWhiteSpace(citizenId))
                 {
-                    errorMessage = "Số CCCD/CMND không được để trống theo quy định Nghị định 72/2013/NĐ-CP.";
+                    errorMessage = "Citizen ID is required (per Decree 72/2013/ND-CP).";
                     return false;
                 }
 
                 if (!IsValidCitizenId(citizenId))
                 {
-                    errorMessage = "Số CCCD/CMND không đúng định dạng (phải gồm 12 số CCCD hoặc 9 số CMND cũ).";
+                    errorMessage = "Invalid Citizen ID format (must be 12-digit CCCD or 9-digit legacy ID).";
                     return false;
                 }
             }
             else if (!string.IsNullOrWhiteSpace(citizenId) && !IsValidCitizenId(citizenId))
             {
-                errorMessage = "Số CCCD/CMND không đúng định dạng (phải gồm 12 số CCCD hoặc 9 số CMND cũ).";
+                errorMessage = "Invalid Citizen ID format (must be 12-digit CCCD or 9-digit legacy ID).";
                 return false;
             }
 
@@ -2791,44 +2801,44 @@ namespace GamingCenterManagementSystem.DAL
             {
                 if (string.IsNullOrWhiteSpace(phoneNumber))
                 {
-                    errorMessage = "Số điện thoại không được để trống.";
+                    errorMessage = "Phone number cannot be empty.";
                     return false;
                 }
 
                 if (!IsValidPhoneNumber(phoneNumber))
                 {
-                    errorMessage = "Số điện thoại không đúng định dạng (phải gồm 10 số, bắt đầu bằng 03, 05, 07, 08, 09).";
+                    errorMessage = "Invalid phone number format (must be 10 digits starting with 03, 05, 07, 08, or 09).";
                     return false;
                 }
             }
             else if (!string.IsNullOrWhiteSpace(phoneNumber) && !IsValidPhoneNumber(phoneNumber))
             {
-                errorMessage = "Số điện thoại không đúng định dạng (phải gồm 10 số, bắt đầu bằng 03, 05, 07, 08, 09).";
+                errorMessage = "Invalid phone number format (must be 10 digits starting with 03, 05, 07, 08, or 09).";
                 return false;
             }
 
             if (initialBalance < 0)
             {
-                errorMessage = "Số dư ban đầu không được âm.";
+                errorMessage = "Initial balance cannot be negative.";
                 return false;
             }
 
             if (string.Equals(normalizedRole, "Member", StringComparison.OrdinalIgnoreCase) &&
                 initialBalance < MinimumMemberInitialBalance)
             {
-                errorMessage = "Số dư ban đầu của hội viên phải từ 10.000 VNĐ trở lên.";
+                errorMessage = "Member initial balance must be at least 10,000 VND.";
                 return false;
             }
 
             if (initialBalance > MaximumTopUpAmount)
             {
-                errorMessage = "Số dư ban đầu không được vượt quá 50.000.000 VNĐ.";
+                errorMessage = "Initial balance cannot exceed 50,000,000 VND.";
                 return false;
             }
 
             if (decimal.Round(initialBalance, 2) != initialBalance)
             {
-                errorMessage = "Số dư chỉ được có tối đa 2 chữ số thập phân.";
+                errorMessage = "Balance can have at most 2 decimal places.";
                 return false;
             }
 
@@ -2923,19 +2933,19 @@ namespace GamingCenterManagementSystem.DAL
 
             if (IsUsernameExists(username.Trim()))
             {
-                errorMessage = "Tên đăng nhập đã tồn tại trong hệ thống.";
+                errorMessage = "Username already exists.";
                 return false;
             }
 
             if (!string.IsNullOrWhiteSpace(citizenId) && IsCitizenIdExists(citizenId.Trim()))
             {
-                errorMessage = "Số CCCD/CMND đã tồn tại trong hệ thống.";
+                errorMessage = "Citizen ID is already registered.";
                 return false;
             }
 
             if (!string.IsNullOrWhiteSpace(phoneNumber) && IsPhoneNumberExists(phoneNumber.Trim()))
             {
-                errorMessage = "Số điện thoại đã tồn tại trong hệ thống.";
+                errorMessage = "Phone number is already registered.";
                 return false;
             }
 
@@ -2958,7 +2968,7 @@ namespace GamingCenterManagementSystem.DAL
 
             if (!TryNormalizeTier(requestedTier, out string normalizedTier))
             {
-                errorMessage = "Hạng thẻ không hợp lệ (Standard, Silver, Gold).";
+                errorMessage = "Invalid member tier (Standard, Silver, Gold).";
                 return false;
             }
 
@@ -2991,13 +3001,13 @@ namespace GamingCenterManagementSystem.DAL
             {
                 if (!IsValidPhoneNumber(cleanPhone))
                 {
-                    errorMessage = "Số điện thoại không đúng định dạng (phải gồm 10 số, bắt đầu bằng 03, 05, 07, 08, 09).";
+                    errorMessage = "Invalid phone number format (must be 10 digits starting with 03, 05, 07, 08, or 09).";
                     return false;
                 }
 
                 if (IsPhoneNumberExists(cleanPhone))
                 {
-                    errorMessage = "Số điện thoại đã tồn tại trong hệ thống.";
+                    errorMessage = "Phone number is already registered.";
                     return false;
                 }
             }
@@ -3007,13 +3017,13 @@ namespace GamingCenterManagementSystem.DAL
             {
                 if (!IsValidCitizenId(cleanCccd))
                 {
-                    errorMessage = "Số CCCD/CMND không đúng định dạng (phải gồm 12 số CCCD hoặc 9 số CMND cũ).";
+                    errorMessage = "Invalid Citizen ID format (must be 12-digit CCCD or 9-digit legacy ID).";
                     return false;
                 }
 
                 if (IsCitizenIdExists(cleanCccd))
                 {
-                    errorMessage = "Số CCCD/CMND đã tồn tại trong hệ thống.";
+                    errorMessage = "Citizen ID is already registered.";
                     return false;
                 }
             }
@@ -3027,7 +3037,7 @@ namespace GamingCenterManagementSystem.DAL
 
                 if (IsUsernameExistsOnConnection(conn, trimmedUsername))
                 {
-                    errorMessage = "Tên đăng nhập đã tồn tại trong hệ thống.";
+                    errorMessage = "Username already exists.";
                     return false;
                 }
 
@@ -3086,17 +3096,17 @@ namespace GamingCenterManagementSystem.DAL
                     return true;
                 }
 
-                errorMessage = "Không thể tạo tài khoản hội viên.";
+                errorMessage = "Unable to create member account.";
                 return false;
             }
             catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
             {
                 if (ex.Message.Contains("PhoneNumber", StringComparison.OrdinalIgnoreCase))
-                    errorMessage = "Số điện thoại đã tồn tại trong hệ thống.";
+                    errorMessage = "Phone number is already registered.";
                 else if (ex.Message.Contains("CitizenId", StringComparison.OrdinalIgnoreCase))
-                    errorMessage = "Số CCCD/CMND đã tồn tại trong hệ thống.";
+                    errorMessage = "Citizen ID is already registered.";
                 else
-                    errorMessage = "Tên đăng nhập đã tồn tại trong hệ thống.";
+                    errorMessage = "Username already exists.";
                 return false;
             }
             catch when (!opened)
@@ -3122,12 +3132,12 @@ namespace GamingCenterManagementSystem.DAL
             {
                 if (!IsValidPhoneNumber(cleanPhone))
                 {
-                    return (false, "Số điện thoại không đúng định dạng (phải gồm 10 số, bắt đầu bằng 03, 05, 07, 08, 09).");
+                    return (false, "Invalid phone number format (must be 10 digits starting with 03, 05, 07, 08, or 09).");
                 }
 
                 if (await IsPhoneNumberExistsAsync(cleanPhone).ConfigureAwait(false))
                 {
-                    return (false, "Số điện thoại đã tồn tại trong hệ thống.");
+                    return (false, "Phone number is already registered.");
                 }
             }
 
@@ -3136,12 +3146,12 @@ namespace GamingCenterManagementSystem.DAL
             {
                 if (!IsValidCitizenId(cleanCccd))
                 {
-                    return (false, "Số CCCD/CMND không đúng định dạng (phải gồm 12 số CCCD hoặc 9 số CMND cũ).");
+                    return (false, "Invalid Citizen ID format (must be 12-digit CCCD or 9-digit legacy ID).");
                 }
 
                 if (await IsCitizenIdExistsAsync(cleanCccd).ConfigureAwait(false))
                 {
-                    return (false, "Số CCCD/CMND đã tồn tại trong hệ thống.");
+                    return (false, "Citizen ID is already registered.");
                 }
             }
 
@@ -3154,7 +3164,7 @@ namespace GamingCenterManagementSystem.DAL
 
                 if (await IsUsernameExistsOnConnectionAsync(conn, trimmedUsername).ConfigureAwait(false))
                 {
-                    return (false, "Tên đăng nhập đã tồn tại trong hệ thống.");
+                    return (false, "Username already exists.");
                 }
 
                 bool hasIsActive = await HasIsActiveColumnAsync(conn).ConfigureAwait(false);
@@ -3212,15 +3222,15 @@ namespace GamingCenterManagementSystem.DAL
                     return (true, string.Empty);
                 }
 
-                return (false, "Không thể tạo tài khoản hội viên.");
+                return (false, "Unable to create member account.");
             }
             catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
             {
                 if (ex.Message.Contains("PhoneNumber", StringComparison.OrdinalIgnoreCase))
-                    return (false, "Số điện thoại đã tồn tại trong hệ thống.");
+                    return (false, "Phone number is already registered.");
                 if (ex.Message.Contains("CitizenId", StringComparison.OrdinalIgnoreCase))
-                    return (false, "Số CCCD/CMND đã tồn tại trong hệ thống.");
-                return (false, "Tên đăng nhập đã tồn tại trong hệ thống.");
+                    return (false, "Citizen ID is already registered.");
+                return (false, "Username already exists.");
             }
             catch when (!opened)
             {
@@ -3234,7 +3244,7 @@ namespace GamingCenterManagementSystem.DAL
             ArgumentNullException.ThrowIfNull(entity);
             if (string.IsNullOrWhiteSpace(entity.CitizenId))
             {
-                errorMessage = "Số CCCD/CMND không được để trống theo quy định Nghị định 72/2013/NĐ-CP.";
+                errorMessage = "Citizen ID is required (per Decree 72/2013/ND-CP).";
                 return false;
             }
             return CreateMember(entity, rawPassword, out errorMessage);
@@ -3245,7 +3255,7 @@ namespace GamingCenterManagementSystem.DAL
             ArgumentNullException.ThrowIfNull(entity);
             if (string.IsNullOrWhiteSpace(entity.CitizenId))
             {
-                return (false, "Số CCCD/CMND không được để trống theo quy định Nghị định 72/2013/NĐ-CP.");
+                return (false, "Citizen ID is required (per Decree 72/2013/ND-CP).");
             }
             return await CreateMemberAsync(entity, rawPassword).ConfigureAwait(false);
         }
@@ -3277,7 +3287,7 @@ namespace GamingCenterManagementSystem.DAL
 
             if (!TryNormalizeTier(entity.MemberTier, out string normalizedTier))
             {
-                errorMessage = "Hạng thẻ không hợp lệ (Standard, Silver, Gold).";
+                errorMessage = "Invalid member tier (Standard, Silver, Gold).";
                 return false;
             }
 
@@ -3323,19 +3333,19 @@ namespace GamingCenterManagementSystem.DAL
             {
                 if (_fallbackUsers.Any(u => u.Username.Equals(trimmedUsername, StringComparison.OrdinalIgnoreCase)))
                 {
-                    errorMessage = "Tên đăng nhập đã tồn tại trong hệ thống.";
+                    errorMessage = "Username already exists.";
                     return false;
                 }
 
                 if (cleanPhone != null && _fallbackUsers.Any(u => !string.IsNullOrEmpty(u.PhoneNumber) && u.PhoneNumber.Equals(cleanPhone, StringComparison.OrdinalIgnoreCase)))
                 {
-                    errorMessage = "Số điện thoại đã tồn tại trong hệ thống.";
+                    errorMessage = "Phone number is already registered.";
                     return false;
                 }
 
                 if (cleanCccd != null && _fallbackUsers.Any(u => !string.IsNullOrEmpty(u.CitizenId) && u.CitizenId.Equals(cleanCccd, StringComparison.OrdinalIgnoreCase)))
                 {
-                    errorMessage = "Số CCCD/CMND đã tồn tại trong hệ thống.";
+                    errorMessage = "Citizen ID is already registered.";
                     return false;
                 }
 
@@ -3357,7 +3367,7 @@ namespace GamingCenterManagementSystem.DAL
         // WALLET TOP-UP & SAFE DEDUCTION
         // ==========================================
 
-        public bool TopUpBalance(int userId, decimal amount, string? paymentMethod = "Tiền mặt tại quầy")
+        public bool TopUpBalance(int userId, decimal amount, string? paymentMethod = "Cash at Counter")
         {
             if (amount <= 0 || amount > MaximumTopUpAmount || decimal.Round(amount, 2) != amount)
                 return false;
@@ -3407,7 +3417,7 @@ namespace GamingCenterManagementSystem.DAL
                         return false;
                 }
 
-                string safeMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "Tiền mặt tại quầy" : paymentMethod.Trim();
+                string safeMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "Cash at Counter" : paymentMethod.Trim();
                 InsertWalletTransactionIfTableExists(
                     conn,
                     trans,
@@ -3418,13 +3428,13 @@ namespace GamingCenterManagementSystem.DAL
                     balanceBefore: balanceBefore,
                     balanceAfter: balanceAfter,
                     paymentMethod: safeMethod,
-                    description: $"Nạp tiền vào ví (+{amount:N0} VNĐ)",
+                    description: $"Wallet top-up (+{amount:N0} VND)",
                     createdByUserId: CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null);
 
                 trans.Commit();
                 DBAuditLog.RecordSafe(
                     AuditActionType.WalletTopUp,
-                    $"Nạp ví UserId #{userId}: +{amount:N0}đ ({safeMethod}) | Tích +{earnedPoints} điểm | Số dư sau: {balanceAfter:N0}đ",
+                    $"Wallet top-up UserId #{userId}: +{amount:N0} VND ({safeMethod}) | Earned +{earnedPoints} pts | New balance: {balanceAfter:N0} VND",
                     targetEntity: "AppUser",
                     targetId: userId.ToString(CultureInfo.InvariantCulture),
                     severity: "Info",
@@ -3438,7 +3448,7 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     DBAuditLog.RecordSafe(
                         AuditActionType.WalletTopUp,
-                        $"Nạp ví UserId #{userId} [Offline]: +{amount:N0}đ ({paymentMethod ?? "Tiền mặt tại quầy"})",
+                        $"Wallet top-up UserId #{userId} [Offline]: +{amount:N0} VND ({paymentMethod ?? "Cash at Counter"})",
                         targetEntity: "AppUser",
                         targetId: userId.ToString(CultureInfo.InvariantCulture),
                         severity: "Info",
@@ -3448,7 +3458,7 @@ namespace GamingCenterManagementSystem.DAL
             }
         }
 
-        public async Task<bool> TopUpBalanceAsync(int userId, decimal amount, string? paymentMethod = "Tiền mặt tại quầy")
+        public async Task<bool> TopUpBalanceAsync(int userId, decimal amount, string? paymentMethod = "Cash at Counter")
         {
             if (amount <= 0 || amount > MaximumTopUpAmount || decimal.Round(amount, 2) != amount)
                 return false;
@@ -3498,7 +3508,7 @@ namespace GamingCenterManagementSystem.DAL
                         return false;
                 }
 
-                string safeMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "Tiền mặt tại quầy" : paymentMethod.Trim();
+                string safeMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "Cash at Counter" : paymentMethod.Trim();
                 await InsertWalletTransactionIfTableExistsAsync(
                     conn,
                     trans,
@@ -3509,13 +3519,13 @@ namespace GamingCenterManagementSystem.DAL
                     balanceBefore: balanceBefore,
                     balanceAfter: balanceAfter,
                     paymentMethod: safeMethod,
-                    description: $"Nạp tiền vào ví (+{amount:N0} VNĐ)",
+                    description: $"Wallet top-up (+{amount:N0} VND)",
                     createdByUserId: CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null).ConfigureAwait(false);
 
                 await trans.CommitAsync().ConfigureAwait(false);
                 DBAuditLog.RecordSafe(
                     AuditActionType.WalletTopUp,
-                    $"Nạp ví UserId #{userId}: +{amount:N0}đ ({safeMethod}) | Tích +{earnedPoints} điểm | Số dư sau: {balanceAfter:N0}đ",
+                    $"Wallet top-up UserId #{userId}: +{amount:N0} VND ({safeMethod}) | Earned +{earnedPoints} pts | New balance: {balanceAfter:N0} VND",
                     targetEntity: "AppUser",
                     targetId: userId.ToString(CultureInfo.InvariantCulture),
                     severity: "Info",
@@ -3529,7 +3539,7 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     DBAuditLog.RecordSafe(
                         AuditActionType.WalletTopUp,
-                        $"Nạp ví UserId #{userId} [Offline]: +{amount:N0}đ ({paymentMethod ?? "Tiền mặt tại quầy"})",
+                        $"Wallet top-up UserId #{userId} [Offline]: +{amount:N0} VND ({paymentMethod ?? "Cash at Counter"})",
                         targetEntity: "AppUser",
                         targetId: userId.ToString(CultureInfo.InvariantCulture),
                         severity: "Info",
@@ -3540,26 +3550,33 @@ namespace GamingCenterManagementSystem.DAL
         }
 
         /// <summary>
-        /// Câu SELECT khóa dòng hội viên khi nạp tiền: chỉ nạp được cho tài khoản đang hoạt động (IsActive = 1).
-        /// DB cũ chưa có cột IsActive thì bỏ điều kiện để không phát sinh lỗi SQL.
+        /// Locking SELECT for wallet top-up: only allows top-ups for active accounts (IsActive = 1).
+        /// Skips the filter on legacy schemas lacking IsActive.
         /// </summary>
         private static string BuildTopUpSelectSql(bool hasIsActive) =>
             @"SELECT Balance, MemberTier
               FROM dbo.AppUser WITH (UPDLOCK, HOLDLOCK)
               WHERE UserId = @UserId" + (hasIsActive ? " AND IsActive = 1" : string.Empty);
 
-        /// <summary>Giao dịch TopUp ghi phần tiền quán tặng (hình thức "Khuyến mãi nạp ví") - không tính là tiền khách nạp.</summary>
-        public static bool IsPromoBonusTransaction(string? paymentMethod) =>
-            string.Equals(paymentMethod?.Trim(), DepositPromotionEngine.BonusPaymentMethod, StringComparison.OrdinalIgnoreCase);
+        /// <summary>Returns true when a TopUp transaction represents a promotional bonus (not real customer cash).</summary>
+        public static bool IsPromoBonusTransaction(string? paymentMethod)
+        {
+            if (string.IsNullOrWhiteSpace(paymentMethod))
+                return false;
+
+            string trimmed = paymentMethod.Trim();
+            return string.Equals(trimmed, DepositPromotionEngine.BonusPaymentMethod, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(trimmed, "Khuyến mãi nạp ví", StringComparison.OrdinalIgnoreCase);
+        }
 
         /// <summary>
-        /// Nạp tiền kèm thưởng khuyến mãi trong MỘT transaction SQL:
-        /// cộng (tiền nạp + tiền thưởng) vào ví, ghi 2 dòng WalletTransaction loại TopUp:
-        ///   1) Amount = tiền mặt thu ngân nhận (GiaTriNap), PaymentMethod = hình thức khách chọn;
-        ///   2) Amount = tiền quán tặng (TienKhuyenMai), PaymentMethod = "Khuyến mãi nạp ví".
-        /// Chưa đạt mốc thưởng thì hoạt động y hệt <see cref="TopUpBalanceAsync"/>.
+        /// Tops up a member wallet with promotional bonus in a single SQL transaction:
+        /// credits (cash + bonus) and records two TopUp rows in WalletTransaction:
+        ///   1) Amount = actual cash received, PaymentMethod = chosen payment method;
+        ///   2) Amount = promo bonus, PaymentMethod = DepositPromotionEngine.BonusPaymentMethod.
+        /// Falls back to <see cref="TopUpBalanceAsync"/> when below bonus threshold.
         /// </summary>
-        public async Task<bool> TopUpWithPromotionAsync(int userId, decimal cashAmount, string? paymentMethod = "Tiền mặt tại quầy")
+        public async Task<bool> TopUpWithPromotionAsync(int userId, decimal cashAmount, string? paymentMethod = "Cash at Counter")
         {
             if (cashAmount <= 0 || cashAmount > MaximumTopUpAmount || decimal.Round(cashAmount, 2) != cashAmount)
                 return false;
@@ -3568,7 +3585,7 @@ namespace GamingCenterManagementSystem.DAL
             if (!promo.HasBonus)
                 return await TopUpBalanceAsync(userId, cashAmount, paymentMethod).ConfigureAwait(false);
 
-            string cashMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "Tiền mặt tại quầy" : paymentMethod.Trim();
+            string cashMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "Cash at Counter" : paymentMethod.Trim();
             int? createdBy = CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null;
 
             bool opened = false;
@@ -3624,7 +3641,7 @@ namespace GamingCenterManagementSystem.DAL
                     balanceBefore: balanceBefore,
                     balanceAfter: balanceAfterCash,
                     paymentMethod: cashMethod,
-                    description: $"Nạp tiền vào ví (+{promo.CashAmount:N0} VNĐ)",
+                    description: $"Wallet top-up (+{promo.CashAmount:N0} VND)",
                     createdByUserId: createdBy).ConfigureAwait(false);
 
                 await InsertWalletTransactionIfTableExistsAsync(
@@ -3634,13 +3651,13 @@ namespace GamingCenterManagementSystem.DAL
                     balanceBefore: balanceAfterCash,
                     balanceAfter: balanceAfter,
                     paymentMethod: DepositPromotionEngine.BonusPaymentMethod,
-                    description: $"Thưởng khuyến mãi nạp ví {promo.BonusPercent:0.##}% (+{promo.BonusAmount:N0} VNĐ)",
+                    description: $"Top-up promo bonus {promo.BonusPercent:0.##}% (+{promo.BonusAmount:N0} VND)",
                     createdByUserId: createdBy).ConfigureAwait(false);
 
                 await trans.CommitAsync().ConfigureAwait(false);
                 DBAuditLog.RecordSafe(
                     AuditActionType.WalletTopUp,
-                    $"Nạp ví KM UserId #{userId}: thực thu {promo.CashAmount:N0}đ + thưởng {promo.BonusAmount:N0}đ ({cashMethod}) | Tích +{earnedPoints} điểm | Số dư sau: {balanceAfter:N0}đ",
+                    $"Promo wallet top-up UserId #{userId}: cash {promo.CashAmount:N0} VND + bonus {promo.BonusAmount:N0} VND ({cashMethod}) | Earned +{earnedPoints} pts | New balance: {balanceAfter:N0} VND",
                     targetEntity: "AppUser",
                     targetId: userId.ToString(CultureInfo.InvariantCulture),
                     severity: "Info",
@@ -3659,7 +3676,7 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     DBAuditLog.RecordSafe(
                         AuditActionType.WalletTopUp,
-                        $"Nạp ví KM UserId #{userId} [Offline]: {promo.CashAmount:N0}đ + KM {promo.BonusAmount:N0}đ ({cashMethod})",
+                        $"Promo wallet top-up UserId #{userId} [Offline]: {promo.CashAmount:N0} VND + bonus {promo.BonusAmount:N0} VND ({cashMethod})",
                         targetEntity: "AppUser",
                         targetId: userId.ToString(CultureInfo.InvariantCulture),
                         severity: "Info",
@@ -3669,7 +3686,7 @@ namespace GamingCenterManagementSystem.DAL
             }
         }
 
-        private static bool TopUpFallback(int userId, decimal amount, string? paymentMethod = "Tiền mặt tại quầy")
+        private static bool TopUpFallback(int userId, decimal amount, string? paymentMethod = "Cash at Counter")
         {
             lock (_fallbackLock)
             {
@@ -3695,8 +3712,10 @@ namespace GamingCenterManagementSystem.DAL
                     Amount = amount,
                     BalanceBefore = balanceBefore,
                     BalanceAfter = balanceAfter,
-                    PaymentMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "Tiền mặt tại quầy" : paymentMethod.Trim(),
-                    Description = $"Nạp tiền vào ví (+{amount:N0} VNĐ)",
+                    PaymentMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "Cash at Counter" : paymentMethod.Trim(),
+                    Description = IsPromoBonusTransaction(paymentMethod)
+                        ? $"Top-up promo bonus (+{amount:N0} VND)"
+                        : $"Wallet top-up (+{amount:N0} VND)",
                     CreatedByUserId = CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null,
                     CreatedAt = DateTime.Now
                 });
@@ -3711,20 +3730,20 @@ namespace GamingCenterManagementSystem.DAL
 
             if (userId <= 0)
             {
-                errorMessage = "Mã tài khoản hội viên không hợp lệ.";
+                errorMessage = "Invalid member account ID.";
                 return false;
             }
 
             if (pointsToRedeem < LoyaltyReward.MinimumRedeemPoints)
             {
-                errorMessage = $"Số điểm quy đổi tối thiểu là {LoyaltyReward.MinimumRedeemPoints} điểm.";
+                errorMessage = $"Minimum redemption is {LoyaltyReward.MinimumRedeemPoints} points.";
                 return false;
             }
 
             decimal expectedCash = LoyaltyReward.RedeemPointsToCash(pointsToRedeem);
             if (expectedCash <= 0m)
             {
-                errorMessage = "Số điểm quy đổi không hợp lệ.";
+                errorMessage = "Invalid redemption points amount.";
                 return false;
             }
 
@@ -3736,7 +3755,7 @@ namespace GamingCenterManagementSystem.DAL
                 opened = true;
                 if (!HasLoyaltyPointsColumn(conn))
                 {
-                    errorMessage = "CSDL chưa có cột LoyaltyPoints. Vui lòng cập nhật Database.sql.";
+                    errorMessage = "Database is missing the LoyaltyPoints column. Please update Database.sql.";
                     return false;
                 }
 
@@ -3764,7 +3783,7 @@ namespace GamingCenterManagementSystem.DAL
                         using var reader = cmd.ExecuteReader();
                         if (!reader.Read())
                         {
-                            errorMessage = "Không tìm thấy tài khoản hội viên.";
+                            errorMessage = "Member account not found.";
                             return false;
                         }
 
@@ -3777,13 +3796,13 @@ namespace GamingCenterManagementSystem.DAL
 
                     if (!isActive)
                     {
-                        errorMessage = "Tài khoản đang bị khóa, không thể đổi điểm thưởng.";
+                        errorMessage = "Account is locked and cannot redeem loyalty points.";
                         return false;
                     }
 
                     if (currentPoints < pointsToRedeem)
                     {
-                        errorMessage = $"Điểm thưởng hiện có ({currentPoints:N0} điểm) không đủ để đổi {pointsToRedeem:N0} điểm.";
+                        errorMessage = $"Insufficient loyalty points ({currentPoints:N0} pts available, {pointsToRedeem:N0} pts required).";
                         return false;
                     }
 
@@ -3803,7 +3822,7 @@ namespace GamingCenterManagementSystem.DAL
                         updateCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
                         if (updateCmd.ExecuteNonQuery() != 1)
                         {
-                            errorMessage = "Không thể trừ điểm thưởng (số điểm đã thay đổi).";
+                            errorMessage = "Unable to deduct loyalty points (balance changed concurrently).";
                             return false;
                         }
                     }
@@ -3818,7 +3837,7 @@ namespace GamingCenterManagementSystem.DAL
                         balanceBefore: balanceBefore,
                         balanceAfter: balanceAfter,
                         paymentMethod: LoyaltyReward.RedemptionPaymentMethod,
-                        description: $"Quy đổi {pointsToRedeem:N0} điểm thưởng thành +{expectedCash:N0} VNĐ vào ví",
+                        description: $"Redeemed {pointsToRedeem:N0} loyalty points for +{expectedCash:N0} VND to wallet",
                         createdByUserId: CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null);
 
                     trans.Commit();
@@ -3826,7 +3845,7 @@ namespace GamingCenterManagementSystem.DAL
 
                     DBAuditLog.RecordSafe(
                         AuditActionType.LoyaltyRedeem,
-                        $"Hội viên '{username}' (UserId #{userId}) đổi {pointsToRedeem:N0} điểm -> +{expectedCash:N0}đ vào ví (còn {currentPoints - pointsToRedeem:N0} điểm)",
+                        $"Member '{username}' (UserId #{userId}) redeemed {pointsToRedeem:N0} pts -> +{expectedCash:N0} VND to wallet ({currentPoints - pointsToRedeem:N0} pts remaining)",
                         targetEntity: "AppUser",
                         targetId: userId.ToString(CultureInfo.InvariantCulture),
                         severity: "Info",
@@ -3848,17 +3867,17 @@ namespace GamingCenterManagementSystem.DAL
                     var user = _fallbackUsers.Find(u => u.UserId == userId);
                     if (user == null)
                     {
-                        errorMessage = "Không tìm thấy tài khoản hội viên.";
+                        errorMessage = "Member account not found.";
                         return false;
                     }
                     if (!user.IsActive)
                     {
-                        errorMessage = "Tài khoản đang bị khóa, không thể đổi điểm thưởng.";
+                        errorMessage = "Account is locked and cannot redeem loyalty points.";
                         return false;
                     }
                     if (user.LoyaltyPoints < pointsToRedeem)
                     {
-                        errorMessage = $"Điểm thưởng hiện có ({user.LoyaltyPoints:N0} điểm) không đủ để đổi {pointsToRedeem:N0} điểm.";
+                        errorMessage = $"Insufficient loyalty points ({user.LoyaltyPoints:N0} pts available, {pointsToRedeem:N0} pts required).";
                         return false;
                     }
 
@@ -3880,7 +3899,7 @@ namespace GamingCenterManagementSystem.DAL
                         BalanceBefore = balanceBefore,
                         BalanceAfter = balanceAfter,
                         PaymentMethod = LoyaltyReward.RedemptionPaymentMethod,
-                        Description = $"Quy đổi {pointsToRedeem:N0} điểm thưởng thành +{expectedCash:N0} VNĐ vào ví",
+                        Description = $"Redeemed {pointsToRedeem:N0} loyalty points for +{expectedCash:N0} VND to wallet",
                         CreatedByUserId = CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null,
                         CreatedAt = DateTime.Now
                     });
@@ -3889,7 +3908,7 @@ namespace GamingCenterManagementSystem.DAL
                 cashCredited = expectedCash;
                 DBAuditLog.RecordSafe(
                     AuditActionType.LoyaltyRedeem,
-                    $"Hội viên '{username}' (UserId #{userId}) [Offline] đổi {pointsToRedeem:N0} điểm -> +{expectedCash:N0}đ (còn {remainingPoints:N0} điểm)",
+                    $"Member '{username}' (UserId #{userId}) [Offline] redeemed {pointsToRedeem:N0} pts -> +{expectedCash:N0} VND ({remainingPoints:N0} pts remaining)",
                     targetEntity: "AppUser",
                     targetId: userId.ToString(CultureInfo.InvariantCulture),
                     severity: "Info",
@@ -3958,14 +3977,14 @@ namespace GamingCenterManagementSystem.DAL
                     amount: amount,
                     balanceBefore: balanceBefore,
                     balanceAfter: balanceAfter,
-                    paymentMethod: "Ví hội viên",
-                    description: $"Trừ số dư ví (-{amount:N0} VNĐ)",
+                    paymentMethod: "Member Wallet",
+                    description: $"Wallet deduction (-{amount:N0} VND)",
                     createdByUserId: CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null);
 
                 trans.Commit();
                 DBAuditLog.RecordSafe(
                     AuditActionType.WalletDeduct,
-                    $"Trừ / điều chỉnh ví UserId #{userId}: -{amount:N0}đ (số dư sau: {balanceAfter:N0}đ)",
+                    $"Wallet deduction / adjustment UserId #{userId}: -{amount:N0} VND (new balance: {balanceAfter:N0} VND)",
                     targetEntity: "AppUser",
                     targetId: userId.ToString(CultureInfo.InvariantCulture),
                     severity: "Warning",
@@ -3994,15 +4013,15 @@ namespace GamingCenterManagementSystem.DAL
                         Amount = amount,
                         BalanceBefore = balanceBefore,
                         BalanceAfter = balanceAfter,
-                        PaymentMethod = "Ví hội viên",
-                        Description = $"Trừ số dư ví (-{amount:N0} VNĐ)",
+                        PaymentMethod = "Member Wallet",
+                        Description = $"Wallet deduction (-{amount:N0} VND)",
                         CreatedByUserId = CurrentUserSession.IsLoggedIn ? CurrentUserSession.UserId : null,
                         CreatedAt = DateTime.Now
                     });
                 }
                 DBAuditLog.RecordSafe(
                     AuditActionType.WalletDeduct,
-                    $"Trừ / điều chỉnh ví UserId #{userId} [Offline]: -{amount:N0}đ (còn {fallbackBalanceAfter:N0}đ)",
+                    $"Wallet deduction / adjustment UserId #{userId} [Offline]: -{amount:N0} VND (remaining: {fallbackBalanceAfter:N0} VND)",
                     targetEntity: "AppUser",
                     targetId: userId.ToString(CultureInfo.InvariantCulture),
                     severity: "Warning",
@@ -4090,9 +4109,9 @@ namespace GamingCenterManagementSystem.DAL
         public void DeductBalanceOrThrow(int userId, decimal amount)
         {
             if (amount <= 0 || decimal.Round(amount, 2) != amount)
-                throw new ArgumentException("Số tiền thanh toán phải lớn hơn 0 và tối đa 2 chữ số thập phân.", nameof(amount));
+                throw new ArgumentException("Payment amount must be greater than 0 with at most 2 decimal places.", nameof(amount));
 
-            var user = GetById(userId) ?? throw new InvalidOperationException("Không tìm thấy tài khoản hội viên.");
+            var user = GetById(userId) ?? throw new InvalidOperationException("Member account not found.");
             if (!user.HasSufficientBalance(amount))
                 throw new InsufficientBalanceException(user.Balance, amount);
 

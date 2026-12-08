@@ -21,14 +21,14 @@ namespace GamingCenterManagementSystem.OOP
         public NightComboTariff(decimal fixedPrice, int startHour = DefaultStartHour, int endHour = DefaultEndHour, string? customName = null)
         {
             if (fixedPrice < 0m)
-                throw new ArgumentOutOfRangeException(nameof(fixedPrice), "Giá trọn gói combo đêm không được âm.");
+                throw new ArgumentOutOfRangeException(nameof(fixedPrice), "Night combo fixed price cannot be negative.");
             if (startHour < 0 || startHour > 23 || endHour < 0 || endHour > 23)
-                throw new ArgumentOutOfRangeException(nameof(startHour), "Khung giờ combo đêm phải nằm trong khoảng 0 - 23.");
+                throw new ArgumentOutOfRangeException(nameof(startHour), "Night combo hour window must be between 0 and 23.");
 
             FixedPrice = fixedPrice;
             StartHour = startHour;
             EndHour = endHour;
-            _tariffName = string.IsNullOrWhiteSpace(customName) ? "Gói Combo Đêm Trọn Gói" : customName.Trim();
+            _tariffName = string.IsNullOrWhiteSpace(customName) ? "Night Combo Flat Rate" : customName.Trim();
         }
 
         public override string TariffName => _tariffName;

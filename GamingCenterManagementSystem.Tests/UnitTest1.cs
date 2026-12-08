@@ -41,7 +41,7 @@ namespace GamingCenterManagementSystem.Tests
             decimal cost = calculator.CalculateCost(start, end, basePrice);
 
             Assert.Equal(25000, cost);
-            Assert.Equal("Cước Theo Giờ Thường", calculator.TariffName);
+            Assert.Equal("Standard Hourly Rate", calculator.TariffName);
         }
 
         [Fact]
@@ -55,7 +55,7 @@ namespace GamingCenterManagementSystem.Tests
             decimal cost = calculator.CalculateCost(start, end, basePrice);
 
             Assert.Equal(45000, cost);
-            Assert.Equal("Gói Combo Đêm Trọn Gói", calculator.TariffName);
+            Assert.Equal("Night Combo Flat Rate", calculator.TariffName);
         }
 
         [Fact]
@@ -69,7 +69,7 @@ namespace GamingCenterManagementSystem.Tests
             decimal cost = calculator.CalculateCost(start, end, basePrice);
 
             Assert.Equal(36000, cost);
-            Assert.Equal("Gói Cước Ưu Đãi Giải Đấu", calculator.TariffName);
+            Assert.Equal("Tournament Promo Rate", calculator.TariffName);
         }
 
         [Fact]
@@ -384,19 +384,19 @@ namespace GamingCenterManagementSystem.Tests
 
                     using var formStation = new FormStation();
                     Assert.NotNull(formStation);
-                    Assert.Contains("Máy Trạm", formStation.Text);
+                    Assert.Contains("Station", formStation.Text);
 
                     using var formMember = new FormMember();
                     Assert.NotNull(formMember);
-                    Assert.Contains("Hội Viên", formMember.Text);
+                    Assert.Contains("Member", formMember.Text);
 
                     using var formTournament = new FormTournament();
                     Assert.NotNull(formTournament);
-                    Assert.Contains("Giải Đấu", formTournament.Text);
+                    Assert.Contains("Tournament", formTournament.Text);
 
                     using var formBilling = new FormBilling();
                     Assert.NotNull(formBilling);
-                    Assert.Contains("Dịch Vụ", formBilling.Text);
+                    Assert.Contains("Services", formBilling.Text);
                 }
                 catch (Exception ex)
                 {

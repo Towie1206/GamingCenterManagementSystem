@@ -29,8 +29,8 @@ namespace GamingCenterManagementSystem
         {
             var profile = CenterProfileService.Current;
             lblBrand.Text = profile.DisplayCenterName.ToUpperInvariant();
-            lblSubtitle.Text = $"QUẢN LÝ PHÒNG MÁY • {profile.DisplayBranchName.ToUpperInvariant()}";
-            Text = $"Đăng nhập — {profile.DisplayCenterName} | CyberPOS";
+            lblSubtitle.Text = $"GAMING CENTER POS • {profile.DisplayBranchName.ToUpperInvariant()}";
+            Text = $"Sign In — {profile.DisplayCenterName} | CyberPOS";
         }
 
         private void SetupEvents()
@@ -68,8 +68,8 @@ namespace GamingCenterManagementSystem
         }
 
         /// <summary>
-        /// Phím tắt kỹ thuật ẩn (Ctrl+Shift+S) dành cho quản trị viên cấu hình máy chủ SQL khi triển khai máy mới.
-        /// Không hiển thị công khai trên giao diện đăng nhập.
+        /// Hidden admin shortcut (Ctrl+Shift+S) to configure SQL Server connection on new workstation deployments.
+        /// Intentionally not exposed on the public sign-in screen.
         /// </summary>
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
@@ -88,8 +88,8 @@ namespace GamingCenterManagementSystem
             var roles = new (string Name, string Label, string User, string Pass)[]
             {
                 ("btnQuickAdmin", "Admin", "admin", "123456"),
-                ("btnQuickStaff", "Nhân viên", "staff01", "123456"),
-                ("btnQuickMember", "Hội viên", "gamer01", "123456")
+                ("btnQuickStaff", "Staff", "staff01", "123456"),
+                ("btnQuickMember", "Member", "gamer01", "123456")
             };
 
             double scale = DeviceDpi > 0 ? DeviceDpi / 96.0 : 1.0;
@@ -153,7 +153,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                errorMessage = $"Lỗi xác thực hệ thống: {ex.Message}";
+                errorMessage = $"System authentication error: {ex.Message}";
                 return false;
             }
         }

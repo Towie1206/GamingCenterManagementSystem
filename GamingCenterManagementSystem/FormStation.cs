@@ -34,6 +34,7 @@ namespace GamingCenterManagementSystem
             InitializeComponent();
             UiThemeHelper.StyleSecondaryForm(this);
             SetupEvents();
+            UiThemeHelper.DisableMnemonics(this);
             LoadData();
         }
 
@@ -44,8 +45,8 @@ namespace GamingCenterManagementSystem
 
             MessageBox.Show(
                 this,
-                $"Tài khoản hội viên không có quyền thực hiện '{actionName}'!",
-                "Không đủ quyền truy cập",
+                $"Member accounts do not have permission to access '{actionName}'.",
+                "Access Denied",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
             return false;
@@ -58,8 +59,8 @@ namespace GamingCenterManagementSystem
 
             MessageBox.Show(
                 this,
-                $"Chỉ Quản trị viên (Admin) mới có quyền '{actionName}'. Nhân viên thu ngân chỉ được xem danh sách, chuyển máy, bật bảo trì và kiểm kê Gear!",
-                "Giới hạn phân quyền",
+                $"Only Administrators can perform '{actionName}'. Cashiers can only view stations, transfer sessions, toggle maintenance, and audit gear.",
+                "Permission Restricted",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
             return false;
@@ -82,7 +83,7 @@ namespace GamingCenterManagementSystem
         {
             Load += (s, e) =>
             {
-                if (!EnsureStaffOrAdminAccess("Quản lý máy trạm & khu vực"))
+                if (!EnsureStaffOrAdminAccess("Station & Zone Management"))
                 {
                     Close();
                     return;
@@ -112,18 +113,18 @@ namespace GamingCenterManagementSystem
             dgvKhuVuc.SelectionChanged += DgvKhuVuc_SelectionChanged;
 
             // Cấu hình ToolTip hướng dẫn thao tác người dùng
-            _stationToolTip.SetToolTip(btnThemMay, "Thêm máy trạm mới vào hệ thống");
-            _stationToolTip.SetToolTip(btnSuaMay, "Cập nhật thông tin máy trạm đang chọn");
-            _stationToolTip.SetToolTip(btnXoaMay, "Xóa máy trạm khỏi hệ thống (chỉ khi máy không đang sử dụng)");
-            _stationToolTip.SetToolTip(btnBaoTri, "Chuyển máy sang trạng thái bảo trì kỹ thuật");
-            _stationToolTip.SetToolTip(btnMoMay, "Khôi phục máy bảo trì về trạng thái sẵn sàng (Available)");
-            _stationToolTip.SetToolTip(btnLamMoi, "Làm mới danh sách máy trạm");
-            _stationToolTip.SetToolTip(btnApDungLoc, "Lọc máy trạm theo khu vực và trạng thái đã chọn");
-            _stationToolTip.SetToolTip(btnChuyenMay, "Chuyển khách đang chơi từ máy nguồn sang máy đích khả dụng");
-            _stationToolTip.SetToolTip(btnThemZone, "Thêm khu vực phòng máy mới kèm đơn giá cấu hình");
-            _stationToolTip.SetToolTip(btnSuaZone, "Cập nhật tên, đơn giá hoặc mô tả khu vực đang chọn");
-            _stationToolTip.SetToolTip(btnXoaZone, "Xóa khu vực đã chọn nếu không còn máy nào trực thuộc");
-            _stationToolTip.SetToolTip(btnLamMoiZone, "Làm mới danh mục khu vực phòng máy");
+            _stationToolTip.SetToolTip(btnThemMay, "Add a new station to the system");
+            _stationToolTip.SetToolTip(btnSuaMay, "Update the selected station's details");
+            _stationToolTip.SetToolTip(btnXoaMay, "Delete the selected station (only when not in use)");
+            _stationToolTip.SetToolTip(btnBaoTri, "Set the selected station to maintenance mode");
+            _stationToolTip.SetToolTip(btnMoMay, "Restore a maintenance station to Available status");
+            _stationToolTip.SetToolTip(btnLamMoi, "Refresh the station list");
+            _stationToolTip.SetToolTip(btnApDungLoc, "Filter stations by selected zone and status");
+            _stationToolTip.SetToolTip(btnChuyenMay, "Transfer an active session to an available station");
+            _stationToolTip.SetToolTip(btnThemZone, "Add a new zone with hourly pricing");
+            _stationToolTip.SetToolTip(btnSuaZone, "Update the selected zone's name, hourly rate, or description");
+            _stationToolTip.SetToolTip(btnXoaZone, "Delete the selected zone if no stations belong to it");
+            _stationToolTip.SetToolTip(btnLamMoiZone, "Refresh the zone list");
 
             // Nút thêm nhanh hàng loạt máy trạm theo dàn vào SQL Server (dành cho chủ quán mở dàn / setup mới)
             int batchX = btnBaoTri.Left;
@@ -133,7 +134,7 @@ namespace GamingCenterManagementSystem
             var btnThemHangLoat = new Button
             {
                 Name = "btnThemHangLoat",
-                Text = "Thêm Hàng Loạt Theo Dàn",
+                Text = "Batch Add Stations",
                 Location = new Point(batchX, batchY),
                 Size = new Size(batchWidth, 42),
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold)
@@ -141,12 +142,12 @@ namespace GamingCenterManagementSystem
             UiThemeHelper.StylePrimaryButton(btnThemHangLoat);
             btnThemHangLoat.Click += BtnThemHangLoat_Click;
             grpThongTinMay.Controls.Add(btnThemHangLoat);
-            _stationToolTip.SetToolTip(btnThemHangLoat, "Thêm nhanh nhiều máy trạm liên tiếp (tự động đánh số & IPv4) vào một khu vực trong SQL Server");
+            _stationToolTip.SetToolTip(btnThemHangLoat, "Quickly add multiple sequential stations (auto-numbered with IPv4) to a zone in SQL Server");
 
             var lblBatchHint = new Label
             {
                 Name = "lblBatchHint",
-                Text = "Mẹo: Tạo khu vực & giá giờ ở tab 'Khu Vực & Bảng Giá', sau đó bấm nút trên để nhập nhanh cả dàn máy vào Database.",
+                Text = "Tip: Create zones & rates in the 'Zones & Pricing' tab, then use the button above to batch-add stations.",
                 Location = new Point(batchX, btnThemHangLoat.Bottom + 6),
                 Size = new Size(batchWidth, 42),
                 Font = new Font("Segoe UI", 8.25F, FontStyle.Regular),
@@ -158,7 +159,7 @@ namespace GamingCenterManagementSystem
             var btnBaoTriGear = new Button
             {
                 Name = "btnBaoTriGear",
-                Text = "Bảo Trì Gear & Happy Hour",
+                Text = "Gear Audit & Happy Hour",
                 Size = new Size(210, 34),
                 Location = new Point(pnlHeader.Width - 226, 26),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -176,14 +177,14 @@ namespace GamingCenterManagementSystem
                 LoadData();
             };
             pnlHeader.Controls.Add(btnBaoTriGear);
-            _stationToolTip.SetToolTip(btnBaoTriGear, "Mở nhật ký kiểm tra linh kiện Gear & xem giá Happy Hours 23h-11h");
+            _stationToolTip.SetToolTip(btnBaoTriGear, "Open peripheral gear audit log & Happy Hour pricing status");
 
             if (Controls.Find("btnQuetPing", true).FirstOrDefault() is not Button btnPing)
             {
                 btnPing = new Button
                 {
                     Name = "btnQuetPing",
-                    Text = "Quét Ping Mạng",
+                    Text = "Network Ping Scan",
                     Size = new Size(155, 34),
                     Location = new Point(pnlHeader.Width - 392, 26),
                     Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -201,7 +202,7 @@ namespace GamingCenterManagementSystem
                 using var dlg = new FormStationNetworkScanDialog(_dbStation);
                 dlg.ShowDialog(this);
             };
-            _stationToolTip.SetToolTip(btnPing, "Kiểm tra độ trễ Ping & tình trạng kết nối mạng của toàn bộ phòng máy");
+            _stationToolTip.SetToolTip(btnPing, "Check ping latency and network health across all stations");
 
             // ĐỢT 5: Thanh tìm kiếm nhanh Tên/IP & Demo Happy Hours (23:30) ngay trên lưới máy trạm
             if (dgvMayTram.Parent is Control gridParent)
@@ -216,7 +217,7 @@ namespace GamingCenterManagementSystem
 
                 var lblSearch = new Label
                 {
-                    Text = "Tìm Tên / IP:",
+                    Text = "Name / IP:",
                     AutoSize = true,
                     Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                     ForeColor = Color.FromArgb(30, 41, 59),
@@ -224,9 +225,9 @@ namespace GamingCenterManagementSystem
                 };
 
                 _txtSearchStation.Font = new Font("Segoe UI", 9F);
-                _txtSearchStation.PlaceholderText = "VD: PC-01 hoặc 192.168.1.101...";
-                _txtSearchStation.Location = new Point(112, 7);
-                _txtSearchStation.Width = 200;
+                _txtSearchStation.PlaceholderText = "e.g., PC-01 or 192.168.1.101...";
+                _txtSearchStation.Location = new Point(90, 7);
+                _txtSearchStation.Width = 220;
                 _txtSearchStation.TextChanged += (s, e) => ApplyFilter();
 
                 var profile = CenterProfileService.Current;
@@ -267,18 +268,18 @@ namespace GamingCenterManagementSystem
                 cboKhuVuc.DataSource = _zoneList.ToList();
 
                 // Nạp ComboBox Lọc Khu vực
-                var filterZones = new List<string> { "Tất cả khu vực" };
+                var filterZones = new List<string> { "All zones" };
                 filterZones.AddRange(_zoneList.Select(z => z.ZoneName));
                 cboLocKhuVuc.DataSource = filterZones;
 
                 // Nạp ComboBox Lọc Trạng thái
                 cboLocTrangThai.DataSource = new List<string>
                 {
-                    "Tất cả trạng thái",
-                    "Máy trống (Available)",
-                    "Đang chơi (InUse)",
-                    "Bảo trì (Maintenance)",
-                    "Đấu trường (TournamentLocked)"
+                    "All statuses",
+                    "Available",
+                    "In Use",
+                    "Maintenance",
+                    "Tournament Locked"
                 };
 
                 BindGrid(_stationList);
@@ -293,7 +294,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi tải dữ liệu máy trạm: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Error loading station data: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -306,10 +307,10 @@ namespace GamingCenterManagementSystem
 
             bool isHappyActive = HappyHourPricingEngine.IsHappyHour(checkTime, profile);
             _lblHappyHourStatus.Text = isHappyActive
-                ? $"Đang áp dụng giá Happy Hours (-{profile.HappyHourDiscountPercent:0.##}%)"
+                ? $"Happy Hours active (-{profile.HappyHourDiscountPercent:0.##}%)"
                 : (profile.HappyHourEnabled
-                    ? $"Đang áp dụng giá giờ tiêu chuẩn ({profile.HappyHourStartHour:D2}h–{profile.HappyHourEndHour:D2}h)"
-                    : "Đang áp dụng giá giờ tiêu chuẩn (Happy Hours tắt)");
+                    ? $"Standard rate ({profile.HappyHourStartHour:D2}h–{profile.HappyHourEndHour:D2}h)"
+                    : "Standard rate (Happy Hours off)");
 
             var displayData = (from s in stations
                                join z in _zoneList on s.ZoneId equals z.ZoneId into zoneGroup
@@ -321,7 +322,7 @@ namespace GamingCenterManagementSystem
                                    TenMay = s.StationName,
                                    KhuVuc = zg?.ZoneName ?? $"Zone {s.ZoneId}",
                                    GiaMoiGio = quote != null
-                                       ? (quote.IsHappyHourActive ? $"{quote.AppliedPricePerHour:N0} VNĐ (-{quote.DiscountPercent:0.##}%)" : $"{quote.AppliedPricePerHour:N0} VNĐ")
+                                       ? (quote.IsHappyHourActive ? $"{quote.AppliedPricePerHour:N0} VND (-{quote.DiscountPercent:0.##}%)" : $"{quote.AppliedPricePerHour:N0} VND")
                                        : "N/A",
                                    DiaChiIP = s.IpAddress,
                                    TrangThai = s.Status
@@ -329,12 +330,12 @@ namespace GamingCenterManagementSystem
 
             dgvMayTram.DataSource = displayData;
 
-            if (dgvMayTram.Columns["MaMay"] is DataGridViewColumn col1) col1.HeaderText = "Mã Máy";
-            if (dgvMayTram.Columns["TenMay"] is DataGridViewColumn col2) col2.HeaderText = "Tên Máy Trạm";
-            if (dgvMayTram.Columns["KhuVuc"] is DataGridViewColumn col3) col3.HeaderText = "Khu Vực";
-            if (dgvMayTram.Columns["GiaMoiGio"] is DataGridViewColumn col4) col4.HeaderText = isHappyActive ? "Giá Happy Hour" : "Giá / Giờ";
-            if (dgvMayTram.Columns["DiaChiIP"] is DataGridViewColumn col5) col5.HeaderText = "Địa Chỉ IP";
-            if (dgvMayTram.Columns["TrangThai"] is DataGridViewColumn col6) col6.HeaderText = "Trạng Thái";
+            if (dgvMayTram.Columns["MaMay"] is DataGridViewColumn col1) col1.HeaderText = "ID";
+            if (dgvMayTram.Columns["TenMay"] is DataGridViewColumn col2) col2.HeaderText = "Station Name";
+            if (dgvMayTram.Columns["KhuVuc"] is DataGridViewColumn col3) col3.HeaderText = "Zone";
+            if (dgvMayTram.Columns["GiaMoiGio"] is DataGridViewColumn col4) col4.HeaderText = isHappyActive ? "Happy Hour Rate" : "Rate / Hour";
+            if (dgvMayTram.Columns["DiaChiIP"] is DataGridViewColumn col5) col5.HeaderText = "IP Address";
+            if (dgvMayTram.Columns["TrangThai"] is DataGridViewColumn col6) col6.HeaderText = "Status";
 
             foreach (DataGridViewRow row in dgvMayTram.Rows)
             {
@@ -375,29 +376,29 @@ namespace GamingCenterManagementSystem
             int maintenance = _stationList.Count(s => s.Status.Equals("Maintenance", StringComparison.OrdinalIgnoreCase));
             int tournament = _stationList.Count(s => s.Status.Equals("TournamentLocked", StringComparison.OrdinalIgnoreCase));
 
-            lblTongSoMay.Text = $"Tổng: {total}";
-            lblSoMayTrong.Text = $"Sẵn sàng: {available}";
-            lblSoMayDangChoi.Text = $"Đang chơi: {inUse}";
-            lblSoMayBaoTri.Text = $"Bảo trì: {maintenance} | Giải: {tournament}";
+            lblTongSoMay.Text = $"Total: {total}";
+            lblSoMayTrong.Text = $"Available: {available}";
+            lblSoMayDangChoi.Text = $"In Use: {inUse}";
+            lblSoMayBaoTri.Text = $"Maintenance: {maintenance} | Tournament: {tournament}";
         }
 
         private void ApplyFilter()
         {
-            string selectedZone = cboLocKhuVuc.SelectedItem?.ToString() ?? "Tất cả khu vực";
-            string selectedStatusText = cboLocTrangThai.SelectedItem?.ToString() ?? "Tất cả trạng thái";
+            string selectedZone = cboLocKhuVuc.SelectedItem?.ToString() ?? "All zones";
+            string selectedStatusText = cboLocTrangThai.SelectedItem?.ToString() ?? "All statuses";
 
             string targetStatus = selectedStatusText switch
             {
-                "Máy trống (Available)" => "Available",
-                "Đang chơi (InUse)" => "InUse",
-                "Bảo trì (Maintenance)" => "Maintenance",
-                "Đấu trường (TournamentLocked)" => "TournamentLocked",
+                "Available" => "Available",
+                "In Use" => "InUse",
+                "Maintenance" => "Maintenance",
+                "Tournament Locked" => "TournamentLocked",
                 _ => "ALL"
             };
 
             var query = _stationList.AsEnumerable();
 
-            if (selectedZone != "Tất cả khu vực")
+            if (selectedZone != "All zones")
             {
                 var zone = _zoneList.FirstOrDefault(z => z.ZoneName == selectedZone);
                 if (zone != null)
@@ -494,8 +495,8 @@ namespace GamingCenterManagementSystem
             {
                 var ex = new StationInUseException(station.StationId, station.StationName);
                 MessageBox.Show(
-                    $"KHÔNG THỂ {actionName.ToUpper()}!\n\n{ex.Message}\nVui lòng kết thúc phiên chơi của khách trước khi thực hiện thao tác này.",
-                    "Cảnh báo hệ thống",
+                    $"CANNOT {actionName.ToUpperInvariant()}!\n\n{ex.Message}\nPlease end the customer's active session before performing this action.",
+                    "System Warning",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return false;
@@ -504,8 +505,8 @@ namespace GamingCenterManagementSystem
             if (station.Status.Equals("TournamentLocked", StringComparison.OrdinalIgnoreCase))
             {
                 MessageBox.Show(
-                    $"KHÔNG THỂ {actionName.ToUpper()}!\n\nMáy trạm [{station.StationName}] đang bị khóa cho giải đấu phòng máy (TournamentLocked).\nVui lòng giải phóng máy tại màn hình Giải Đấu Quán!",
-                    "Cảnh báo hệ thống",
+                    $"CANNOT {actionName.ToUpperInvariant()}!\n\nStation [{station.StationName}] is currently locked for a tournament (TournamentLocked).\nPlease release the station from the Tournament screen first.",
+                    "System Warning",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return false;
@@ -523,34 +524,34 @@ namespace GamingCenterManagementSystem
 
             if (string.IsNullOrEmpty(stationName) || stationName.Length > 50)
             {
-                MessageBox.Show("Tên máy trạm không được để trống và tối đa 50 ký tự!", "Dữ liệu không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Station name is required and must be 50 characters or fewer.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtStationName.Focus();
                 return false;
             }
 
             if (_dbStation.IsStationNameExists(stationName, excludeStationId))
             {
-                MessageBox.Show($"Tên máy trạm [{stationName}] đã tồn tại! Vui lòng đặt tên khác.", "Trùng tên máy", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show($"Station name [{stationName}] already exists. Please choose another name.", "Duplicate Station Name", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtStationName.Focus();
                 return false;
             }
 
             if (string.IsNullOrEmpty(ipAddress) || !Ipv4Regex.IsMatch(ipAddress))
             {
-                MessageBox.Show("Địa chỉ IP không đúng định dạng IPv4 (ví dụ: 192.168.1.105, mỗi số từ 0 đến 255)!", "Sai định dạng IP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Invalid IPv4 address format (e.g., 192.168.1.105, each octet from 0 to 255).", "Invalid IP Address", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtIpAddress.Focus();
                 return false;
             }
 
             if (zoneId <= 0)
             {
-                MessageBox.Show("Vui lòng chọn khu vực hợp lệ cho máy trạm!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please select a valid zone for this station.", "Missing Information", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
             if (status.Equals("InUse", StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show("Không thể đặt trực tiếp trạng thái InUse tại đây! Vui lòng mở máy cho khách tại Bảng điều khiển chính để tạo phiên chơi.", "Trạng thái không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Cannot set status to InUse directly here. Please start a session from the main dashboard.", "Invalid Status", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
@@ -559,12 +560,12 @@ namespace GamingCenterManagementSystem
 
         private void BtnThemHangLoat_Click(object? sender, EventArgs e)
         {
-            if (!EnsureAdminForInfrastructureSetup("Thêm hàng loạt máy trạm")) return;
+            if (!EnsureAdminForInfrastructureSetup("Batch add stations")) return;
             if (_zoneList.Count == 0)
             {
                 MessageBox.Show(
-                    "Hiện chưa có Khu vực / Dàn máy nào trong cơ sở dữ liệu!\nVui lòng tạo ít nhất 1 khu vực (kèm đơn giá giờ) tại tab 'Khu Vực & Bảng Giá' trước.",
-                    "Chưa có khu vực phòng máy",
+                    "No zones exist in the database yet.\nPlease create at least one zone with an hourly rate in the 'Zones & Pricing' tab first.",
+                    "No Zones Found",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 tabControlStation.SelectedTab = tabKhuVuc;
@@ -574,7 +575,7 @@ namespace GamingCenterManagementSystem
             using var dlg = new FormBatchAddStationsDialog(_dbStation, _zoneList, _stationList);
             if (dlg.ShowDialog(this) == DialogResult.OK && dlg.InsertResult is { CreatedCount: > 0 } res)
             {
-                OnStationNotification?.Invoke($"Đã thêm hàng loạt {res.CreatedCount} máy trạm mới.");
+                OnStationNotification?.Invoke($"Batch added {res.CreatedCount} new stations.");
                 LoadData();
                 ResetStationInputs();
             }
@@ -582,7 +583,7 @@ namespace GamingCenterManagementSystem
 
         private void BtnThemMay_Click(object? sender, EventArgs e)
         {
-            if (!EnsureAdminForInfrastructureSetup("Thêm máy trạm mới")) return;
+            if (!EnsureAdminForInfrastructureSetup("Add new station")) return;
             try
             {
                 if (!ValidateStationInput(0, out string stationName, out string ipAddress, out int zoneId, out string status))
@@ -600,32 +601,32 @@ namespace GamingCenterManagementSystem
 
                 if (_dbStation.Add(newStation))
                 {
-                    MessageBox.Show($"Thêm máy trạm {newStation.StationName} thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    OnStationNotification?.Invoke($"Đã thêm máy: {newStation.StationName}");
+                    MessageBox.Show($"Station {newStation.StationName} added successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    OnStationNotification?.Invoke($"Added station: {newStation.StationName}");
                     LoadData();
                     ResetStationInputs();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Lỗi thêm máy trạm", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(ex.Message, "Add Station Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
         private void BtnSuaMay_Click(object? sender, EventArgs e)
         {
-            if (!EnsureAdminForInfrastructureSetup("Sửa cấu hình máy trạm")) return;
+            if (!EnsureAdminForInfrastructureSetup("Edit station settings")) return;
             try
             {
                 if (string.IsNullOrEmpty(txtStationId.Text))
                 {
-                    MessageBox.Show("Vui lòng chọn máy trạm cần sửa từ bảng!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Please select a station from the list to update.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 int id = Convert.ToInt32(txtStationId.Text);
 
-                if (!CheckStationCanBeModified(id, "chỉnh sửa / chuyển khu vực"))
+                if (!CheckStationCanBeModified(id, "edit or change zone"))
                 {
                     return;
                 }
@@ -646,42 +647,42 @@ namespace GamingCenterManagementSystem
 
                 if (_dbStation.Update(station))
                 {
-                    MessageBox.Show($"Cập nhật máy trạm {station.StationName} thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    OnStationNotification?.Invoke($"Đã cập nhật máy: {station.StationName}");
+                    MessageBox.Show($"Station {station.StationName} updated successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    OnStationNotification?.Invoke($"Updated station: {station.StationName}");
                     LoadData();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Lỗi cập nhật máy trạm", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(ex.Message, "Update Station Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
         private void BtnXoaMay_Click(object? sender, EventArgs e)
         {
-            if (!EnsureAdminForInfrastructureSetup("Xóa máy trạm")) return;
+            if (!EnsureAdminForInfrastructureSetup("Delete station")) return;
             try
             {
                 if (string.IsNullOrEmpty(txtStationId.Text))
                 {
-                    MessageBox.Show("Vui lòng chọn máy trạm cần xóa!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Please select a station to delete.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 int id = Convert.ToInt32(txtStationId.Text);
 
-                if (!CheckStationCanBeModified(id, "xóa máy"))
+                if (!CheckStationCanBeModified(id, "delete station"))
                 {
                     return;
                 }
 
-                var confirm = MessageBox.Show($"Bạn có chắc chắn muốn xóa máy {txtStationName.Text}?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                var confirm = MessageBox.Show($"Are you sure you want to delete station {txtStationName.Text}?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 if (confirm == DialogResult.Yes)
                 {
                     if (_dbStation.Delete(id))
                     {
-                        MessageBox.Show("Xóa máy trạm thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        OnStationNotification?.Invoke($"Đã xóa máy ID: {id}");
+                        MessageBox.Show("Station deleted successfully.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        OnStationNotification?.Invoke($"Deleted station ID: {id}");
                         LoadData();
                         ResetStationInputs();
                     }
@@ -689,7 +690,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Lỗi xóa máy trạm", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(ex.Message, "Delete Station Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -699,27 +700,27 @@ namespace GamingCenterManagementSystem
             {
                 if (string.IsNullOrEmpty(txtStationId.Text))
                 {
-                    MessageBox.Show("Vui lòng chọn máy trạm cần chuyển bảo trì!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Please select a station to set to maintenance.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 int id = Convert.ToInt32(txtStationId.Text);
 
-                if (!CheckStationCanBeModified(id, "chuyển bảo trì"))
+                if (!CheckStationCanBeModified(id, "set maintenance"))
                 {
                     return;
                 }
 
                 if (_dbStation.UpdateStatus(id, "Maintenance"))
                 {
-                    MessageBox.Show($"Đã chuyển máy {txtStationName.Text} sang trạng thái BẢO TRÌ!", "Bảo trì", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    OnStationNotification?.Invoke($"Máy {txtStationName.Text} chuyển sang Bảo trì");
+                    MessageBox.Show($"Station {txtStationName.Text} has been set to Maintenance.", "Maintenance", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    OnStationNotification?.Invoke($"Station {txtStationName.Text} set to Maintenance");
                     LoadData();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Lỗi chuyển bảo trì", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(ex.Message, "Maintenance Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -729,27 +730,27 @@ namespace GamingCenterManagementSystem
             {
                 if (string.IsNullOrEmpty(txtStationId.Text))
                 {
-                    MessageBox.Show("Vui lòng chọn máy trạm cần mở sẵn sàng!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Please select a station to set as available.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 int id = Convert.ToInt32(txtStationId.Text);
 
-                if (!CheckStationCanBeModified(id, "mở sẵn sàng"))
+                if (!CheckStationCanBeModified(id, "set available"))
                 {
                     return;
                 }
 
                 if (_dbStation.UpdateStatus(id, "Available"))
                 {
-                    MessageBox.Show($"Máy {txtStationName.Text} đã chuyển sang trạng thái SẴN SÀNG (Available)!", "Mở máy", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    OnStationNotification?.Invoke($"Máy {txtStationName.Text} đã sẵn sàng");
+                    MessageBox.Show($"Station {txtStationName.Text} is now Available.", "Station Available", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    OnStationNotification?.Invoke($"Station {txtStationName.Text} is now available");
                     LoadData();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Lỗi mở sẵn sàng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(ex.Message, "Set Available Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -766,7 +767,7 @@ namespace GamingCenterManagementSystem
                                     {
                                         s.StationId,
                                         DisplayText = zone != null
-                                            ? $"{s.StationName} - {zone.ZoneName} ({zone.BasePricePerHour:N0}đ/h)"
+                                            ? $"{s.StationName} - {zone.ZoneName} ({zone.BasePricePerHour:N0} VND/h)"
                                             : $"{s.StationName} - Zone {s.ZoneId}"
                                     }).ToList();
 
@@ -786,19 +787,19 @@ namespace GamingCenterManagementSystem
 
             if (selectedStation == null)
             {
-                lblMayNguon.Text = "Máy nguồn: Chọn máy đang InUse để chuyển";
+                lblMayNguon.Text = "Source: Select an InUse station to transfer";
             }
             else if (selectedStation.Status.Equals("InUse", StringComparison.OrdinalIgnoreCase))
             {
                 var srcZone = _zoneList.FirstOrDefault(z => z.ZoneId == selectedStation.ZoneId);
-                string zoneInfo = srcZone != null ? $"{srcZone.ZoneName} ({srcZone.BasePricePerHour:N0}đ/h)" : $"Zone {selectedStation.ZoneId}";
+                string zoneInfo = srcZone != null ? $"{srcZone.ZoneName} ({srcZone.BasePricePerHour:N0} VND/h)" : $"Zone {selectedStation.ZoneId}";
                 lblMayNguon.Text = cboMayDich.Items.Count > 0
-                    ? $"Máy nguồn: {selectedStation.StationName} [{zoneInfo}]"
-                    : $"Máy nguồn: {selectedStation.StationName} (Hết máy trống để chuyển!)";
+                    ? $"Source: {selectedStation.StationName} [{zoneInfo}]"
+                    : $"Source: {selectedStation.StationName} (No available target stations)";
             }
             else
             {
-                lblMayNguon.Text = $"Máy nguồn: {selectedStation.StationName} ({selectedStation.Status} - Chỉ chuyển được máy InUse)";
+                lblMayNguon.Text = $"Source: {selectedStation.StationName} ({selectedStation.Status} - InUse only)";
             }
         }
 
@@ -808,7 +809,7 @@ namespace GamingCenterManagementSystem
             {
                 if (string.IsNullOrEmpty(txtStationId.Text))
                 {
-                    MessageBox.Show("Vui lòng chọn máy nguồn đang chơi (InUse)!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Please select an active (InUse) source station.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
@@ -816,50 +817,50 @@ namespace GamingCenterManagementSystem
                 var sourceStation = _stationList.FirstOrDefault(s => s.StationId == sourceId);
                 if (sourceStation == null || !sourceStation.Status.Equals("InUse", StringComparison.OrdinalIgnoreCase))
                 {
-                    MessageBox.Show("Chỉ có thể chuyển máy đang ở trạng thái InUse!", "Không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Only stations with InUse status can be transferred.", "Invalid Action", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 if (cboMayDich.SelectedValue is not int targetId || targetId <= 0)
                 {
-                    MessageBox.Show("Vui lòng chọn máy trống đích để chuyển sang!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Please select an available target station.", "Missing Information", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 var targetStation = _stationList.FirstOrDefault(s => s.StationId == targetId);
                 if (targetStation == null) return;
 
-                string confirmMessage = $"Xác nhận chuyển phiên chơi từ [{sourceStation.StationName}] sang [{targetStation.StationName}]?";
+                string confirmMessage = $"Confirm transferring the active session from [{sourceStation.StationName}] to [{targetStation.StationName}]?";
 
                 if (sourceStation.ZoneId != targetStation.ZoneId)
                 {
                     var srcZone = _zoneList.FirstOrDefault(z => z.ZoneId == sourceStation.ZoneId);
                     var dstZone = _zoneList.FirstOrDefault(z => z.ZoneId == targetStation.ZoneId);
-                    confirmMessage += $"\n\nLƯU Ý CHÊNH LỆCH ĐƠN GIÁ KHU VỰC:\n" +
-                                      $"• Khu cũ ({srcZone?.ZoneName}): {srcZone?.BasePricePerHour:N0} VNĐ/giờ\n" +
-                                      $"• Khu mới ({dstZone?.ZoneName}): {dstZone?.BasePricePerHour:N0} VNĐ/giờ\n" +
-                                      $"Khi tính tiền đóng máy, hệ thống sẽ áp dụng đơn giá của khu vực mới.";
+                    confirmMessage += $"\n\nZONE RATE DIFFERENCE NOTICE:\n" +
+                                      $"- Previous zone ({srcZone?.ZoneName}): {srcZone?.BasePricePerHour:N0} VND/h\n" +
+                                      $"- New zone ({dstZone?.ZoneName}): {dstZone?.BasePricePerHour:N0} VND/h\n" +
+                                      $"The new zone's hourly rate will apply at checkout.";
                 }
 
-                if (MessageBox.Show(confirmMessage, "Xác nhận chuyển máy", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                if (MessageBox.Show(confirmMessage, "Confirm Transfer", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 {
                     return;
                 }
 
                 if (_dbStation.TransferStation(sourceId, targetId, out string errorMessage))
                 {
-                    MessageBox.Show($"Đã chuyển khách từ [{sourceStation.StationName}] sang [{targetStation.StationName}] thành công!", "Chuyển máy thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    OnStationNotification?.Invoke($"Đã chuyển máy {sourceStation.StationName} -> {targetStation.StationName}");
+                    MessageBox.Show($"Transferred session from [{sourceStation.StationName}] to [{targetStation.StationName}] successfully.", "Transfer Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    OnStationNotification?.Invoke($"Transferred station {sourceStation.StationName} -> {targetStation.StationName}");
                     LoadData();
                 }
                 else
                 {
-                    MessageBox.Show(errorMessage, "Không thể chuyển máy", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(errorMessage, "Transfer Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Lỗi chuyển máy", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Transfer Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -872,18 +873,18 @@ namespace GamingCenterManagementSystem
             {
                 MaKhuVuc = z.ZoneId,
                 TenKhuVuc = z.ZoneName,
-                GiaMoiGio = $"{z.BasePricePerHour:N0} VNĐ",
+                GiaMoiGio = $"{z.BasePricePerHour:N0} VND",
                 SoMay = _stationList.Count(s => s.ZoneId == z.ZoneId),
                 MoTa = z.Description ?? string.Empty
             }).ToList();
 
             dgvKhuVuc.DataSource = zoneGridData;
 
-            if (dgvKhuVuc.Columns["MaKhuVuc"] is DataGridViewColumn c1) c1.HeaderText = "Mã Khu";
-            if (dgvKhuVuc.Columns["TenKhuVuc"] is DataGridViewColumn c2) c2.HeaderText = "Tên Khu Vực";
-            if (dgvKhuVuc.Columns["GiaMoiGio"] is DataGridViewColumn c3) c3.HeaderText = "Đơn Giá / Giờ";
-            if (dgvKhuVuc.Columns["SoMay"] is DataGridViewColumn c4) c4.HeaderText = "Số Máy";
-            if (dgvKhuVuc.Columns["MoTa"] is DataGridViewColumn c5) c5.HeaderText = "Mô Tả Cấu Hình";
+            if (dgvKhuVuc.Columns["MaKhuVuc"] is DataGridViewColumn c1) c1.HeaderText = "Zone ID";
+            if (dgvKhuVuc.Columns["TenKhuVuc"] is DataGridViewColumn c2) c2.HeaderText = "Zone Name";
+            if (dgvKhuVuc.Columns["GiaMoiGio"] is DataGridViewColumn c3) c3.HeaderText = "Rate / Hour";
+            if (dgvKhuVuc.Columns["SoMay"] is DataGridViewColumn c4) c4.HeaderText = "Stations";
+            if (dgvKhuVuc.Columns["MoTa"] is DataGridViewColumn c5) c5.HeaderText = "Specifications";
         }
 
         private void DgvKhuVuc_SelectionChanged(object? sender, EventArgs e)
@@ -928,12 +929,12 @@ namespace GamingCenterManagementSystem
 
         private void BtnThemZone_Click(object? sender, EventArgs e)
         {
-            if (!EnsureAdminForInfrastructureSetup("Thêm khu vực & bảng giá giờ")) return;
+            if (!EnsureAdminForInfrastructureSetup("Add zone & hourly rate")) return;
             try
             {
                 if (!TryParseZonePriceInput(out decimal price))
                 {
-                    MessageBox.Show("Đơn giá/giờ không hợp lệ! Vui lòng nhập số dương (ví dụ: 15000).", "Sai định dạng giá", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Invalid hourly rate. Please enter a positive number (e.g., 15000).", "Invalid Price", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtZonePrice.Focus();
                     return;
                 }
@@ -947,36 +948,36 @@ namespace GamingCenterManagementSystem
 
                 if (_dbStation.AddZone(zone, out string errorMessage))
                 {
-                    MessageBox.Show($"Thêm khu vực [{zone.ZoneName}] thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    OnStationNotification?.Invoke($"Đã thêm khu vực: {zone.ZoneName}");
+                    MessageBox.Show($"Zone [{zone.ZoneName}] added successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    OnStationNotification?.Invoke($"Added zone: {zone.ZoneName}");
                     LoadData();
                     ClearZoneInputs();
                 }
                 else
                 {
-                    MessageBox.Show(errorMessage, "Không thể thêm khu vực", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(errorMessage, "Add Zone Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Lỗi thêm khu vực", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Add Zone Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void BtnSuaZone_Click(object? sender, EventArgs e)
         {
-            if (!EnsureAdminForInfrastructureSetup("Sửa khu vực & đơn giá giờ")) return;
+            if (!EnsureAdminForInfrastructureSetup("Update zone & hourly rate")) return;
             try
             {
                 if (string.IsNullOrEmpty(txtZoneId.Text))
                 {
-                    MessageBox.Show("Vui lòng chọn khu vực cần cập nhật từ bảng!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Please select a zone from the list to update.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 if (!TryParseZonePriceInput(out decimal price))
                 {
-                    MessageBox.Show("Đơn giá/giờ không hợp lệ! Vui lòng nhập số dương (ví dụ: 15000).", "Sai định dạng giá", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Invalid hourly rate. Please enter a positive number (e.g., 15000).", "Invalid Price", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtZonePrice.Focus();
                     return;
                 }
@@ -991,55 +992,55 @@ namespace GamingCenterManagementSystem
 
                 if (_dbStation.UpdateZone(zone, out string errorMessage))
                 {
-                    MessageBox.Show($"Cập nhật khu vực [{zone.ZoneName}] thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    OnStationNotification?.Invoke($"Đã cập nhật khu vực: {zone.ZoneName}");
+                    MessageBox.Show($"Zone [{zone.ZoneName}] updated successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    OnStationNotification?.Invoke($"Updated zone: {zone.ZoneName}");
                     LoadData();
                 }
                 else
                 {
-                    MessageBox.Show(errorMessage, "Không thể cập nhật khu vực", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(errorMessage, "Update Zone Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Lỗi cập nhật khu vực", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Update Zone Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void BtnXoaZone_Click(object? sender, EventArgs e)
         {
-            if (!EnsureAdminForInfrastructureSetup("Xóa khu vực phòng máy")) return;
+            if (!EnsureAdminForInfrastructureSetup("Delete zone")) return;
             try
             {
                 if (string.IsNullOrEmpty(txtZoneId.Text))
                 {
-                    MessageBox.Show("Vui lòng chọn khu vực cần xóa!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Please select a zone to delete.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 int zoneId = Convert.ToInt32(txtZoneId.Text);
                 string zoneName = txtZoneName.Text;
 
-                if (MessageBox.Show($"Bạn có chắc chắn muốn xóa khu vực [{zoneName}]?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                if (MessageBox.Show($"Are you sure you want to delete zone [{zoneName}]?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 {
                     return;
                 }
 
                 if (_dbStation.DeleteZone(zoneId, out string errorMessage))
                 {
-                    MessageBox.Show($"Đã xóa khu vực [{zoneName}] thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    OnStationNotification?.Invoke($"Đã xóa khu vực: {zoneName}");
+                    MessageBox.Show($"Zone [{zoneName}] deleted successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    OnStationNotification?.Invoke($"Deleted zone: {zoneName}");
                     LoadData();
                     ClearZoneInputs();
                 }
                 else
                 {
-                    MessageBox.Show(errorMessage, "Không thể xóa khu vực", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(errorMessage, "Delete Zone Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Lỗi xóa khu vực", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Delete Zone Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

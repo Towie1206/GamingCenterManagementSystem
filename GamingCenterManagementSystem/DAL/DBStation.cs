@@ -16,9 +16,9 @@ namespace GamingCenterManagementSystem.DAL
 
         private static readonly List<StationZone> _fallbackZones = new()
         {
-            new StationZone { ZoneId = 1, ZoneName = "Dàn Standard", BasePricePerHour = 10000, Description = "CPU i5-14400 | ASUS TUF B760 | 32GB DDR5-6400 | ASUS Dual RTX 4060Ti 8GB | Acer 27\" IPS 2K 240Hz | XM1R | FL GP 108 | Somic G936 Pro | Pulsar" },
-            new StationZone { ZoneId = 2, ZoneName = "Dàn Master", BasePricePerHour = 13000, Description = "CPU i7-14700 | ASUS TUF B760 | 64GB DDR5-6400 | ASUS TUF 4070Ti Super 16GB | AOC 27\" IPS 2K 400Hz | OP1 | DareU EK108RT | HyperX Cloud 2 | FBB Japan" },
-            new StationZone { ZoneId = 3, ZoneName = "Dàn Maximum", BasePricePerHour = 15000, Description = "CPU AMD 9800X3D | ASUS TUF B850 | 64GB DDR5-6400 CL30 | ASUS TUF 4070Ti Super 16GB | Acer 24\" 0.1ms 540Hz | Razer DA V3 8K | DrunkDeer A75 Pro | Cloud 2" }
+            new StationZone { ZoneId = 1, ZoneName = "Standard Zone", BasePricePerHour = 10000, Description = "CPU i5-14400 | ASUS TUF B760 | 32GB DDR5-6400 | ASUS Dual RTX 4060Ti 8GB | Acer 27\" IPS 2K 240Hz | XM1R | FL GP 108 | Somic G936 Pro | Pulsar" },
+            new StationZone { ZoneId = 2, ZoneName = "Master Zone", BasePricePerHour = 13000, Description = "CPU i7-14700 | ASUS TUF B760 | 64GB DDR5-6400 | ASUS TUF 4070Ti Super 16GB | AOC 27\" IPS 2K 400Hz | OP1 | DareU EK108RT | HyperX Cloud 2 | FBB Japan" },
+            new StationZone { ZoneId = 3, ZoneName = "Maximum Zone", BasePricePerHour = 15000, Description = "CPU AMD 9800X3D | ASUS TUF B850 | 64GB DDR5-6400 CL30 | ASUS TUF 4070Ti Super 16GB | Acer 24\" 0.1ms 540Hz | Razer DA V3 8K | DrunkDeer A75 Pro | Cloud 2" }
         };
 
         private static readonly List<ComputerStation> _fallbackStations = new()
@@ -221,11 +221,11 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
             {
-                throw new InvalidOperationException("Tên máy trạm đã tồn tại trong CSDL.", ex);
+                throw new InvalidOperationException("A station with this name already exists in the database.", ex);
             }
             catch (SqlException ex) when (ex.Number == 547)
             {
-                throw new InvalidOperationException("Khu vực được chọn không hợp lệ hoặc không tồn tại.", ex);
+                throw new InvalidOperationException("The selected zone is invalid or does not exist.", ex);
             }
             catch when (!opened)
             {
@@ -260,11 +260,11 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
             {
-                throw new InvalidOperationException("Tên máy trạm đã bị trùng với một máy khác trong CSDL.", ex);
+                throw new InvalidOperationException("This station name is already used by another station in the database.", ex);
             }
             catch (SqlException ex) when (ex.Number == 547)
             {
-                throw new InvalidOperationException("Dữ liệu khu vực hoặc trạng thái không hợp lệ.", ex);
+                throw new InvalidOperationException("Invalid zone or status value.", ex);
             }
             catch when (!opened)
             {
@@ -299,7 +299,7 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch (SqlException ex) when (ex.Number == 547)
             {
-                throw new InvalidOperationException("Không thể xóa máy trạm này vì đã có lịch sử phiên chơi hoặc dữ liệu giải đấu tham chiếu.", ex);
+                throw new InvalidOperationException("Cannot delete this station because it is referenced by existing gaming sessions or tournament records.", ex);
             }
             catch when (!opened)
             {
@@ -364,19 +364,19 @@ namespace GamingCenterManagementSystem.DAL
 
             if (string.IsNullOrEmpty(cleanName) || cleanName.Length > 50)
             {
-                errorMessage = "Tên khu vực không được để trống và tối đa 50 ký tự!";
+                errorMessage = "Zone name is required and must be 50 characters or fewer.";
                 return false;
             }
 
             if (zone.BasePricePerHour <= 0m || zone.BasePricePerHour > MaxZonePrice || decimal.Round(zone.BasePricePerHour, 2) != zone.BasePricePerHour)
             {
-                errorMessage = "Đơn giá/giờ phải lớn hơn 0, không vượt quá giới hạn hệ thống và tối đa 2 chữ số thập phân!";
+                errorMessage = "Hourly rate must be greater than 0, within system limits, and have at most 2 decimal places.";
                 return false;
             }
 
             if (cleanDescription != null && cleanDescription.Length > 255)
             {
-                errorMessage = "Mô tả khu vực không được vượt quá 255 ký tự!";
+                errorMessage = "Zone description must not exceed 255 characters.";
                 return false;
             }
 
@@ -406,7 +406,7 @@ namespace GamingCenterManagementSystem.DAL
                     checkCmd.Parameters.Add("@ZoneName", SqlDbType.NVarChar, 50).Value = cleanName;
                     if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
                     {
-                        errorMessage = "Tên khu vực đã tồn tại!";
+                        errorMessage = "Zone name already exists.";
                         return false;
                     }
                 }
@@ -433,31 +433,31 @@ namespace GamingCenterManagementSystem.DAL
                     zone.Description = cleanDescription;
                     DBAuditLog.RecordSafe(
                         AuditActionType.PricingChanged,
-                        $"Thêm khu vực dàn máy '{cleanName}' — đơn giá {zone.BasePricePerHour:N0}đ/giờ",
+                        $"Added station zone '{cleanName}' — rate {zone.BasePricePerHour:N0} VND/h",
                         targetEntity: "StationZone",
                         targetId: zone.ZoneId.ToString(),
                         severity: "Warning");
                     return true;
                 }
 
-                errorMessage = "Không thể thêm khu vực mới vào cơ sở dữ liệu.";
+                errorMessage = "Unable to add the new zone to the database.";
                 return false;
             }
             catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
             {
-                errorMessage = "Tên khu vực đã tồn tại!";
+                errorMessage = "Zone name already exists.";
                 return false;
             }
             catch (Exception ex) when (opened)
             {
-                errorMessage = $"Lỗi CSDL khi thêm khu vực: {ex.Message}";
+                errorMessage = $"Database error while adding zone: {ex.Message}";
                 return false;
             }
             catch when (!opened)
             {
                 if (_fallbackZones.Any(z => z.ZoneName.Trim().Equals(cleanName, StringComparison.OrdinalIgnoreCase)))
                 {
-                    errorMessage = "Tên khu vực đã tồn tại!";
+                    errorMessage = "Zone name already exists.";
                     return false;
                 }
 
@@ -473,7 +473,7 @@ namespace GamingCenterManagementSystem.DAL
         {
             if (zone.ZoneId <= 0)
             {
-                errorMessage = "Mã khu vực không hợp lệ!";
+                errorMessage = "Invalid zone ID.";
                 return false;
             }
 
@@ -500,7 +500,7 @@ namespace GamingCenterManagementSystem.DAL
                     checkCmd.Parameters.Add("@ZoneId", SqlDbType.Int).Value = zone.ZoneId;
                     if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
                     {
-                        errorMessage = "Tên khu vực này đã được dùng bởi khu khác!";
+                        errorMessage = "This zone name is already used by another zone.";
                         return false;
                     }
                 }
@@ -528,38 +528,38 @@ namespace GamingCenterManagementSystem.DAL
                     zone.Description = cleanDescription;
                     DBAuditLog.RecordSafe(
                         AuditActionType.PricingChanged,
-                        $"Cập nhật khu vực #{zone.ZoneId} '{cleanName}' — đơn giá mới {zone.BasePricePerHour:N0}đ/giờ",
+                        $"Updated zone #{zone.ZoneId} '{cleanName}' — new rate {zone.BasePricePerHour:N0} VND/h",
                         targetEntity: "StationZone",
                         targetId: zone.ZoneId.ToString(),
                         severity: "Warning");
                     return true;
                 }
 
-                errorMessage = "Không tìm thấy khu vực cần cập nhật!";
+                errorMessage = "The zone to update was not found.";
                 return false;
             }
             catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
             {
-                errorMessage = "Tên khu vực này đã được dùng bởi khu khác!";
+                errorMessage = "This zone name is already used by another zone.";
                 return false;
             }
             catch (Exception ex) when (opened)
             {
-                errorMessage = $"Lỗi CSDL khi cập nhật khu vực: {ex.Message}";
+                errorMessage = $"Database error while updating zone: {ex.Message}";
                 return false;
             }
             catch when (!opened)
             {
                 if (_fallbackZones.Any(z => z.ZoneId != zone.ZoneId && z.ZoneName.Trim().Equals(cleanName, StringComparison.OrdinalIgnoreCase)))
                 {
-                    errorMessage = "Tên khu vực này đã được dùng bởi khu khác!";
+                    errorMessage = "This zone name is already used by another zone.";
                     return false;
                 }
 
                 var existing = _fallbackZones.FirstOrDefault(z => z.ZoneId == zone.ZoneId);
                 if (existing == null)
                 {
-                    errorMessage = "Không tìm thấy khu vực cần cập nhật!";
+                    errorMessage = "The zone to update was not found.";
                     return false;
                 }
 
@@ -575,7 +575,7 @@ namespace GamingCenterManagementSystem.DAL
             errorMessage = string.Empty;
             if (zoneId <= 0)
             {
-                errorMessage = "Mã khu vực không hợp lệ!";
+                errorMessage = "Invalid zone ID.";
                 return false;
             }
 
@@ -592,7 +592,7 @@ namespace GamingCenterManagementSystem.DAL
                     checkCmd.Parameters.Add("@ZoneId", SqlDbType.Int).Value = zoneId;
                     if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
                     {
-                        errorMessage = "Không thể xóa khu vực đang có máy trạm! Vui lòng chuyển các máy sang khu khác trước.";
+                        errorMessage = "Cannot delete a zone that still has stations assigned. Please move its stations to another zone first.";
                         return false;
                     }
                 }
@@ -605,31 +605,31 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     DBAuditLog.RecordSafe(
                         AuditActionType.PricingChanged,
-                        $"Xóa khu vực dàn máy #{zoneId}",
+                        $"Deleted station zone #{zoneId}",
                         targetEntity: "StationZone",
                         targetId: zoneId.ToString(),
                         severity: "Warning");
                     return true;
                 }
 
-                errorMessage = "Không tìm thấy khu vực để xóa!";
+                errorMessage = "The zone to delete was not found.";
                 return false;
             }
             catch (SqlException ex) when (ex.Number == 547)
             {
-                errorMessage = "Không thể xóa khu vực đang có máy trạm! Vui lòng chuyển các máy sang khu khác trước.";
+                errorMessage = "Cannot delete a zone that still has stations assigned. Please move its stations to another zone first.";
                 return false;
             }
             catch (Exception ex) when (opened)
             {
-                errorMessage = $"Lỗi CSDL khi xóa khu vực: {ex.Message}";
+                errorMessage = $"Database error while deleting zone: {ex.Message}";
                 return false;
             }
             catch when (!opened)
             {
                 if (_fallbackStations.Any(s => s.ZoneId == zoneId))
                 {
-                    errorMessage = "Không thể xóa khu vực đang có máy trạm! Vui lòng chuyển các máy sang khu khác trước.";
+                    errorMessage = "Cannot delete a zone that still has stations assigned. Please move its stations to another zone first.";
                     return false;
                 }
 
@@ -638,7 +638,7 @@ namespace GamingCenterManagementSystem.DAL
                     return true;
                 }
 
-                errorMessage = "Không tìm thấy khu vực để xóa!";
+                errorMessage = "The zone to delete was not found.";
                 return false;
             }
         }
@@ -655,7 +655,7 @@ namespace GamingCenterManagementSystem.DAL
 
             if (sourceStationId <= 0 || targetStationId <= 0 || sourceStationId == targetStationId)
             {
-                errorMessage = "Máy nguồn và máy đích không hợp lệ hoặc trùng nhau!";
+                errorMessage = "Source and target stations are invalid or identical.";
                 return false;
             }
 
@@ -682,7 +682,7 @@ namespace GamingCenterManagementSystem.DAL
                         using SqlDataReader reader = cmdSource.ExecuteReader();
                         if (!reader.Read())
                         {
-                            throw new InvalidOperationException("Không tìm thấy máy nguồn trong hệ thống!");
+                            throw new InvalidOperationException("Source station was not found in the system.");
                         }
                         sourceName = reader.GetString(0);
                         sourceStatus = reader.GetString(1);
@@ -690,7 +690,7 @@ namespace GamingCenterManagementSystem.DAL
 
                     if (!sourceStatus.Equals("InUse", StringComparison.OrdinalIgnoreCase))
                     {
-                        throw new InvalidOperationException($"Máy nguồn [{sourceName}] không ở trạng thái đang chơi (InUse) nên không thể chuyển!");
+                        throw new InvalidOperationException($"Source station [{sourceName}] is not currently in use (InUse) and cannot be transferred.");
                     }
 
                     // 2. Khóa và kiểm tra máy đích
@@ -706,7 +706,7 @@ namespace GamingCenterManagementSystem.DAL
                         using SqlDataReader reader = cmdTarget.ExecuteReader();
                         if (!reader.Read())
                         {
-                            throw new InvalidOperationException("Không tìm thấy máy đích trong hệ thống!");
+                            throw new InvalidOperationException("Target station was not found in the system.");
                         }
                         targetName = reader.GetString(0);
                         targetStatus = reader.GetString(1);
@@ -714,7 +714,7 @@ namespace GamingCenterManagementSystem.DAL
 
                     if (!targetStatus.Equals("Available", StringComparison.OrdinalIgnoreCase))
                     {
-                        throw new InvalidOperationException($"Máy đích [{targetName}] hiện không sẵn sàng (Trạng thái: {targetStatus})!");
+                        throw new InvalidOperationException($"Target station [{targetName}] is not available (Status: {targetStatus}).");
                     }
 
                     // 3. Kiểm tra máy đích không có phiên đang mở hoặc chưa kết thúc
@@ -728,7 +728,7 @@ namespace GamingCenterManagementSystem.DAL
                         cmdCheckTarget.Parameters.Add("@TargetId", SqlDbType.Int).Value = targetStationId;
                         if (Convert.ToInt32(cmdCheckTarget.ExecuteScalar()) > 0)
                         {
-                            throw new InvalidOperationException($"Máy đích [{targetName}] đang còn phiên chơi chưa đóng trong lịch sử!");
+                            throw new InvalidOperationException($"Target station [{targetName}] still has an unclosed session in history.");
                         }
                     }
 
@@ -746,7 +746,7 @@ namespace GamingCenterManagementSystem.DAL
                         object? sessionObj = cmdFindSession.ExecuteScalar();
                         if (sessionObj == null || sessionObj == DBNull.Value)
                         {
-                            throw new InvalidOperationException($"Không tìm thấy phiên chơi Active của máy nguồn [{sourceName}]!");
+                            throw new InvalidOperationException($"No active session found for source station [{sourceName}].");
                         }
                         activeSessionId = Convert.ToInt32(sessionObj);
                     }
@@ -763,7 +763,7 @@ namespace GamingCenterManagementSystem.DAL
                         cmdUpdateSession.Parameters.Add("@SessionId", SqlDbType.Int).Value = activeSessionId;
                         if (cmdUpdateSession.ExecuteNonQuery() != 1)
                         {
-                            throw new InvalidOperationException("Không thể cập nhật phiên chơi sang máy đích!");
+                            throw new InvalidOperationException("Failed to move the active session to the target station.");
                         }
                     }
 
@@ -778,7 +778,7 @@ namespace GamingCenterManagementSystem.DAL
                         cmdFreeSource.Parameters.Add("@SourceId", SqlDbType.Int).Value = sourceStationId;
                         if (cmdFreeSource.ExecuteNonQuery() != 1)
                         {
-                            throw new InvalidOperationException("Không thể giải phóng trạng thái máy nguồn!");
+                            throw new InvalidOperationException("Failed to release the source station.");
                         }
                     }
 
@@ -793,7 +793,7 @@ namespace GamingCenterManagementSystem.DAL
                         cmdOccupyTarget.Parameters.Add("@TargetId", SqlDbType.Int).Value = targetStationId;
                         if (cmdOccupyTarget.ExecuteNonQuery() != 1)
                         {
-                            throw new InvalidOperationException("Không thể cập nhật trạng thái đang chơi cho máy đích!");
+                            throw new InvalidOperationException("Failed to mark the target station as in use.");
                         }
                     }
 
@@ -809,7 +809,7 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch when (!opened)
             {
-                errorMessage = "Không thể kết nối SQL Server để đồng bộ phiên chơi (GamingSession). Vui lòng kiểm tra kết nối CSDL!";
+                errorMessage = "Cannot connect to SQL Server to sync the gaming session. Please check your database connection.";
                 return false;
             }
         }
@@ -909,7 +909,7 @@ namespace GamingCenterManagementSystem.DAL
             public string MouseGear { get; set; } = string.Empty;
             public string KeyboardGear { get; set; } = string.Empty;
             public string HeadsetGear { get; set; } = string.Empty;
-            public string ConditionStatus { get; set; } = "Bình thường";
+            public string ConditionStatus { get; set; } = "Normal";
             public string Notes { get; set; } = string.Empty;
             public DateTime UpdatedAt { get; set; } = DateTime.Now;
         }

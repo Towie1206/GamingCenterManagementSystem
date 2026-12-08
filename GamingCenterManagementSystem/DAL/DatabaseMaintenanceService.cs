@@ -8,8 +8,8 @@ using Microsoft.Data.SqlClient;
 namespace GamingCenterManagementSystem.DAL
 {
     /// <summary>
-    /// Dịch vụ Sao lưu (Backup .bak) & Khôi phục (Restore .bak) Cơ sở dữ liệu SQL Server trực tiếp trong ứng dụng.
-    /// Chỉ cho phép tài khoản Quản trị viên (Admin) thực hiện và tự động ghi Nhật ký hệ thống (AuditLog).
+    /// In-app SQL Server Database Backup (.bak) and Restore (.bak) service.
+    /// Restricted to Administrators (Admin) with automatic Audit Log recording.
     /// </summary>
     public sealed class DatabaseMaintenanceService
     {
@@ -30,7 +30,7 @@ namespace GamingCenterManagementSystem.DAL
         {
             if (CurrentUserSession.IsLoggedIn && !CurrentUserSession.IsAdmin)
             {
-                errorMessage = "Chỉ tài khoản Quản trị viên (Admin) mới được phép sao lưu hoặc khôi phục cơ sở dữ liệu.";
+                errorMessage = "Only Administrators (Admin) are permitted to back up or restore the database.";
                 return false;
             }
 
@@ -45,20 +45,20 @@ namespace GamingCenterManagementSystem.DAL
 
             if (string.IsNullOrWhiteSpace(filePath))
             {
-                errorMessage = "Vui lòng chọn đường dẫn tệp sao lưu (.bak).";
+                errorMessage = "Please select a backup file path (.bak).";
                 return false;
             }
 
             string trimmed = filePath.Trim();
             if (trimmed.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
             {
-                errorMessage = "Đường dẫn tệp sao lưu chứa ký tự không hợp lệ.";
+                errorMessage = "Backup file path contains invalid characters.";
                 return false;
             }
 
             if (!trimmed.EndsWith(".bak", StringComparison.OrdinalIgnoreCase))
             {
-                errorMessage = "Tệp sao lưu / khôi phục bắt buộc phải có phần mở rộng .bak.";
+                errorMessage = "Backup / restore file must have a .bak extension.";
                 return false;
             }
 
@@ -68,13 +68,13 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch (Exception ex)
             {
-                errorMessage = $"Đường dẫn tệp sao lưu không hợp lệ: {ex.Message}";
+                errorMessage = $"Invalid backup file path: {ex.Message}";
                 return false;
             }
 
             if (mustExist && !File.Exists(normalizedPath))
             {
-                errorMessage = $"Không tìm thấy tệp sao lưu tại: {normalizedPath}";
+                errorMessage = $"Backup file not found at: {normalizedPath}";
                 return false;
             }
 
@@ -85,13 +85,13 @@ namespace GamingCenterManagementSystem.DAL
         {
             string trimmed = (dbName ?? string.Empty).Trim();
             if (!SafeDatabaseNameRegex.IsMatch(trimmed))
-                throw new ArgumentException("Tên cơ sở dữ liệu không hợp lệ để thực hiện sao lưu / khôi phục.", nameof(dbName));
+                throw new ArgumentException("Invalid database name for backup / restore.", nameof(dbName));
 
             return "[" + trimmed.Replace("]", "]]") + "]";
         }
 
         /// <summary>
-        /// Truy vấn thư mục Backup mặc định mà dịch vụ SQL Server có quyền ghi (InstanceDefaultBackupPath).
+        /// Queries SQL Server's default writable backup directory (InstanceDefaultBackupPath).
         /// </summary>
         public string? TryGetServerDefaultBackupDirectory()
         {
@@ -142,7 +142,7 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch (Exception ex)
             {
-                message = $"Chuỗi kết nối SQL không hợp lệ: {ex.Message}";
+                message = $"Invalid SQL connection string: {ex.Message}";
                 return false;
             }
 
@@ -193,33 +193,33 @@ namespace GamingCenterManagementSystem.DAL
 
                 DBAuditLog.RecordSafe(
                     AuditActionType.DatabaseBackup,
-                    $"Sao lưu CSDL '{dbName}' thành công ra tệp: {fullPath}",
+                    $"Backed up database '{dbName}' successfully to: {fullPath}",
                     targetEntity: "Database",
                     targetId: dbName,
                     severity: "Info");
 
-                message = $"Đã sao lưu thành công cơ sở dữ liệu '{dbName}' tới:\n{fullPath}";
+                message = $"Database '{dbName}' backed up successfully to:\n{fullPath}";
                 return true;
             }
             catch (SqlException ex) when (ex.Number == 3201)
             {
                 string? defaultDir = TryGetServerDefaultBackupDirectory();
                 string hint = !string.IsNullOrWhiteSpace(defaultDir)
-                    ? $"\nGợi ý: Hãy lưu vào thư mục Backup mặc định của SQL Server:\n{defaultDir}"
-                    : "\nGợi ý: Hãy chọn thư mục mà tài khoản dịch vụ SQL Server (MSSQL$SQLEXPRESS) có quyền ghi.";
-                message = $"SQL Server không có quyền ghi vào đường dẫn đã chọn ({ex.Message}).{hint}";
+                    ? $"\nTip: Save to SQL Server's default backup directory:\n{defaultDir}"
+                    : "\nTip: Choose a folder writable by the SQL Server service account (MSSQL$SQLEXPRESS).";
+                message = $"SQL Server lacks write permission for the selected path ({ex.Message}).{hint}";
                 return false;
             }
             catch (Exception ex)
             {
-                message = $"Sao lưu cơ sở dữ liệu thất bại: {ex.Message}";
+                message = $"Database backup failed: {ex.Message}";
                 return false;
             }
         }
 
         /// <summary>
-        /// Kiểm tra sự tồn tại của tệp .bak trên phía SQL Server (hữu ích khi thư mục Backup mặc định của SQL Server
-        /// giới hạn quyền đọc đối với tiến trình người dùng không nâng quyền UAC).
+        /// Checks whether a .bak file exists from SQL Server's perspective (useful when SQL Server's
+        /// default backup directory restricts read access for non-elevated Windows users).
         /// </summary>
         public bool FileExistsOnSqlServer(string filePath)
         {
@@ -271,7 +271,7 @@ namespace GamingCenterManagementSystem.DAL
 
                 if (!File.Exists(fullPath) && !CheckFileExistsOnSqlServer(conn, fullPath))
                 {
-                    message = $"Không tìm thấy tệp sao lưu tại: {fullPath}";
+                    message = $"Backup file not found at: {fullPath}";
                     return false;
                 }
 
@@ -282,12 +282,12 @@ namespace GamingCenterManagementSystem.DAL
                 cmd.Parameters.Add("@BackupPath", SqlDbType.NVarChar, 500).Value = fullPath;
                 cmd.ExecuteNonQuery();
 
-                message = $"Tệp sao lưu hợp lệ và toàn vẹn: {Path.GetFileName(fullPath)}";
+                message = $"Backup file verified and intact: {Path.GetFileName(fullPath)}";
                 return true;
             }
             catch (Exception ex)
             {
-                message = $"Tệp sao lưu không hợp lệ hoặc không thể đọc: {ex.Message}";
+                message = $"Backup file is invalid or unreadable: {ex.Message}";
                 return false;
             }
         }
@@ -308,7 +308,7 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch (Exception ex)
             {
-                message = $"Chuỗi kết nối SQL không hợp lệ: {ex.Message}";
+                message = $"Invalid SQL connection string: {ex.Message}";
                 return false;
             }
 
@@ -334,18 +334,18 @@ namespace GamingCenterManagementSystem.DAL
 
                 if (!File.Exists(fullPath) && !CheckFileExistsOnSqlServer(conn, fullPath))
                 {
-                    message = $"Không tìm thấy tệp sao lưu tại: {fullPath}";
+                    message = $"Backup file not found at: {fullPath}";
                     return false;
                 }
 
-                // 1. Kiểm tra tính toàn vẹn của tệp .bak trước khi ngắt kết nối CSDL hiện tại
+                // 1. Verify .bak integrity before disconnecting active database sessions
                 using (var verifyCmd = new SqlCommand("RESTORE VERIFYONLY FROM DISK = @BackupPath;", conn) { CommandTimeout = 120 })
                 {
                     verifyCmd.Parameters.Add("@BackupPath", SqlDbType.NVarChar, 500).Value = fullPath;
                     verifyCmd.ExecuteNonQuery();
                 }
 
-                // 2. Chuyển SINGLE_USER, khôi phục WITH REPLACE, trả về MULTI_USER
+                // 2. Switch to SINGLE_USER, restore WITH REPLACE, then return to MULTI_USER
                 try
                 {
                     using (var singleCmd = new SqlCommand($"ALTER DATABASE {quotedDb} SET SINGLE_USER WITH ROLLBACK IMMEDIATE;", conn) { CommandTimeout = 60 })
@@ -377,17 +377,17 @@ namespace GamingCenterManagementSystem.DAL
 
                 DBAuditLog.RecordSafe(
                     AuditActionType.DatabaseRestore,
-                    $"Khôi phục CSDL '{dbName}' thành công từ tệp: {fullPath}",
+                    $"Restored database '{dbName}' successfully from: {fullPath}",
                     targetEntity: "Database",
                     targetId: dbName,
                     severity: "Critical");
 
-                message = $"Đã khôi phục thành công cơ sở dữ liệu '{dbName}' từ tệp:\n{fullPath}";
+                message = $"Database '{dbName}' restored successfully from:\n{fullPath}";
                 return true;
             }
             catch (Exception ex)
             {
-                message = $"Khôi phục cơ sở dữ liệu thất bại: {ex.Message}";
+                message = $"Database restore failed: {ex.Message}";
                 return false;
             }
         }

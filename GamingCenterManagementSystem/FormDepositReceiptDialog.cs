@@ -9,13 +9,13 @@ using GamingCenterManagementSystem.Models;
 namespace GamingCenterManagementSystem
 {
     /// <summary>
-    /// Hộp thoại Xem/In biên lai nạp ví: tách rõ tiền mặt thực thu, tiền khuyến mãi tặng,
-    /// tổng vào ví và số dư mới. Giao diện Light/Slate đồng bộ với các form Đợt 5.
+    /// View/Print wallet top-up receipt dialog separating actual cash received,
+    /// promotional bonus, total credited, and updated wallet balance.
     /// </summary>
     public class FormDepositReceiptDialog : Form
     {
         private const int ReceiptWidth = 42;
-        private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ViCulture = CultureInfo.InvariantCulture;
 
         private readonly string _receiptText;
 
@@ -37,7 +37,7 @@ namespace GamingCenterManagementSystem
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             var profile = CenterProfileService.Current;
-            Text = $"Biên lai nạp ví - {profile.DisplayCenterName}";
+            Text = $"Wallet Top-Up Receipt - {profile.DisplayCenterName}";
             ClientSize = new Size(440, 520);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -60,25 +60,25 @@ namespace GamingCenterManagementSystem
             };
             txt.Select(0, 0);
 
-            var btnPrint = MakeButton("In biên lai", new Point(15, 468), UiThemeHelper.AccentBlue);
+            var btnPrint = MakeButton("Print Receipt", new Point(15, 468), UiThemeHelper.AccentBlue);
             btnPrint.Click += (s, e) => PrintReceipt();
 
-            var btnCopy = MakeButton("Sao chép", new Point(160, 468), UiThemeHelper.SurfaceWhite);
+            var btnCopy = MakeButton("Copy", new Point(160, 468), UiThemeHelper.SurfaceWhite);
             UiThemeHelper.StyleSecondaryButton(btnCopy);
             btnCopy.Click += (s, e) =>
             {
                 try
                 {
                     Clipboard.SetText(_receiptText);
-                    btnCopy.Text = "Đã sao chép";
+                    btnCopy.Text = "Copied";
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Không thể sao chép biên lai: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show($"Unable to copy receipt: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             };
 
-            var btnClose = MakeButton("Đóng", new Point(305, 468), UiThemeHelper.SurfaceWhite);
+            var btnClose = MakeButton("Close", new Point(305, 468), UiThemeHelper.SurfaceWhite);
             UiThemeHelper.StyleSecondaryButton(btnClose);
             btnClose.DialogResult = DialogResult.OK;
 
@@ -99,7 +99,7 @@ namespace GamingCenterManagementSystem
             Font = new Font("Segoe UI", 9F, FontStyle.Bold)
         };
 
-        /// <summary>Dựng nội dung biên lai dạng text (static để dễ viết unit test).</summary>
+        /// <summary>Builds the formatted plain-text receipt (static for unit testing).</summary>
         public static string BuildReceiptText(
             string username,
             string fullName,
@@ -117,29 +117,29 @@ namespace GamingCenterManagementSystem
             sb.AppendLine(Center(profile.DisplayCenterName.ToUpperInvariant()));
             if (!string.IsNullOrWhiteSpace(profile.BranchName))
                 sb.AppendLine(Center(profile.DisplayBranchName.ToUpperInvariant()));
-            sb.AppendLine(Center("BIÊN LAI NẠP VÍ HỘI VIÊN"));
+            sb.AppendLine(Center("WALLET TOP-UP RECEIPT"));
             sb.AppendLine(line);
-            sb.AppendLine(Row("Thời gian", time.ToString("dd/MM/yyyy HH:mm", ViCulture)));
-            sb.AppendLine(Row("Thu ngân", cashierLabel));
-            sb.AppendLine(Row("Tài khoản", username));
-            sb.AppendLine(Row("Họ tên", fullName));
-            sb.AppendLine(Row("Hình thức", paymentMethod));
+            sb.AppendLine(Row("Date/Time", time.ToString("dd/MM/yyyy HH:mm", ViCulture)));
+            sb.AppendLine(Row("Cashier", cashierLabel));
+            sb.AppendLine(Row("Username", username));
+            sb.AppendLine(Row("Full Name", fullName));
+            sb.AppendLine(Row("Method", paymentMethod));
             sb.AppendLine(line);
-            sb.AppendLine(Row("Tiền mặt thực thu", Money(cashAmount)));
+            sb.AppendLine(Row("Cash Received", Money(cashAmount)));
             string bonusLabel = bonusAmount > 0 && bonusPercent > 0
-                ? $"Khuyến mãi tặng ({bonusPercent:0.##}%)"
-                : "Khuyến mãi tặng";
+                ? $"Promo Bonus ({bonusPercent:0.##}%)"
+                : "Promo Bonus";
             sb.AppendLine(Row(bonusLabel, Money(bonusAmount)));
             sb.AppendLine(line);
-            sb.AppendLine(Row("TỔNG VÀO VÍ", Money(cashAmount + bonusAmount)));
-            sb.AppendLine(Row("SỐ DƯ MỚI", Money(balanceAfter)));
+            sb.AppendLine(Row("TOTAL CREDITED", Money(cashAmount + bonusAmount)));
+            sb.AppendLine(Row("NEW BALANCE", Money(balanceAfter)));
             sb.AppendLine(line);
-            sb.AppendLine(Center("Tiền khuyến mãi không tính là doanh thu."));
-            sb.AppendLine(Center("Cảm ơn quý khách!"));
+            sb.AppendLine(Center("Promo bonus is not counted as revenue."));
+            sb.AppendLine(Center("Thank you for playing with us!"));
             return sb.ToString();
         }
 
-        private static string Money(decimal value) => value.ToString("N0", ViCulture) + " VNĐ";
+        private static string Money(decimal value) => value.ToString("N0", ViCulture) + " VND";
 
         private static string Center(string text) =>
             text.Length >= ReceiptWidth ? text : new string(' ', (ReceiptWidth - text.Length) / 2) + text;
@@ -154,7 +154,7 @@ namespace GamingCenterManagementSystem
         {
             try
             {
-                using var doc = new PrintDocument { DocumentName = $"Bien lai nap vi {CenterProfileService.Current.DisplayCenterName}" };
+                using var doc = new PrintDocument { DocumentName = $"Wallet Top-Up Receipt - {CenterProfileService.Current.DisplayCenterName}" };
                 doc.PrintPage += (s, e) =>
                 {
                     using var font = new Font("Consolas", 10F);
@@ -165,7 +165,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Không thể in biên lai: {ex.Message}", "Lỗi in", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show($"Unable to print receipt: {ex.Message}", "Print Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
     }

@@ -56,7 +56,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(340, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "PHẦN MỀM QUẢN LÝ PHÒNG MÁY • CYBERPOS";
+            lblSubtitle.Text = "GAMING CENTER MANAGEMENT • CYBERPOS";
             // 
             // lblBrand
             // 
@@ -97,7 +97,7 @@ namespace GamingCenterManagementSystem
             lblRoleHint.Name = "lblRoleHint";
             lblRoleHint.Size = new Size(160, 13);
             lblRoleHint.TabIndex = 9;
-            lblRoleHint.Text = "Điền nhanh tài khoản thử nghiệm:";
+            lblRoleHint.Text = "Quick fill demo account:";
             // 
             // btnExit
             // 
@@ -112,7 +112,7 @@ namespace GamingCenterManagementSystem
             btnExit.Name = "btnExit";
             btnExit.Size = new Size(104, 42);
             btnExit.TabIndex = 8;
-            btnExit.Text = "Thoát";
+            btnExit.Text = "Exit";
             btnExit.UseVisualStyleBackColor = false;
             // 
             // btnLogin
@@ -128,7 +128,7 @@ namespace GamingCenterManagementSystem
             btnLogin.Name = "btnLogin";
             btnLogin.Size = new Size(240, 42);
             btnLogin.TabIndex = 7;
-            btnLogin.Text = "Đăng nhập";
+            btnLogin.Text = "Sign In";
             btnLogin.UseVisualStyleBackColor = false;
             // 
             // lblError
@@ -148,12 +148,12 @@ namespace GamingCenterManagementSystem
             lnkForgotPassword.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             lnkForgotPassword.LinkColor = Color.FromArgb(37, 99, 235);
             lnkForgotPassword.ActiveLinkColor = Color.FromArgb(29, 78, 216);
-            lnkForgotPassword.Location = new Point(230, 171);
+            lnkForgotPassword.Location = new Point(246, 171);
             lnkForgotPassword.Name = "lnkForgotPassword";
-            lnkForgotPassword.Size = new Size(150, 15);
+            lnkForgotPassword.Size = new Size(134, 15);
             lnkForgotPassword.TabIndex = 6;
             lnkForgotPassword.TabStop = true;
-            lnkForgotPassword.Text = "Quên mật khẩu / CCCD?";
+            lnkForgotPassword.Text = "Forgot password / ID?";
             // 
             // chkShowPassword
             // 
@@ -164,7 +164,7 @@ namespace GamingCenterManagementSystem
             chkShowPassword.Name = "chkShowPassword";
             chkShowPassword.Size = new Size(105, 19);
             chkShowPassword.TabIndex = 5;
-            chkShowPassword.Text = "Hiện mật khẩu";
+            chkShowPassword.Text = "Show password";
             chkShowPassword.UseVisualStyleBackColor = true;
             // 
             // txtPassword
@@ -175,7 +175,7 @@ namespace GamingCenterManagementSystem
             txtPassword.ForeColor = Color.FromArgb(15, 23, 42);
             txtPassword.Location = new Point(24, 134);
             txtPassword.Name = "txtPassword";
-            txtPassword.PlaceholderText = "Nhập mật khẩu...";
+            txtPassword.PlaceholderText = "Enter password...";
             txtPassword.Size = new Size(356, 26);
             txtPassword.TabIndex = 4;
             txtPassword.UseSystemPasswordChar = true;
@@ -189,7 +189,7 @@ namespace GamingCenterManagementSystem
             lblPassword.Name = "lblPassword";
             lblPassword.Size = new Size(69, 17);
             lblPassword.TabIndex = 3;
-            lblPassword.Text = "Mật khẩu:";
+            lblPassword.Text = "Password:";
             // 
             // txtUsername
             // 
@@ -199,7 +199,7 @@ namespace GamingCenterManagementSystem
             txtUsername.ForeColor = Color.FromArgb(15, 23, 42);
             txtUsername.Location = new Point(24, 72);
             txtUsername.Name = "txtUsername";
-            txtUsername.PlaceholderText = "Tên đăng nhập / Số điện thoại";
+            txtUsername.PlaceholderText = "Enter username or phone number";
             txtUsername.Size = new Size(356, 26);
             txtUsername.TabIndex = 2;
             // 
@@ -212,7 +212,7 @@ namespace GamingCenterManagementSystem
             lblUsername.Name = "lblUsername";
             lblUsername.Size = new Size(205, 17);
             lblUsername.TabIndex = 1;
-            lblUsername.Text = "Tên đăng nhập / Số điện thoại:";
+            lblUsername.Text = "Username / Phone Number:";
             // 
             // lblLoginTitle
             // 
@@ -223,7 +223,7 @@ namespace GamingCenterManagementSystem
             lblLoginTitle.Name = "lblLoginTitle";
             lblLoginTitle.Size = new Size(192, 21);
             lblLoginTitle.TabIndex = 0;
-            lblLoginTitle.Text = "ĐĂNG NHẬP TÀI KHOẢN";
+            lblLoginTitle.Text = "ACCOUNT SIGN IN";
             // 
             // FormLogin
             // 
@@ -240,7 +240,7 @@ namespace GamingCenterManagementSystem
             MinimizeBox = false;
             Name = "FormLogin";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Đăng nhập — Cyber Gaming Center | CyberPOS";
+            Text = "Sign In — Cyber Gaming Center | CyberPOS";
             pnlBanner.ResumeLayout(false);
             pnlBanner.PerformLayout();
             pnlCard.ResumeLayout(false);

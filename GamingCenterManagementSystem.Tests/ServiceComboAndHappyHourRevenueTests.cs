@@ -44,7 +44,7 @@ namespace GamingCenterManagementSystem.Tests
             var rows = HappyHourRevenueAnalysis.Summarize(sessions, day, day);
             Assert.Equal(2, rows.Sum(r => r.Sessions));
             Assert.Equal(70m, rows.Sum(r => r.Revenue));
-            Assert.Equal(30m, rows.Single(r => r.Period == "Giờ tiêu chuẩn").Revenue);
+            Assert.Equal(30m, rows.Single(r => r.Period == "Standard Hours").Revenue);
         }
 
         [Fact]
@@ -88,8 +88,8 @@ namespace GamingCenterManagementSystem.Tests
             var date = new DateTime(2026, 11, 29, 23, 30, 0);
             var rows = new[]
             {
-                HappyHourRevenueAnalysis.ClassifyDeposit(date, 500000m, "Tiền mặt tại quầy"),
-                HappyHourRevenueAnalysis.ClassifyDeposit(date, 100000m, " Khuyến mãi nạp ví ")
+                HappyHourRevenueAnalysis.ClassifyDeposit(date, 500000m, "Cash at Counter"),
+                HappyHourRevenueAnalysis.ClassifyDeposit(date, 100000m, " Top-Up Promotion Bonus ")
             };
             Assert.Equal((500000m, 100000m), HappyHourRevenueAnalysis.SumDeposits(rows, date, date, true));
         }
@@ -98,10 +98,10 @@ namespace GamingCenterManagementSystem.Tests
         public void LegacyCombinedDepositSupportsSplitColumns()
         {
             var date = new DateTime(2026, 11, 29);
-            var row = HappyHourRevenueAnalysis.ClassifyDeposit(date, 600000m, "Tiền mặt", 500000m, 100000m);
+            var row = HappyHourRevenueAnalysis.ClassifyDeposit(date, 600000m, "Cash", 500000m, 100000m);
             Assert.Equal(500000m, row.Cash);
             Assert.Equal(100000m, row.Bonus);
-            var bonus = HappyHourRevenueAnalysis.ClassifyDeposit(date, 100000m, "Khuyến mãi nạp ví", 100000m, 0m);
+            var bonus = HappyHourRevenueAnalysis.ClassifyDeposit(date, 100000m, "Top-Up Promotion Bonus", 100000m, 0m);
             Assert.Equal(0m, bonus.Cash);
             Assert.Equal(100000m, bonus.Bonus);
         }

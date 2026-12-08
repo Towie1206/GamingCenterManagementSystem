@@ -111,7 +111,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(560, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Quản lý tài khoản hội viên, nạp ví ưu đãi (500K +20% / 1M +50% / 2M +100%) & lịch sử giao dịch";
+            lblSubtitle.Text = "Manage member accounts, promo top-ups (500K +20% / 1M +50% / 2M +100%) & transaction history";
             // 
             // lblTitle
             // 
@@ -122,7 +122,7 @@ namespace GamingCenterManagementSystem
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(410, 25);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "QUẢN LÝ HỘI VIÊN & SỐ DƯ VÍ TÀI KHOẢN";
+            lblTitle.Text = "MEMBER MANAGEMENT & WALLET ACCOUNTS";
             // 
             // pnlStats
             // 
@@ -146,7 +146,7 @@ namespace GamingCenterManagementSystem
             lblHoiVienVip.Name = "lblHoiVienVip";
             lblHoiVienVip.Size = new Size(207, 17);
             lblHoiVienVip.TabIndex = 2;
-            lblHoiVienVip.Text = "Hội viên VIP (Gold/Silver): 0";
+            lblHoiVienVip.Text = "VIP Members (Gold/Silver): 0";
             // 
             // lblTongSoDuVi
             // 
@@ -157,7 +157,7 @@ namespace GamingCenterManagementSystem
             lblTongSoDuVi.Name = "lblTongSoDuVi";
             lblTongSoDuVi.Size = new Size(183, 17);
             lblTongSoDuVi.TabIndex = 1;
-            lblTongSoDuVi.Text = "Tổng quỹ ví: 0 VNĐ";
+            lblTongSoDuVi.Text = "Total Wallet Pool: 0 VND";
             // 
             // lblTongHoiVien
             // 
@@ -168,7 +168,7 @@ namespace GamingCenterManagementSystem
             lblTongHoiVien.Name = "lblTongHoiVien";
             lblTongHoiVien.Size = new Size(142, 17);
             lblTongHoiVien.TabIndex = 0;
-            lblTongHoiVien.Text = "Tổng hội viên: 0";
+            lblTongHoiVien.Text = "Total Members: 0";
             // 
             // pnlLeft
             // 
@@ -199,7 +199,7 @@ namespace GamingCenterManagementSystem
             grpDoiMatKhau.Size = new Size(330, 170);
             grpDoiMatKhau.TabIndex = 2;
             grpDoiMatKhau.TabStop = false;
-            grpDoiMatKhau.Text = "Đổi Mật Khẩu Hội Viên (PBKDF2)";
+            grpDoiMatKhau.Text = "Change Member Password (PBKDF2)";
             // 
             // btnDoiMatKhau
             // 
@@ -211,7 +211,7 @@ namespace GamingCenterManagementSystem
             btnDoiMatKhau.Name = "btnDoiMatKhau";
             btnDoiMatKhau.Size = new Size(295, 34);
             btnDoiMatKhau.TabIndex = 6;
-            btnDoiMatKhau.Text = "CẬP NHẬT MẬT KHẨU";
+            btnDoiMatKhau.Text = "UPDATE PASSWORD";
             btnDoiMatKhau.UseVisualStyleBackColor = false;
             // 
             // txtMatKhauMoi
@@ -219,7 +219,7 @@ namespace GamingCenterManagementSystem
             txtMatKhauMoi.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             txtMatKhauMoi.Location = new Point(115, 90);
             txtMatKhauMoi.Name = "txtMatKhauMoi";
-            txtMatKhauMoi.PlaceholderText = "Ít nhất 6 ký tự";
+            txtMatKhauMoi.PlaceholderText = "At least 6 characters";
             txtMatKhauMoi.Size = new Size(195, 23);
             txtMatKhauMoi.TabIndex = 5;
             txtMatKhauMoi.UseSystemPasswordChar = true;
@@ -232,14 +232,14 @@ namespace GamingCenterManagementSystem
             lblMatKhauMoi.Name = "lblMatKhauMoi";
             lblMatKhauMoi.Size = new Size(80, 15);
             lblMatKhauMoi.TabIndex = 4;
-            lblMatKhauMoi.Text = "Mật khẩu mới:";
+            lblMatKhauMoi.Text = "New Password:";
             // 
             // txtMatKhauCu
             // 
             txtMatKhauCu.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             txtMatKhauCu.Location = new Point(115, 58);
             txtMatKhauCu.Name = "txtMatKhauCu";
-            txtMatKhauCu.PlaceholderText = "Mật khẩu hiện tại";
+            txtMatKhauCu.PlaceholderText = "Current password";
             txtMatKhauCu.Size = new Size(195, 23);
             txtMatKhauCu.TabIndex = 3;
             txtMatKhauCu.UseSystemPasswordChar = true;
@@ -252,14 +252,14 @@ namespace GamingCenterManagementSystem
             lblMatKhauCu.Name = "lblMatKhauCu";
             lblMatKhauCu.Size = new Size(76, 15);
             lblMatKhauCu.TabIndex = 2;
-            lblMatKhauCu.Text = "Mật khẩu cũ:";
+            lblMatKhauCu.Text = "Old Password:";
             // 
             // txtDoiMatKhauUser
             // 
             txtDoiMatKhauUser.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             txtDoiMatKhauUser.Location = new Point(115, 26);
             txtDoiMatKhauUser.Name = "txtDoiMatKhauUser";
-            txtDoiMatKhauUser.PlaceholderText = "Chọn dòng hoặc nhập";
+            txtDoiMatKhauUser.PlaceholderText = "Select row or enter";
             txtDoiMatKhauUser.Size = new Size(195, 23);
             txtDoiMatKhauUser.TabIndex = 1;
             // 
@@ -271,7 +271,7 @@ namespace GamingCenterManagementSystem
             lblDoiMatKhauUser.Name = "lblDoiMatKhauUser";
             lblDoiMatKhauUser.Size = new Size(63, 15);
             lblDoiMatKhauUser.TabIndex = 0;
-            lblDoiMatKhauUser.Text = "Tài khoản:";
+            lblDoiMatKhauUser.Text = "Username:";
             // 
             // grpNapTien
             // 
@@ -297,7 +297,7 @@ namespace GamingCenterManagementSystem
             grpNapTien.Size = new Size(330, 306);
             grpNapTien.TabIndex = 1;
             grpNapTien.TabStop = false;
-            grpNapTien.Text = "Nạp Tiền Vào Ví Hội Viên";
+            grpNapTien.Text = "Member Wallet Top-Up";
             // 
             // btnNapTien
             // 
@@ -309,7 +309,7 @@ namespace GamingCenterManagementSystem
             btnNapTien.Name = "btnNapTien";
             btnNapTien.Size = new Size(295, 34);
             btnNapTien.TabIndex = 9;
-            btnNapTien.Text = "XÁC NHẬN NẠP TIỀN";
+            btnNapTien.Text = "CONFIRM TOP-UP";
             btnNapTien.UseVisualStyleBackColor = false;
             // 
             // cboHinhThucNap
@@ -317,7 +317,7 @@ namespace GamingCenterManagementSystem
             cboHinhThucNap.DropDownStyle = ComboBoxStyle.DropDownList;
             cboHinhThucNap.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             cboHinhThucNap.FormattingEnabled = true;
-            cboHinhThucNap.Items.AddRange(new object[] { "Tiền mặt tại quầy", "Chuyển khoản QR", "Thẻ cào Cyber" });
+            cboHinhThucNap.Items.AddRange(new object[] { "Cash at Counter", "Bank Transfer / VietQR", "Cyber Prepaid Card" });
             cboHinhThucNap.Location = new Point(110, 166);
             cboHinhThucNap.Name = "cboHinhThucNap";
             cboHinhThucNap.Size = new Size(200, 23);
@@ -331,7 +331,7 @@ namespace GamingCenterManagementSystem
             lblHinhThuc.Name = "lblHinhThuc";
             lblHinhThuc.Size = new Size(61, 15);
             lblHinhThuc.TabIndex = 7;
-            lblHinhThuc.Text = "Hình thức:";
+            lblHinhThuc.Text = "Method:";
             // 
             // btnCong500k
             // 
@@ -442,7 +442,7 @@ namespace GamingCenterManagementSystem
             lblSoTienNap.Name = "lblSoTienNap";
             lblSoTienNap.Size = new Size(68, 15);
             lblSoTienNap.TabIndex = 1;
-            lblSoTienNap.Text = "Số tiền nạp:";
+            lblSoTienNap.Text = "Amount:";
             // 
             // lblDangChon
             // 
@@ -453,7 +453,7 @@ namespace GamingCenterManagementSystem
             lblDangChon.Name = "lblDangChon";
             lblDangChon.Size = new Size(211, 17);
             lblDangChon.TabIndex = 0;
-            lblDangChon.Text = "Tài khoản nhận: Chưa chọn tài khoản";
+            lblDangChon.Text = "Target Account: None selected";
             // 
             // lblKhuyenMaiPreview
             // 
@@ -464,7 +464,7 @@ namespace GamingCenterManagementSystem
             lblKhuyenMaiPreview.Name = "lblKhuyenMaiPreview";
             lblKhuyenMaiPreview.Size = new Size(295, 62);
             lblKhuyenMaiPreview.TabIndex = 10;
-            lblKhuyenMaiPreview.Text = "Nhập số tiền nạp để xem khuyến mãi.";
+            lblKhuyenMaiPreview.Text = "Enter top-up amount to preview promo.";
             // 
             // btnCongDong
             // 
@@ -477,7 +477,7 @@ namespace GamingCenterManagementSystem
             btnCongDong.Name = "btnCongDong";
             btnCongDong.Size = new Size(170, 31);
             btnCongDong.TabIndex = 3;
-            btnCongDong.Text = "QR Cộng Đồng";
+            btnCongDong.Text = "Community QR";
             btnCongDong.UseVisualStyleBackColor = false;
             // 
             // grpThongTinHoiVien
@@ -510,7 +510,7 @@ namespace GamingCenterManagementSystem
             grpThongTinHoiVien.Size = new Size(330, 318);
             grpThongTinHoiVien.TabIndex = 0;
             grpThongTinHoiVien.TabStop = false;
-            grpThongTinHoiVien.Text = "Thông Tin Hội Viên";
+            grpThongTinHoiVien.Text = "Member Profile";
             // 
             // btnLamMoi
             // 
@@ -522,7 +522,7 @@ namespace GamingCenterManagementSystem
             btnLamMoi.Name = "btnLamMoi";
             btnLamMoi.Size = new Size(140, 30);
             btnLamMoi.TabIndex = 19;
-            btnLamMoi.Text = "Làm Mới";
+            btnLamMoi.Text = "Refresh";
             btnLamMoi.UseVisualStyleBackColor = false;
             // 
             // btnXoaHoiVien
@@ -535,7 +535,7 @@ namespace GamingCenterManagementSystem
             btnXoaHoiVien.Name = "btnXoaHoiVien";
             btnXoaHoiVien.Size = new Size(140, 30);
             btnXoaHoiVien.TabIndex = 18;
-            btnXoaHoiVien.Text = "Khóa / Mở khóa";
+            btnXoaHoiVien.Text = "Lock / Unlock";
             btnXoaHoiVien.UseVisualStyleBackColor = false;
             // 
             // btnSuaHoiVien
@@ -548,7 +548,7 @@ namespace GamingCenterManagementSystem
             btnSuaHoiVien.Name = "btnSuaHoiVien";
             btnSuaHoiVien.Size = new Size(140, 30);
             btnSuaHoiVien.TabIndex = 19;
-            btnSuaHoiVien.Text = "Cập Nhật";
+            btnSuaHoiVien.Text = "Update";
             btnSuaHoiVien.UseVisualStyleBackColor = false;
             // 
             // btnThemHoiVien
@@ -561,7 +561,7 @@ namespace GamingCenterManagementSystem
             btnThemHoiVien.Name = "btnThemHoiVien";
             btnThemHoiVien.Size = new Size(140, 30);
             btnThemHoiVien.TabIndex = 18;
-            btnThemHoiVien.Text = "Thêm Mới";
+            btnThemHoiVien.Text = "Add Member";
             btnThemHoiVien.UseVisualStyleBackColor = false;
             // 
             // txtBalance
@@ -570,7 +570,7 @@ namespace GamingCenterManagementSystem
             txtBalance.ForeColor = Color.FromArgb(0, 100, 0);
             txtBalance.Location = new Point(110, 211);
             txtBalance.Name = "txtBalance";
-            txtBalance.PlaceholderText = "Tối thiểu 10000 (Member)";
+            txtBalance.PlaceholderText = "Min 10,000 (Member)";
             txtBalance.Size = new Size(200, 23);
             txtBalance.TabIndex = 17;
             // 
@@ -582,7 +582,7 @@ namespace GamingCenterManagementSystem
             lblBalance.Name = "lblBalance";
             lblBalance.Size = new Size(56, 15);
             lblBalance.TabIndex = 16;
-            lblBalance.Text = "Số dư ví:";
+            lblBalance.Text = "Balance:";
             // 
             // cboRole
             // 
@@ -603,7 +603,7 @@ namespace GamingCenterManagementSystem
             lblRole.Name = "lblRole";
             lblRole.Size = new Size(43, 15);
             lblRole.TabIndex = 14;
-            lblRole.Text = "Vai trò:";
+            lblRole.Text = "Role:";
             // 
             // cboMemberTier
             // 
@@ -624,7 +624,7 @@ namespace GamingCenterManagementSystem
             lblMemberTier.Name = "lblMemberTier";
             lblMemberTier.Size = new Size(54, 15);
             lblMemberTier.TabIndex = 12;
-            lblMemberTier.Text = "Hạng thẻ:";
+            lblMemberTier.Text = "Member Tier:";
             // 
             // txtPhoneNumber
             // 
@@ -632,7 +632,7 @@ namespace GamingCenterManagementSystem
             txtPhoneNumber.Location = new Point(110, 139);
             txtPhoneNumber.MaxLength = 15;
             txtPhoneNumber.Name = "txtPhoneNumber";
-            txtPhoneNumber.PlaceholderText = "10 số (vd: 0981000001)";
+            txtPhoneNumber.PlaceholderText = "10 digits (e.g. 0981000001)";
             txtPhoneNumber.Size = new Size(200, 23);
             txtPhoneNumber.TabIndex = 11;
             // 
@@ -644,7 +644,7 @@ namespace GamingCenterManagementSystem
             lblPhoneNumber.Name = "lblPhoneNumber";
             lblPhoneNumber.Size = new Size(79, 15);
             lblPhoneNumber.TabIndex = 10;
-            lblPhoneNumber.Text = "Số điện thoại:";
+            lblPhoneNumber.Text = "Phone:";
             // 
             // txtCccd
             // 
@@ -652,7 +652,7 @@ namespace GamingCenterManagementSystem
             txtCccd.Location = new Point(110, 115);
             txtCccd.MaxLength = 12;
             txtCccd.Name = "txtCccd";
-            txtCccd.PlaceholderText = "12 số CCCD / 9 số CMND";
+            txtCccd.PlaceholderText = "12-digit or 9-digit ID";
             txtCccd.Size = new Size(200, 23);
             txtCccd.TabIndex = 9;
             // 
@@ -664,7 +664,7 @@ namespace GamingCenterManagementSystem
             lblCccd.Name = "lblCccd";
             lblCccd.Size = new Size(92, 15);
             lblCccd.TabIndex = 8;
-            lblCccd.Text = "Số CCCD/CMND:";
+            lblCccd.Text = "Citizen ID:";
             // 
             // txtFullName
             // 
@@ -682,14 +682,14 @@ namespace GamingCenterManagementSystem
             lblFullName.Name = "lblFullName";
             lblFullName.Size = new Size(61, 15);
             lblFullName.TabIndex = 6;
-            lblFullName.Text = "Họ và tên:";
+            lblFullName.Text = "Full Name:";
             // 
             // txtPassword
             // 
             txtPassword.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             txtPassword.Location = new Point(110, 67);
             txtPassword.Name = "txtPassword";
-            txtPassword.PlaceholderText = "Tối thiểu 6 ký tự";
+            txtPassword.PlaceholderText = "Min 6 characters";
             txtPassword.Size = new Size(200, 23);
             txtPassword.TabIndex = 5;
             txtPassword.UseSystemPasswordChar = true;
@@ -702,7 +702,7 @@ namespace GamingCenterManagementSystem
             lblPassword.Name = "lblPassword";
             lblPassword.Size = new Size(60, 15);
             lblPassword.TabIndex = 4;
-            lblPassword.Text = "Mật khẩu:";
+            lblPassword.Text = "Password:";
             // 
             // txtUsername
             // 
@@ -720,7 +720,7 @@ namespace GamingCenterManagementSystem
             lblUsername.Name = "lblUsername";
             lblUsername.Size = new Size(88, 15);
             lblUsername.TabIndex = 2;
-            lblUsername.Text = "Tên đăng nhập:";
+            lblUsername.Text = "Username:";
             // 
             // txtUserId
             // 
@@ -739,7 +739,7 @@ namespace GamingCenterManagementSystem
             lblUserId.Name = "lblUserId";
             lblUserId.Size = new Size(47, 15);
             lblUserId.TabIndex = 0;
-            lblUserId.Text = "Mã user:";
+            lblUserId.Text = "User ID:";
             // 
             // pnlMain
             // 
@@ -788,7 +788,7 @@ namespace GamingCenterManagementSystem
             cboLocHangThe.DropDownStyle = ComboBoxStyle.DropDownList;
             cboLocHangThe.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             cboLocHangThe.FormattingEnabled = true;
-            cboLocHangThe.Items.AddRange(new object[] { "Tất cả hạng", "Standard", "Silver", "Gold" });
+            cboLocHangThe.Items.AddRange(new object[] { "All tiers", "Standard", "Silver", "Gold" });
             cboLocHangThe.Location = new Point(332, 10);
             cboLocHangThe.Name = "cboLocHangThe";
             cboLocHangThe.Size = new Size(122, 23);
@@ -804,7 +804,7 @@ namespace GamingCenterManagementSystem
             btnDatLaiTimKiem.Name = "btnDatLaiTimKiem";
             btnDatLaiTimKiem.Size = new Size(88, 28);
             btnDatLaiTimKiem.TabIndex = 3;
-            btnDatLaiTimKiem.Text = "Đặt Lại";
+            btnDatLaiTimKiem.Text = "Reset";
             btnDatLaiTimKiem.UseVisualStyleBackColor = false;
             // 
             // btnTimKiem
@@ -817,7 +817,7 @@ namespace GamingCenterManagementSystem
             btnTimKiem.Name = "btnTimKiem";
             btnTimKiem.Size = new Size(95, 28);
             btnTimKiem.TabIndex = 2;
-            btnTimKiem.Text = "Tìm Kiếm";
+            btnTimKiem.Text = "Search";
             btnTimKiem.UseVisualStyleBackColor = false;
             // 
             // txtTimKiem
@@ -825,7 +825,7 @@ namespace GamingCenterManagementSystem
             txtTimKiem.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point);
             txtTimKiem.Location = new Point(140, 10);
             txtTimKiem.Name = "txtTimKiem";
-            txtTimKiem.PlaceholderText = "Gõ tên, username, SĐT, CCCD...";
+            txtTimKiem.PlaceholderText = "Name, username, phone, ID...";
             txtTimKiem.Size = new Size(185, 24);
             txtTimKiem.TabIndex = 1;
             // 
@@ -837,7 +837,7 @@ namespace GamingCenterManagementSystem
             lblTimKiem.Name = "lblTimKiem";
             lblTimKiem.Size = new Size(119, 15);
             lblTimKiem.TabIndex = 0;
-            lblTimKiem.Text = "Tìm kiếm hội viên:";
+            lblTimKiem.Text = "Search member:";
             // 
             // FormMember
             // 
@@ -852,7 +852,7 @@ namespace GamingCenterManagementSystem
             MinimumSize = new Size(1060, 680);
             Name = "FormMember";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Quản Lý Hội Viên & Số Dư Ví - Cyber Game";
+            Text = "Member Management & Wallet Accounts";
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlStats.ResumeLayout(false);

@@ -23,7 +23,7 @@ namespace GamingCenterManagementSystem
 
             public override string ToString()
             {
-                return UnreadCount > 0 ? $"{StationName} ({UnreadCount} mới)" : StationName;
+                return UnreadCount > 0 ? $"{StationName} ({UnreadCount} new)" : StationName;
             }
         }
 
@@ -115,10 +115,10 @@ namespace GamingCenterManagementSystem
             };
 
             // Cashier quick reply templates
-            btnQuickBring.Click += (s, e) => SendStaffReply("Nhân viên đang mang qua ngay", "Bring");
-            btnQuickDeposit.Click += (s, e) => SendStaffReply("Đã nạp tiền thành công nhé", "Deposit");
-            btnQuickTech.Click += (s, e) => SendStaffReply("Kỹ thuật đang đến hỗ trợ", "Tech");
-            btnQuickKitchen.Click += (s, e) => SendStaffReply("Bếp đang làm đồ, đợi 2 phút nhé", "Kitchen");
+            btnQuickBring.Click += (s, e) => SendStaffReply("Staff is on the way", "Bring");
+            btnQuickDeposit.Click += (s, e) => SendStaffReply("Wallet top-up completed", "Deposit");
+            btnQuickTech.Click += (s, e) => SendStaffReply("Tech support is coming", "Tech");
+            btnQuickKitchen.Click += (s, e) => SendStaffReply("Kitchen preparing, ~2 mins", "Kitchen");
 
             btnQuickQr.Click += (s, e) => ShowVietQrGeneratorDialog();
         }
@@ -197,7 +197,7 @@ namespace GamingCenterManagementSystem
 
         private void UpdateStationDetails(StationComboItem item)
         {
-            lblSelectedStationDetails.Text = $"Đang trao đổi với máy: {item.StationName} (Mã #{item.StationId}) | Thu ngân: {CurrentUserSession.Username}";
+            lblSelectedStationDetails.Text = $"Chatting with: {item.StationName} (#{item.StationId}) | Cashier: {CurrentUserSession.Username}";
         }
 
         public void LoadChatHistory()
@@ -278,10 +278,10 @@ namespace GamingCenterManagementSystem
         public ChatMessage SendStaffReply(string messageText, string? quickTag = null)
         {
             if (string.IsNullOrWhiteSpace(messageText))
-                throw new ArgumentException("Nội dung tin nhắn không được để trống.", nameof(messageText));
+                throw new ArgumentException("Message content cannot be empty.", nameof(messageText));
 
             string staffName = string.IsNullOrWhiteSpace(CurrentUserSession.FullName)
-                ? (string.IsNullOrWhiteSpace(CurrentUserSession.Username) ? "Thu Ngân" : CurrentUserSession.Username)
+                ? (string.IsNullOrWhiteSpace(CurrentUserSession.Username) ? "Cashier" : CurrentUserSession.Username)
                 : CurrentUserSession.FullName;
 
             string stationName = cboStation.SelectedItem is StationComboItem item
@@ -397,7 +397,7 @@ namespace GamingCenterManagementSystem
         public void UpdateUnreadHeader()
         {
             int total = StationChatService.GetUnreadCountForStaff();
-            lblUnreadTotal.Text = total > 0 ? $"{total} tin chưa đọc" : "Không có tin mới";
+            lblUnreadTotal.Text = total > 0 ? $"{total} unread" : "No new messages";
             lblUnreadTotal.BackColor = total > 0 ? Color.FromArgb(220, 53, 69) : Color.FromArgb(39, 174, 96);
         }
 
@@ -409,7 +409,7 @@ namespace GamingCenterManagementSystem
             string resolvedUser = ResolveMemberUsernameForStation(_currentStationId);
 
             using var dlg = new Form();
-            dlg.Text = $"Sinh mã VietQR nạp ví cho máy {stationName}";
+            dlg.Text = $"VietQR Wallet Top-Up - {stationName}";
             dlg.Size = new Size(440, 530);
             dlg.StartPosition = FormStartPosition.CenterParent;
             dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -421,7 +421,7 @@ namespace GamingCenterManagementSystem
 
             var lblPrompt = new Label
             {
-                Text = $"Nhập số tiền nạp ví (VNĐ):",
+                Text = "Top-Up Amount (VND):",
                 Location = new Point(20, 15),
                 Size = new Size(180, 20),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
@@ -440,7 +440,7 @@ namespace GamingCenterManagementSystem
 
             var lblUserPrompt = new Label
             {
-                Text = "Tên tài khoản:",
+                Text = "Username:",
                 Location = new Point(220, 15),
                 Size = new Size(180, 20),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
@@ -481,7 +481,7 @@ namespace GamingCenterManagementSystem
                 {
                     string user = string.IsNullOrWhiteSpace(txtUsername.Text) ? "GUEST" : txtUsername.Text.Trim();
                     string syntax = VietQrHelper.BuildTransferSyntax(stationName, user);
-                    lblSyntax.Text = $"Cú pháp CK: {syntax}\nSố tiền: {amt:N0} VNĐ";
+                    lblSyntax.Text = $"Transfer Note: {syntax}\nAmount: {amt:N0} VND";
                     string payload = VietQrHelper.GenerateWalletTopUpPayload(stationName, user, amt);
                     var oldImg = picQr.Image;
                     picQr.Image = VietQrHelper.GenerateQrBitmap(payload, 6);
@@ -495,7 +495,7 @@ namespace GamingCenterManagementSystem
 
             var btnClose = new Button
             {
-                Text = "Đóng",
+                Text = "Close",
                 Location = new Point(160, 430),
                 Size = new Size(100, 34),
                 BackColor = Color.FromArgb(50, 65, 90),

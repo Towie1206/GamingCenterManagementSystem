@@ -61,9 +61,9 @@ namespace GamingCenterManagementSystem.Models
     }
 
     /// <summary>
-    /// Dịch vụ Trợ lý AI quản trị phòng máy Master Game tích hợp Gemini REST API (HttpClient + System.Text.Json).
-    /// Tự động đọc dữ liệu thực tế từ SQL Server để AI phân tích kinh doanh, đồng thời có chế độ Fallback cục bộ
-    /// đảm bảo 100% không bị gián đoạn khi chưa nhập API Key hoặc mất kết nối Internet.
+    /// AI Operations Advisor service integrating Google Gemini REST API (HttpClient + System.Text.Json).
+    /// Reads live SQL Server metrics for business analytics, with a built-in Local Offline Fallback engine
+    /// guaranteeing uninterrupted availability without an API key or Internet connection.
     /// </summary>
     public sealed class CyberAiAdvisorService
     {
@@ -79,16 +79,16 @@ namespace GamingCenterManagementSystem.Models
 
         public static readonly IReadOnlyList<(string Label, string Prompt)> QuickPrompts = new List<(string, string)>
         {
-            ("Phân tích tình hình quán hôm nay",
-             "Hãy phân tích tổng quan tình hình hoạt động phòng máy hôm nay dựa trên số liệu thực tế: tỷ lệ lấp đầy từng khu vực/dàn máy, doanh thu, cảnh báo vận hành và 3 hành động nên làm ngay."),
-            ("Kích cầu khung Happy Hours",
-             "Dựa trên chính sách Happy Hours hiện tại của phòng máy và tình trạng máy trống, hãy đề xuất chiến dịch kéo khách khung giờ thấp điểm và tăng doanh thu F&B đi kèm."),
-            ("Cảnh báo tồn kho F&B & Combo đêm",
-             "Kiểm tra danh sách mặt hàng F&B sắp hết kho hiện tại, đề xuất kế hoạch nhập hàng ưu tiên và cách đẩy mạnh các gói Combo cày đêm (Mì + Nước, Cơm + Cà phê)."),
-            ("Ý tưởng giải đấu cộng đồng cuối tuần",
-             "Dựa trên cơ cấu dàn máy và số máy trống hiện có của phòng máy, hãy đề xuất 1 kế hoạch tổ chức giải đấu cộng đồng cuối tuần (cơ cấu giải thưởng, thể thức, cách ghép cụm máy)."),
-            ("Tối ưu gói nạp 500K / 1M / 2M & giữ VIP",
-             "Phân tích tổng số dư ví hội viên và số lượng hội viên VIP hiện tại. Đề xuất kịch bản tư vấn thu ngân chốt gói nạp 500K (+20%), 1M (+50%), 2M (+100%) hiệu quả nhất.")
+            ("Today's Operations Overview",
+             "Analyze today's cyber cafe performance using live metrics: zone occupancy rates, revenue, operational alerts, and 3 immediate action items."),
+            ("Boost Happy Hours Demand",
+             "Based on current Happy Hours pricing and idle stations, suggest campaigns to attract off-peak players and boost snack & drink sales."),
+            ("F&B Stock & Night Combos",
+             "Review low-stock F&B items, suggest a priority restock plan, and recommend ways to promote overnight combos (Noodles + Drink, Rice + Coffee)."),
+            ("Weekend Community Tournament",
+             "Based on our station zones and available PCs, propose a weekend community tournament plan (prize pool, format, and station grouping)."),
+            ("Optimize 500K / 1M / 2M & VIP",
+             "Analyze total member wallet float and VIP members. Recommend cashier upsell scripts for 500K (+20%), 1M (+50%), and 2M (+100%) top-up tiers.")
         }.AsReadOnly();
 
         private static readonly HttpClient SharedHttpClient = new()
@@ -194,10 +194,10 @@ namespace GamingCenterManagementSystem.Models
             var pricingEngine = new HappyHourPricingEngine();
             var remainingHh = HappyHourPricingEngine.GetRemainingHappyHour(checkTime, profile);
             snapshot.HappyHourBadge = snapshot.IsHappyHourActive
-                ? $"Đang mở Happy Hours (-{profile.HappyHourDiscountPercent:0.##}%, còn {(int)remainingHh.TotalHours:D2}h {remainingHh.Minutes:D2}p)"
+                ? $"Happy Hours Active (-{profile.HappyHourDiscountPercent:0.##}%, {(int)remainingHh.TotalHours:D2}h {remainingHh.Minutes:D2}m left)"
                 : (profile.HappyHourEnabled
-                    ? $"Giờ tiêu chuẩn (Happy Hours mở lúc {profile.HappyHourStartHour:D2}:00 - {profile.HappyHourEndHour:D2}:00)"
-                    : "Giờ tiêu chuẩn (Happy Hours đang tắt)");
+                    ? $"Standard Rate (Happy Hours: {profile.HappyHourStartHour:D2}:00 - {profile.HappyHourEndHour:D2}:00)"
+                    : "Standard Rate (Happy Hours disabled)");
 
             // 1. Stations & Zones
             try
@@ -248,7 +248,7 @@ namespace GamingCenterManagementSystem.Models
                     .Where(i => i.StockQuantity <= 10)
                     .OrderBy(i => i.StockQuantity)
                     .Take(8)
-                    .Select(i => $"{i.ServiceName} (còn {i.StockQuantity})")
+                    .Select(i => $"{i.ServiceName} ({i.StockQuantity} left)")
                     .ToList();
                 snapshot.LowStockItems = lowStock;
             }
@@ -287,40 +287,40 @@ namespace GamingCenterManagementSystem.Models
         {
             ArgumentNullException.ThrowIfNull(snapshot);
             var profile = CenterProfileService.Current;
-            var vi = CultureInfo.GetCultureInfo("vi-VN");
+            var ci = CultureInfo.InvariantCulture;
             var sb = new StringBuilder();
 
-            sb.AppendLine($"Bạn là Trợ lý AI Quản trị Kinh doanh & Vận hành của phòng máy {profile.DisplayCenterName.ToUpperInvariant()} ({profile.FullVenueLabel}).");
-            sb.AppendLine("Hãy trả lời bằng tiếng Việt chuyên nghiệp, ngắn gọn, đi thẳng vào hành động thực tế, có gạch đầu dòng rõ ràng và dẫn chứng đúng các con số thực tế dưới đây.");
+            sb.AppendLine($"You are the AI Business & Operations Advisor for {profile.DisplayCenterName.ToUpperInvariant()} ({profile.FullVenueLabel}).");
+            sb.AppendLine("Respond in concise, professional commercial English with clear bullet points, actionable recommendations, and direct references to the live metrics below.");
             sb.AppendLine();
-            sb.AppendLine($"=== CHÍNH SÁCH PHÒNG MÁY {profile.DisplayCenterName.ToUpperInvariant()} ===");
+            sb.AppendLine($"=== {profile.DisplayCenterName.ToUpperInvariant()} POLICIES ===");
             if (snapshot.ZoneSummaries.Count > 0)
             {
                 string zonesLine = string.Join(", ", snapshot.ZoneSummaries.Select(z =>
-                    $"{z.ZoneName} ({z.BasePricePerHour.ToString("N0", vi)}đ/h, hiện áp dụng {z.AppliedPricePerHour.ToString("N0", vi)}đ/h)"));
-                sb.AppendLine($"- Danh mục {snapshot.ZoneSummaries.Count} khu vực máy cấu hình trong SQL Server: {zonesLine}.");
+                    $"{z.ZoneName} ({z.BasePricePerHour.ToString("N0", ci)} VND/h, current rate {z.AppliedPricePerHour.ToString("N0", ci)} VND/h)"));
+                sb.AppendLine($"- {snapshot.ZoneSummaries.Count} configured station zones in SQL Server: {zonesLine}.");
             }
             else
             {
-                sb.AppendLine("- Chưa có khu vực máy nào được thiết lập trong cơ sở dữ liệu.");
+                sb.AppendLine("- No station zones are currently configured in the database.");
             }
-            sb.AppendLine($"- Chính sách giá khung giờ: {profile.HappyHourSummary}.");
-            sb.AppendLine("- Khuyến mãi nạp ví: Nạp từ 500K tặng 20%, từ 1.000K tặng 50%, từ 2.000K tặng 100%.");
+            sb.AppendLine($"- Pricing Schedule: {profile.HappyHourSummary}.");
+            sb.AppendLine("- Wallet Top-Up Tiers: 500K (+20% bonus), 1,000K (+50% bonus), 2,000K (+100% bonus).");
             sb.AppendLine();
-            sb.AppendLine($"=== SỐ LIỆU THỜI GIAN THỰC ({snapshot.CapturedAt:HH:mm dd/MM/yyyy}) ===");
-            sb.AppendLine($"- Khung giờ: {snapshot.HappyHourBadge}");
-            sb.AppendLine($"- Máy trạm: {snapshot.InUseStations}/{snapshot.TotalStations} đang chơi ({snapshot.OccupancyRatePercent:0.#}%), {snapshot.AvailableStations} trống, {snapshot.MaintenanceStations} bảo trì, {snapshot.TournamentLockedStations} khóa giải đấu.");
+            sb.AppendLine($"=== LIVE METRICS ({snapshot.CapturedAt:HH:mm dd/MM/yyyy}) ===");
+            sb.AppendLine($"- Rate Period: {snapshot.HappyHourBadge}");
+            sb.AppendLine($"- Stations: {snapshot.InUseStations}/{snapshot.TotalStations} in use ({snapshot.OccupancyRatePercent:0.#}%), {snapshot.AvailableStations} available, {snapshot.MaintenanceStations} maintenance, {snapshot.TournamentLockedStations} tournament locked.");
 
             foreach (var z in snapshot.ZoneSummaries)
             {
-                sb.AppendLine($"  * {z.ZoneName}: {z.InUse}/{z.Total} đang chơi, {z.Available} trống, {z.Maintenance} bảo trì | Giá gốc {z.BasePricePerHour.ToString("N0", vi)}đ/h -> Hiện áp dụng {z.AppliedPricePerHour.ToString("N0", vi)}đ/h.");
+                sb.AppendLine($"  * {z.ZoneName}: {z.InUse}/{z.Total} in use, {z.Available} available, {z.Maintenance} maintenance | Base {z.BasePricePerHour.ToString("N0", ci)} VND/h -> Applied {z.AppliedPricePerHour.ToString("N0", ci)} VND/h.");
             }
 
-            sb.AppendLine($"- Doanh thu hôm nay: {snapshot.TodayRevenue.ToString("N0", vi)} VNĐ ({snapshot.CompletedSessionsToday} phiên đã chốt, {snapshot.ActiveSessionsCount} phiên đang chạy).");
-            sb.AppendLine($"- Tổng doanh thu tích lũy hệ thống: {snapshot.TotalRevenue.ToString("N0", vi)} VNĐ.");
-            sb.AppendLine($"- Hội viên: {snapshot.TotalMembers} hội viên ({snapshot.VipMembers} hạng VIP/Gold/Silver), tổng quỹ ví còn lại {snapshot.TotalWalletBalance.ToString("N0", vi)} VNĐ.");
-            sb.AppendLine($"- Tồn kho F&B sắp hết (<=10): {(snapshot.LowStockItems.Count > 0 ? string.Join(", ", snapshot.LowStockItems) : "Tồn kho ổn định, chưa có món nào dưới ngưỡng cảnh báo")}.");
-            sb.AppendLine($"- Giải đấu phòng máy: {snapshot.ActiveTournaments} đang diễn ra, {snapshot.UpcomingTournaments} sắp khởi tranh.");
+            sb.AppendLine($"- Today's Revenue: {snapshot.TodayRevenue.ToString("N0", ci)} VND ({snapshot.CompletedSessionsToday} closed sessions, {snapshot.ActiveSessionsCount} active sessions).");
+            sb.AppendLine($"- Cumulative System Revenue: {snapshot.TotalRevenue.ToString("N0", ci)} VND.");
+            sb.AppendLine($"- Members: {snapshot.TotalMembers} total ({snapshot.VipMembers} VIP/Gold/Silver), total wallet float {snapshot.TotalWalletBalance.ToString("N0", ci)} VND.");
+            sb.AppendLine($"- Low F&B Stock (<=10): {(snapshot.LowStockItems.Count > 0 ? string.Join(", ", snapshot.LowStockItems) : "Healthy, no items below threshold")}.");
+            sb.AppendLine($"- Tournaments: {snapshot.ActiveTournaments} ongoing, {snapshot.UpcomingTournaments} upcoming.");
 
             return sb.ToString();
         }
@@ -334,7 +334,7 @@ namespace GamingCenterManagementSystem.Models
             CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(userQuestion))
-                throw new ArgumentException("Câu hỏi gửi cho Trợ lý AI không được để trống.", nameof(userQuestion));
+                throw new ArgumentException("Question for the AI Advisor cannot be empty.", nameof(userQuestion));
 
             ArgumentNullException.ThrowIfNull(snapshot);
 
@@ -347,9 +347,9 @@ namespace GamingCenterManagementSystem.Models
                 {
                     Success = true,
                     UsedLiveApi = false,
-                    SourceLabel = "Bộ phân tích cục bộ (Chưa cấu hình Gemini API Key)",
+                    SourceLabel = "Local Analytics Engine (No Gemini API Key)",
                     Content = BuildOfflineSmartAnalysis(userQuestion, snapshot, null),
-                    DiagnosticNote = "Nhập Gemini API Key (miễn phí tại aistudio.google.com) để kích hoạt trả lời trực tiếp từ Google Gemini."
+                    DiagnosticNote = "Enter a free Gemini API key from aistudio.google.com to enable live Google Gemini responses."
                 };
             }
 
@@ -412,9 +412,9 @@ namespace GamingCenterManagementSystem.Models
                     {
                         Success = true,
                         UsedLiveApi = false,
-                        SourceLabel = "Bộ phân tích cục bộ (Fallback do lỗi Gemini API)",
+                        SourceLabel = "Local Analytics Engine (Gemini API Fallback)",
                         Content = BuildOfflineSmartAnalysis(userQuestion, snapshot, errDetail),
-                        DiagnosticNote = $"Gemini API trả lỗi: {errDetail}"
+                        DiagnosticNote = $"Gemini API error: {errDetail}"
                     };
                 }
 
@@ -425,9 +425,9 @@ namespace GamingCenterManagementSystem.Models
                     {
                         Success = true,
                         UsedLiveApi = false,
-                        SourceLabel = "Bộ phân tích cục bộ (Fallback do phản hồi trống)",
-                        Content = BuildOfflineSmartAnalysis(userQuestion, snapshot, "Phản hồi từ Gemini không có nội dung văn bản."),
-                        DiagnosticNote = "Phản hồi JSON không chứa candidates text."
+                        SourceLabel = "Local Analytics Engine (Empty Response Fallback)",
+                        Content = BuildOfflineSmartAnalysis(userQuestion, snapshot, "Gemini returned an empty text response."),
+                        DiagnosticNote = "JSON response contained no candidate text."
                     };
                 }
 
@@ -445,9 +445,9 @@ namespace GamingCenterManagementSystem.Models
                 {
                     Success = true,
                     UsedLiveApi = false,
-                    SourceLabel = "Bộ phân tích cục bộ (Fallback Offline)",
+                    SourceLabel = "Local Analytics Engine (Offline Fallback)",
                     Content = BuildOfflineSmartAnalysis(userQuestion, snapshot, ex.Message),
-                    DiagnosticNote = $"Không thể kết nối Gemini API: {ex.Message}"
+                    DiagnosticNote = $"Unable to reach Gemini API: {ex.Message}"
                 };
             }
         }
@@ -512,79 +512,81 @@ namespace GamingCenterManagementSystem.Models
         public static string BuildOfflineSmartAnalysis(string userQuestion, CyberCenterSnapshot snapshot, string? fallbackReason)
         {
             var profile = CenterProfileService.Current;
-            var vi = CultureInfo.GetCultureInfo("vi-VN");
+            var ci = CultureInfo.InvariantCulture;
             string q = (userQuestion ?? string.Empty).ToLowerInvariant();
             var sb = new StringBuilder();
 
-            sb.AppendLine($"BÁO CÁO PHÂN TÍCH PHÒNG MÁY {profile.DisplayCenterName.ToUpperInvariant()} ({snapshot.CapturedAt:HH:mm dd/MM/yyyy})");
-            sb.AppendLine(new string('─', 58));
+            sb.AppendLine($"{profile.DisplayCenterName.ToUpperInvariant()} OPERATIONS REPORT ({snapshot.CapturedAt:HH:mm dd/MM/yyyy})");
+            sb.AppendLine(new string('-', 58));
 
-            if (q.Contains("tồn kho") || q.Contains("f&b") || q.Contains("combo") || q.Contains("nhập hàng"))
+            if (q.Contains("stock") || q.Contains("inventory") || q.Contains("restock") || q.Contains("f&b") || q.Contains("combo")
+                || q.Contains("tồn kho") || q.Contains("nhập hàng"))
             {
-                sb.AppendLine("1. TÌNH TRẠNG TỒN KHO DỊCH VỤ F&B:");
+                sb.AppendLine("1. F&B INVENTORY STATUS:");
                 if (snapshot.LowStockItems.Count > 0)
                 {
-                    sb.AppendLine($"• Cảnh báo có {snapshot.LowStockItems.Count} mặt hàng sắp hết (<= 10): {string.Join(", ", snapshot.LowStockItems)}.");
-                    sb.AppendLine("• Hành động ngay: Lập phiếu nhập bổ sung trước giờ cao điểm để không đứt nguồn phục vụ.");
+                    sb.AppendLine($"- Alert: {snapshot.LowStockItems.Count} item(s) running low (<= 10): {string.Join(", ", snapshot.LowStockItems)}.");
+                    sb.AppendLine("- Immediate Action: Issue a restock purchase order before peak hours to prevent stockouts.");
                 }
                 else
                 {
-                    sb.AppendLine("• Tồn kho F&B hiện đang ở mức an toàn (chưa có mặt hàng nào dưới 10 đơn vị).");
+                    sb.AppendLine("- F&B inventory levels are healthy (no items below 10 units).");
                 }
-                sb.AppendLine("• Gợi ý tăng doanh thu F&B: Đẩy Combo Cày Đêm (Mì + Nước tăng lực) và Combo Năng Lượng (Cơm + Cà phê) gửi thông báo pop-up trực tiếp tới các máy đang chơi.");
+                sb.AppendLine("- F&B Upsell Idea: Promote Overnight Combos (Noodles + Energy Drink) and Energy Combos (Chicken Rice + Coffee) via on-screen popup alerts to active stations.");
             }
-            else if (q.Contains("giải đấu") || q.Contains("tournament") || q.Contains("cuối tuần"))
+            else if (q.Contains("tournament") || q.Contains("weekend") || q.Contains("giải đấu") || q.Contains("cuối tuần"))
             {
                 string featuredZones = snapshot.ZoneSummaries.Count > 0
                     ? string.Join(", ", snapshot.ZoneSummaries.OrderByDescending(z => z.BasePricePerHour).Take(2).Select(z => z.ZoneName))
-                    : "dàn máy cấu hình cao";
-                sb.AppendLine($"1. KẾ HOẠCH GIẢI ĐẤU CỘNG ĐỒNG {profile.DisplayCenterName.ToUpperInvariant()}:");
-                sb.AppendLine($"• Hiện có {snapshot.ActiveTournaments} giải đang diễn ra, {snapshot.UpcomingTournaments} giải sắp mở, {snapshot.AvailableStations} máy đang trống sẵn sàng ghép cụm.");
-                sb.AppendLine($"• Đề xuất: Khóa cụm 10 máy tại {featuredZones} cho giải Valorant / LMHT 5v5 vào tối Thứ 7.");
-                sb.AppendLine("• Cơ cấu gợi ý: Lệ phí 100K/đội + quán tài trợ 50% quỹ thưởng (Top 1: 50%, Top 2: 30%, Top 3: 20%) + tặng giờ chơi vào ví hội viên để giữ chân khách quay lại.");
+                    : "high-spec zones";
+                sb.AppendLine($"1. {profile.DisplayCenterName.ToUpperInvariant()} COMMUNITY TOURNAMENT PLAN:");
+                sb.AppendLine($"- Current Status: {snapshot.ActiveTournaments} ongoing, {snapshot.UpcomingTournaments} upcoming, {snapshot.AvailableStations} available PCs ready for bracket grouping.");
+                sb.AppendLine($"- Proposal: Lock a 10-PC cluster in {featuredZones} for a Saturday night Valorant / LoL 5v5 tournament.");
+                sb.AppendLine("- Suggested Structure: 100K VND/team entry fee + 50% house prize sponsorship (1st: 50%, 2nd: 30%, 3rd: 20%) + bonus play credits to member wallets for retention.");
             }
-            else if (q.Contains("nạp") || q.Contains("vip") || q.Contains("500k") || q.Contains("khuyến mãi"))
+            else if (q.Contains("top-up") || q.Contains("topup") || q.Contains("wallet") || q.Contains("vip") || q.Contains("500k") || q.Contains("promo")
+                || q.Contains("nạp") || q.Contains("khuyến mãi"))
             {
-                sb.AppendLine("1. PHÂN TÍCH QUỸ VÍ & GÓI NẠP KHUYẾN MÃI:");
-                sb.AppendLine($"• Tổng hội viên: {snapshot.TotalMembers} tài khoản (trong đó có {snapshot.VipMembers} hội viên VIP/Gold/Silver).");
-                sb.AppendLine($"• Tổng số dư ví toàn hệ thống: {snapshot.TotalWalletBalance.ToString("N0", vi)} VNĐ.");
-                sb.AppendLine("• Chiến thuật chốt sale tại quầy: Với khách thường xuyên chơi trên 3 tiếng/ngày, thu ngân gợi ý nâng lên gói Nạp 500K (+20% = 600K) hoặc rủ nhóm bạn góp nạp mốc 1M (+50%) / 2M (+100%).");
+                sb.AppendLine("1. MEMBER WALLET FLOAT & PROMO TIER ANALYSIS:");
+                sb.AppendLine($"- Total Members: {snapshot.TotalMembers} accounts ({snapshot.VipMembers} VIP/Gold/Silver tier).");
+                sb.AppendLine($"- Total System Wallet Balance: {snapshot.TotalWalletBalance.ToString("N0", ci)} VND.");
+                sb.AppendLine("- Counter Upsell Playbook: For regulars playing 3+ hours/day, recommend the 500K (+20% = 600K) tier or group top-ups at 1M (+50%) / 2M (+100%).");
             }
-            else if (q.Contains("happy") || q.Contains("23h") || q.Contains("đêm"))
+            else if (q.Contains("happy") || q.Contains("off-peak") || q.Contains("23h") || q.Contains("đêm"))
             {
-                sb.AppendLine($"1. PHÂN TÍCH KHUNG GIỜ HAPPY HOURS ({profile.HappyHourSummary}):");
-                sb.AppendLine($"• Trạng thái hiện tại: {snapshot.HappyHourBadge}.");
-                sb.AppendLine($"• Công suất hiện tại: {snapshot.InUseStations}/{snapshot.TotalStations} máy ({snapshot.OccupancyRatePercent:0.#}%), còn trống {snapshot.AvailableStations} máy.");
-                sb.AppendLine($"• Đề xuất: Phát Broadcast Pop-up trước giờ áp dụng ({profile.HappyHourSummary}) kèm ưu đãi Combo Mì + Nước tăng lực để tăng tỷ lệ khách ở lại khung giờ thấp điểm.");
+                sb.AppendLine($"1. HAPPY HOURS ANALYSIS ({profile.HappyHourSummary}):");
+                sb.AppendLine($"- Current Rate Status: {snapshot.HappyHourBadge}.");
+                sb.AppendLine($"- Current Occupancy: {snapshot.InUseStations}/{snapshot.TotalStations} PCs ({snapshot.OccupancyRatePercent:0.#}%), {snapshot.AvailableStations} available.");
+                sb.AppendLine($"- Recommendation: Send a Broadcast Popup before Happy Hours ({profile.HappyHourSummary}) bundled with a Noodles + Energy Drink combo to boost off-peak retention.");
             }
             else
             {
-                sb.AppendLine($"1. CÔNG SUẤT PHÒNG MÁY: {snapshot.InUseStations}/{snapshot.TotalStations} máy đang hoạt động ({snapshot.OccupancyRatePercent:0.#}%)");
-                sb.AppendLine($"   • Trống: {snapshot.AvailableStations} máy | Bảo trì: {snapshot.MaintenanceStations} máy | Giải đấu: {snapshot.TournamentLockedStations} máy.");
+                sb.AppendLine($"1. STATION OCCUPANCY: {snapshot.InUseStations}/{snapshot.TotalStations} PCs active ({snapshot.OccupancyRatePercent:0.#}%)");
+                sb.AppendLine($"   - Available: {snapshot.AvailableStations} PCs | Maintenance: {snapshot.MaintenanceStations} PCs | Tournament: {snapshot.TournamentLockedStations} PCs.");
                 foreach (var z in snapshot.ZoneSummaries)
                 {
-                    sb.AppendLine($"   • {z.ZoneName}: {z.InUse}/{z.Total} đang chơi (Giá hiện tại: {z.AppliedPricePerHour.ToString("N0", vi)}đ/h).");
+                    sb.AppendLine($"   - {z.ZoneName}: {z.InUse}/{z.Total} in use (Applied rate: {z.AppliedPricePerHour.ToString("N0", ci)} VND/h).");
                 }
                 sb.AppendLine();
-                sb.AppendLine("2. DOANH THU & HỘI VIÊN:");
-                sb.AppendLine($"   • Doanh thu hôm nay: {snapshot.TodayRevenue.ToString("N0", vi)} VNĐ ({snapshot.CompletedSessionsToday} phiên đã chốt, {snapshot.ActiveSessionsCount} phiên đang chạy).");
-                sb.AppendLine($"   • Tổng doanh thu tích lũy: {snapshot.TotalRevenue.ToString("N0", vi)} VNĐ | Quỹ ví hội viên: {snapshot.TotalWalletBalance.ToString("N0", vi)} VNĐ.");
+                sb.AppendLine("2. REVENUE & MEMBERS:");
+                sb.AppendLine($"   - Today's Revenue: {snapshot.TodayRevenue.ToString("N0", ci)} VND ({snapshot.CompletedSessionsToday} closed, {snapshot.ActiveSessionsCount} active sessions).");
+                sb.AppendLine($"   - Cumulative Revenue: {snapshot.TotalRevenue.ToString("N0", ci)} VND | Member Wallet Float: {snapshot.TotalWalletBalance.ToString("N0", ci)} VND.");
                 sb.AppendLine();
-                sb.AppendLine("3. HÀNH ĐỘNG ĐỀ XUẤT NGAY:");
+                sb.AppendLine("3. RECOMMENDED IMMEDIATE ACTIONS:");
                 if (snapshot.MaintenanceStations > 0)
-                    sb.AppendLine($"   • Ưu tiên kiểm tra và đưa {snapshot.MaintenanceStations} máy đang bảo trì quay lại phục vụ trước giờ cao điểm.");
+                    sb.AppendLine($"   - Prioritize servicing {snapshot.MaintenanceStations} maintenance station(s) before peak hours.");
                 if (snapshot.LowStockItems.Count > 0)
-                    sb.AppendLine($"   • Nhập gấp mặt hàng F&B sắp hết: {string.Join(", ", snapshot.LowStockItems.Take(4))}.");
+                    sb.AppendLine($"   - Restock low F&B items urgently: {string.Join(", ", snapshot.LowStockItems.Take(4))}.");
                 if (snapshot.OccupancyRatePercent < 50)
-                    sb.AppendLine($"   • Tỷ lệ lấp đầy dưới 50%: Đẩy thông báo khuyến mãi nạp 500K (+20%) và quảng bá khung giờ ưu đãi lên nhóm Zalo/Fanpage {profile.DisplayCenterName}.");
+                    sb.AppendLine($"   - Occupancy below 50%: Promote the 500K (+20%) wallet bonus and Happy Hours rates on {profile.DisplayCenterName} social channels.");
                 else
-                    sb.AppendLine("   • Công suất quán đang tốt: Chủ động chăm sóc đồ uống F&B tại máy để tối đa hóa biên lợi nhuận.");
+                    sb.AppendLine("   - Strong occupancy: Proactively offer in-seat F&B service to maximize margin per session.");
             }
 
             if (!string.IsNullOrWhiteSpace(fallbackReason))
             {
                 sb.AppendLine();
-                sb.AppendLine($"[Ghi chú kỹ thuật] Đang dùng Bộ phân tích cục bộ vì: {fallbackReason}");
+                sb.AppendLine($"[Technical Note] Using Local Analytics Engine because: {fallbackReason}");
             }
 
             return sb.ToString().Trim();

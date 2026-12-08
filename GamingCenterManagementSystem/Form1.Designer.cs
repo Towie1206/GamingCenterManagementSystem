@@ -100,7 +100,7 @@ namespace GamingCenterManagementSystem
             btnDangXuat.Name = "btnDangXuat";
             btnDangXuat.Size = new Size(110, 36);
             btnDangXuat.TabIndex = 3;
-            btnDangXuat.Text = "Đăng xuất";
+            btnDangXuat.Text = "Sign Out";
             btnDangXuat.UseVisualStyleBackColor = false;
             // 
             // lblCurrentUser
@@ -112,7 +112,7 @@ namespace GamingCenterManagementSystem
             lblCurrentUser.Name = "lblCurrentUser";
             lblCurrentUser.Size = new Size(316, 56);
             lblCurrentUser.TabIndex = 2;
-            lblCurrentUser.Text = "Chưa đăng nhập";
+            lblCurrentUser.Text = "Not signed in";
             lblCurrentUser.TextAlign = ContentAlignment.MiddleRight;
             // 
             // lblLeaderRole
@@ -125,7 +125,7 @@ namespace GamingCenterManagementSystem
             lblLeaderRole.Name = "lblLeaderRole";
             lblLeaderRole.Size = new Size(490, 18);
             lblLeaderRole.TabIndex = 1;
-            lblLeaderRole.Text = "Cơ sở chính — Chưa cấu hình địa chỉ  |  Happy Hours 23:00 - 11:00 (-40%)";
+            lblLeaderRole.Text = "Main Branch — Address not configured  |  Happy Hours 23:00 - 11:00 (-40%)";
             // 
             // lblMainTitle
             // 
@@ -136,7 +136,7 @@ namespace GamingCenterManagementSystem
             lblMainTitle.Name = "lblMainTitle";
             lblMainTitle.Size = new Size(380, 28);
             lblMainTitle.TabIndex = 0;
-            lblMainTitle.Text = "CYBER GAMING CENTER — QUẢN LÝ PHÒNG MÁY";
+            lblMainTitle.Text = "CYBER GAMING CENTER — POS MANAGEMENT";
             // 
             // pnlNav
             // 
@@ -173,7 +173,7 @@ namespace GamingCenterManagementSystem
             btnLamMoiSoDo.Name = "btnLamMoiSoDo";
             btnLamMoiSoDo.Size = new Size(114, 36);
             btnLamMoiSoDo.TabIndex = 8;
-            btnLamMoiSoDo.Text = "Làm mới (F5)";
+            btnLamMoiSoDo.Text = "Refresh (F5)";
             btnLamMoiSoDo.UseVisualStyleBackColor = false;
             // 
             // btnCenterSettings
@@ -186,11 +186,11 @@ namespace GamingCenterManagementSystem
             btnCenterSettings.FlatStyle = FlatStyle.Flat;
             btnCenterSettings.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnCenterSettings.ForeColor = Color.FromArgb(15, 23, 42);
-            btnCenterSettings.Location = new Point(918, 9);
+            btnCenterSettings.Location = new Point(932, 9);
             btnCenterSettings.Name = "btnCenterSettings";
-            btnCenterSettings.Size = new Size(106, 36);
+            btnCenterSettings.Size = new Size(112, 36);
             btnCenterSettings.TabIndex = 8;
-            btnCenterSettings.Text = "Cài đặt quán";
+            btnCenterSettings.Text = "Center Settings";
             btnCenterSettings.UseVisualStyleBackColor = false;
             // 
             // btnBanGiaoCa
@@ -203,11 +203,11 @@ namespace GamingCenterManagementSystem
             btnBanGiaoCa.FlatStyle = FlatStyle.Flat;
             btnBanGiaoCa.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnBanGiaoCa.ForeColor = Color.FromArgb(15, 23, 42);
-            btnBanGiaoCa.Location = new Point(812, 9);
+            btnBanGiaoCa.Location = new Point(822, 9);
             btnBanGiaoCa.Name = "btnBanGiaoCa";
-            btnBanGiaoCa.Size = new Size(100, 36);
+            btnBanGiaoCa.Size = new Size(104, 36);
             btnBanGiaoCa.TabIndex = 7;
-            btnBanGiaoCa.Text = "Bàn giao ca";
+            btnBanGiaoCa.Text = "Shift Handover";
             btnBanGiaoCa.UseVisualStyleBackColor = false;
             // 
             // btnAiAdvisor
@@ -220,11 +220,11 @@ namespace GamingCenterManagementSystem
             btnAiAdvisor.FlatStyle = FlatStyle.Flat;
             btnAiAdvisor.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnAiAdvisor.ForeColor = Color.FromArgb(55, 48, 163);
-            btnAiAdvisor.Location = new Point(722, 9);
+            btnAiAdvisor.Location = new Point(728, 9);
             btnAiAdvisor.Name = "btnAiAdvisor";
-            btnAiAdvisor.Size = new Size(84, 36);
+            btnAiAdvisor.Size = new Size(88, 36);
             btnAiAdvisor.TabIndex = 6;
-            btnAiAdvisor.Text = "Trợ Lý AI";
+            btnAiAdvisor.Text = "AI Advisor";
             btnAiAdvisor.UseVisualStyleBackColor = false;
             // 
             // btnChatHub
@@ -237,11 +237,11 @@ namespace GamingCenterManagementSystem
             btnChatHub.FlatStyle = FlatStyle.Flat;
             btnChatHub.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnChatHub.ForeColor = Color.FromArgb(15, 23, 42);
-            btnChatHub.Location = new Point(622, 9);
+            btnChatHub.Location = new Point(626, 9);
             btnChatHub.Name = "btnChatHub";
-            btnChatHub.Size = new Size(94, 36);
+            btnChatHub.Size = new Size(96, 36);
             btnChatHub.TabIndex = 5;
-            btnChatHub.Text = "Chat quầy";
+            btnChatHub.Text = "Desk Chat";
             btnChatHub.UseVisualStyleBackColor = false;
             // 
             // btnClientMode
@@ -253,11 +253,11 @@ namespace GamingCenterManagementSystem
             btnClientMode.FlatStyle = FlatStyle.Flat;
             btnClientMode.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnClientMode.ForeColor = Color.White;
-            btnClientMode.Location = new Point(498, 9);
+            btnClientMode.Location = new Point(512, 9);
             btnClientMode.Name = "btnClientMode";
-            btnClientMode.Size = new Size(118, 36);
+            btnClientMode.Size = new Size(108, 36);
             btnClientMode.TabIndex = 4;
-            btnClientMode.Text = "Máy Trạm Client";
+            btnClientMode.Text = "Client Station";
             btnClientMode.UseVisualStyleBackColor = false;
             // 
             // btnNavBilling
@@ -270,11 +270,11 @@ namespace GamingCenterManagementSystem
             btnNavBilling.FlatStyle = FlatStyle.Flat;
             btnNavBilling.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnNavBilling.ForeColor = Color.FromArgb(15, 23, 42);
-            btnNavBilling.Location = new Point(346, 9);
+            btnNavBilling.Location = new Point(382, 9);
             btnNavBilling.Name = "btnNavBilling";
-            btnNavBilling.Size = new Size(146, 36);
+            btnNavBilling.Size = new Size(124, 36);
             btnNavBilling.TabIndex = 3;
-            btnNavBilling.Text = "Dịch vụ & Doanh thu";
+            btnNavBilling.Text = "F&B & Revenue";
             btnNavBilling.UseVisualStyleBackColor = false;
             // 
             // btnNavTournament
@@ -287,11 +287,11 @@ namespace GamingCenterManagementSystem
             btnNavTournament.FlatStyle = FlatStyle.Flat;
             btnNavTournament.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnNavTournament.ForeColor = Color.FromArgb(15, 23, 42);
-            btnNavTournament.Location = new Point(258, 9);
+            btnNavTournament.Location = new Point(278, 9);
             btnNavTournament.Name = "btnNavTournament";
-            btnNavTournament.Size = new Size(82, 36);
+            btnNavTournament.Size = new Size(98, 36);
             btnNavTournament.TabIndex = 2;
-            btnNavTournament.Text = "Giải đấu";
+            btnNavTournament.Text = "Tournaments";
             btnNavTournament.UseVisualStyleBackColor = false;
             // 
             // btnNavMember
@@ -306,9 +306,9 @@ namespace GamingCenterManagementSystem
             btnNavMember.ForeColor = Color.FromArgb(15, 23, 42);
             btnNavMember.Location = new Point(140, 9);
             btnNavMember.Name = "btnNavMember";
-            btnNavMember.Size = new Size(112, 36);
+            btnNavMember.Size = new Size(132, 36);
             btnNavMember.TabIndex = 1;
-            btnNavMember.Text = "Hội viên & Ví";
+            btnNavMember.Text = "Members & Wallet";
             btnNavMember.UseVisualStyleBackColor = false;
             // 
             // btnNavStation
@@ -325,7 +325,7 @@ namespace GamingCenterManagementSystem
             btnNavStation.Name = "btnNavStation";
             btnNavStation.Size = new Size(122, 36);
             btnNavStation.TabIndex = 0;
-            btnNavStation.Text = "Máy trạm & Dàn";
+            btnNavStation.Text = "Stations & Zones";
             btnNavStation.UseVisualStyleBackColor = false;
             // 
             // pnlLegend
@@ -352,7 +352,7 @@ namespace GamingCenterManagementSystem
             lblRealtimeSummary.Name = "lblRealtimeSummary";
             lblRealtimeSummary.Size = new Size(364, 30);
             lblRealtimeSummary.TabIndex = 5;
-            lblRealtimeSummary.Text = "Trống: 0  |  Đang chơi: 0  |  --:--:--";
+            lblRealtimeSummary.Text = "Available: 0  |  In Use: 0  |  --:--:--";
             lblRealtimeSummary.TextAlign = ContentAlignment.MiddleRight;
             // 
             // lblLegendTournament
@@ -360,44 +360,44 @@ namespace GamingCenterManagementSystem
             lblLegendTournament.AutoSize = true;
             lblLegendTournament.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblLegendTournament.ForeColor = Color.FromArgb(161, 98, 7);
-            lblLegendTournament.Location = new Point(404, 11);
+            lblLegendTournament.Location = new Point(346, 11);
             lblLegendTournament.Name = "lblLegendTournament";
-            lblLegendTournament.Size = new Size(100, 18);
+            lblLegendTournament.Size = new Size(115, 18);
             lblLegendTournament.TabIndex = 4;
-            lblLegendTournament.Text = "● Khóa giải đấu";
+            lblLegendTournament.Text = "● Tournament Lock";
             // 
             // lblLegendMaintenance
             // 
             lblLegendMaintenance.AutoSize = true;
             lblLegendMaintenance.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblLegendMaintenance.ForeColor = Color.FromArgb(185, 28, 28);
-            lblLegendMaintenance.Location = new Point(304, 11);
+            lblLegendMaintenance.Location = new Point(240, 11);
             lblLegendMaintenance.Name = "lblLegendMaintenance";
-            lblLegendMaintenance.Size = new Size(88, 18);
+            lblLegendMaintenance.Size = new Size(92, 18);
             lblLegendMaintenance.TabIndex = 3;
-            lblLegendMaintenance.Text = "● Bảo trì";
+            lblLegendMaintenance.Text = "● Maintenance";
             // 
             // lblLegendInUse
             // 
             lblLegendInUse.AutoSize = true;
             lblLegendInUse.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblLegendInUse.ForeColor = Color.FromArgb(194, 65, 12);
-            lblLegendInUse.Location = new Point(198, 11);
+            lblLegendInUse.Location = new Point(166, 11);
             lblLegendInUse.Name = "lblLegendInUse";
-            lblLegendInUse.Size = new Size(92, 18);
+            lblLegendInUse.Size = new Size(64, 18);
             lblLegendInUse.TabIndex = 2;
-            lblLegendInUse.Text = "● Đang chơi";
+            lblLegendInUse.Text = "● In Use";
             // 
             // lblLegendAvailable
             // 
             lblLegendAvailable.AutoSize = true;
             lblLegendAvailable.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblLegendAvailable.ForeColor = Color.FromArgb(21, 128, 61);
-            lblLegendAvailable.Location = new Point(98, 11);
+            lblLegendAvailable.Location = new Point(76, 11);
             lblLegendAvailable.Name = "lblLegendAvailable";
-            lblLegendAvailable.Size = new Size(88, 18);
+            lblLegendAvailable.Size = new Size(78, 18);
             lblLegendAvailable.TabIndex = 1;
-            lblLegendAvailable.Text = "● Sẵn sàng";
+            lblLegendAvailable.Text = "● Available";
             // 
             // lblLegendTitle
             // 
@@ -406,9 +406,9 @@ namespace GamingCenterManagementSystem
             lblLegendTitle.ForeColor = Color.FromArgb(71, 85, 105);
             lblLegendTitle.Location = new Point(18, 10);
             lblLegendTitle.Name = "lblLegendTitle";
-            lblLegendTitle.Size = new Size(76, 18);
+            lblLegendTitle.Size = new Size(50, 18);
             lblLegendTitle.TabIndex = 0;
-            lblLegendTitle.Text = "Trạng thái:";
+            lblLegendTitle.Text = "Status:";
             // 
             // pnlRight
             // 
@@ -449,7 +449,7 @@ namespace GamingCenterManagementSystem
             grpDieuKhienPhien.Size = new Size(362, 628);
             grpDieuKhienPhien.TabIndex = 0;
             grpDieuKhienPhien.TabStop = false;
-            grpDieuKhienPhien.Text = "Điều Khiển Máy Trạm";
+            grpDieuKhienPhien.Text = "Station Control";
             // 
             // lblKetQuaTinhTien
             // 
@@ -463,7 +463,7 @@ namespace GamingCenterManagementSystem
             lblKetQuaTinhTien.Padding = new Padding(10, 8, 10, 8);
             lblKetQuaTinhTien.Size = new Size(334, 232);
             lblKetQuaTinhTien.TabIndex = 13;
-            lblKetQuaTinhTien.Text = "Thông tin phiên chơi và tạm tính tiền sẽ hiển thị chi tiết tại đây.";
+            lblKetQuaTinhTien.Text = "Live session details and estimated charges will appear here.";
             // 
             // btnChatStation
             // 
@@ -479,7 +479,7 @@ namespace GamingCenterManagementSystem
             btnChatStation.Name = "btnChatStation";
             btnChatStation.Size = new Size(163, 34);
             btnChatStation.TabIndex = 12;
-            btnChatStation.Text = "Chat máy";
+            btnChatStation.Text = "Station Chat";
             btnChatStation.UseVisualStyleBackColor = false;
             // 
             // btnDieuKhienMay
@@ -495,7 +495,7 @@ namespace GamingCenterManagementSystem
             btnDieuKhienMay.Name = "btnDieuKhienMay";
             btnDieuKhienMay.Size = new Size(163, 34);
             btnDieuKhienMay.TabIndex = 14;
-            btnDieuKhienMay.Text = "Điều khiển từ xa";
+            btnDieuKhienMay.Text = "Remote Control";
             btnDieuKhienMay.UseVisualStyleBackColor = false;
             // 
             // btnBaoTri
@@ -512,7 +512,7 @@ namespace GamingCenterManagementSystem
             btnBaoTri.Name = "btnBaoTri";
             btnBaoTri.Size = new Size(163, 34);
             btnBaoTri.TabIndex = 11;
-            btnBaoTri.Text = "Bảo trì / Mở lại";
+            btnBaoTri.Text = "Maintenance / Reopen";
             btnBaoTri.UseVisualStyleBackColor = false;
             // 
             // btnDongMay
@@ -528,7 +528,7 @@ namespace GamingCenterManagementSystem
             btnDongMay.Name = "btnDongMay";
             btnDongMay.Size = new Size(163, 36);
             btnDongMay.TabIndex = 10;
-            btnDongMay.Text = "Tính tiền (F4)";
+            btnDongMay.Text = "Checkout (F4)";
             btnDongMay.UseVisualStyleBackColor = false;
             // 
             // btnGoiMon
@@ -543,7 +543,7 @@ namespace GamingCenterManagementSystem
             btnGoiMon.Name = "btnGoiMon";
             btnGoiMon.Size = new Size(163, 34);
             btnGoiMon.TabIndex = 9;
-            btnGoiMon.Text = "Gọi món F&B (F3)";
+            btnGoiMon.Text = "Order F&B (F3)";
             btnGoiMon.UseVisualStyleBackColor = false;
             // 
             // btnMoMay
@@ -559,7 +559,7 @@ namespace GamingCenterManagementSystem
             btnMoMay.Name = "btnMoMay";
             btnMoMay.Size = new Size(163, 36);
             btnMoMay.TabIndex = 8;
-            btnMoMay.Text = "Mở máy (F2)";
+            btnMoMay.Text = "Start Session (F2)";
             btnMoMay.UseVisualStyleBackColor = false;
             // 
             // cboGoiCuoc
@@ -567,7 +567,7 @@ namespace GamingCenterManagementSystem
             cboGoiCuoc.DropDownStyle = ComboBoxStyle.DropDownList;
             cboGoiCuoc.Font = new Font("Segoe UI", 9F);
             cboGoiCuoc.FormattingEnabled = true;
-            cboGoiCuoc.Items.AddRange(new object[] { "Hourly (Giờ thường)", "NightCombo (Combo đêm 45k)", "Tournament (Giải Đấu - Giảm 50%)", "MemberTier (Ưu đãi hội viên)" });
+            cboGoiCuoc.Items.AddRange(new object[] { "Hourly (Standard Rate)", "NightCombo (Night Combo 45k)", "Tournament (Tournament - 50% Off)", "MemberTier (Member Discount)" });
             cboGoiCuoc.Location = new Point(106, 214);
             cboGoiCuoc.Name = "cboGoiCuoc";
             cboGoiCuoc.Size = new Size(242, 23);
@@ -582,7 +582,7 @@ namespace GamingCenterManagementSystem
             lblGoiCuoc.Name = "lblGoiCuoc";
             lblGoiCuoc.Size = new Size(64, 15);
             lblGoiCuoc.TabIndex = 6;
-            lblGoiCuoc.Text = "Gói cước:";
+            lblGoiCuoc.Text = "Tariff Plan:";
             // 
             // cboKhachHang
             // 
@@ -603,7 +603,7 @@ namespace GamingCenterManagementSystem
             lblKhachHang.Name = "lblKhachHang";
             lblKhachHang.Size = new Size(80, 15);
             lblKhachHang.TabIndex = 4;
-            lblKhachHang.Text = "Khách hàng:";
+            lblKhachHang.Text = "Customer:";
             // 
             // lblCauHinhMay
             // 
@@ -616,7 +616,7 @@ namespace GamingCenterManagementSystem
             lblCauHinhMay.Padding = new Padding(6, 4, 6, 4);
             lblCauHinhMay.Size = new Size(334, 52);
             lblCauHinhMay.TabIndex = 14;
-            lblCauHinhMay.Text = "Cấu hình dàn máy sẽ hiển thị tại đây.";
+            lblCauHinhMay.Text = "Station hardware specifications will appear here.";
             // 
             // lblGiaGio
             // 
@@ -627,7 +627,7 @@ namespace GamingCenterManagementSystem
             lblGiaGio.Name = "lblGiaGio";
             lblGiaGio.Size = new Size(334, 20);
             lblGiaGio.TabIndex = 3;
-            lblGiaGio.Text = "Đơn giá: 10,000đ/h (Happy: 6K/h)";
+            lblGiaGio.Text = "Rate: 10,000 VND/h (Happy: 6,000 VND/h)";
             // 
             // lblKhuVucMay
             // 
@@ -638,7 +638,7 @@ namespace GamingCenterManagementSystem
             lblKhuVucMay.Name = "lblKhuVucMay";
             lblKhuVucMay.Size = new Size(334, 20);
             lblKhuVucMay.TabIndex = 2;
-            lblKhuVucMay.Text = "Dàn máy: Dàn Standard";
+            lblKhuVucMay.Text = "Zone: Standard Zone";
             // 
             // lblTrangThaiMay
             // 
@@ -649,7 +649,7 @@ namespace GamingCenterManagementSystem
             lblTrangThaiMay.Name = "lblTrangThaiMay";
             lblTrangThaiMay.Size = new Size(334, 20);
             lblTrangThaiMay.TabIndex = 1;
-            lblTrangThaiMay.Text = "Trạng thái: Available";
+            lblTrangThaiMay.Text = "Status: Available";
             // 
             // lblMayDangChon
             // 
@@ -660,7 +660,7 @@ namespace GamingCenterManagementSystem
             lblMayDangChon.Name = "lblMayDangChon";
             lblMayDangChon.Size = new Size(334, 25);
             lblMayDangChon.TabIndex = 0;
-            lblMayDangChon.Text = "Máy Trạm: PC-01";
+            lblMayDangChon.Text = "Station: PC-01";
             // 
             // pnlCenter
             // 
@@ -701,7 +701,7 @@ namespace GamingCenterManagementSystem
             MinimumSize = new Size(1180, 760);
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Cyber Gaming Center — Quản lý phòng máy | CyberPOS";
+            Text = "Cyber Gaming Center — POS Management | CyberPOS";
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlNav.ResumeLayout(false);

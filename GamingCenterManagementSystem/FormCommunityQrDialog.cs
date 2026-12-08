@@ -9,8 +9,8 @@ using QRCoder;
 namespace GamingCenterManagementSystem
 {
     /// <summary>
-    /// Hộp thoại QR cộng đồng của phòng máy: nhóm Zalo (nhận giftcode) và Fanpage.
-    /// Đọc tự động từ cấu hình thương hiệu quán (CenterProfileService) để mỗi quán net dùng link riêng.
+    /// Community QR dialog for the gaming center: Zalo group (for gift codes) and Fanpage.
+    /// Reads dynamically from CenterProfileService so each venue uses its own links.
     /// </summary>
     public class FormCommunityQrDialog : Form
     {
@@ -28,7 +28,7 @@ namespace GamingCenterManagementSystem
 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Text = $"Cộng đồng {profile.DisplayCenterName} - Quét mã tham gia";
+            Text = $"{profile.DisplayCenterName} Community - Scan to Join";
             ClientSize = new Size(640, 470);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -41,7 +41,7 @@ namespace GamingCenterManagementSystem
 
             var lblTitle = new Label
             {
-                Text = $"KẾT NỐI CỘNG ĐỒNG {profile.DisplayCenterName.ToUpperInvariant()}",
+                Text = $"JOIN {profile.DisplayCenterName.ToUpperInvariant()} COMMUNITY",
                 Font = new Font("Segoe UI", 13F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(15, 23, 42),
                 AutoSize = false,
@@ -52,7 +52,7 @@ namespace GamingCenterManagementSystem
 
             var lblSub = new Label
             {
-                Text = $"Quét mã để vào nhóm Zalo nhận giftcode và theo dõi Fanpage\n{profile.FullVenueLabel}",
+                Text = $"Scan to join our Zalo group for gift codes and follow our Fanpage\n{profile.FullVenueLabel}",
                 Font = new Font("Segoe UI", 9F, FontStyle.Italic),
                 ForeColor = Color.FromArgb(71, 85, 105),
                 AutoSize = false,
@@ -65,20 +65,20 @@ namespace GamingCenterManagementSystem
             Controls.Add(lblSub);
             Controls.Add(BuildQrCard(
                 left: 25,
-                caption: $"Nhóm Zalo {profile.DisplayCenterName}",
+                caption: $"{profile.DisplayCenterName} Zalo Group",
                 url: zaloUrl,
                 qr: _zaloQr,
                 warnIfPlaceholder: true));
             Controls.Add(BuildQrCard(
                 left: 335,
-                caption: $"Fanpage {profile.DisplayCenterName}",
+                caption: $"{profile.DisplayCenterName} Fanpage",
                 url: fanpageUrl,
                 qr: _fanpageQr,
                 warnIfPlaceholder: true));
 
             var btnClose = new Button
             {
-                Text = "Đóng",
+                Text = "Close",
                 Size = new Size(110, 32),
                 Location = new Point(265, 422),
                 DialogResult = DialogResult.OK,
@@ -126,7 +126,7 @@ namespace GamingCenterManagementSystem
 
             var link = new LinkLabel
             {
-                Text = isPlaceholder ? "(Chưa cấu hình — cập nhật tại Cài đặt quán)" : url,
+                Text = isPlaceholder ? "(Not configured - update in Settings)" : url,
                 Font = new Font("Segoe UI", 9F),
                 AutoSize = false,
                 TextAlign = ContentAlignment.MiddleCenter,
@@ -138,7 +138,7 @@ namespace GamingCenterManagementSystem
 
             var btnCopy = new Button
             {
-                Text = "Sao chép link",
+                Text = "Copy Link",
                 Size = new Size(140, 28),
                 Location = new Point(70, 279),
                 FlatStyle = FlatStyle.Flat,
@@ -151,11 +151,11 @@ namespace GamingCenterManagementSystem
                 try
                 {
                     Clipboard.SetText(url);
-                    btnCopy.Text = "Đã sao chép";
+                    btnCopy.Text = "Copied";
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Không thể sao chép link: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show($"Unable to copy link: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             };
 
@@ -174,7 +174,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Không thể mở liên kết: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show($"Unable to open link: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -188,7 +188,7 @@ namespace GamingCenterManagementSystem
                 byte[] bytes = png.GetGraphic(10);
                 using var stream = new MemoryStream(bytes);
                 using var temp = Image.FromStream(stream);
-                return new Bitmap(temp); // copy để có thể giải phóng stream
+                return new Bitmap(temp); // copy so stream can be disposed
             }
             catch
             {

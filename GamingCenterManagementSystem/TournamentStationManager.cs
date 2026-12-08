@@ -72,8 +72,8 @@ namespace GamingCenterManagementSystem
         public string StationName { get; init; } = string.Empty;
         public string ZoneName { get; init; } = string.Empty;
         public bool TournamentMode { get; init; }
-        public string Icon { get; init; } = "🟢";
-        public string BadgeText { get; init; } = "[SẴN SÀNG]";
+        public string Icon { get; init; } = "[READY]";
+        public string BadgeText { get; init; } = "[AVAILABLE]";
         public string ButtonDisplayText { get; init; } = string.Empty;
         public Color BackColor { get; init; }
         public Color BorderColor { get; init; }
@@ -131,17 +131,17 @@ namespace GamingCenterManagementSystem
             foreach (var station in stations)
             {
                 if (station is null || string.IsNullOrWhiteSpace(station.StationName))
-                    throw new ArgumentException("Danh sách máy trạm chứa thông tin không hợp lệ.", nameof(stations));
+                    throw new ArgumentException("Station list contains invalid entries.", nameof(stations));
 
                 string normalizedName = NormalizeStationName(station.StationName);
                 var copy = station.Clone();
                 copy.StationName = normalizedName;
                 if (!_stations.TryAdd(normalizedName, copy))
-                    throw new ArgumentException($"Trùng tên máy trạm '{normalizedName}'.", nameof(stations));
+                    throw new ArgumentException($"Duplicate station name '{normalizedName}'.", nameof(stations));
             }
 
             if (_stations.Count == 0)
-                throw new ArgumentException("Danh sách máy trạm không được để trống.", nameof(stations));
+                throw new ArgumentException("Station list cannot be empty.", nameof(stations));
         }
 
         public TournamentMachineLockEngine(IEnumerable<ComputerStation> stations, IEnumerable<StationZone>? zones = null)
@@ -166,7 +166,7 @@ namespace GamingCenterManagementSystem
                     StandardHourlyRate = zone?.BasePricePerHour ?? ResolveDefaultRateByStationNumber(station.StationId),
                     Status = string.IsNullOrWhiteSpace(station.Status) ? "Available" : station.Status,
                     TournamentMode = isTournamentLocked,
-                    MatchLabel = isTournamentLocked ? "Trận thi đấu giải" : null
+                    MatchLabel = isTournamentLocked ? "Tournament Match" : null
                 };
             }
 
@@ -214,14 +214,14 @@ namespace GamingCenterManagementSystem
         public static (string StartStation, string EndStation) GetZoneStationRange(string zoneName)
         {
             if (string.IsNullOrWhiteSpace(zoneName))
-                throw new ArgumentException("Tên dàn máy không được để trống.", nameof(zoneName));
+                throw new ArgumentException("Zone name cannot be empty.", nameof(zoneName));
 
             return zoneName.Trim().ToUpperInvariant() switch
             {
-                "STANDARD" or "DÀN STANDARD" => ("PC-01", "PC-10"),
-                "MAXIMUM" or "DÀN MAXIMUM" => ("PC-11", "PC-20"),
-                "MASTER" or "DÀN MASTER" => ("PC-21", "PC-30"),
-                _ => throw new ArgumentException($"Không tìm thấy dàn máy '{zoneName}'. Hỗ trợ: Standard (PC-01..PC-10), Maximum (PC-11..PC-20), Master (PC-21..PC-30).", nameof(zoneName))
+                "STANDARD" or "DÀN STANDARD" or "STANDARD ZONE" => ("PC-01", "PC-10"),
+                "MAXIMUM" or "DÀN MAXIMUM" or "MAXIMUM ZONE" => ("PC-11", "PC-20"),
+                "MASTER" or "DÀN MASTER" or "MASTER ZONE" => ("PC-21", "PC-30"),
+                _ => throw new ArgumentException($"Zone '{zoneName}' not found. Supported: Standard (PC-01..PC-10), Maximum (PC-11..PC-20), Master (PC-21..PC-30).", nameof(zoneName))
             };
         }
 
@@ -234,7 +234,7 @@ namespace GamingCenterManagementSystem
             int endNum = ParseStationNumber(endStationName, nameof(endStationName));
 
             if (startNum > endNum)
-                throw new ArgumentException($"Dải máy không hợp lệ: máy bắt đầu ({NormalizeStationName(startStationName)}) phải nhỏ hơn hoặc bằng máy kết thúc ({NormalizeStationName(endStationName)}).");
+                throw new ArgumentException($"Invalid station range: start station ({NormalizeStationName(startStationName)}) must be less than or equal to end station ({NormalizeStationName(endStationName)}).");
 
             var range = new List<string>(endNum - startNum + 1);
             for (int num = startNum; num <= endNum; num++)
@@ -247,7 +247,7 @@ namespace GamingCenterManagementSystem
         public static string NormalizeStationName(string stationName)
         {
             if (string.IsNullOrWhiteSpace(stationName))
-                throw new ArgumentException("Tên máy trạm không được để trống.", nameof(stationName));
+                throw new ArgumentException("Station name cannot be empty.", nameof(stationName));
 
             string trimmed = stationName.Trim();
             var match = StationCodeRegex.Match(trimmed);
@@ -262,14 +262,14 @@ namespace GamingCenterManagementSystem
         private static int ParseStationNumber(string stationName, string paramName)
         {
             if (string.IsNullOrWhiteSpace(stationName))
-                throw new ArgumentException("Tên máy trạm không được để trống.", paramName);
+                throw new ArgumentException("Station name cannot be empty.", paramName);
 
             var match = StationCodeRegex.Match(stationName.Trim());
             if (!match.Success ||
                 !int.TryParse(match.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ||
                 number <= 0)
             {
-                throw new ArgumentException($"Tên máy '{stationName}' không đúng định dạng PC-XX (ví dụ: PC-11).", paramName);
+                throw new ArgumentException($"Station name '{stationName}' does not match PC-XX format (e.g., PC-11).", paramName);
             }
 
             return number;
@@ -311,14 +311,14 @@ namespace GamingCenterManagementSystem
         public void SetStationStatus(string stationName, string status)
         {
             if (string.IsNullOrWhiteSpace(status))
-                throw new ArgumentException("Trạng thái máy không được để trống.", nameof(status));
+                throw new ArgumentException("Station status cannot be empty.", nameof(status));
 
             string key = NormalizeStationName(stationName);
             if (!_stations.TryGetValue(key, out var station))
-                throw new InvalidOperationException($"Không tìm thấy máy trạm '{key}'.");
+                throw new InvalidOperationException($"Station '{key}' not found.");
 
             if (station.TournamentMode && !string.Equals(status, "TournamentLocked", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException($"Máy {key} đang trong chế độ thi đấu giải ({station.MatchLabel}). Vui lòng giải phóng cụm máy giải đấu trước.");
+                throw new InvalidOperationException($"Station {key} is in tournament mode ({station.MatchLabel}). Please release the tournament cluster first.");
 
             station.Status = status.Trim();
         }
@@ -367,11 +367,11 @@ namespace GamingCenterManagementSystem
             ArgumentNullException.ThrowIfNull(stationNames);
 
             if (string.IsNullOrWhiteSpace(matchLabel))
-                throw new ArgumentException("Nhãn trận đấu (ví dụ: 'Trận Tứ kết 1') không được để trống.", nameof(matchLabel));
+                throw new ArgumentException("Match label (e.g., 'Quarterfinal 1') cannot be empty.", nameof(matchLabel));
 
             string cleanMatchLabel = matchLabel.Trim();
             if (cleanMatchLabel.Length > 120)
-                throw new ArgumentException("Nhãn trận đấu không được vượt quá 120 ký tự.", nameof(matchLabel));
+                throw new ArgumentException("Match label cannot exceed 120 characters.", nameof(matchLabel));
 
             var requestedNames = stationNames
                 .Select(NormalizeStationName)
@@ -379,7 +379,7 @@ namespace GamingCenterManagementSystem
                 .ToList();
 
             if (requestedNames.Count == 0)
-                throw new ArgumentException("Vui lòng chọn ít nhất một máy để kích hoạt cụm máy thi đấu.", nameof(stationNames));
+                throw new ArgumentException("Please select at least one station to activate a tournament cluster.", nameof(stationNames));
 
             var missing = new List<string>();
             var occupied = new List<string>();
@@ -417,23 +417,23 @@ namespace GamingCenterManagementSystem
             }
 
             if (missing.Count > 0)
-                throw new InvalidOperationException($"Không tìm thấy máy trạm: {string.Join(", ", missing)}.");
+                throw new InvalidOperationException($"Station(s) not found: {string.Join(", ", missing)}.");
 
             if (occupied.Count > 0)
-                throw new InvalidOperationException($"Không thể kích hoạt cụm máy thi đấu vì máy đang có khách: {string.Join(", ", occupied)}.");
+                throw new InvalidOperationException($"Cannot activate tournament cluster because station(s) are occupied: {string.Join(", ", occupied)}.");
 
             if (alreadyTournament.Count > 0)
-                throw new InvalidOperationException($"Các máy sau đã được gán cho giải đấu khác: {string.Join(", ", alreadyTournament)}.");
+                throw new InvalidOperationException($"Station(s) are already assigned to another tournament: {string.Join(", ", alreadyTournament)}.");
 
             if (maintenance.Count > 0)
-                throw new InvalidOperationException($"Các máy sau chưa sẵn sàng để thi đấu: {string.Join(", ", maintenance)}.");
+                throw new InvalidOperationException($"Station(s) are not ready for tournament play: {string.Join(", ", maintenance)}.");
 
             targets = targets.OrderBy(t => t.StationId).ThenBy(t => t.StationName, StringComparer.OrdinalIgnoreCase).ToList();
 
             string clusterId = $"CL-{++_clusterSequence:D4}";
             DateTime now = DateTime.Now;
             string cleanTitle = string.IsNullOrWhiteSpace(tournamentTitle)
-                ? $"Giải đấu cộng đồng {CenterProfileService.Current.DisplayCenterName}"
+                ? $"{CenterProfileService.Current.DisplayCenterName} Community Tournament"
                 : tournamentTitle.Trim();
             string cleanAdmin = string.IsNullOrWhiteSpace(adminName) ? "Admin" : adminName.Trim();
 
@@ -465,7 +465,7 @@ namespace GamingCenterManagementSystem
             };
 
             _clusters[clusterId] = reservation;
-            ClusterStatusChanged?.Invoke($"Đã kích hoạt cụm máy thi đấu {reservation.StartStationName} - {reservation.EndStationName} ({cleanMatchLabel}).");
+            ClusterStatusChanged?.Invoke($"Activated tournament cluster {reservation.StartStationName} - {reservation.EndStationName} ({cleanMatchLabel}).");
             return reservation;
         }
 
@@ -488,7 +488,7 @@ namespace GamingCenterManagementSystem
 
             cluster.IsActive = false;
             cluster.ReleasedAt = DateTime.Now;
-            ClusterStatusChanged?.Invoke($"Đã giải phóng cụm máy thi đấu {cluster.StartStationName} - {cluster.EndStationName}.");
+            ClusterStatusChanged?.Invoke($"Released tournament cluster {cluster.StartStationName} - {cluster.EndStationName}.");
             return true;
         }
 
@@ -512,7 +512,7 @@ namespace GamingCenterManagementSystem
             RefreshClusterActivityFlags();
             if (releasedCount > 0)
             {
-                ClusterStatusChanged?.Invoke($"Đã giải phóng {releasedCount} máy thi đấu trong dải {range[0]} - {range[^1]}.");
+                ClusterStatusChanged?.Invoke($"Released {releasedCount} tournament station(s) in range {range[0]} - {range[^1]}.");
             }
             return releasedCount;
         }
@@ -541,7 +541,7 @@ namespace GamingCenterManagementSystem
 
             if (releasedCount > 0)
             {
-                ClusterStatusChanged?.Invoke($"Đã giải phóng toàn bộ {releasedCount} máy thi đấu giải.");
+                ClusterStatusChanged?.Invoke($"Released all {releasedCount} tournament station(s).");
             }
             return releasedCount;
         }
@@ -560,7 +560,7 @@ namespace GamingCenterManagementSystem
                 {
                     IsAllowed = false,
                     IsBlockedByTournamentMode = false,
-                    Reason = "Tên máy trạm không hợp lệ."
+                    Reason = "Invalid station name."
                 };
             }
 
@@ -571,15 +571,15 @@ namespace GamingCenterManagementSystem
                 {
                     IsAllowed = false,
                     IsBlockedByTournamentMode = false,
-                    Reason = $"Không tìm thấy máy trạm {key}."
+                    Reason = $"Station {key} not found."
                 };
             }
 
             if (station.TournamentMode || string.Equals(station.Status, "TournamentLocked", StringComparison.OrdinalIgnoreCase))
             {
                 string matchInfo = string.IsNullOrWhiteSpace(station.MatchLabel)
-                    ? "Đang thi đấu giải"
-                    : $"Đang thi đấu giải - {station.MatchLabel}";
+                    ? "In Tournament"
+                    : $"In Tournament - {station.MatchLabel}";
 
                 if (isTournamentParticipant)
                 {
@@ -587,20 +587,20 @@ namespace GamingCenterManagementSystem
                     {
                         IsAllowed = true,
                         IsBlockedByTournamentMode = false,
-                        Reason = $"Tuyển thủ được phép mở máy {key} ({matchInfo})."
+                        Reason = $"Tournament participant is allowed to open {key} ({matchInfo})."
                     };
                 }
 
                 string accountLabel = string.IsNullOrWhiteSpace(accountRole) ||
                                       string.Equals(accountRole, "Guest", StringComparison.OrdinalIgnoreCase)
-                    ? "Khách vãng lai"
-                    : $"Tài khoản thông thường ({accountRole})";
+                    ? "Guest"
+                    : $"Regular account ({accountRole})";
 
                 return new TournamentStationAccessResult
                 {
                     IsAllowed = false,
                     IsBlockedByTournamentMode = true,
-                    Reason = $"{accountLabel} không thể mở máy {key}: {matchInfo}."
+                    Reason = $"{accountLabel} cannot open {key}: {matchInfo}."
                 };
             }
 
@@ -610,7 +610,7 @@ namespace GamingCenterManagementSystem
                 {
                     IsAllowed = false,
                     IsBlockedByTournamentMode = false,
-                    Reason = $"Máy {key} đang bảo trì, không thể mở phiên chơi."
+                    Reason = $"Station {key} is under maintenance and cannot start a session."
                 };
             }
 
@@ -620,7 +620,7 @@ namespace GamingCenterManagementSystem
                 {
                     IsAllowed = false,
                     IsBlockedByTournamentMode = false,
-                    Reason = $"Máy {key} hiện đang có khách sử dụng."
+                    Reason = $"Station {key} is currently in use."
                 };
             }
 
@@ -628,7 +628,7 @@ namespace GamingCenterManagementSystem
             {
                 IsAllowed = true,
                 IsBlockedByTournamentMode = false,
-                Reason = $"Máy {key} đang sẵn sàng mở phiên chơi."
+                Reason = $"Station {key} is available to start a session."
             };
         }
 
@@ -653,29 +653,29 @@ namespace GamingCenterManagementSystem
         {
             string key = NormalizeStationName(stationName);
             if (!_stations.TryGetValue(key, out var station))
-                throw new InvalidOperationException($"Không tìm thấy máy trạm '{key}'.");
+                throw new InvalidOperationException($"Station '{key}' not found.");
 
             if (station.TournamentMode || string.Equals(station.Status, "TournamentLocked", StringComparison.OrdinalIgnoreCase))
             {
                 string matchSuffix = string.IsNullOrWhiteSpace(station.MatchLabel)
-                    ? $"Giải đấu {CenterProfileService.Current.DisplayCenterName}"
+                    ? $"{CenterProfileService.Current.DisplayCenterName} Tournament"
                     : station.MatchLabel;
-                string badge = $"Đang thi đấu giải - {matchSuffix}";
+                string badge = $"In Tournament - {matchSuffix}";
 
                 return new TournamentStationVisualInfo
                 {
                     StationName = station.StationName,
                     ZoneName = station.ZoneName,
                     TournamentMode = true,
-                    Icon = "🏆",
+                    Icon = "[TOURNAMENT]",
                     BadgeText = badge,
-                    ButtonDisplayText = $"🏆 {station.StationName}\n({station.ZoneName})\n{badge}",
+                    ButtonDisplayText = $"{station.StationName}\n({station.ZoneName})\n{badge}",
                     BackColor = TournamentBackColor,
                     BorderColor = TournamentBorderColor,
                     AccentColor = TournamentAccentGold,
                     ForeColor = TournamentForeColor,
                     AllowRegularGuestOpen = false,
-                    BlockReason = $"Khách vãng lai không thể mở máy {station.StationName}: {badge}."
+                    BlockReason = $"Regular guests cannot open {station.StationName}: {badge}."
                 };
             }
 
@@ -686,39 +686,39 @@ namespace GamingCenterManagementSystem
                     StationName = station.StationName,
                     ZoneName = station.ZoneName,
                     TournamentMode = false,
-                    Icon = "🖥️",
-                    BadgeText = "[ĐANG CHƠI]",
-                    ButtonDisplayText = $"🖥️ {station.StationName}\n({station.ZoneName})\n\n[ĐANG CHƠI]",
+                    Icon = "[IN USE]",
+                    BadgeText = "[IN USE]",
+                    ButtonDisplayText = $"{station.StationName}\n({station.ZoneName})\n\n[IN USE]",
                     BackColor = Color.FromArgb(255, 178, 102),
                     BorderColor = Color.FromArgb(230, 81, 0),
                     AccentColor = Color.FromArgb(230, 81, 0),
                     ForeColor = Color.Black,
                     AllowRegularGuestOpen = false,
-                    BlockReason = $"Máy {station.StationName} đang có khách sử dụng."
+                    BlockReason = $"Station {station.StationName} is currently in use."
                 },
                 "Maintenance" => new TournamentStationVisualInfo
                 {
                     StationName = station.StationName,
                     ZoneName = station.ZoneName,
                     TournamentMode = false,
-                    Icon = "🛠️",
-                    BadgeText = "[BẢO TRÌ]",
-                    ButtonDisplayText = $"🛠️ {station.StationName}\n({station.ZoneName})\n\n[BẢO TRÌ]",
+                    Icon = "[MAINT]",
+                    BadgeText = "[MAINTENANCE]",
+                    ButtonDisplayText = $"{station.StationName}\n({station.ZoneName})\n\n[MAINTENANCE]",
                     BackColor = Color.FromArgb(255, 153, 153),
                     BorderColor = Color.FromArgb(178, 34, 34),
                     AccentColor = Color.FromArgb(178, 34, 34),
                     ForeColor = Color.Black,
                     AllowRegularGuestOpen = false,
-                    BlockReason = $"Máy {station.StationName} đang trong chế độ bảo trì."
+                    BlockReason = $"Station {station.StationName} is under maintenance."
                 },
                 _ => new TournamentStationVisualInfo
                 {
                     StationName = station.StationName,
                     ZoneName = station.ZoneName,
                     TournamentMode = false,
-                    Icon = "🟢",
-                    BadgeText = "[SẴN SÀNG]",
-                    ButtonDisplayText = $"🟢 {station.StationName}\n({station.ZoneName})\n\n[SẴN SÀNG]",
+                    Icon = "[READY]",
+                    BadgeText = "[AVAILABLE]",
+                    ButtonDisplayText = $"{station.StationName}\n({station.ZoneName})\n\n[AVAILABLE]",
                     BackColor = Color.FromArgb(178, 236, 178),
                     BorderColor = Color.FromArgb(34, 139, 34),
                     AccentColor = Color.FromArgb(34, 139, 34),
@@ -799,7 +799,7 @@ namespace GamingCenterManagementSystem
                     }
                     else if (string.IsNullOrWhiteSpace(existing.MatchLabel))
                     {
-                        existing.MatchLabel = "Trận thi đấu giải";
+                        existing.MatchLabel = "Tournament Match";
                     }
                 }
                 else
@@ -812,7 +812,7 @@ namespace GamingCenterManagementSystem
                         StandardHourlyRate = zone?.BasePricePerHour ?? ResolveDefaultRateByStationNumber(station.StationId),
                         Status = string.IsNullOrWhiteSpace(station.Status) ? "Available" : station.Status,
                         TournamentMode = isLocked,
-                        MatchLabel = isLocked ? "Trận thi đấu giải" : null
+                        MatchLabel = isLocked ? "Tournament Match" : null
                     };
                 }
             }
@@ -842,7 +842,7 @@ namespace GamingCenterManagementSystem
             RefreshClusterActivityFlags();
             if (released > 0)
             {
-                ClusterStatusChanged?.Invoke($"Đã giải phóng {released} máy thi đấu giải về trạng thái sẵn sàng.");
+                ClusterStatusChanged?.Invoke($"Released {released} tournament station(s) back to Available.");
             }
             return released;
         }

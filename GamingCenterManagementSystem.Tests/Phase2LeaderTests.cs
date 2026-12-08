@@ -207,7 +207,7 @@ namespace GamingCenterManagementSystem.Tests
                 Assert.NotNull(reloadedInactive);
                 Assert.False(reloadedInactive!.IsActive);
                 Assert.False(db.TryAuthenticate(inactiveUsername, "Secret#2026", out _, out string initLockedErr));
-                Assert.Contains("khóa", initLockedErr, StringComparison.OrdinalIgnoreCase);
+                Assert.Contains("locked", initLockedErr, StringComparison.OrdinalIgnoreCase);
 
                 var (ok, authUser, authErr) = await db.AuthenticateAsync(uniqueUsername, "Secret#2026");
                 Assert.True(ok, authErr);
@@ -219,7 +219,7 @@ namespace GamingCenterManagementSystem.Tests
 
                 Assert.True(db.SetUserActiveStatus(user.UserId, false));
                 Assert.False(db.TryAuthenticate(uniqueUsername, "Secret#2026", out _, out string lockedErr));
-                Assert.Contains("khóa", lockedErr, StringComparison.OrdinalIgnoreCase);
+                Assert.Contains("locked", lockedErr, StringComparison.OrdinalIgnoreCase);
             }
             finally
             {
@@ -332,7 +332,7 @@ namespace GamingCenterManagementSystem.Tests
                         Assert.NotNull(timer);
                         Assert.True(timer!.Enabled);
                         Assert.Equal(1000, timer.Interval);
-                        Assert.Contains("Trống:", lblRealtimeSummary!.Text);
+                        Assert.Contains("Available:", lblRealtimeSummary!.Text);
 
                         // Admin check
                         Assert.True(btnStation!.Enabled);
@@ -720,9 +720,9 @@ namespace GamingCenterManagementSystem.Tests
 
                         Assert.NotEqual(initialSummary, lblRealtimeSummary.Text);
                         Assert.NotEqual(initialBtnText, inUseBtn.Text);
-                        Assert.Contains("⏱️", inUseBtn.Text);
-                        Assert.Contains("[ĐANG CHƠI]", inUseBtn.Text);
-                        Assert.Contains("Thời lượng:", lblResult!.Text);
+                        Assert.Matches(@"\d{2}:\d{2}:\d{2}", inUseBtn.Text);
+                        Assert.Contains("[IN USE]", inUseBtn.Text);
+                        Assert.Contains("Duration:", lblResult!.Text);
                         Assert.DoesNotContain(playingMember.Username, lblResult.Text);
                         Assert.DoesNotContain("60,000", lblResult.Text);
 
@@ -967,7 +967,7 @@ namespace GamingCenterManagementSystem.Tests
                             Assert.False(btnNavBilling!.Enabled);
                             var navClickMethod = typeof(Control).GetMethod("OnClick", BindingFlags.NonPublic | BindingFlags.Instance);
                             navClickMethod!.Invoke(btnNavBilling, new object[] { EventArgs.Empty });
-                            Assert.Equal("Giới hạn phân quyền", lastCaption);
+                            Assert.Equal("Access Restricted", lastCaption);
 
                             Assert.True(stationButtons!.TryGetValue(stationId, out Button? tempStationBtn));
                             tempStationBtn!.PerformClick();
@@ -993,20 +993,20 @@ namespace GamingCenterManagementSystem.Tests
                             cboGoiCuoc!.SelectedIndex = 1; // NightCombo
 
                             btnMoMay!.PerformClick();
-                            Assert.Equal("Mở máy thành công", lastCaption);
+                            Assert.Equal("Session Started", lastCaption);
                             Assert.Equal("InUse", dbStation.GetById(stationId)?.Status);
 
                             // Close with No -> keeps session Active and preserves balance
                             nextConfirmResult = DialogResult.No;
                             btnDongMay!.PerformClick();
-                            Assert.Equal("Số dư ví không đủ", lastCaption);
+                            Assert.Equal("Insufficient Wallet Balance", lastCaption);
                             Assert.Equal("InUse", dbStation.GetById(stationId)?.Status);
                             Assert.Equal(10000m, dbUser.GetById(gamerUser.UserId)?.Balance);
 
                             // Close with Yes -> drains wallet to 0 + cash supplement
                             nextConfirmResult = DialogResult.Yes;
                             btnDongMay.PerformClick();
-                            Assert.Equal("Thanh toán hoàn tất", lastCaption);
+                            Assert.Equal("Checkout Complete", lastCaption);
                             Assert.Equal("Available", dbStation.GetById(stationId)?.Status);
                             Assert.Equal(0m, dbUser.GetById(gamerUser.UserId)?.Balance);
 

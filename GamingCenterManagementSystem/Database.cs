@@ -103,7 +103,7 @@ namespace GamingCenterManagementSystem
         {
             if (string.IsNullOrWhiteSpace(connStr))
             {
-                throw new ArgumentException("Chuỗi kết nối SQL không được để trống.", nameof(connStr));
+                throw new ArgumentException("SQL connection string cannot be empty.", nameof(connStr));
             }
 
             string normalized = connStr.Trim();
@@ -167,17 +167,17 @@ namespace GamingCenterManagementSystem
         {
             if (string.IsNullOrWhiteSpace(server))
             {
-                throw new ArgumentException("Tên máy chủ SQL (Server) không được để trống.", nameof(server));
+                throw new ArgumentException("SQL Server name cannot be empty.", nameof(server));
             }
 
             if (string.IsNullOrWhiteSpace(database))
             {
-                throw new ArgumentException("Tên cơ sở dữ liệu (Database) không được để trống.", nameof(database));
+                throw new ArgumentException("Database name cannot be empty.", nameof(database));
             }
 
             if (!integratedSecurity && string.IsNullOrWhiteSpace(userId))
             {
-                throw new ArgumentException("Vui lòng nhập tài khoản SQL (User ID) khi tắt Windows Authentication.", nameof(userId));
+                throw new ArgumentException("SQL User ID is required when Windows Authentication is disabled.", nameof(userId));
             }
 
             int safeTimeout = timeoutSeconds <= 0 ? DefaultTimeoutSeconds : Math.Min(timeoutSeconds, 60);
@@ -204,7 +204,7 @@ namespace GamingCenterManagementSystem
         {
             if (string.IsNullOrWhiteSpace(connStr))
             {
-                message = "Chuỗi kết nối không được để trống.";
+                message = "Connection string cannot be empty.";
                 return false;
             }
 
@@ -236,17 +236,17 @@ namespace GamingCenterManagementSystem
                     if (!reader.IsDBNull(1)) serverName = reader.GetString(1);
                 }
 
-                message = $"Kết nối thành công tới {serverName} / {dbName}.";
+                message = $"Connected successfully to {serverName} / {dbName}.";
                 return true;
             }
             catch (SqlException ex)
             {
-                message = $"Không thể kết nối SQL Server (Mã lỗi {ex.Number}): {ex.Message}";
+                message = $"Unable to connect to SQL Server (Error {ex.Number}): {ex.Message}";
                 return false;
             }
             catch (Exception ex)
             {
-                message = $"Lỗi kết nối SQL: {ex.Message}";
+                message = $"SQL connection error: {ex.Message}";
                 return false;
             }
         }
@@ -267,12 +267,12 @@ namespace GamingCenterManagementSystem
 
                 string ds = string.IsNullOrWhiteSpace(conn.DataSource) ? builder.DataSource : conn.DataSource;
                 string db = string.IsNullOrWhiteSpace(conn.Database) ? builder.InitialCatalog : conn.Database;
-                detail = $"SQL: Sẵn sàng ({ds} / {db})";
+                detail = $"SQL: Ready ({ds} / {db})";
                 return true;
             }
             catch (Exception ex)
             {
-                detail = $"Chế độ Demo Offline ({ex.Message})";
+                detail = $"Offline Demo Mode ({ex.Message})";
                 return false;
             }
         }

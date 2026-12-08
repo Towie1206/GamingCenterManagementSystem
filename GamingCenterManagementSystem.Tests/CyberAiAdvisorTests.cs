@@ -78,16 +78,16 @@ namespace GamingCenterManagementSystem.Tests
             Assert.Contains(profile.DisplayCenterName.ToUpperInvariant(), instruction);
             Assert.Contains(profile.DisplayBranchName, instruction);
             Assert.Contains("12/30", instruction);
-            Assert.Contains("2.450.000 VNĐ", instruction);
+            Assert.Contains("2,450,000 VND", instruction);
             Assert.Contains("Bò Húc (còn 3)", instruction);
             Assert.Contains("Dàn Máy Maximum", instruction);
         }
 
         [Theory]
-        [InlineData("Phân tích tình hình quán hôm nay", "CÔNG SUẤT PHÒNG MÁY")]
-        [InlineData("Cảnh báo tồn kho F&B và Combo đêm", "TỒN KHO DỊCH VỤ F&B")]
-        [InlineData("Ý tưởng giải đấu cộng đồng cuối tuần", "GIẢI ĐẤU CỘNG ĐỒNG")]
-        [InlineData("Tối ưu gói nạp 500K và hội viên VIP", "QUỸ VÍ & GÓI NẠP")]
+        [InlineData("Phân tích tình hình quán hôm nay", "STATION OCCUPANCY")]
+        [InlineData("Cảnh báo tồn kho F&B và Combo đêm", "F&B INVENTORY STATUS")]
+        [InlineData("Ý tưởng giải đấu cộng đồng cuối tuần", "COMMUNITY TOURNAMENT PLAN")]
+        [InlineData("Tối ưu gói nạp 500K và hội viên VIP", "MEMBER WALLET FLOAT & PROMO TIER ANALYSIS")]
         [InlineData("Kích cầu khung Happy Hours 23h", "HAPPY HOURS")]
         public async Task AskAsync_WithoutApiKey_UsesOfflineSmartAnalysisGracefully(string question, string expectedHeading)
         {
@@ -100,7 +100,7 @@ namespace GamingCenterManagementSystem.Tests
             Assert.True(result.Success);
             Assert.False(result.UsedLiveApi);
             Assert.Contains(expectedHeading, result.Content);
-            Assert.Contains("Bộ phân tích cục bộ", result.SourceLabel, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Local Analytics Engine", result.SourceLabel, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
@@ -165,7 +165,7 @@ namespace GamingCenterManagementSystem.Tests
             Assert.True(result.Success);
             Assert.False(result.UsedLiveApi);
             Assert.Contains("Quota exceeded", result.DiagnosticNote);
-            Assert.Contains("CÔNG SUẤT PHÒNG MÁY", result.Content);
+            Assert.Contains("STATION OCCUPANCY", result.Content);
         }
 
         [Fact]
@@ -208,7 +208,7 @@ namespace GamingCenterManagementSystem.Tests
                     dlg.Show();
                     Application.DoEvents();
 
-                    Assert.Contains("Trợ Lý AI", dlg.Text);
+                    Assert.Contains("AI Operations Advisor", dlg.Text);
 
                     var sendTask = dlg.SendPromptAsync("Phân tích tình hình quán hôm nay");
                     while (!sendTask.IsCompleted)

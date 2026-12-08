@@ -72,7 +72,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(393, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Hỗ trợ tìm kiếm theo Tên đăng nhập, Số điện thoại hoặc CCCD/CMND";
+            lblSubtitle.Text = "Look up your account by Username, Phone Number, or Citizen ID";
             // 
             // lblTitle
             // 
@@ -83,7 +83,7 @@ namespace GamingCenterManagementSystem
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(392, 25);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "KHÔI PHỤC TÀI KHOẢN & ĐẶT LẠI MẬT KHẨU";
+            lblTitle.Text = "ACCOUNT RECOVERY & PASSWORD RESET";
             // 
             // grpLookup
             // 
@@ -98,7 +98,7 @@ namespace GamingCenterManagementSystem
             grpLookup.Size = new Size(500, 85);
             grpLookup.TabIndex = 1;
             grpLookup.TabStop = false;
-            grpLookup.Text = "Tra Cứu Tài Khoản";
+            grpLookup.Text = "Account Lookup";
             // 
             // btnLookup
             // 
@@ -111,7 +111,7 @@ namespace GamingCenterManagementSystem
             btnLookup.Name = "btnLookup";
             btnLookup.Size = new Size(110, 30);
             btnLookup.TabIndex = 2;
-            btnLookup.Text = "Tra Cứu";
+            btnLookup.Text = "Look Up";
             btnLookup.UseVisualStyleBackColor = false;
             // 
             // txtIdentifier
@@ -122,7 +122,7 @@ namespace GamingCenterManagementSystem
             txtIdentifier.ForeColor = Color.FromArgb(15, 23, 42);
             txtIdentifier.Location = new Point(15, 44);
             txtIdentifier.Name = "txtIdentifier";
-            txtIdentifier.PlaceholderText = "Nhập username, SĐT (vd: 0981000002) hoặc CCCD...";
+            txtIdentifier.PlaceholderText = "Enter username, phone (e.g. 0981000002), or ID...";
             txtIdentifier.Size = new Size(350, 25);
             txtIdentifier.TabIndex = 1;
             // 
@@ -135,7 +135,7 @@ namespace GamingCenterManagementSystem
             lblIdentifier.Name = "lblIdentifier";
             lblIdentifier.Size = new Size(244, 15);
             lblIdentifier.TabIndex = 0;
-            lblIdentifier.Text = "Tên đăng nhập / Số điện thoại / CCCD-CMND:";
+            lblIdentifier.Text = "Username / Phone Number / Citizen ID:";
             // 
             // grpUserInfo
             // 
@@ -157,7 +157,7 @@ namespace GamingCenterManagementSystem
             grpUserInfo.Size = new Size(500, 140);
             grpUserInfo.TabIndex = 2;
             grpUserInfo.TabStop = false;
-            grpUserInfo.Text = "Thông Tin Hội Viên";
+            grpUserInfo.Text = "Member Information";
             // 
             // txtFoundStatus
             // 
@@ -180,7 +180,7 @@ namespace GamingCenterManagementSystem
             lblFoundStatus.Name = "lblFoundStatus";
             lblFoundStatus.Size = new Size(62, 15);
             lblFoundStatus.TabIndex = 8;
-            lblFoundStatus.Text = "Trạng thái:";
+            lblFoundStatus.Text = "Status:";
             // 
             // txtFoundCccd
             // 
@@ -203,7 +203,7 @@ namespace GamingCenterManagementSystem
             lblFoundCccd.Name = "lblFoundCccd";
             lblFoundCccd.Size = new Size(92, 15);
             lblFoundCccd.TabIndex = 6;
-            lblFoundCccd.Text = "Số CCCD/CMND:";
+            lblFoundCccd.Text = "Citizen ID:";
             // 
             // txtFoundPhone
             // 
@@ -226,7 +226,7 @@ namespace GamingCenterManagementSystem
             lblFoundPhone.Name = "lblFoundPhone";
             lblFoundPhone.Size = new Size(79, 15);
             lblFoundPhone.TabIndex = 4;
-            lblFoundPhone.Text = "Số điện thoại:";
+            lblFoundPhone.Text = "Phone:";
             // 
             // txtFoundFullName
             // 
@@ -249,7 +249,7 @@ namespace GamingCenterManagementSystem
             lblFoundFullName.Name = "lblFoundFullName";
             lblFoundFullName.Size = new Size(61, 15);
             lblFoundFullName.TabIndex = 2;
-            lblFoundFullName.Text = "Họ và tên:";
+            lblFoundFullName.Text = "Full Name:";
             // 
             // txtFoundUsername
             // 
@@ -272,7 +272,7 @@ namespace GamingCenterManagementSystem
             lblFoundUsername.Name = "lblFoundUsername";
             lblFoundUsername.Size = new Size(88, 15);
             lblFoundUsername.TabIndex = 0;
-            lblFoundUsername.Text = "Tên đăng nhập:";
+            lblFoundUsername.Text = "Username:";
             // 
             // grpReset
             // 
@@ -294,7 +294,7 @@ namespace GamingCenterManagementSystem
             grpReset.Size = new Size(500, 190);
             grpReset.TabIndex = 3;
             grpReset.TabStop = false;
-            grpReset.Text = "Xác Thực OTP & Đặt Lại Mật Khẩu";
+            grpReset.Text = "OTP Verification & Password Reset";
             // 
             // lblStatus
             // 
@@ -316,7 +316,7 @@ namespace GamingCenterManagementSystem
             btnResetPassword.Name = "btnResetPassword";
             btnResetPassword.Size = new Size(220, 32);
             btnResetPassword.TabIndex = 7;
-            btnResetPassword.Text = "Xác Nhận Đặt Lại Mật Khẩu";
+            btnResetPassword.Text = "Confirm Password Reset";
             btnResetPassword.UseVisualStyleBackColor = false;
             // 
             // txtConfirmPassword
@@ -340,7 +340,7 @@ namespace GamingCenterManagementSystem
             lblConfirmPassword.Name = "lblConfirmPassword";
             lblConfirmPassword.Size = new Size(112, 15);
             lblConfirmPassword.TabIndex = 5;
-            lblConfirmPassword.Text = "Nhập lại mật khẩu:";
+            lblConfirmPassword.Text = "Confirm Password:";
             // 
             // txtNewPassword
             // 
@@ -348,9 +348,9 @@ namespace GamingCenterManagementSystem
             txtNewPassword.BorderStyle = BorderStyle.FixedSingle;
             txtNewPassword.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             txtNewPassword.ForeColor = Color.FromArgb(15, 23, 42);
-            txtNewPassword.Location = new Point(95, 78);
+            txtNewPassword.Location = new Point(105, 78);
             txtNewPassword.Name = "txtNewPassword";
-            txtNewPassword.Size = new Size(125, 23);
+            txtNewPassword.Size = new Size(115, 23);
             txtNewPassword.TabIndex = 4;
             txtNewPassword.UseSystemPasswordChar = true;
             // 
@@ -363,7 +363,7 @@ namespace GamingCenterManagementSystem
             lblNewPassword.Name = "lblNewPassword";
             lblNewPassword.Size = new Size(84, 15);
             lblNewPassword.TabIndex = 3;
-            lblNewPassword.Text = "Mật khẩu mới:";
+            lblNewPassword.Text = "New Password:";
             // 
             // txtOtp
             // 
@@ -374,7 +374,7 @@ namespace GamingCenterManagementSystem
             txtOtp.Location = new Point(345, 33);
             txtOtp.MaxLength = 6;
             txtOtp.Name = "txtOtp";
-            txtOtp.PlaceholderText = "6 chữ số...";
+            txtOtp.PlaceholderText = "6 digits...";
             txtOtp.Size = new Size(140, 23);
             txtOtp.TabIndex = 2;
             // 
@@ -387,7 +387,7 @@ namespace GamingCenterManagementSystem
             lblOtp.Name = "lblOtp";
             lblOtp.Size = new Size(76, 15);
             lblOtp.TabIndex = 1;
-            lblOtp.Text = "Mã OTP 6 số:";
+            lblOtp.Text = "6-Digit OTP:";
             // 
             // btnSendOtp
             // 
@@ -400,7 +400,7 @@ namespace GamingCenterManagementSystem
             btnSendOtp.Name = "btnSendOtp";
             btnSendOtp.Size = new Size(185, 28);
             btnSendOtp.TabIndex = 0;
-            btnSendOtp.Text = "Gửi Mã Xác Thực OTP";
+            btnSendOtp.Text = "Send Verification OTP";
             btnSendOtp.UseVisualStyleBackColor = false;
             // 
             // btnClose
@@ -414,7 +414,7 @@ namespace GamingCenterManagementSystem
             btnClose.Name = "btnClose";
             btnClose.Size = new Size(105, 35);
             btnClose.TabIndex = 4;
-            btnClose.Text = "Đóng";
+            btnClose.Text = "Close";
             btnClose.UseVisualStyleBackColor = false;
             // 
             // FormAccountRecoveryDialog
@@ -433,7 +433,7 @@ namespace GamingCenterManagementSystem
             MinimizeBox = false;
             Name = "FormAccountRecoveryDialog";
             StartPosition = FormStartPosition.CenterParent;
-            Text = "Khôi phục tài khoản hội viên";
+            Text = "Member Account Recovery";
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             grpLookup.ResumeLayout(false);

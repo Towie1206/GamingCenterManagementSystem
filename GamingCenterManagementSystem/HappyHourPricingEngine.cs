@@ -176,15 +176,15 @@ namespace GamingCenterManagementSystem
             string badge;
             if (!effective.HappyHourEnabled || effective.HappyHourDiscountPercent <= 0m)
             {
-                badge = "Giờ tiêu chuẩn (Happy Hours đang tắt)";
+                badge = "Standard Rate (Happy Hours disabled)";
             }
             else if (active)
             {
-                badge = $"Happy Hours (-{effective.HappyHourDiscountPercent:0.##}%) | Còn lại: {(int)remaining.TotalHours:D2}h {remaining.Minutes:D2}p";
+                badge = $"Happy Hours (-{effective.HappyHourDiscountPercent:0.##}%) | Remaining: {(int)remaining.TotalHours:D2}h {remaining.Minutes:D2}m";
             }
             else
             {
-                badge = $"Giờ tiêu chuẩn (Happy Hours: {effective.HappyHourStartHour:D2}:00 - {effective.HappyHourEndHour:D2}:00)";
+                badge = $"Standard Rate (Happy Hours: {effective.HappyHourStartHour:D2}:00 - {effective.HappyHourEndHour:D2}:00)";
             }
 
             return new HappyHourQuote

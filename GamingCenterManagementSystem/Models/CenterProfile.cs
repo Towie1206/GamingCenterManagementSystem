@@ -10,14 +10,14 @@ using Microsoft.Data.SqlClient;
 namespace GamingCenterManagementSystem.Models
 {
     /// <summary>
-    /// Cấu hình thương hiệu, địa chỉ, tài khoản VietQR, liên kết cộng đồng và chính sách vận hành
-    /// cho từng phòng máy / quán net triển khai phần mềm.
+    /// Center branding, address, VietQR payment account, community links, and operating policy settings
+    /// for each deployed gaming center.
     /// </summary>
     public sealed class CenterProfile
     {
         public string CenterName { get; set; } = "Cyber Gaming Center";
-        public string BranchName { get; set; } = "Cơ sở chính";
-        public string Address { get; set; } = "Chưa cấu hình địa chỉ";
+        public string BranchName { get; set; } = "Main Branch";
+        public string Address { get; set; } = "Address not configured";
         public string Hotline { get; set; } = "1900 0000";
 
         public string BankBin { get; set; } = "970422";
@@ -38,10 +38,10 @@ namespace GamingCenterManagementSystem.Models
             string.IsNullOrWhiteSpace(CenterName) ? "Cyber Gaming Center" : CenterName.Trim();
 
         public string DisplayBranchName =>
-            string.IsNullOrWhiteSpace(BranchName) ? "Cơ sở chính" : BranchName.Trim();
+            string.IsNullOrWhiteSpace(BranchName) ? "Main Branch" : BranchName.Trim();
 
         public string DisplayAddress =>
-            string.IsNullOrWhiteSpace(Address) ? "Chưa cấu hình địa chỉ" : Address.Trim();
+            string.IsNullOrWhiteSpace(Address) ? "Address not configured" : Address.Trim();
 
         public string ReceiptHeader =>
             string.IsNullOrWhiteSpace(BranchName)
@@ -67,7 +67,7 @@ namespace GamingCenterManagementSystem.Models
         public string HappyHourSummary =>
             HappyHourEnabled && HappyHourDiscountPercent > 0m
                 ? $"Happy Hours {HappyHourStartHour:D2}:00 - {HappyHourEndHour:D2}:00 (-{HappyHourDiscountPercent:0.##}%)"
-                : "Áp dụng bảng giá tiêu chuẩn";
+                : "Standard rates apply";
 
         public string HeaderSubtitle
         {
@@ -108,8 +108,8 @@ namespace GamingCenterManagementSystem.Models
     }
 
     /// <summary>
-    /// Quản lý lưu trữ và đồng bộ cấu hình phòng máy (SQL Server bảng dbo.CenterSettings + bộ đệm JSON cục bộ).
-    /// Cho phép mỗi chủ quán net tự cài đặt thương hiệu, ngân hàng VietQR, cộng đồng và chính sách riêng.
+    /// Persists and synchronizes gaming center profile settings (SQL Server dbo.CenterSettings + local JSON cache).
+    /// Allows each operator to customize branding, VietQR banking, community links, and pricing policies.
     /// </summary>
     public static class CenterProfileService
     {
@@ -230,77 +230,77 @@ namespace GamingCenterManagementSystem.Models
             errorMessage = string.Empty;
             if (profile == null)
             {
-                errorMessage = "Dữ liệu cấu hình quán không hợp lệ.";
+                errorMessage = "Invalid center profile data.";
                 return false;
             }
 
             string name = (profile.CenterName ?? string.Empty).Trim();
             if (name.Length == 0 || name.Length > 100)
             {
-                errorMessage = "Tên phòng máy không được để trống và tối đa 100 ký tự.";
+                errorMessage = "Center name is required and must be 100 characters or fewer.";
                 return false;
             }
 
             if ((profile.BranchName ?? string.Empty).Trim().Length > 100)
             {
-                errorMessage = "Tên chi nhánh / cơ sở tối đa 100 ký tự.";
+                errorMessage = "Branch name must be 100 characters or fewer.";
                 return false;
             }
 
             if ((profile.Address ?? string.Empty).Trim().Length > 200)
             {
-                errorMessage = "Địa chỉ phòng máy tối đa 200 ký tự.";
+                errorMessage = "Center address must be 200 characters or fewer.";
                 return false;
             }
 
             if ((profile.Hotline ?? string.Empty).Trim().Length > 30)
             {
-                errorMessage = "Số hotline tối đa 30 ký tự.";
+                errorMessage = "Hotline must be 30 characters or fewer.";
                 return false;
             }
 
             string bin = (profile.BankBin ?? string.Empty).Trim();
             if (bin.Length > 0 && (bin.Length != 6 || !bin.All(char.IsDigit)))
             {
-                errorMessage = "Mã BIN ngân hàng VietQR phải gồm đúng 6 chữ số (ví dụ: 970422).";
+                errorMessage = "VietQR bank BIN must be exactly 6 digits (e.g., 970422).";
                 return false;
             }
 
             string acct = (profile.BankAccountNumber ?? string.Empty).Trim();
             if (acct.Length > 30 || (acct.Length > 0 && !acct.All(c => char.IsLetterOrDigit(c))))
             {
-                errorMessage = "Số tài khoản ngân hàng chỉ chứa chữ/số và tối đa 30 ký tự.";
+                errorMessage = "Bank account number must be alphanumeric and 30 characters or fewer.";
                 return false;
             }
 
             if (!IsValidOptionalHttpUrl(profile.ZaloGroupUrl))
             {
-                errorMessage = "Liên kết nhóm Zalo phải bắt đầu bằng http:// hoặc https:// (hoặc để trống).";
+                errorMessage = "Zalo group URL must start with http:// or https:// (or be left blank).";
                 return false;
             }
 
             if (!IsValidOptionalHttpUrl(profile.FanpageUrl))
             {
-                errorMessage = "Liên kết Fanpage phải bắt đầu bằng http:// hoặc https:// (hoặc để trống).";
+                errorMessage = "Fanpage URL must start with http:// or https:// (or be left blank).";
                 return false;
             }
 
             if (profile.DefaultVatPercent < 0m || profile.DefaultVatPercent > 20m)
             {
-                errorMessage = "Thuế GTGT (VAT) mặc định phải nằm trong khoảng 0% đến 20%.";
+                errorMessage = "Default VAT rate must be between 0% and 20%.";
                 return false;
             }
 
             if (profile.HappyHourStartHour < 0 || profile.HappyHourStartHour > 23 ||
                 profile.HappyHourEndHour < 0 || profile.HappyHourEndHour > 23)
             {
-                errorMessage = "Khung giờ Happy Hours phải nằm trong khoảng từ 0 đến 23 giờ.";
+                errorMessage = "Happy Hours must be between 0 and 23.";
                 return false;
             }
 
             if (profile.HappyHourDiscountPercent < 0m || profile.HappyHourDiscountPercent > 90m)
             {
-                errorMessage = "Tỷ lệ giảm giá Happy Hours phải nằm trong khoảng 0% đến 90%.";
+                errorMessage = "Happy Hours discount must be between 0% and 90%.";
                 return false;
             }
 
@@ -322,7 +322,7 @@ namespace GamingCenterManagementSystem.Models
 
             if (!savedSql && !savedJson)
             {
-                errorMessage = "Không thể lưu cấu hình phòng máy vào SQL Server hoặc tệp cục bộ.";
+                errorMessage = "Unable to save center settings to SQL Server or local cache.";
                 return false;
             }
 
@@ -338,7 +338,7 @@ namespace GamingCenterManagementSystem.Models
 
             GamingCenterManagementSystem.DAL.DBAuditLog.RecordSafe(
                 AuditActionType.SettingsChanged,
-                $"Cập nhật cài đặt quán '{normalized.DisplayCenterName}' | VAT: {normalized.DefaultVatPercent:0.##}% | {normalized.HappyHourSummary} | Ngân hàng: {normalized.BankName}",
+                $"Updated center settings for '{normalized.DisplayCenterName}' | VAT: {normalized.DefaultVatPercent:0.##}% | {normalized.HappyHourSummary} | Bank: {normalized.BankName}",
                 targetEntity: "CenterSettings",
                 targetId: "1",
                 severity: "Warning",
@@ -346,7 +346,7 @@ namespace GamingCenterManagementSystem.Models
 
             errorMessage = savedSql
                 ? string.Empty
-                : "Đã lưu cấu hình cục bộ (SQL Server hiện ngoại tuyến; sẽ tự đồng bộ khi kết nối lại).";
+                : "Settings saved locally (SQL Server is offline; will sync when reconnected).";
             return true;
         }
 

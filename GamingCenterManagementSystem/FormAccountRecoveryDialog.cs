@@ -14,7 +14,7 @@ namespace GamingCenterManagementSystem
         public AppUser? FoundUser { get; private set; }
 
         /// <summary>
-        /// true = hiện OTP trên form để demo/bảo vệ đồ án (không có SMS thật). Đặt false khi triển khai thật.
+        /// true = display OTP on the form for demo/testing (no live SMS gateway). Set false in production.
         /// </summary>
         public static bool ShowDemoOtp { get; set; } = true;
 
@@ -62,7 +62,7 @@ namespace GamingCenterManagementSystem
         {
             if (string.IsNullOrWhiteSpace(identifier))
             {
-                SetStatus("Vui lòng nhập tên đăng nhập, số điện thoại hoặc CCCD.", isError: true);
+                SetStatus("Please enter a username, phone number, or Citizen ID.", isError: true);
                 ClearFoundUserInfo();
                 return null;
             }
@@ -72,21 +72,21 @@ namespace GamingCenterManagementSystem
 
             if (user == null)
             {
-                SetStatus($"Không tìm thấy tài khoản phù hợp với '{clean}'.", isError: true);
+                SetStatus($"No account found matching '{clean}'.", isError: true);
                 ClearFoundUserInfo();
                 return null;
             }
 
             if (!IsSelfRecoveryAllowed(user))
             {
-                SetStatus("Tài khoản Quản trị (Admin) và Nhân viên (Staff) không được tự đặt lại mật khẩu tại màn hình đăng nhập. Vui lòng liên hệ Quản trị viên.", isError: true);
+                SetStatus("Admin/Staff accounts cannot self-reset here. Contact an Administrator.", isError: true);
                 ClearFoundUserInfo();
                 return null;
             }
 
             FoundUser = user;
             DisplayFoundUser(user);
-            SetStatus($"Đã tìm thấy tài khoản hội viên '{user.Username}' ({user.FullName}).", isError: false);
+            SetStatus($"Member account found: '{user.Username}' ({user.FullName}).", isError: false);
             return user;
         }
 
@@ -116,9 +116,9 @@ namespace GamingCenterManagementSystem
         {
             txtFoundUsername.Text = user.Username;
             txtFoundFullName.Text = user.FullName;
-            txtFoundPhone.Text = string.IsNullOrWhiteSpace(user.PhoneNumber) ? "Chưa đăng ký SĐT" : MaskSensitiveValue(user.PhoneNumber, 3, 3);
-            txtFoundCccd.Text = string.IsNullOrWhiteSpace(user.CitizenId) ? "Chưa đăng ký CCCD" : MaskSensitiveValue(user.CitizenId, 3, 3);
-            txtFoundStatus.Text = user.IsActive ? "Hoạt động" : "Đã khóa";
+            txtFoundPhone.Text = string.IsNullOrWhiteSpace(user.PhoneNumber) ? "Not registered" : MaskSensitiveValue(user.PhoneNumber, 3, 3);
+            txtFoundCccd.Text = string.IsNullOrWhiteSpace(user.CitizenId) ? "Not registered" : MaskSensitiveValue(user.CitizenId, 3, 3);
+            txtFoundStatus.Text = user.IsActive ? "Active" : "Locked";
             txtFoundStatus.ForeColor = user.IsActive ? UiThemeHelper.StatusAvailable : UiThemeHelper.StatusMaintenance;
 
             grpReset.Enabled = true;
@@ -149,15 +149,15 @@ namespace GamingCenterManagementSystem
         {
             if (FoundUser == null)
             {
-                SetStatus("Vui lòng tra cứu tài khoản trước khi gửi OTP.", isError: true);
+                SetStatus("Please look up an account before sending OTP.", isError: true);
                 return;
             }
 
             string otp = GenerateOtpForUser(FoundUser.UserId);
             GeneratedOtpForDemo = otp;
             string statusText = ShowDemoOtp
-                ? $"Mã OTP xác thực đã được tạo (Chế độ Demo - OTP: {otp}), hiệu lực 5 phút."
-                : "Mã OTP xác thực đã được tạo và gửi tới hội viên (hiệu lực 5 phút).";
+                ? $"Verification OTP generated (Demo Mode - OTP: {otp}), valid for 5 minutes."
+                : "Verification OTP has been generated and sent to the member (valid for 5 minutes).";
             SetStatus(statusText, isError: false);
             txtOtp.Focus();
         }
@@ -176,19 +176,19 @@ namespace GamingCenterManagementSystem
 
             if (user == null)
             {
-                errorMessage = "Không tìm thấy tài khoản để đặt lại mật khẩu.";
+                errorMessage = "Account not found for password reset.";
                 return false;
             }
 
             if (!IsSelfRecoveryAllowed(user))
             {
-                errorMessage = "Tài khoản Quản trị (Admin) và Nhân viên (Staff) không được tự đặt lại mật khẩu tại màn hình đăng nhập.";
+                errorMessage = "Admin and Staff accounts cannot self-reset on the login screen.";
                 return false;
             }
 
             if (string.IsNullOrWhiteSpace(otp))
             {
-                errorMessage = "Vui lòng nhập mã xác thực OTP.";
+                errorMessage = "Please enter the OTP verification code.";
                 return false;
             }
 
@@ -200,7 +200,7 @@ namespace GamingCenterManagementSystem
 
             if (string.IsNullOrEmpty(newPassword) || newPassword.Length < 6)
             {
-                errorMessage = "Mật khẩu mới phải có ít nhất 6 ký tự.";
+                errorMessage = "New password must be at least 6 characters.";
                 return false;
             }
 
@@ -211,7 +211,7 @@ namespace GamingCenterManagementSystem
         {
             if (FoundUser == null)
             {
-                SetStatus("Vui lòng tra cứu tài khoản trước.", isError: true);
+                SetStatus("Please look up an account first.", isError: true);
                 return;
             }
 
@@ -221,31 +221,31 @@ namespace GamingCenterManagementSystem
 
             if (string.IsNullOrWhiteSpace(otp))
             {
-                SetStatus("Vui lòng nhập mã OTP.", isError: true);
+                SetStatus("Please enter the OTP code.", isError: true);
                 txtOtp.Focus();
                 return;
             }
 
             if (string.IsNullOrEmpty(newPass) || newPass.Length < 6)
             {
-                SetStatus("Mật khẩu mới phải có độ dài từ 6 ký tự trở lên.", isError: true);
+                SetStatus("New password must be at least 6 characters.", isError: true);
                 txtNewPassword.Focus();
                 return;
             }
 
             if (!string.Equals(newPass, confirmPass, StringComparison.Ordinal))
             {
-                SetStatus("Xác nhận mật khẩu mới không khớp.", isError: true);
+                SetStatus("Password confirmation does not match.", isError: true);
                 txtConfirmPassword.Focus();
                 return;
             }
 
             if (TryResetPassword(FoundUser.Username, otp, newPass, out string resetErr))
             {
-                SetStatus("Đặt lại mật khẩu thành công! Bạn có thể đăng nhập ngay bằng mật khẩu mới.", isError: false);
+                SetStatus("Password reset successful! You can now sign in with your new password.", isError: false);
                 MessageBox.Show(
-                    "Đặt lại mật khẩu thành công! Bạn có thể dùng mật khẩu mới để đăng nhập ngay bây giờ.",
-                    "Thành công",
+                    "Password reset successful! You can now sign in using your new password.",
+                    "Success",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
                 DialogResult = DialogResult.OK;

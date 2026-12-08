@@ -158,32 +158,32 @@ namespace GamingCenterManagementSystem.Tests
         {
             var matched = FormShiftHandoverDialog.CalculateVariance(500000m, 500000m);
             Assert.Equal(0m, matched.Variance);
-            Assert.Equal("Khớp két", matched.StatusLabel);
+            Assert.Equal("Balanced", matched.StatusLabel);
             Assert.Equal(UiThemeHelper.StatusAvailable, matched.StatusColor);
-            Assert.Contains("Khớp két", matched.DisplayText);
+            Assert.Contains("Balanced", matched.DisplayText);
 
             var surplus = FormShiftHandoverDialog.CalculateVariance(500000m, 540000m);
             Assert.Equal(40000m, surplus.Variance);
-            Assert.Equal("Thừa két", surplus.StatusLabel);
+            Assert.Equal("Over", surplus.StatusLabel);
             Assert.Equal(UiThemeHelper.StatusInUse, surplus.StatusColor);
-            Assert.Contains("Thừa két", surplus.DisplayText);
-            Assert.Contains("+40.000", surplus.DisplayText);
+            Assert.Contains("Over", surplus.DisplayText);
+            Assert.Contains("+40,000", surplus.DisplayText);
 
             var shortage = FormShiftHandoverDialog.CalculateVariance(500000m, 475000m);
             Assert.Equal(-25000m, shortage.Variance);
-            Assert.Equal("Thiếu két", shortage.StatusLabel);
+            Assert.Equal("Short", shortage.StatusLabel);
             Assert.Equal(UiThemeHelper.StatusMaintenance, shortage.StatusColor);
-            Assert.Contains("Thiếu két", shortage.DisplayText);
-            Assert.Contains("-25.000", shortage.DisplayText);
+            Assert.Contains("Short", shortage.DisplayText);
+            Assert.Contains("-25,000", shortage.DisplayText);
         }
 
         [Theory]
-        [InlineData(6, "Ca Sáng 06:00-14:00")]
-        [InlineData(13, "Ca Sáng 06:00-14:00")]
-        [InlineData(14, "Ca Chiều 14:00-22:00")]
-        [InlineData(21, "Ca Chiều 14:00-22:00")]
-        [InlineData(22, "Ca Đêm 22:00-06:00")]
-        [InlineData(2, "Ca Đêm 22:00-06:00")]
+        [InlineData(6, "Morning Shift 06:00-14:00")]
+        [InlineData(13, "Morning Shift 06:00-14:00")]
+        [InlineData(14, "Afternoon Shift 14:00-22:00")]
+        [InlineData(21, "Afternoon Shift 14:00-22:00")]
+        [InlineData(22, "Night Shift 22:00-06:00")]
+        [InlineData(2, "Night Shift 22:00-06:00")]
         public void DetectShiftName_MapsHourToCorrectShift(int hour, string expectedShift)
         {
             var ts = new DateTime(2026, 12, 3, hour, 15, 0);
@@ -222,9 +222,9 @@ namespace GamingCenterManagementSystem.Tests
             Assert.Contains("Ca Chiều 14:00-22:00", report);
             Assert.Contains("Lê Minh Thu Ngân", report);
             Assert.Contains("Phạm Văn Ca Đêm", report);
-            Assert.Contains("Thiếu két (-20.000 VNĐ)", report);
+            Assert.Contains("Short (-20,000 VND)", report);
             Assert.Contains("PC-09 thay chuột mới; Sting Dâu còn 4 lon.", report);
-            Assert.Contains("150.000 VNĐ", report);
+            Assert.Contains("150,000 VND", report);
         }
 
         [Fact]
@@ -268,7 +268,7 @@ namespace GamingCenterManagementSystem.Tests
                     txtActual.Text = (expected + 30000m).ToString("0");
                     Application.DoEvents();
 
-                    Assert.Contains("Thừa két", lblVariance.Text);
+                    Assert.Contains("Over", lblVariance.Text);
                     Assert.Equal(UiThemeHelper.StatusInUse, lblVariance.ForeColor);
 
                     string report = dlg.GetGeneratedReportText();
@@ -342,17 +342,17 @@ namespace GamingCenterManagementSystem.Tests
                     Assert.NotNull(form1.Icon);
                     Assert.Contains("CyberPOS", form1.Text);
                     Assert.NotNull(form1.btnBanGiaoCa);
-                    Assert.Equal("Bàn giao ca", form1.btnBanGiaoCa.Text);
+                    Assert.Equal("Shift Handover", form1.btnBanGiaoCa.Text);
 
                     var btnGoiMon = form1.GetBtnGoiMon();
                     Assert.Equal(Color.FromArgb(230, 126, 34), btnGoiMon.BackColor);
-                    Assert.Contains("GỌI MÓN", btnGoiMon.Text.ToUpperInvariant());
+                    Assert.Contains("ORDER F&B", btnGoiMon.Text.ToUpperInvariant());
 
                     var btnClientMode = typeof(Form1).GetField("btnClientMode", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(form1) as Button;
                     var btnLamMoiSoDo = typeof(Form1).GetField("btnLamMoiSoDo", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(form1) as Button;
                     Assert.NotNull(btnClientMode);
                     Assert.NotNull(btnLamMoiSoDo);
-                    Assert.Contains("Máy Trạm", btnClientMode!.Text);
+                    Assert.Contains("Client Station", btnClientMode!.Text);
 
                     // Admin: visible & enabled
                     Assert.True(form1.btnBanGiaoCa.Visible);

@@ -194,7 +194,7 @@ BEGIN
     CREATE TABLE ServiceItem (
         ServiceId INT IDENTITY(1,1) PRIMARY KEY,
         ServiceName NVARCHAR(100) NOT NULL UNIQUE,
-        Category NVARCHAR(50) NOT NULL DEFAULT N'Đồ uống',
+        Category NVARCHAR(50) NOT NULL DEFAULT N'Drinks',
         UnitPrice DECIMAL(18,2) NOT NULL CHECK (UnitPrice >= 0),
         StockQuantity INT NOT NULL DEFAULT 0 CHECK (StockQuantity >= 0),
         IsActive BIT NOT NULL DEFAULT 1
@@ -297,7 +297,7 @@ BEGIN
         TeamName NVARCHAR(100) NOT NULL,
         TournamentTitle NVARCHAR(150) NOT NULL,
         GameTitle NVARCHAR(100) NOT NULL,
-        Venue NVARCHAR(200) NOT NULL DEFAULT N'Cyber Gaming Center — Cơ sở chính',
+        Venue NVARCHAR(200) NOT NULL DEFAULT N'Cyber Gaming Center - Main Branch',
         MvpScore INT NOT NULL CHECK (MvpScore > 0),
         PrizeAmount DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PrizeAmount >= 0),
         AchievementNote NVARCHAR(255) NULL,
@@ -376,7 +376,7 @@ BEGIN
         ExpectedCash DECIMAL(18,2) NOT NULL DEFAULT 0,
         ActualCash DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (ActualCash >= 0),
         Variance DECIMAL(18,2) NOT NULL DEFAULT 0,
-        StatusLabel NVARCHAR(30) NOT NULL DEFAULT N'Khớp két',
+        StatusLabel NVARCHAR(30) NOT NULL DEFAULT N'Balanced',
         Notes NVARCHAR(500) NULL,
         CONSTRAINT FK_ShiftHandoverLog_Cashier FOREIGN KEY (CashierUserId) REFERENCES dbo.AppUser(UserId) ON DELETE SET NULL
     );
@@ -457,7 +457,7 @@ BEGIN
         HappyHourEnabled, HappyHourStartHour, HappyHourEndHour, HappyHourDiscountPercent
     )
     VALUES (
-        1, N'Cyber Gaming Center', N'Cơ sở chính', N'Chưa cấu hình địa chỉ', N'1900 0000',
+        1, N'Cyber Gaming Center', N'Main Branch', N'High-Tech Park, Hanoi', N'1900 0000',
         '970422', N'MBBank', '0868888888', N'CYBER GAMING CENTER',
         N'https://zalo.me/cyber-gaming-center', N'https://fb.com/cyber-gaming-center', 8.00,
         1, 23, 11, 40.00
@@ -468,9 +468,9 @@ GO
 IF NOT EXISTS (SELECT * FROM StationZone)
 BEGIN
     INSERT INTO StationZone (ZoneName, BasePricePerHour, Description) VALUES
-    (N'Dàn Standard', 10000, N'CPU i5-14400 | 32GB DDR5 | RTX 4060Ti 8GB | 27" IPS 2K 240Hz'),
-    (N'Dàn Master', 13000, N'CPU i7-14700 | 64GB DDR5 | RTX 4070Ti Super 16GB | 27" IPS 2K 400Hz'),
-    (N'Dàn Maximum', 15000, N'CPU AMD 9800X3D | 64GB DDR5 | RTX 4070Ti Super 16GB | 24" 540Hz');
+    (N'Standard Zone', 10000, N'CPU i5-14400 | 32GB DDR5 | RTX 4060Ti 8GB | 27" IPS 2K 240Hz'),
+    (N'Master Zone', 13000, N'CPU i7-14700 | 64GB DDR5 | RTX 4070Ti Super 16GB | 27" IPS 2K 400Hz'),
+    (N'Maximum Zone', 15000, N'CPU AMD 9800X3D | 64GB DDR5 | RTX 4070Ti Super 16GB | 24" 540Hz');
 END
 GO
 
@@ -517,17 +517,17 @@ GO
 IF NOT EXISTS (SELECT * FROM AppUser)
 BEGIN
     INSERT INTO AppUser (Username, PasswordHash, FullName, Role, Balance, MemberTier, PhoneNumber, CitizenId, IsActive) VALUES
-    ('admin',   'PBKDF2$100000$HT2Fz9/BeAfQTzMqnZjP/g==$RC7XFM/ytaI/u/f0Orj5uog92dHVeXzV4++U/PcRN9M=', N'Quản Lý Cyber', 'Admin', 0, 'Standard', '0981000001', '001099000001', 1),
-    ('gamer01', 'PBKDF2$100000$XeYyDCDB1u4BKcoL+kWsvQ==$9TAZhTvTJuFHdZ2dimtzMXvbLQo1AwiEC4LGfTlLp5s=', N'Nguyễn Văn A',  'Member', 50000, 'Standard', '0981000002', '001099000002', 1),
-    ('gamer02', 'PBKDF2$100000$GhmiISxHmIzd2z2ktYJqCw==$4TB39DR0u01NDCC38OSoIVe8eHEy1ANyyA7pixkgIAM=', N'Trần Thị B',    'Member', 120000, 'Silver', '0981000003', '001099000003', 1),
-    ('gamer03', 'PBKDF2$100000$B3EK5+jpt+VtaeVzrmq+OA==$/eXIqO9Vu9rtOqSbR38cG3i8OKYd+3gur7BAeQZuCLg=', N'Lê Hoàng C',    'Member', 300000, 'Gold', '0981000004', '001099000004', 1);
+    ('admin',   'PBKDF2$100000$HT2Fz9/BeAfQTzMqnZjP/g==$RC7XFM/ytaI/u/f0Orj5uog92dHVeXzV4++U/PcRN9M=', N'Cyber Administrator', 'Admin', 0, 'Standard', '0981000001', '001099000001', 1),
+    ('gamer01', 'PBKDF2$100000$XeYyDCDB1u4BKcoL+kWsvQ==$9TAZhTvTJuFHdZ2dimtzMXvbLQo1AwiEC4LGfTlLp5s=', N'Nguyen Van A',  'Member', 50000, 'Standard', '0981000002', '001099000002', 1),
+    ('gamer02', 'PBKDF2$100000$GhmiISxHmIzd2z2ktYJqCw==$4TB39DR0u01NDCC38OSoIVe8eHEy1ANyyA7pixkgIAM=', N'Tran Thi B',    'Member', 120000, 'Silver', '0981000003', '001099000003', 1),
+    ('gamer03', 'PBKDF2$100000$B3EK5+jpt+VtaeVzrmq+OA==$/eXIqO9Vu9rtOqSbR38cG3i8OKYd+3gur7BAeQZuCLg=', N'Le Hoang C',    'Member', 300000, 'Gold', '0981000004', '001099000004', 1);
 END
 GO
 
 IF NOT EXISTS (SELECT 1 FROM AppUser WHERE Username = 'staff01')
 BEGIN
     INSERT INTO AppUser (Username, PasswordHash, FullName, Role, Balance, MemberTier, PhoneNumber, CitizenId, IsActive)
-    VALUES ('staff01', 'PBKDF2$100000$AuxirSAHv8qwTmc6IXd/nw==$QKNbpf7NMkZzEJq6Uy/NI0wLvToAD4SbJVItew6zfQ0=', N'Nhân Viên Quầy', 'Staff', 0, 'Standard', '0981000005', '001099000005', 1);
+    VALUES ('staff01', 'PBKDF2$100000$AuxirSAHv8qwTmc6IXd/nw==$QKNbpf7NMkZzEJq6Uy/NI0wLvToAD4SbJVItew6zfQ0=', N'Counter Cashier', 'Staff', 0, 'Standard', '0981000005', '001099000005', 1);
 END
 GO
 
@@ -563,15 +563,15 @@ GO
 IF NOT EXISTS (SELECT * FROM TariffPlan)
 BEGIN
     INSERT INTO TariffPlan (PlanName, TariffType, FixedPrice, DiscountRate, StartHour, EndHour) VALUES
-    (N'Cước Theo Giờ Thường', 'Hourly', NULL, 0, NULL, NULL),
-    (N'Gói Combo Đêm Trọn Gói', 'NightCombo', 45000, 0, 22, 6),
-    (N'Gói Cước Ưu Đãi Giải Đấu Phòng Máy', 'Tournament', NULL, 0.5, NULL, NULL),
-    (N'Gói Ưu Đãi Hội Viên Vàng', 'MemberTier', NULL, 0.15, NULL, NULL);
+    (N'Standard Hourly Rate', 'Hourly', NULL, 0, NULL, NULL),
+    (N'Overnight Flat Combo', 'NightCombo', 45000, 0, 22, 6),
+    (N'Tournament 50% Rate', 'Tournament', NULL, 0.5, NULL, NULL),
+    (N'Member Tier Discount', 'MemberTier', NULL, 0.15, NULL, NULL);
 END
 ELSE IF NOT EXISTS (SELECT 1 FROM TariffPlan WHERE TariffType = 'MemberTier')
 BEGIN
     INSERT INTO TariffPlan (PlanName, TariffType, FixedPrice, DiscountRate, StartHour, EndHour)
-    VALUES (N'Gói Ưu Đãi Hội Viên Vàng', 'MemberTier', NULL, 0.15, NULL, NULL);
+    VALUES (N'Member Tier Discount', 'MemberTier', NULL, 0.15, NULL, NULL);
 END
 GO
 
@@ -612,12 +612,12 @@ GO
 IF NOT EXISTS (SELECT * FROM ServiceItem)
 BEGIN
     INSERT INTO ServiceItem (ServiceName, Category, UnitPrice, StockQuantity, IsActive) VALUES
-    (N'Sting Dâu', N'Đồ uống', 15000, 50, 1),
-    (N'Red Bull', N'Đồ uống', 20000, 40, 1),
-    (N'Coca-Cola Lon', N'Đồ uống', 15000, 60, 1),
-    (N'Mì Tôm Trứng Xúc Xích', N'Đồ ăn', 25000, 30, 1),
-    (N'Cơm Gà Xối Mỡ', N'Đồ ăn', 45000, 20, 1),
-    (N'Bánh Mì Trứng Ốp La', N'Đồ ăn', 20000, 25, 1);
+    (N'Sting Strawberry', N'Drinks', 15000, 50, 1),
+    (N'Red Bull', N'Drinks', 20000, 40, 1),
+    (N'Coca-Cola Can', N'Drinks', 15000, 60, 1),
+    (N'Instant Noodles w/ Egg & Sausage', N'Food', 25000, 30, 1),
+    (N'Crispy Chicken Rice', N'Food', 45000, 20, 1),
+    (N'Omelette Banh Mi', N'Food', 20000, 25, 1);
 END
 GO
 
@@ -627,7 +627,7 @@ BEGIN
        AND EXISTS (SELECT 1 FROM ServiceItem WHERE ServiceId = 1)
     BEGIN
         INSERT INTO SessionService (SessionId, ServiceId, Quantity, UnitPrice, TotalPrice, Note)
-        VALUES (1, 1, 1, 15000, 15000, N'Dịch vụ mẫu phiên 1');
+        VALUES (1, 1, 1, 15000, 15000, N'Sample service order for session 1');
     END
 END
 GO
@@ -637,7 +637,7 @@ BEGIN
     IF EXISTS (SELECT 1 FROM AppUser WHERE UserId = 2)
     BEGIN
         INSERT INTO WalletTransaction (UserId, SessionId, TransactionType, Amount, BalanceBefore, BalanceAfter, PaymentMethod, Description, CreatedByUserId)
-        VALUES (2, NULL, 'TopUp', 50000, 0, 50000, N'Tiền mặt tại quầy', N'Nạp khởi tạo tài khoản hội viên', 1);
+        VALUES (2, NULL, 'TopUp', 50000, 0, 50000, N'Cash at Counter', N'Initial member wallet top-up', 1);
     END
 END
 GO
@@ -646,9 +646,9 @@ IF NOT EXISTS (SELECT 1 FROM dbo.StationMaintenanceLog)
 BEGIN
     INSERT INTO dbo.StationMaintenanceLog (StationId, StationName, MouseGear, KeyboardGear, HeadsetGear, ConditionStatus, Notes)
     VALUES
-        (1, N'PC-01', N'Endgamegear XM1R', N'FL-Esport GP 108', N'Somic G936 Pro', N'Bình thường', N'Kiểm tra định kỳ Dàn Standard - hoạt động ổn định'),
-        (11, N'PC-11', N'Endgamegear OP1', N'Dareu EK108RT', N'HyperX Cloud 2', N'Bình thường', N'Kiểm tra định kỳ Dàn Master - hoạt động ổn định'),
-        (21, N'PC-21', N'Razer DA V3 Ultra 8K', N'DrunkDeer A75 Pro', N'HyperX Cloud 2', N'Bình thường', N'Kiểm tra định kỳ Dàn Maximum 540Hz - hoạt động ổn định');
+        (1, N'PC-01', N'Endgamegear XM1R', N'FL-Esport GP 108', N'Somic G936 Pro', N'Normal', N'Routine Standard Zone inspection - operating normally'),
+        (11, N'PC-11', N'Endgamegear OP1', N'Dareu EK108RT', N'HyperX Cloud 2', N'Normal', N'Routine Master Zone inspection - operating normally'),
+        (21, N'PC-21', N'Razer DA V3 Ultra 8K', N'DrunkDeer A75 Pro', N'HyperX Cloud 2', N'Normal', N'Routine Maximum Zone 540Hz inspection - operating normally');
 END
 GO
 
@@ -656,10 +656,10 @@ IF NOT EXISTS (SELECT 1 FROM dbo.TournamentMvp)
 BEGIN
     INSERT INTO dbo.TournamentMvp (TournamentId, PlayerName, TeamName, TournamentTitle, GameTitle, Venue, MvpScore, PrizeAmount, AchievementNote, AwardedDate)
     VALUES
-        (1, N'Nguyễn Minh Quân (QuanV)', N'Dragon Slayer', N'Valorant Community Cup Mùa 1', N'Valorant', N'Cyber Gaming Center — Cơ sở chính', 985, 5000000, N'MVP Chung kết — ACS 312 | KDA 26/7/8', '2026-10-18'),
-        (2, N'Trần Đức Anh (DuckA)', N'Alpha Cyber Gaming', N'League of Legends Championship 2026', N'League of Legends', N'Cyber Gaming Center — Cơ sở chính', 940, 3000000, N'MVP Vòng Playoffs — 2 Pentakill', '2026-10-25'),
-        (NULL, N'Lê Quang Huy (HuyCS)', N'Nova Esports', N'CS2 Arena Open', N'CS2', N'Cyber Gaming Center — Cơ sở chính', 910, 2000000, N'MVP Giải đấu — Rating 1.48 | 4 Clutch 1v3', '2026-11-02'),
-        (NULL, N'Phạm Tuấn Kiệt (KietFC)', N'Stars FC', N'FC Online Weekend Cup', N'FC Online', N'Cyber Gaming Center — Cơ sở chính', 865, 1500000, N'Bất bại 6 trận liên tiếp', '2026-11-10'),
-        (1, N'Vũ Hoàng Long (LongSniper)', N'Phoenix Cyber', N'Valorant Community Cup Mùa 1', N'Valorant', N'Cyber Gaming Center — Cơ sở chính', 840, 1000000, N'Top Frag Tứ kết & Bán kết', '2026-10-18');
+        (1, N'Nguyen Minh Quan (QuanV)', N'Dragon Slayer', N'Valorant Community Cup Season 1', N'Valorant', N'Cyber Gaming Center - Main Branch', 985, 5000000, N'Grand Finals MVP - ACS 312 | KDA 26/7/8', '2026-10-18'),
+        (2, N'Tran Duc Anh (DuckA)', N'Alpha Cyber Gaming', N'League of Legends Championship 2026', N'League of Legends', N'Cyber Gaming Center - Main Branch', 940, 3000000, N'Playoffs MVP - 2 Pentakills', '2026-10-25'),
+        (NULL, N'Le Quang Huy (HuyCS)', N'Nova Esports', N'CS2 Arena Open', N'CS2', N'Cyber Gaming Center - Main Branch', 910, 2000000, N'Tournament MVP - Rating 1.48 | 4x 1v3 Clutches', '2026-11-02'),
+        (NULL, N'Pham Tuan Kiet (KietFC)', N'Stars FC', N'FC Online Weekend Cup', N'FC Online', N'Cyber Gaming Center - Main Branch', 865, 1500000, N'Undefeated 6-match win streak', '2026-11-10'),
+        (1, N'Vu Hoang Long (LongSniper)', N'Phoenix Cyber', N'Valorant Community Cup Season 1', N'Valorant', N'Cyber Gaming Center - Main Branch', 840, 1000000, N'Quarterfinals & Semifinals Top Fragger', '2026-10-18');
 END
 GO

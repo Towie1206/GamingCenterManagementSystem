@@ -16,9 +16,9 @@ namespace GamingCenterManagementSystem.Models
     public static class ThermalReceiptFormatter
     {
         private const int Width = 40;
-        private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo ReceiptCulture = CultureInfo.InvariantCulture;
 
-        private static string Money(decimal amount) => amount.ToString("#,0.############################", Vietnamese);
+        private static string Money(decimal amount) => amount.ToString("#,0.############################", ReceiptCulture);
 
         public static string FormatReceipt(string? cyberName, string? invoiceNumber, string? stationOrCustomer,
             string? cashierName, List<ReceiptItem> items, decimal vatPercent = 8m)
@@ -36,27 +36,27 @@ namespace GamingCenterManagementSystem.Models
             string rule = new string('-', Width);
             string border = new string('=', Width);
             receipt.AppendLine(border);
-            WriteLine(receipt, safeCyberName.ToUpper(Vietnamese));
-            receipt.AppendLine("DỊCH VỤ PHÒNG GAME CHUYÊN NGHIỆP");
+            WriteLine(receipt, safeCyberName.ToUpperInvariant());
+            receipt.AppendLine("PROFESSIONAL GAMING CENTER SERVICES");
             receipt.AppendLine(border);
-            WriteLine(receipt, $"Số HĐ: {safeInvoiceNumber}");
-            WriteLine(receipt, $"Ngày: {DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss", Vietnamese)}");
-            WriteLine(receipt, $"Khách: {safeStationOrCustomer}");
-            WriteLine(receipt, $"Thu ngân: {safeCashierName}");
+            WriteLine(receipt, $"Invoice No: {safeInvoiceNumber}");
+            WriteLine(receipt, $"Date: {DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss", ReceiptCulture)}");
+            WriteLine(receipt, $"Customer: {safeStationOrCustomer}");
+            WriteLine(receipt, $"Cashier: {safeCashierName}");
             receipt.AppendLine(rule);
-            receipt.AppendLine("Tên món          SL    Đơn giá    T.Tiền");
+            receipt.AppendLine("Item             Qty     Price    Amount");
 
             decimal subtotal = 0m;
             foreach (var item in items)
             {
                 if (item == null)
-                    throw new ArgumentNullException(nameof(items), "Mục thanh toán không được rỗng.");
+                    throw new ArgumentNullException(nameof(items), "Receipt item cannot be null.");
                 if (item.Quantity <= 0 || item.UnitPrice < 0)
-                    throw new ArgumentException("Số lượng phải dương và đơn giá phải không âm.", nameof(items));
+                    throw new ArgumentException("Quantity must be positive and unit price cannot be negative.", nameof(items));
 
                 string itemName = item.ItemName ?? string.Empty;
                 decimal lineTotal = item.Subtotal;
-                string amounts = string.Format(Vietnamese, "{0,3} {1,9} {2,9}", item.Quantity, Money(item.UnitPrice), Money(lineTotal));
+                string amounts = string.Format(ReceiptCulture, "{0,3} {1,9} {2,9}", item.Quantity, Money(item.UnitPrice), Money(lineTotal));
                 if (itemName.Length + 1 + amounts.Length <= Width)
                     receipt.AppendLine(itemName.PadRight(Width - amounts.Length) + amounts);
                 else
@@ -69,18 +69,18 @@ namespace GamingCenterManagementSystem.Models
 
             decimal vat = Math.Round(subtotal * (vatPercent / 100m), 0, MidpointRounding.AwayFromZero);
             receipt.AppendLine(rule);
-            WriteLine(receipt, "Cộng tiền hàng: " + Money(subtotal) + " đ");
-            WriteLine(receipt, "Thuế GTGT (" + vatPercent.ToString("G29", Vietnamese) + "%): " + Money(vat) + " đ");
-            WriteLine(receipt, "TỔNG CỘNG: " + Money(subtotal + vat) + " đ");
+            WriteLine(receipt, "Subtotal: " + Money(subtotal) + " VND");
+            WriteLine(receipt, "VAT (" + vatPercent.ToString("G29", ReceiptCulture) + "%): " + Money(vat) + " VND");
+            WriteLine(receipt, "GRAND TOTAL: " + Money(subtotal + vat) + " VND");
             receipt.AppendLine(border);
-            receipt.AppendLine("CẢM ƠN QUÝ KHÁCH - HẸN GẶP LẠI!");
-            receipt.AppendLine("Wifi pass: cybergamevip2026");
+            receipt.AppendLine("THANK YOU - SEE YOU AGAIN!");
+            receipt.AppendLine("Wi-Fi Password: cybergamevip2026");
             return receipt.ToString();
         }
 
         /// <summary>
-        /// Định dạng hóa đơn nhiệt POS 80mm đầy đủ cho phiên chơi đã chốt:
-        /// tiền giờ + chi tiết F&amp;B + thuế GTGT (VAT) + khấu trừ ví / thu tiền mặt.
+        /// Formats a full 80mm POS thermal receipt for a completed gaming session:
+        /// playtime cost, itemized F&amp;B services, VAT, wallet deduction, and cash due.
         /// </summary>
         public static string FormatSessionReceipt(
             DAL.SessionCloseResult result,
@@ -97,37 +97,37 @@ namespace GamingCenterManagementSystem.Models
                 throw new ArgumentOutOfRangeException(nameof(vatPercentOverride));
 
             string invoiceNo = result.SessionId > 0
-                ? $"HD-{result.SessionId:D6}"
-                : $"HD-{result.EndTime:yyyyMMddHHmmss}";
+                ? $"INV-{result.SessionId:D6}"
+                : $"INV-{result.EndTime:yyyyMMddHHmmss}";
             string customerLabel = result.UserId.HasValue
-                ? (string.IsNullOrWhiteSpace(result.Username) ? $"Hội viên #{result.UserId.Value}" : result.Username)
-                : "Khách vãng lai";
-            string safeCashier = string.IsNullOrWhiteSpace(cashierName) ? "Thu ngân" : cashierName.Trim();
+                ? (string.IsNullOrWhiteSpace(result.Username) ? $"Member #{result.UserId.Value}" : result.Username)
+                : "Walk-in Guest";
+            string safeCashier = string.IsNullOrWhiteSpace(cashierName) ? "Cashier" : cashierName.Trim();
 
             var receipt = new StringBuilder();
             string rule = new string('-', Width);
             string border = new string('=', Width);
 
             receipt.AppendLine(border);
-            WriteLine(receipt, p.ReceiptHeader.ToUpper(Vietnamese));
+            WriteLine(receipt, p.ReceiptHeader.ToUpperInvariant());
             if (!string.IsNullOrWhiteSpace(p.Address))
                 WriteLine(receipt, p.DisplayAddress);
             if (!string.IsNullOrWhiteSpace(p.Hotline))
                 WriteLine(receipt, $"Hotline: {p.Hotline}");
             receipt.AppendLine(border);
-            WriteLine(receipt, "HÓA ĐƠN THANH TOÁN PHIÊN CHƠI");
-            WriteLine(receipt, $"Số HĐ: {invoiceNo}");
-            WriteLine(receipt, $"Ngày: {result.EndTime.ToString("dd/MM/yyyy HH:mm:ss", Vietnamese)}");
-            WriteLine(receipt, $"Máy: {result.StationName}");
-            WriteLine(receipt, $"Khách: {customerLabel}");
-            WriteLine(receipt, $"Thu ngân: {safeCashier}");
-            WriteLine(receipt, $"Giờ chơi: {result.StartTime:HH:mm} - {result.EndTime:HH:mm}");
-            WriteLine(receipt, $"Gói: {(string.IsNullOrWhiteSpace(result.TariffDisplayName) ? result.TariffType : result.TariffDisplayName)}");
+            WriteLine(receipt, "SESSION CHECKOUT RECEIPT");
+            WriteLine(receipt, $"Invoice No: {invoiceNo}");
+            WriteLine(receipt, $"Date: {result.EndTime.ToString("dd/MM/yyyy HH:mm:ss", ReceiptCulture)}");
+            WriteLine(receipt, $"Station: {result.StationName}");
+            WriteLine(receipt, $"Customer: {customerLabel}");
+            WriteLine(receipt, $"Cashier: {safeCashier}");
+            WriteLine(receipt, $"Session: {result.StartTime:HH:mm} - {result.EndTime:HH:mm}");
+            WriteLine(receipt, $"Tariff: {(string.IsNullOrWhiteSpace(result.TariffDisplayName) ? result.TariffType : result.TariffDisplayName)}");
             receipt.AppendLine(rule);
-            receipt.AppendLine("Nội dung         SL    Đơn giá    T.Tiền");
+            receipt.AppendLine("Item             Qty     Price    Amount");
 
             // 1. Play time line
-            AppendItemLine(receipt, $"Tiền giờ {result.StationName}", 1, result.PlayCost, result.PlayCost);
+            AppendItemLine(receipt, $"Playtime {result.StationName}", 1, result.PlayCost, result.PlayCost);
 
             // 2. Itemized F&B lines (non-cancelled)
             var activeServices = new List<DAL.SessionServiceDetail>();
@@ -149,7 +149,7 @@ namespace GamingCenterManagementSystem.Models
             }
             else if (result.ServiceCost > 0m)
             {
-                AppendItemLine(receipt, "Dịch vụ F&B", 1, result.ServiceCost, result.ServiceCost);
+                AppendItemLine(receipt, "F&B Services", 1, result.ServiceCost, result.ServiceCost);
             }
 
             decimal total = result.TotalCost;
@@ -159,27 +159,27 @@ namespace GamingCenterManagementSystem.Models
             decimal preTax = total - vatAmount;
 
             receipt.AppendLine(rule);
-            WriteLine(receipt, "Tiền giờ chơi: " + Money(result.PlayCost) + " đ");
-            WriteLine(receipt, "Tiền dịch vụ F&B: " + Money(result.ServiceCost) + " đ");
-            WriteLine(receipt, "Tiền trước thuế: " + Money(preTax) + " đ");
-            WriteLine(receipt, $"Thuế GTGT ({vatPercent.ToString("G29", Vietnamese)}% đã gồm): {Money(vatAmount)} đ");
-            WriteLine(receipt, "TỔNG THANH TOÁN: " + Money(total) + " đ");
+            WriteLine(receipt, "Playtime Cost: " + Money(result.PlayCost) + " VND");
+            WriteLine(receipt, "F&B Services: " + Money(result.ServiceCost) + " VND");
+            WriteLine(receipt, "Subtotal (Pre-VAT): " + Money(preTax) + " VND");
+            WriteLine(receipt, $"VAT ({vatPercent.ToString("G29", ReceiptCulture)}% incl.): {Money(vatAmount)} VND");
+            WriteLine(receipt, "GRAND TOTAL: " + Money(total) + " VND");
             receipt.AppendLine(rule);
-            WriteLine(receipt, "Trừ ví hội viên: " + Money(result.WalletDeducted) + " đ");
-            WriteLine(receipt, "Thu tiền mặt: " + Money(result.CashDue) + " đ");
+            WriteLine(receipt, "Wallet Deducted: " + Money(result.WalletDeducted) + " VND");
+            WriteLine(receipt, "Cash Due: " + Money(result.CashDue) + " VND");
             if (result.UserId.HasValue && result.RemainingBalance.HasValue)
             {
-                WriteLine(receipt, "Số dư ví còn lại: " + Money(result.RemainingBalance.Value) + " đ");
+                WriteLine(receipt, "Remaining Balance: " + Money(result.RemainingBalance.Value) + " VND");
             }
             receipt.AppendLine(border);
-            receipt.AppendLine("CẢM ƠN QUÝ KHÁCH - HẸN GẶP LẠI!");
+            receipt.AppendLine("THANK YOU - SEE YOU AGAIN!");
             return receipt.ToString();
         }
 
         private static void AppendItemLine(StringBuilder receipt, string name, int qty, decimal unitPrice, decimal lineTotal)
         {
-            string itemName = string.IsNullOrWhiteSpace(name) ? "Dịch vụ" : name.Trim();
-            string amounts = string.Format(Vietnamese, "{0,3} {1,9} {2,9}", qty, Money(unitPrice), Money(lineTotal));
+            string itemName = string.IsNullOrWhiteSpace(name) ? "Service" : name.Trim();
+            string amounts = string.Format(ReceiptCulture, "{0,3} {1,9} {2,9}", qty, Money(unitPrice), Money(lineTotal));
             if (itemName.Length + 1 + amounts.Length <= Width)
                 receipt.AppendLine(itemName.PadRight(Width - amounts.Length) + amounts);
             else

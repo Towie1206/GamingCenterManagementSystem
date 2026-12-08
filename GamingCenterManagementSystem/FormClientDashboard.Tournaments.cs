@@ -88,7 +88,7 @@ namespace GamingCenterManagementSystem
 
         private void BuildCommunityTournamentTab()
         {
-            _tabTournaments = new TabPage("GIẢI ĐẤU CỘNG ĐỒNG")
+            _tabTournaments = new TabPage("COMMUNITY TOURNAMENTS")
             {
                 Name = "tabTournaments",
                 BackColor = Color.FromArgb(15, 20, 31),
@@ -106,7 +106,7 @@ namespace GamingCenterManagementSystem
 
             var lblBanner = new Label
             {
-                Text = $"GIẢI ĐẤU CỘNG ĐỒNG {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()} — ĐĂNG KÝ THI ĐẤU TRỰC TIẾP TẠI MÁY TRẠM",
+                Text = $"COMMUNITY TOURNAMENTS — {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()} — REGISTER DIRECTLY FROM YOUR STATION",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(248, 250, 252),
                 Dock = DockStyle.Left,
@@ -117,7 +117,7 @@ namespace GamingCenterManagementSystem
             var btnRefresh = new Button
             {
                 Name = "btnRefreshClientTourneys",
-                Text = "Làm mới",
+                Text = "Refresh",
                 Dock = DockStyle.Right,
                 Width = 96,
                 FlatStyle = FlatStyle.Flat,
@@ -142,7 +142,7 @@ namespace GamingCenterManagementSystem
 
             var lblFormTitle = new Label
             {
-                Text = "ĐĂNG KÝ THAM GIA GIẢI ĐẤU",
+                Text = "TOURNAMENT REGISTRATION",
                 Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(56, 189, 248),
                 Location = new Point(16, 14),
@@ -152,7 +152,7 @@ namespace GamingCenterManagementSystem
             _lblSelectedTourneyInfo = new Label
             {
                 Name = "lblSelectedTourneyInfo",
-                Text = "Chọn một giải đấu đang mở bên trái để đăng ký.",
+                Text = "Select an open tournament on the left to register.",
                 Font = new Font("Segoe UI", 9F, FontStyle.Regular),
                 ForeColor = Color.FromArgb(203, 213, 225),
                 BackColor = Color.FromArgb(15, 20, 31),
@@ -164,7 +164,7 @@ namespace GamingCenterManagementSystem
 
             var lblTeam = new Label
             {
-                Text = "Tên đội / Nickname thi đấu (*):",
+                Text = "Team Name / In-Game Nickname (*):",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(226, 232, 240),
                 Location = new Point(16, 140),
@@ -180,12 +180,12 @@ namespace GamingCenterManagementSystem
                 ForeColor = Color.White,
                 BorderStyle = BorderStyle.FixedSingle,
                 Font = new Font("Segoe UI", 9.5F),
-                PlaceholderText = "VD: Team Master 5v5 hoặc Nickname cá nhân..."
+                PlaceholderText = "e.g., Team Apex 5v5 or solo nickname..."
             };
 
             var lblPhone = new Label
             {
-                Text = "Số điện thoại liên hệ:",
+                Text = "Contact Phone Number:",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(226, 232, 240),
                 Location = new Point(16, 198),
@@ -201,12 +201,12 @@ namespace GamingCenterManagementSystem
                 ForeColor = Color.White,
                 BorderStyle = BorderStyle.FixedSingle,
                 Font = new Font("Segoe UI", 9.5F),
-                PlaceholderText = "Nhập SĐT đội trưởng để BTC liên hệ..."
+                PlaceholderText = "Captain's phone number for organizers..."
             };
 
             var lblNote = new Label
             {
-                Text = "Thành viên / Ghi chú thêm:",
+                Text = "Roster / Additional Notes:",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(226, 232, 240),
                 Location = new Point(16, 256),
@@ -223,13 +223,13 @@ namespace GamingCenterManagementSystem
                 ForeColor = Color.White,
                 BorderStyle = BorderStyle.FixedSingle,
                 Font = new Font("Segoe UI", 9F),
-                PlaceholderText = "Ghi tên đồng đội, vai trò hoặc yêu cầu xếp máy..."
+                PlaceholderText = "Teammates, roles, or station seating requests..."
             };
 
             _btnSubmitRegistration = new Button
             {
                 Name = "btnSubmitRegistration",
-                Text = "ĐĂNG KÝ THAM GIA GIẢI",
+                Text = "REGISTER FOR TOURNAMENT",
                 Location = new Point(16, 348),
                 Size = new Size(338, 40),
                 BackColor = UiThemeHelper.AccentBlue,
@@ -248,7 +248,7 @@ namespace GamingCenterManagementSystem
                 Size = new Size(338, 52),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(148, 163, 184),
-                Text = "Hệ thống sẽ gửi hồ sơ đăng ký trực tiếp tới quầy tổ chức giải."
+                Text = "Your registration will be sent directly to the tournament desk."
             };
 
             pnlRight.Controls.AddRange(new Control[]
@@ -266,7 +266,7 @@ namespace GamingCenterManagementSystem
 
             var lblOpenHeader = new Label
             {
-                Text = "GIẢI ĐẤU ĐANG MỞ ĐĂNG KÝ",
+                Text = "OPEN TOURNAMENTS FOR REGISTRATION",
                 Dock = DockStyle.Top,
                 Height = 26,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
@@ -294,7 +294,7 @@ namespace GamingCenterManagementSystem
 
             var lblMyRegTitle = new Label
             {
-                Text = "GIẢI BẠN ĐÃ ĐĂNG KÝ",
+                Text = "MY REGISTRATIONS",
                 Dock = DockStyle.Left,
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
@@ -305,7 +305,7 @@ namespace GamingCenterManagementSystem
             _btnCancelRegistration = new Button
             {
                 Name = "btnCancelRegistration",
-                Text = "Hủy đăng ký đã chọn",
+                Text = "Cancel Selected",
                 Dock = DockStyle.Right,
                 Width = 152,
                 BackColor = Color.FromArgb(30, 41, 59),
@@ -393,7 +393,7 @@ namespace GamingCenterManagementSystem
 
             _lblPromoBadge = new Label
             {
-                Text = "GIẢI ĐẤU CỘNG ĐỒNG ĐANG MỞ ĐĂNG KÝ",
+                Text = "COMMUNITY TOURNAMENT REGISTRATION OPEN",
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(251, 191, 36),
                 Location = new Point(14, 12),
@@ -438,7 +438,7 @@ namespace GamingCenterManagementSystem
             _btnPromoRegister = new Button
             {
                 Name = "btnPromoRegister",
-                Text = "Đăng ký tham gia ngay",
+                Text = "Register Now",
                 Location = new Point(14, 128),
                 Size = new Size(210, 34),
                 BackColor = UiThemeHelper.AccentBlue,
@@ -463,7 +463,7 @@ namespace GamingCenterManagementSystem
             _btnPromoDismiss = new Button
             {
                 Name = "btnPromoDismiss",
-                Text = "Để sau",
+                Text = "Later",
                 Location = new Point(234, 128),
                 Size = new Size(100, 34),
                 BackColor = Color.FromArgb(30, 41, 59),
@@ -526,16 +526,15 @@ namespace GamingCenterManagementSystem
             _promotedTournament = tournament;
             int regCount = _dbClientTournament.GetRegistrationsByTournament(tournament.TournamentId)
                 .Count(r => !string.Equals(r.Status, "Cancelled", StringComparison.OrdinalIgnoreCase));
-            var vi = CultureInfo.GetCultureInfo("vi-VN");
 
             _lblPromoTitle!.Text = $"{tournament.Title} ({tournament.GameTitle})";
             string headlineNote = string.IsNullOrWhiteSpace(customMessage)
-                ? $"Bộ môn: {tournament.GameTitle}  |  Thể thức: {tournament.FormatType}"
+                ? $"Game: {tournament.GameTitle}  |  Format: {tournament.FormatType}"
                 : customMessage.Trim();
             _lblPromoDetails!.Text =
                 $"{headlineNote}\n" +
-                $"Tổng giải thưởng: {tournament.PrizePool.ToString("N0", vi)} VNĐ  |  Đã đăng ký: {regCount} đội\n" +
-                $"Khởi tranh: {tournament.StartDate:dd/MM/yyyy HH:mm}";
+                $"Prize Pool: {tournament.PrizePool.ToString("N0", CultureInfo.InvariantCulture)} VND  |  Registered: {regCount} teams\n" +
+                $"Starts: {tournament.StartDate:dd/MM/yyyy HH:mm}";
 
             PositionTournamentPromoPopup();
             _pnlPromoPopup.Visible = true;
@@ -573,7 +572,6 @@ namespace GamingCenterManagementSystem
                 string currentUser = string.IsNullOrWhiteSpace(MemberUsername) ? CurrentUserSession.Username : MemberUsername;
                 _myRegistrations = _dbClientTournament.GetRegistrationsByUsername(currentUser);
                 var allTournaments = _dbClientTournament.GetAll().ToDictionary(t => t.TournamentId, t => t);
-                var vi = CultureInfo.GetCultureInfo("vi-VN");
 
                 _dgvOpenTournaments.DataSource = _openTournaments.Select(t =>
                 {
@@ -585,33 +583,34 @@ namespace GamingCenterManagementSystem
                         TenGiai = t.Title,
                         BoMon = t.GameTitle,
                         TheThuc = t.FormatType,
-                        GiaiThuong = $"{t.PrizePool.ToString("N0", vi)} VNĐ",
+                        GiaiThuong = $"{t.PrizePool.ToString("N0", CultureInfo.InvariantCulture)} VND",
                         KhoiTranh = t.StartDate.ToString("dd/MM/yyyy HH:mm"),
                         SoDoiDK = activeTeams
                     };
                 }).ToList();
 
-                SetColumnHeader(_dgvOpenTournaments, "MaGiai", "Mã");
-                SetColumnHeader(_dgvOpenTournaments, "TenGiai", "Tên giải đấu");
-                SetColumnHeader(_dgvOpenTournaments, "BoMon", "Bộ môn");
-                SetColumnHeader(_dgvOpenTournaments, "TheThuc", "Thể thức");
-                SetColumnHeader(_dgvOpenTournaments, "GiaiThuong", "Quỹ thưởng");
-                SetColumnHeader(_dgvOpenTournaments, "KhoiTranh", "Khởi tranh");
-                SetColumnHeader(_dgvOpenTournaments, "SoDoiDK", "Đội ĐK");
+                SetColumnHeader(_dgvOpenTournaments, "MaGiai", "ID");
+                SetColumnHeader(_dgvOpenTournaments, "TenGiai", "Tournament");
+                SetColumnHeader(_dgvOpenTournaments, "BoMon", "Game");
+                SetColumnHeader(_dgvOpenTournaments, "TheThuc", "Format");
+                SetColumnHeader(_dgvOpenTournaments, "GiaiThuong", "Prize Pool");
+                SetColumnHeader(_dgvOpenTournaments, "KhoiTranh", "Start Time");
+                SetColumnHeader(_dgvOpenTournaments, "SoDoiDK", "Teams");
 
                 _dgvMyRegistrations.DataSource = _myRegistrations.Select(r =>
                 {
                     allTournaments.TryGetValue(r.TournamentId, out var t);
                     string statusLabel = r.Status switch
                     {
-                        "Approved" => "Đã duyệt",
-                        "Cancelled" => "Đã hủy",
-                        _ => "Chờ duyệt"
+                        "Approved" => "Approved",
+                        "Cancelled" => "Cancelled",
+                        "Rejected" => "Rejected",
+                        _ => "Pending"
                     };
                     return new
                     {
                         MaDK = r.RegistrationId,
-                        GiaiDau = t?.Title ?? $"Giải #{r.TournamentId}",
+                        GiaiDau = t?.Title ?? $"Tournament #{r.TournamentId}",
                         BoMon = t?.GameTitle ?? "-",
                         TenDoi = r.TeamName,
                         TrangThai = statusLabel,
@@ -619,12 +618,12 @@ namespace GamingCenterManagementSystem
                     };
                 }).ToList();
 
-                SetColumnHeader(_dgvMyRegistrations, "MaDK", "Mã ĐK");
-                SetColumnHeader(_dgvMyRegistrations, "GiaiDau", "Giải đấu");
-                SetColumnHeader(_dgvMyRegistrations, "BoMon", "Bộ môn");
-                SetColumnHeader(_dgvMyRegistrations, "TenDoi", "Đội / Nickname");
-                SetColumnHeader(_dgvMyRegistrations, "TrangThai", "Trạng thái");
-                SetColumnHeader(_dgvMyRegistrations, "ThoiGian", "Thời gian ĐK");
+                SetColumnHeader(_dgvMyRegistrations, "MaDK", "Reg ID");
+                SetColumnHeader(_dgvMyRegistrations, "GiaiDau", "Tournament");
+                SetColumnHeader(_dgvMyRegistrations, "BoMon", "Game");
+                SetColumnHeader(_dgvMyRegistrations, "TenDoi", "Team / Nickname");
+                SetColumnHeader(_dgvMyRegistrations, "TrangThai", "Status");
+                SetColumnHeader(_dgvMyRegistrations, "ThoiGian", "Registered At");
 
                 if (_openTournaments.Count > 0)
                 {
@@ -635,7 +634,7 @@ namespace GamingCenterManagementSystem
                 {
                     _selectedClientTournament = null;
                     if (_lblSelectedTourneyInfo != null)
-                        _lblSelectedTourneyInfo.Text = "Hiện chưa có giải đấu cộng đồng nào đang mở đăng ký.";
+                        _lblSelectedTourneyInfo.Text = "No community tournaments are currently open for registration.";
                 }
             }
             catch { }
@@ -683,16 +682,15 @@ namespace GamingCenterManagementSystem
             if (_lblSelectedTourneyInfo == null) return;
             if (_selectedClientTournament == null)
             {
-                _lblSelectedTourneyInfo.Text = "Chọn một giải đấu đang mở bên trái để đăng ký.";
+                _lblSelectedTourneyInfo.Text = "Select an open tournament on the left to register.";
                 return;
             }
 
             var t = _selectedClientTournament;
-            var vi = CultureInfo.GetCultureInfo("vi-VN");
             _lblSelectedTourneyInfo.Text =
                 $"{t.Title}\n" +
-                $"Bộ môn: {t.GameTitle}  |  Thể thức: {t.FormatType}\n" +
-                $"Quỹ thưởng: {t.PrizePool.ToString("N0", vi)} VNĐ  |  Ngày: {t.StartDate:dd/MM/yyyy HH:mm}";
+                $"Game: {t.GameTitle}  |  Format: {t.FormatType}\n" +
+                $"Prize Pool: {t.PrizePool.ToString("N0", CultureInfo.InvariantCulture)} VND  |  Starts: {t.StartDate:dd/MM/yyyy HH:mm}";
         }
 
         public TournamentRegistration SubmitTournamentRegistration(int tournamentId, string teamName, string? phone = null, string? note = null)
@@ -705,7 +703,7 @@ namespace GamingCenterManagementSystem
                 tournamentId,
                 uid,
                 string.IsNullOrWhiteSpace(user) ? "guest" : user,
-                string.IsNullOrWhiteSpace(fullName) ? $"Hội viên {CenterProfileService.Current.DisplayCenterName}" : fullName,
+                string.IsNullOrWhiteSpace(fullName) ? $"Member ({CenterProfileService.Current.DisplayCenterName})" : fullName,
                 teamName,
                 phone,
                 note);
@@ -718,14 +716,14 @@ namespace GamingCenterManagementSystem
         {
             if (_selectedClientTournament == null)
             {
-                SetRegistrationFeedback("Vui lòng chọn một giải đấu đang mở đăng ký.", isError: true);
+                SetRegistrationFeedback("Please select an open tournament first.", isError: true);
                 return;
             }
 
             string teamName = _txtRegTeamName?.Text.Trim() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(teamName))
             {
-                SetRegistrationFeedback("Vui lòng nhập Tên đội hoặc Nickname thi đấu.", isError: true);
+                SetRegistrationFeedback("Please enter a Team Name or In-Game Nickname.", isError: true);
                 _txtRegTeamName?.Focus();
                 return;
             }
@@ -742,7 +740,7 @@ namespace GamingCenterManagementSystem
                 _txtRegNote?.Clear();
                 DismissTournamentPromoPopup();
                 SetRegistrationFeedback(
-                    $"Đăng ký thành công đội '{created.TeamName}' vào giải '{_selectedClientTournament.Title}'! Vui lòng chờ BTC duyệt đội.",
+                    $"Successfully registered '{created.TeamName}' for '{_selectedClientTournament.Title}'! Pending organizer approval.",
                     isError: false);
             }
             catch (Exception ex)
@@ -755,7 +753,7 @@ namespace GamingCenterManagementSystem
         {
             if (_dgvMyRegistrations == null || _dgvMyRegistrations.SelectedRows.Count == 0)
             {
-                SetRegistrationFeedback("Vui lòng chọn một lượt đăng ký để hủy.", isError: true);
+                SetRegistrationFeedback("Please select a registration to cancel.", isError: true);
                 return;
             }
 
@@ -764,11 +762,11 @@ namespace GamingCenterManagementSystem
             if (_dbClientTournament.CancelRegistrationByMember(regId, user))
             {
                 LoadCommunityTournamentsData();
-                SetRegistrationFeedback("Đã hủy đăng ký tham gia giải đấu.", isError: false);
+                SetRegistrationFeedback("Tournament registration cancelled.", isError: false);
             }
             else
             {
-                SetRegistrationFeedback("Lượt đăng ký này đã được hủy trước đó hoặc không thể hủy.", isError: true);
+                SetRegistrationFeedback("This registration was already cancelled or cannot be cancelled.", isError: true);
             }
         }
 

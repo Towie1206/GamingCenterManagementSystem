@@ -10,7 +10,7 @@ namespace GamingCenterManagementSystem.Exceptions
         public InsufficientBalanceException(string message) : base(message) { }
 
         public InsufficientBalanceException(decimal currentBalance, decimal requiredAmount)
-            : base($"Số dư ví không đủ (Hiện có: {currentBalance:N0}đ, Cần: {requiredAmount:N0}đ)!")
+            : base($"Insufficient wallet balance (Available: {currentBalance:N0} VND, Required: {requiredAmount:N0} VND).")
         {
             CurrentBalance = currentBalance;
             RequiredAmount = requiredAmount;

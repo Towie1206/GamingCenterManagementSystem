@@ -17,7 +17,7 @@ namespace GamingCenterManagementSystem.Models
             set
             {
                 if (value <= 0)
-                    throw new ArgumentException("Số lượng dịch vụ phải lớn hơn 0.", nameof(value));
+                    throw new ArgumentException("Service quantity must be greater than 0.", nameof(value));
                 _quantity = value;
             }
         }
@@ -28,7 +28,7 @@ namespace GamingCenterManagementSystem.Models
             set
             {
                 if (value < 0)
-                    throw new ArgumentException("Đơn giá dịch vụ không được âm.", nameof(value));
+                    throw new ArgumentException("Service unit price cannot be negative.", nameof(value));
                 _unitPrice = value;
             }
         }
@@ -50,14 +50,14 @@ namespace GamingCenterManagementSystem.Models
             if (trimmed.Equals("Served", StringComparison.OrdinalIgnoreCase)) return "Served";
             if (trimmed.Equals("Cancelled", StringComparison.OrdinalIgnoreCase)) return "Cancelled";
 
-            throw new ArgumentException("Trạng thái đơn F&B không hợp lệ (Pending, Served, Cancelled).", nameof(status));
+            throw new ArgumentException("Invalid F&B order status (Pending, Served, Cancelled).", nameof(status));
         }
 
         public static string GetOrderStatusDisplay(string? status) => (status ?? "Pending").Trim().ToLowerInvariant() switch
         {
-            "served" => "Đã phục vụ",
-            "cancelled" => "Đã hủy (Hoàn kho)",
-            _ => "Chờ phục vụ"
+            "served" => "Served",
+            "cancelled" => "Cancelled",
+            _ => "Pending"
         };
     }
 }

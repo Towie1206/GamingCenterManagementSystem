@@ -5,8 +5,8 @@ using System.Linq;
 namespace GamingCenterManagementSystem.Models
 {
     /// <summary>
-    /// Service quản lý hệ thống Chatbox 2 chiều thời gian thực giữa Khách máy trạm và Quầy thu ngân.
-    /// Thread-safe in-memory store hỗ trợ quick reply templates, unread badges và events.
+    /// Real-time two-way chatbox service between gaming station clients and the cashier desk.
+    /// Thread-safe in-memory store supporting quick reply templates, unread badges, and events.
     /// </summary>
     public static class StationChatService
     {
@@ -18,19 +18,19 @@ namespace GamingCenterManagementSystem.Models
 
         public static readonly IReadOnlyList<string> MemberQuickTemplates = new List<string>
         {
-            "Xin thêm nước lọc/đá",
-            "Nạp 50k ví",
-            "Kẹt phím/chuột",
-            "Chỉnh điều hòa",
-            "Bao lâu nữa có đồ ăn ạ?"
+            "Extra water / ice please",
+            "Top up 50K wallet",
+            "Keyboard / mouse issue",
+            "Adjust air conditioning",
+            "How long for my food order?"
         }.AsReadOnly();
 
         public static readonly IReadOnlyList<string> StaffQuickTemplates = new List<string>
         {
-            "Nhân viên đang mang qua ngay",
-            "Đã nạp tiền thành công nhé",
-            "Kỹ thuật đang đến hỗ trợ",
-            "Bếp đang làm đồ, đợi 2 phút nhé"
+            "Staff is on the way",
+            "Wallet top-up completed",
+            "Tech support is coming",
+            "Kitchen preparing, ~2 mins"
         }.AsReadOnly();
 
         public static ChatMessage SendMessage(

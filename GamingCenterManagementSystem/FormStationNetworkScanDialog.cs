@@ -26,7 +26,7 @@ namespace GamingCenterManagementSystem
 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Text = "Giám Sát Kết Nối Mạng & Độ Trễ Máy Trạm (Network Ping Monitor)";
+            Text = "Station Network & Latency Monitor";
             Size = new Size(800, 520);
             MinimumSize = new Size(700, 440);
             StartPosition = FormStartPosition.CenterParent;
@@ -52,7 +52,7 @@ namespace GamingCenterManagementSystem
 
             var lblTitle = new Label
             {
-                Text = $"BẢNG ĐÁNH GIÁ CHẤT LƯỢNG MẠNG VÀ ĐỘ TRỄ MÁY TRẠM — {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}",
+                Text = $"STATION NETWORK HEALTH & LATENCY MONITOR — {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}",
                 Font = new Font("Segoe UI", 11.5f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(15, 23, 42),
                 Dock = DockStyle.Top,
@@ -86,16 +86,16 @@ namespace GamingCenterManagementSystem
             _dgvHealth.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             _dgvHealth.EnableHeadersVisualStyles = false;
 
-            _dgvHealth.Columns.Add("StationName", "Tên Máy");
-            _dgvHealth.Columns.Add("IpAddress", "Địa Chỉ IP");
-            _dgvHealth.Columns.Add("LatencyMs", "Độ Trễ (Ping)");
-            _dgvHealth.Columns.Add("PacketLoss", "Rớt Gói (%)");
-            _dgvHealth.Columns.Add("StatusBadge", "Tình Trạng Mạng");
+            _dgvHealth.Columns.Add("StationName", "Station");
+            _dgvHealth.Columns.Add("IpAddress", "IP Address");
+            _dgvHealth.Columns.Add("LatencyMs", "Latency (Ping)");
+            _dgvHealth.Columns.Add("PacketLoss", "Packet Loss");
+            _dgvHealth.Columns.Add("StatusBadge", "Network Status");
 
             _dgvHealth.Columns["StationName"]!.Width = 100;
             _dgvHealth.Columns["IpAddress"]!.Width = 140;
             _dgvHealth.Columns["LatencyMs"]!.Width = 120;
-            _dgvHealth.Columns["PacketLoss"]!.Width = 110;
+            _dgvHealth.Columns["PacketLoss"]!.Width = 115;
             _dgvHealth.Columns["StatusBadge"]!.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
 
             var pnlBottom = new Panel
@@ -106,7 +106,7 @@ namespace GamingCenterManagementSystem
                 Padding = new Padding(16, 10, 16, 10)
             };
 
-            _btnScanAgain.Text = "Quét Lại";
+            _btnScanAgain.Text = "Scan Again";
             _btnScanAgain.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             _btnScanAgain.BackColor = Color.FromArgb(37, 99, 235);
             _btnScanAgain.ForeColor = Color.White;
@@ -119,8 +119,8 @@ namespace GamingCenterManagementSystem
 
             int stationCount = _dbStation.GetAll().Count;
             _chkSimulationMode.Text = stationCount > 0
-                ? $"Chế độ mô phỏng {stationCount} máy (Demo)"
-                : "Chế độ mô phỏng phòng máy (Demo)";
+                ? $"Simulation mode ({stationCount} stations - Demo)"
+                : "Simulation mode (Demo)";
             _chkSimulationMode.Checked = true;
             _chkSimulationMode.AutoSize = true;
             _chkSimulationMode.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
@@ -128,7 +128,7 @@ namespace GamingCenterManagementSystem
             _chkSimulationMode.Location = new Point(152, 18);
             _chkSimulationMode.CheckedChanged += async (s, e) => await RunScanAsync();
 
-            _btnClose.Text = "Đóng";
+            _btnClose.Text = "Close";
             _btnClose.Font = new Font("Segoe UI", 9.5f);
             _btnClose.BackColor = Color.FromArgb(100, 116, 139);
             _btnClose.ForeColor = Color.White;
@@ -157,7 +157,7 @@ namespace GamingCenterManagementSystem
         public async Task RunScanAsync()
         {
             _btnScanAgain.Enabled = false;
-            _lblSummary.Text = "Đang quét Ping mạng toàn bộ máy trạm...";
+            _lblSummary.Text = "Scanning network latency across all stations...";
             try
             {
                 var results = await _dbStation.CheckAllStationsNetworkHealthAsync(_chkSimulationMode.Checked);
@@ -207,8 +207,8 @@ namespace GamingCenterManagementSystem
                 }
             }
 
-            string modeText = _chkSimulationMode.Checked ? $"Mô phỏng {results.Count} máy" : "Ping ICMP thật";
-            _lblSummary.Text = $"[{modeText}] Quét {results.Count} máy trạm | {goodCount}/{results.Count} máy kết nối tối ưu (<30ms).";
+            string modeText = _chkSimulationMode.Checked ? $"Simulated ({results.Count} stations)" : "Live ICMP Ping";
+            _lblSummary.Text = $"[{modeText}] Scanned {results.Count} stations | {goodCount}/{results.Count} optimal (<30ms).";
         }
     }
 }

@@ -59,7 +59,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(295, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Quản trị F&B trực tiếp trên Màn hình chính Dashboard";
+            lblSubtitle.Text = "Direct F&B ordering from the Dashboard";
             // 
             // lblTitle
             // 
@@ -70,7 +70,7 @@ namespace GamingCenterManagementSystem
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(244, 21);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "GỌI MÓN F&B CHO MÁY";
+            lblTitle.Text = "ORDER F&B FOR STATION";
             // 
             // lblSelectFood
             // 
@@ -81,7 +81,7 @@ namespace GamingCenterManagementSystem
             lblSelectFood.Name = "lblSelectFood";
             lblSelectFood.Size = new Size(160, 17);
             lblSelectFood.TabIndex = 1;
-            lblSelectFood.Text = "Chọn món ăn / đồ uống:";
+            lblSelectFood.Text = "Select food / beverage:";
             // 
             // cboFood
             // 
@@ -102,7 +102,7 @@ namespace GamingCenterManagementSystem
             lblItemCategory.Name = "lblItemCategory";
             lblItemCategory.Size = new Size(130, 15);
             lblItemCategory.TabIndex = 3;
-            lblItemCategory.Text = "Danh mục: -- | Tồn kho: --";
+            lblItemCategory.Text = "Category: -- | Stock: --";
             // 
             // lblUnitPrice
             // 
@@ -113,7 +113,7 @@ namespace GamingCenterManagementSystem
             lblUnitPrice.Name = "lblUnitPrice";
             lblUnitPrice.Size = new Size(95, 15);
             lblUnitPrice.TabIndex = 4;
-            lblUnitPrice.Text = "Đơn giá: 0 VNĐ";
+            lblUnitPrice.Text = "Unit Price: 0 VND";
             // 
             // lblQuantity
             // 
@@ -124,7 +124,7 @@ namespace GamingCenterManagementSystem
             lblQuantity.Name = "lblQuantity";
             lblQuantity.Size = new Size(100, 17);
             lblQuantity.TabIndex = 5;
-            lblQuantity.Text = "Số lượng gọi:";
+            lblQuantity.Text = "Quantity:";
             // 
             // nudQuantity
             // 
@@ -145,7 +145,7 @@ namespace GamingCenterManagementSystem
             lblNote.Name = "lblNote";
             lblNote.Size = new Size(125, 17);
             lblNote.TabIndex = 7;
-            lblNote.Text = "Ghi chú (tùy chọn):";
+            lblNote.Text = "Note (optional):";
             // 
             // txtNote
             // 
@@ -153,7 +153,7 @@ namespace GamingCenterManagementSystem
             txtNote.Location = new Point(20, 280);
             txtNote.MaxLength = 255;
             txtNote.Name = "txtNote";
-            txtNote.PlaceholderText = "Ví dụ: Ít đá, không cay, làm liền...";
+            txtNote.PlaceholderText = "e.g. Less ice, non-spicy, serve immediately...";
             txtNote.Size = new Size(424, 24);
             txtNote.TabIndex = 8;
             // 
@@ -177,7 +177,7 @@ namespace GamingCenterManagementSystem
             lblTotalAmount.Name = "lblTotalAmount";
             lblTotalAmount.Size = new Size(250, 28);
             lblTotalAmount.TabIndex = 1;
-            lblTotalAmount.Text = "0 VNĐ";
+            lblTotalAmount.Text = "0 VND";
             lblTotalAmount.TextAlign = ContentAlignment.MiddleRight;
             // 
             // lblTotalTitle
@@ -189,7 +189,7 @@ namespace GamingCenterManagementSystem
             lblTotalTitle.Name = "lblTotalTitle";
             lblTotalTitle.Size = new Size(137, 17);
             lblTotalTitle.TabIndex = 0;
-            lblTotalTitle.Text = "TIỀN DỊCH VỤ:";
+            lblTotalTitle.Text = "SERVICE TOTAL:";
             // 
             // btnConfirm
             // 
@@ -201,7 +201,7 @@ namespace GamingCenterManagementSystem
             btnConfirm.Name = "btnConfirm";
             btnConfirm.Size = new Size(190, 42);
             btnConfirm.TabIndex = 10;
-            btnConfirm.Text = "XÁC NHẬN GỌI MÓN";
+            btnConfirm.Text = "CONFIRM ORDER";
             btnConfirm.UseVisualStyleBackColor = false;
             //
             // btnPreviewReceipt
@@ -214,7 +214,7 @@ namespace GamingCenterManagementSystem
             btnPreviewReceipt.Name = "btnPreviewReceipt";
             btnPreviewReceipt.Size = new Size(137, 42);
             btnPreviewReceipt.TabIndex = 11;
-            btnPreviewReceipt.Text = "Xem mẫu POS";
+            btnPreviewReceipt.Text = "POS Preview";
             btnPreviewReceipt.UseVisualStyleBackColor = false;
             // 
             // btnCancel
@@ -228,7 +228,7 @@ namespace GamingCenterManagementSystem
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(81, 42);
             btnCancel.TabIndex = 12;
-            btnCancel.Text = "Đóng";
+            btnCancel.Text = "Close";
             btnCancel.UseVisualStyleBackColor = false;
             // 
             // FormOrderServiceDialog
@@ -256,7 +256,7 @@ namespace GamingCenterManagementSystem
             MinimizeBox = false;
             Name = "FormOrderServiceDialog";
             StartPosition = FormStartPosition.CenterParent;
-            Text = "Gọi Món F&B Cho Máy Trạm";
+            Text = "Order F&B for Station";
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)nudQuantity).EndInit();

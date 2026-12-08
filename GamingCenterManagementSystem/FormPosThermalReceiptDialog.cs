@@ -10,7 +10,7 @@ using GamingCenterManagementSystem.Models;
 
 namespace GamingCenterManagementSystem
 {
-    /// <summary>Xem trước, in và lưu mẫu hóa đơn nhiệt POS 80 mm của quầy dịch vụ và chốt phiên chơi.</summary>
+    /// <summary>Preview, print, and save 80mm POS thermal receipts for F&amp;B orders and session checkouts.</summary>
     public class FormPosThermalReceiptDialog : Form
     {
         private readonly TextBox _txtReceipt;
@@ -29,12 +29,12 @@ namespace GamingCenterManagementSystem
             string receipt = ThermalReceiptFormatter.FormatReceipt(
                 profile.ReceiptHeader, invoiceNumber, customerOrStation, cashierName, items, effectiveVat);
             string fileNumber = string.Join("_", (invoiceNumber ?? string.Empty).Split(Path.GetInvalidFileNameChars()));
-            _defaultFileName = $"HoaDon_{fileNumber}.txt";
+            _defaultFileName = $"Receipt_{fileNumber}.txt";
 
             _txtReceipt = BuildLayout(
-                windowTitle: $"Hóa đơn nhiệt POS 80 mm - {invoiceNumber}",
-                headerBanner: "MẪU IN HÓA ĐƠN NHIỆT POS 80 MM",
-                contentText: "MẪU HÓA ĐƠN F&B (TẠM TÍNH)" + Environment.NewLine + receipt);
+                windowTitle: $"POS 80mm Thermal Receipt - {invoiceNumber}",
+                headerBanner: "POS 80MM THERMAL RECEIPT PREVIEW",
+                contentText: "F&B RECEIPT PREVIEW (PROFORMA)" + Environment.NewLine + receipt);
         }
 
         public FormPosThermalReceiptDialog(
@@ -49,14 +49,14 @@ namespace GamingCenterManagementSystem
             string receipt = ThermalReceiptFormatter.FormatSessionReceipt(
                 closeResult, sessionServices, cashierName, profile, vatPercent);
             string invoiceNumber = closeResult.SessionId > 0
-                ? $"HD-{closeResult.SessionId:D6}"
-                : $"HD-{closeResult.EndTime:yyyyMMddHHmmss}";
+                ? $"INV-{closeResult.SessionId:D6}"
+                : $"INV-{closeResult.EndTime:yyyyMMddHHmmss}";
             string fileNumber = string.Join("_", invoiceNumber.Split(Path.GetInvalidFileNameChars()));
-            _defaultFileName = $"HoaDonPhien_{fileNumber}.txt";
+            _defaultFileName = $"SessionReceipt_{fileNumber}.txt";
 
             _txtReceipt = BuildLayout(
-                windowTitle: $"Hóa đơn thanh toán POS 80 mm - {closeResult.StationName} ({invoiceNumber})",
-                headerBanner: $"HÓA ĐƠN THANH TOÁN PHIÊN CHƠI — {closeResult.StationName}",
+                windowTitle: $"POS 80mm Checkout Receipt - {closeResult.StationName} ({invoiceNumber})",
+                headerBanner: $"SESSION CHECKOUT RECEIPT - {closeResult.StationName}",
                 contentText: receipt);
         }
 
@@ -86,7 +86,7 @@ namespace GamingCenterManagementSystem
             var txtReceipt = new TextBox
             {
                 Name = "txtReceipt",
-                AccessibleName = "Nội dung hóa đơn",
+                AccessibleName = "Receipt content",
                 Dock = DockStyle.Fill,
                 Multiline = true,
                 ReadOnly = true,
@@ -111,7 +111,7 @@ namespace GamingCenterManagementSystem
             var close = new Button
             {
                 Name = "btnCloseReceipt",
-                Text = "Đóng",
+                Text = "Close",
                 AutoSize = true,
                 Height = 32,
                 DialogResult = DialogResult.Cancel
@@ -121,7 +121,7 @@ namespace GamingCenterManagementSystem
             var print = new Button
             {
                 Name = "btnPrintReceipt",
-                Text = "In hóa đơn",
+                Text = "Print Receipt",
                 AutoSize = true,
                 Height = 32
             };
@@ -131,7 +131,7 @@ namespace GamingCenterManagementSystem
             var save = new Button
             {
                 Name = "btnSaveReceipt",
-                Text = "Lưu hóa đơn (.txt)",
+                Text = "Save Receipt (.txt)",
                 AutoSize = true,
                 Height = 32
             };
@@ -154,8 +154,8 @@ namespace GamingCenterManagementSystem
         {
             using var dialog = new SaveFileDialog
             {
-                Title = "Lưu hóa đơn nhiệt",
-                Filter = "Tệp văn bản (*.txt)|*.txt",
+                Title = "Save Thermal Receipt",
+                Filter = "Text Files (*.txt)|*.txt",
                 DefaultExt = "txt",
                 FileName = _defaultFileName
             };
@@ -164,11 +164,11 @@ namespace GamingCenterManagementSystem
             try
             {
                 File.WriteAllText(dialog.FileName, _txtReceipt.Text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
-                MessageBox.Show(this, "Đã lưu hóa đơn.", "Hóa đơn POS", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "Receipt saved successfully.", "POS Receipt", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                MessageBox.Show(this, $"Không thể lưu hóa đơn. {ex.Message}", "Hóa đơn POS",
+                MessageBox.Show(this, $"Unable to save receipt. {ex.Message}", "POS Receipt",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -187,7 +187,7 @@ namespace GamingCenterManagementSystem
                 Width = 520,
                 Height = 640,
                 StartPosition = FormStartPosition.CenterParent,
-                Text = "Xem trước bản in hóa đơn POS 80mm"
+                Text = "POS 80mm Receipt Print Preview"
             };
             UiThemeHelper.ApplyAppIcon(preview);
 
@@ -197,7 +197,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Không thể mở xem trước bản in. {ex.Message}", "In hóa đơn POS",
+                MessageBox.Show(this, $"Unable to open print preview. {ex.Message}", "Print POS Receipt",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }

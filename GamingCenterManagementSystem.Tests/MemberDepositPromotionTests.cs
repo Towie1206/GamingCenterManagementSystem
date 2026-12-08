@@ -111,7 +111,7 @@ namespace GamingCenterManagementSystem.Tests
         {
             string text = DepositPromotionEngine.BuildPreviewText(500_000m, Invariant);
 
-            Assert.Equal("Thưởng khuyến mãi: +100,000 đ (Tỷ lệ: 20%) => Tổng tiền vào ví: 600,000 đ", text);
+            Assert.Equal("Bonus: +100,000 VND (20%) | Total: 600,000 VND", text);
         }
 
         [Fact]
@@ -119,7 +119,7 @@ namespace GamingCenterManagementSystem.Tests
         {
             string text = DepositPromotionEngine.BuildPreviewText(2_000_000m, Invariant);
 
-            Assert.Equal("Thưởng khuyến mãi: +2,000,000 đ (Tỷ lệ: 100%) => Tổng tiền vào ví: 4,000,000 đ", text);
+            Assert.Equal("Bonus: +2,000,000 VND (100%) | Total: 4,000,000 VND", text);
         }
 
         [Fact]
@@ -127,17 +127,17 @@ namespace GamingCenterManagementSystem.Tests
         {
             string text = DepositPromotionEngine.BuildPreviewText(200_000m, Invariant);
 
-            Assert.Equal("Thưởng khuyến mãi: +0 đ (Tỷ lệ: 0%) => Tổng tiền vào ví: 200,000 đ", text);
+            Assert.Equal("Bonus: +0 VND (0%) | Total: 200,000 VND", text);
         }
 
         // ---------- Gợi ý mốc kế tiếp ----------
 
         [Theory]
-        [InlineData(300_000, "Nạp thêm 200,000 đ để nhận thưởng 20%")]
-        [InlineData(600_000, "Nạp thêm 400,000 đ để nhận thưởng 50%")]
-        [InlineData(1_500_000, "Nạp thêm 500,000 đ để nhận thưởng 100%")]
-        [InlineData(2_000_000, "Đã đạt mốc thưởng cao nhất (100%)")]
-        [InlineData(10_000_000, "Đã đạt mốc thưởng cao nhất (100%)")]
+        [InlineData(300_000, "Add 200,000 VND more for 20% bonus")]
+        [InlineData(600_000, "Add 400,000 VND more for 50% bonus")]
+        [InlineData(1_500_000, "Add 500,000 VND more for 100% bonus")]
+        [InlineData(2_000_000, "Maximum bonus tier reached (100%)")]
+        [InlineData(10_000_000, "Maximum bonus tier reached (100%)")]
         public void BuildNextTierHint_ReturnsExpectedText(int cash, string expected)
         {
             Assert.Equal(expected, DepositPromotionEngine.BuildNextTierHint(cash, Invariant));
@@ -159,7 +159,7 @@ namespace GamingCenterManagementSystem.Tests
             string text = FormDepositReceiptDialog.BuildReceiptText(
                 username: "gamer01",
                 fullName: "Nguyễn Văn A",
-                paymentMethod: "Tiền mặt tại quầy",
+                paymentMethod: "Cash at Counter",
                 cashAmount: 1_000_000m,
                 bonusAmount: 500_000m,
                 bonusPercent: 50m,
@@ -171,10 +171,10 @@ namespace GamingCenterManagementSystem.Tests
             Assert.Contains(profile.DisplayCenterName.ToUpperInvariant(), text);
             Assert.Contains(profile.DisplayBranchName.ToUpperInvariant(), text);
             Assert.DoesNotContain("165", text);
-            Assert.Contains("1.000.000 VNĐ", text);
-            Assert.Contains("500.000 VNĐ", text);
-            Assert.Contains("1.500.000 VNĐ", text);
-            Assert.Contains("1.650.000 VNĐ", text);
+            Assert.Contains("1,000,000 VND", text);
+            Assert.Contains("500,000 VND", text);
+            Assert.Contains("1,500,000 VND", text);
+            Assert.Contains("1,650,000 VND", text);
         }
 
         [Fact]
@@ -196,8 +196,8 @@ namespace GamingCenterManagementSystem.Tests
                 try
                 {
                     using var receipt = new FormDepositReceiptDialog(
-                        "gamer01", "Nguyễn Văn A", "Chuyển khoản QR", 500_000m, 100_000m, 20m, 600_000m, "#1");
-                    Assert.Contains("600.000 VNĐ", receipt.ReceiptText);
+                        "gamer01", "Nguyễn Văn A", "Bank Transfer / VietQR", 500_000m, 100_000m, 20m, 600_000m, "#1");
+                    Assert.Contains("600,000 VND", receipt.ReceiptText);
 
                     using var formMember = new FormMember();
                     Assert.NotNull(formMember.Controls.Find("btnCong500k", true).FirstOrDefault());
@@ -230,9 +230,10 @@ namespace GamingCenterManagementSystem.Tests
         [Fact]
         public void DBUser_IsPromoBonusTransaction_IdentifiesBonusPaymentMethodCaseInsensitively()
         {
+            Assert.True(DBUser.IsPromoBonusTransaction("Top-Up Promotion Bonus"));
+            Assert.True(DBUser.IsPromoBonusTransaction("  top-up promotion bonus  "));
             Assert.True(DBUser.IsPromoBonusTransaction("Khuyến mãi nạp ví"));
-            Assert.True(DBUser.IsPromoBonusTransaction("  khuyến mãi nạp ví  "));
-            Assert.False(DBUser.IsPromoBonusTransaction("Tiền mặt tại quầy"));
+            Assert.False(DBUser.IsPromoBonusTransaction("Cash at Counter"));
             Assert.False(DBUser.IsPromoBonusTransaction(null));
         }
     }

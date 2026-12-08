@@ -64,34 +64,34 @@ namespace GamingCenterManagementSystem
 
         private void SetupEvents()
         {
-            // Hướng dẫn nhanh cho các thao tác quản lý hội viên.
-            _memberToolTip.SetToolTip(txtTimKiem, "Tìm hội viên theo tên đăng nhập, họ tên, SĐT, CCCD, vai trò hoặc hạng thẻ");
-            _memberToolTip.SetToolTip(btnNapTien, "Nạp tiền vào ví hội viên và ghi nhận giao dịch");
-            _memberToolTip.SetToolTip(btnXoaHoiVien, "Khóa hoặc mở khóa tài khoản hội viên đang chọn");
-            _memberToolTip.SetToolTip(btnThemHoiVien, "Tạo tài khoản hội viên mới");
-            _memberToolTip.SetToolTip(tabTopHoiVien, "Xem xếp hạng hội viên theo tổng số tiền đã nạp");
-            _memberToolTip.SetToolTip(btnTimKiem, "Lọc danh sách theo nội dung tìm kiếm và bộ lọc hiện tại");
-            _memberToolTip.SetToolTip(btnSuaHoiVien, "Cập nhật thông tin hội viên đang chọn");
-            _memberToolTip.SetToolTip(btnLamMoi, "Xóa bộ lọc, tải lại danh sách hội viên (Ctrl+R)");
-            _memberToolTip.SetToolTip(btnDatLaiTimKiem, "Đặt lại ô tìm kiếm và các bộ lọc về mặc định");
-            _memberToolTip.SetToolTip(btnDoiMatKhau, "Đổi mật khẩu cho tài khoản đang chọn");
+            // Tooltips for member management operations.
+            _memberToolTip.SetToolTip(txtTimKiem, "Search members by username, full name, phone, Citizen ID, role, or tier");
+            _memberToolTip.SetToolTip(btnNapTien, "Top up member wallet and record transaction");
+            _memberToolTip.SetToolTip(btnXoaHoiVien, "Lock or unlock the selected member account");
+            _memberToolTip.SetToolTip(btnThemHoiVien, "Create a new member account");
+            _memberToolTip.SetToolTip(tabTopHoiVien, "View top member rankings by balance and total top-ups");
+            _memberToolTip.SetToolTip(btnTimKiem, "Filter the member list using current search and filters");
+            _memberToolTip.SetToolTip(btnSuaHoiVien, "Update the selected member's profile");
+            _memberToolTip.SetToolTip(btnLamMoi, "Clear filters and reload the member list (Ctrl+R)");
+            _memberToolTip.SetToolTip(btnDatLaiTimKiem, "Reset search box and filters to default");
+            _memberToolTip.SetToolTip(btnDoiMatKhau, "Change password for the selected account");
             if (_btnCapLaiMatKhau != null)
-                _memberToolTip.SetToolTip(_btnCapLaiMatKhau, "Admin/Staff cấp lại mật khẩu mới cho hội viên quên mật khẩu (không cần mật khẩu cũ, có ghi Audit Log)");
+                _memberToolTip.SetToolTip(_btnCapLaiMatKhau, "Admin/Staff counter password reset for forgotten passwords (no old password required, logged to Audit Log)");
             if (_btnDoiDiem != null)
-                _memberToolTip.SetToolTip(_btnDoiDiem, "Quy đổi điểm thưởng Loyalty thành tiền mặt cộng trực tiếp vào ví hội viên (tối thiểu 50 điểm)");
-            _memberToolTip.SetToolTip(btnTaiLaiLichSu, "Tải lại lịch sử giao dịch ví của hội viên đang chọn");
-            _memberToolTip.SetToolTip(btnCong20k, "Nạp nhanh 20.000 VNĐ");
-            _memberToolTip.SetToolTip(btnCong50k, "Nạp nhanh 50.000 VNĐ");
-            _memberToolTip.SetToolTip(btnCong100k, "Nạp nhanh 100.000 VNĐ");
-            _memberToolTip.SetToolTip(btnCong200k, "Nạp nhanh 200.000 VNĐ");
-            _memberToolTip.SetToolTip(btnCong500k, "Đặt số tiền nạp 500.000 VNĐ (thưởng 20%)");
-            _memberToolTip.SetToolTip(btnCong1M, "Đặt số tiền nạp 1.000.000 VNĐ (thưởng 50%)");
-            _memberToolTip.SetToolTip(btnCong2M, "Đặt số tiền nạp 2.000.000 VNĐ (thưởng 100%)");
-            _memberToolTip.SetToolTip(btnCongDong, "Hiện QR nhóm Zalo & Fanpage phòng máy cho hội viên quét");
-            _memberToolTip.SetToolTip(txtSoTienNap, "Nạp từ 500K thưởng 20% - từ 1.000K thưởng 50% - từ 2.000K thưởng 100%");
+                _memberToolTip.SetToolTip(_btnDoiDiem, "Redeem loyalty points directly into member wallet balance (minimum 50 pts)");
+            _memberToolTip.SetToolTip(btnTaiLaiLichSu, "Reload wallet transaction history for the selected member");
+            _memberToolTip.SetToolTip(btnCong20k, "Quick add 20,000 VND");
+            _memberToolTip.SetToolTip(btnCong50k, "Quick add 50,000 VND");
+            _memberToolTip.SetToolTip(btnCong100k, "Quick add 100,000 VND");
+            _memberToolTip.SetToolTip(btnCong200k, "Quick add 200,000 VND");
+            _memberToolTip.SetToolTip(btnCong500k, "Set top-up to 500,000 VND (+20% bonus)");
+            _memberToolTip.SetToolTip(btnCong1M, "Set top-up to 1,000,000 VND (+50% bonus)");
+            _memberToolTip.SetToolTip(btnCong2M, "Set top-up to 2,000,000 VND (+100% bonus)");
+            _memberToolTip.SetToolTip(btnCongDong, "Show community Zalo group & Fanpage QR codes for members");
+            _memberToolTip.SetToolTip(txtSoTienNap, "500K+ gets +20% bonus | 1M+ gets +50% | 2M+ gets +100%");
 
-            // Phím tắt: Ctrl+F tìm kiếm, Ctrl+N tạo mới, Ctrl+R tải lại danh sách,
-            // Ctrl+D/Ctrl+M mở tab Danh sách hội viên, Ctrl+H mở tab Lịch sử ví, Ctrl+T mở tab Top hội viên.
+            // Shortcuts: Ctrl+F search, Ctrl+N new member, Ctrl+R reload list,
+            // Ctrl+D/Ctrl+M Member List tab, Ctrl+H Wallet History tab, Ctrl+T Top Members tab.
             KeyPreview = true;
             KeyDown += (s, e) =>
             {
@@ -140,8 +140,8 @@ namespace GamingCenterManagementSystem
                 if (CurrentUserSession.IsLoggedIn && !CurrentUserSession.CanManageOperations)
                 {
                     _messageBox(
-                        "Tài khoản hội viên không có quyền truy cập màn hình Quản lý hội viên!",
-                        "Không đủ quyền truy cập",
+                        "Member accounts do not have permission to access Member Management.",
+                        "Access Denied",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     Close();
@@ -250,7 +250,7 @@ namespace GamingCenterManagementSystem
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Location = new Point(10, 47),
-                Text = "Hạng thẻ:"
+                Text = "Tier:"
             };
             cboLocHangThe.Location = new Point(82, 44);
             cboLocHangThe.Size = new Size(130, 23);
@@ -259,7 +259,7 @@ namespace GamingCenterManagementSystem
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Location = new Point(230, 47),
-                Text = "Vai trò:"
+                Text = "Role:"
             };
             cboLocVaiTro = new ComboBox
             {
@@ -268,7 +268,7 @@ namespace GamingCenterManagementSystem
                 Location = new Point(285, 44),
                 Size = new Size(130, 23)
             };
-            cboLocVaiTro.Items.AddRange(new object[] { "Tất cả", "Member", "Staff", "Admin" });
+            cboLocVaiTro.Items.AddRange(new object[] { "All roles", "Member", "Staff", "Admin" });
             cboLocRole = cboLocVaiTro;
 
             btnTopHoiVien = new Button
@@ -298,9 +298,9 @@ namespace GamingCenterManagementSystem
             pnlSearch.ResumeLayout(true);
 
             tabMain = new TabControl { Dock = DockStyle.Fill, Name = "tabMain" };
-            tabDanhSach = new TabPage("Danh Sách Hội Viên") { Name = "tabDanhSach" };
-            tabLichSuVi = new TabPage("Lịch Sử Giao Dịch Ví") { Name = "tabLichSuVi" };
-            tabTopHoiVien = new TabPage("Top 5 Hội Viên") { Name = "tabTopHoiVien" };
+            tabDanhSach = new TabPage("Member List") { Name = "tabDanhSach" };
+            tabLichSuVi = new TabPage("Wallet History") { Name = "tabLichSuVi" };
+            tabTopHoiVien = new TabPage("Top 5 Members") { Name = "tabTopHoiVien" };
             tabLichSuNap = tabLichSuVi;
 
             tabDanhSach.Controls.Add(dgvHoiVien);
@@ -313,7 +313,7 @@ namespace GamingCenterManagementSystem
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Location = new Point(10, 14),
-                Text = "Lịch sử giao dịch ví: Chưa chọn hội viên",
+                Text = "Wallet History: No member selected",
                 Name = "lblLichSuUser"
             };
             btnTaiLaiLichSu = new Button
@@ -321,7 +321,7 @@ namespace GamingCenterManagementSystem
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 Location = new Point(615, 8),
                 Size = new Size(135, 28),
-                Text = "Tải lại lịch sử",
+                Text = "Reload History",
                 Name = "btnTaiLaiLichSu",
                 BackColor = Color.FromArgb(0, 122, 204),
                 ForeColor = Color.White,
@@ -338,7 +338,7 @@ namespace GamingCenterManagementSystem
                 Size = new Size(740, 24),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(51, 65, 85),
-                Text = "Tổng nạp thực: 0 VNĐ  |  Tổng khuyến mãi: 0 VNĐ  |  Tổng vào ví: 0 VNĐ"
+                Text = "Total Top-Up: 0 VND  |  Total Promo Bonus: 0 VND  |  Total Credited: 0 VND"
             };
             pnlWalletHeader.Controls.Add(_lblWalletTotals);
             tabLichSuVi.Controls.Add(dgvLichSuVi);
@@ -350,7 +350,7 @@ namespace GamingCenterManagementSystem
                 Height = 42,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 Padding = new Padding(10, 12, 0, 0),
-                Text = "Bảng xếp hạng Top 5 hội viên (LINQ)",
+                Text = "Top 5 Members Leaderboard",
                 Name = "lblTopSummary"
             };
             splTopHoiVien = new SplitContainer
@@ -364,13 +364,13 @@ namespace GamingCenterManagementSystem
             grpTopSoDu = new GroupBox
             {
                 Dock = DockStyle.Fill,
-                Text = "Top 5 Hội Viên Có Số Dư Ví Cao Nhất",
+                Text = "Top 5 Members by Wallet Balance",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold)
             };
             grpTopNapTien = new GroupBox
             {
                 Dock = DockStyle.Fill,
-                Text = "Top 5 Hội Viên Nạp Tiền Nhiều Nhất",
+                Text = "Top 5 Members by Total Top-Ups",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold)
             };
             dgvTopSoDu = CreateReadOnlyGrid("dgvTopSoDu");
@@ -385,7 +385,7 @@ namespace GamingCenterManagementSystem
             tabMain.TabPages.AddRange(new[] { tabDanhSach, tabLichSuVi, tabTopHoiVien });
             pnlMain.Controls.Clear();
             pnlMain.Controls.Add(tabMain);
-            btnXoaHoiVien.Text = "Khóa / Mở khóa";
+            btnXoaHoiVien.Text = "Lock / Unlock";
             btnKhoaThe = btnXoaHoiVien;
             btnMoThe = btnXoaHoiVien;
 
@@ -394,12 +394,12 @@ namespace GamingCenterManagementSystem
 
         private void BuildLoyaltyAndResetControls()
         {
-            // Mở rộng khung Đổi Mật Khẩu để bổ sung nút Cấp Lại Mật Khẩu tại quầy (Admin/Staff)
+            // Expand Change Password group to add Counter Password Reset button (Admin/Staff)
             grpDoiMatKhau.Size = new Size(330, 214);
             _btnCapLaiMatKhau = new Button
             {
                 Name = "btnCapLaiMatKhau",
-                Text = "CẤP LẠI MẬT KHẨU (QUẦY)",
+                Text = "COUNTER PASSWORD RESET",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 BackColor = Color.FromArgb(180, 83, 9),
                 ForeColor = Color.White,
@@ -412,11 +412,11 @@ namespace GamingCenterManagementSystem
             _btnCapLaiMatKhau.FlatAppearance.BorderSize = 0;
             grpDoiMatKhau.Controls.Add(_btnCapLaiMatKhau);
 
-            // Khung Tích Điểm & Đổi Thưởng (LoyaltyReward) đặt trong pnlLeft (AutoScroll = true)
+            // Loyalty Points & Redemption section placed inside pnlLeft (AutoScroll = true)
             _grpDiemThuong = new GroupBox
             {
                 Name = "grpDiemThuong",
-                Text = "Tích Điểm & Đổi Thưởng (Loyalty)",
+                Text = "Loyalty Points & Redemption",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(15, 76, 129),
                 BackColor = Color.FromArgb(240, 249, 255),
@@ -434,7 +434,7 @@ namespace GamingCenterManagementSystem
                 Size = new Size(302, 34),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(15, 23, 42),
-                Text = "Điểm hiện có: 0 điểm (Chưa chọn hội viên)"
+                Text = "Available Points: 0 pts (No member selected)"
             };
 
             var lblDiemDoi = new Label
@@ -443,7 +443,7 @@ namespace GamingCenterManagementSystem
                 AutoSize = true,
                 Location = new Point(14, 68),
                 Font = new Font("Segoe UI", 9F, FontStyle.Regular),
-                Text = "Điểm đổi:"
+                Text = "Redeem:"
             };
 
             _nudDiemDoi = new NumericUpDown
@@ -466,13 +466,13 @@ namespace GamingCenterManagementSystem
                 Size = new Size(138, 22),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(22, 163, 74),
-                Text = $"= +{LoyaltyReward.RedeemPointsToCash(LoyaltyReward.MinimumRedeemPoints):N0} VNĐ"
+                Text = $"= +{LoyaltyReward.RedeemPointsToCash(LoyaltyReward.MinimumRedeemPoints):N0} VND"
             };
 
             _btnDoiDiem = new Button
             {
                 Name = "btnDoiDiem",
-                Text = "ĐỔI ĐIỂM RA TIỀN VÍ",
+                Text = "REDEEM POINTS TO WALLET",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 BackColor = Color.FromArgb(14, 116, 144),
                 ForeColor = Color.White,
@@ -512,19 +512,19 @@ namespace GamingCenterManagementSystem
         {
             if (user == null)
             {
-                btnXoaHoiVien.Text = "Khóa / Mở khóa";
+                btnXoaHoiVien.Text = "Lock / Unlock";
                 btnXoaHoiVien.BackColor = Color.FromArgb(178, 34, 34);
                 return;
             }
 
             if (user.IsActive)
             {
-                btnXoaHoiVien.Text = "Khóa Tài Khoản";
+                btnXoaHoiVien.Text = "Lock Account";
                 btnXoaHoiVien.BackColor = Color.FromArgb(178, 34, 34);
             }
             else
             {
-                btnXoaHoiVien.Text = "Mở Khóa TK";
+                btnXoaHoiVien.Text = "Unlock Account";
                 btnXoaHoiVien.BackColor = Color.FromArgb(46, 125, 50);
             }
         }
@@ -544,8 +544,8 @@ namespace GamingCenterManagementSystem
                     TenDangNhap = u.Username,
                     HoVaTen = u.FullName,
                     HangThe = u.MemberTier,
-                    SoDuVi = $"{u.Balance:N0} VNĐ",
-                    TrangThai = u.IsActive ? "Hoạt động" : "Đã khóa"
+                    SoDuVi = $"{u.Balance:N0} VND",
+                    TrangThai = u.IsActive ? "Active" : "Locked"
                 }).ToList();
                 ApplyTopBalanceGridStyle();
             }
@@ -575,16 +575,16 @@ namespace GamingCenterManagementSystem
                     TenDangNhap = u.Username,
                     HoVaTen = u.FullName,
                     SoLanNap = u.TopUpCount,
-                    TongTienNap = $"{u.TotalTopUpAmount:N0} VNĐ",
+                    TongTienNap = $"{u.TotalTopUpAmount:N0} VND",
                     HangThe = u.MemberTier
                 }).ToList();
                 ApplyTopTopUpGridStyle();
 
                 string topBalanceName = DBUser.GetTopMembersByBalance(_userList, 1)
-                    .FirstOrDefault()?.Username ?? "Chưa có";
-                string topTopUpName = topTopUp.FirstOrDefault()?.Username ?? "Chưa có";
+                    .FirstOrDefault()?.Username ?? "N/A";
+                string topTopUpName = topTopUp.FirstOrDefault()?.Username ?? "N/A";
                 if (lblTopSummary != null && !lblTopSummary.IsDisposed)
-                    lblTopSummary.Text = $"Top số dư: {topBalanceName}  |  Top nạp tiền: {topTopUpName}";
+                    lblTopSummary.Text = $"Top Balance: {topBalanceName}  |  Top Depositor: {topTopUpName}";
             }
             catch (Exception)
             {
@@ -599,7 +599,7 @@ namespace GamingCenterManagementSystem
                 if (!IsDisposed && !Disposing)
                 {
                     dgvLichSuVi.DataSource = null;
-                    lblLichSuUser.Text = "Lịch sử giao dịch ví: Chưa chọn hội viên";
+                    lblLichSuUser.Text = "Wallet History: No member selected";
                     UpdateWalletTotals(Array.Empty<WalletTransaction>());
                 }
                 return;
@@ -613,16 +613,16 @@ namespace GamingCenterManagementSystem
                 if (IsDisposed || Disposing || _selectedUser == null || _selectedUser.UserId != requestedUserId)
                     return;
 
-                lblLichSuUser.Text = $"Lịch sử giao dịch ví: {requestedUsername}";
+                lblLichSuUser.Text = $"Wallet History: {requestedUsername}";
                 dgvLichSuVi.DataSource = transactions.Select(t =>
                 {
                     bool isBonus = DBUser.IsPromoBonusTransaction(t.PaymentMethod);
                     string type = t.TransactionType switch
                     {
-                        "TopUp" => isBonus ? "Khuyến mãi tặng" : "Nạp tiền gốc",
-                        "SessionPayment" => "Thanh toán giờ chơi",
-                        "Refund" => "Hoàn tiền",
-                        "Adjustment" => "Điều chỉnh",
+                        "TopUp" => isBonus ? "Promo Bonus" : "Wallet Top-Up",
+                        "SessionPayment" => "Session Payment",
+                        "Refund" => "Refund",
+                        "Adjustment" => "Adjustment",
                         _ => t.TransactionType
                     };
                     bool positive = t.TransactionType == "TopUp" || t.TransactionType == "Refund";
@@ -645,7 +645,7 @@ namespace GamingCenterManagementSystem
             catch (Exception ex)
             {
                 if (!IsDisposed && !Disposing)
-                    _messageBox($"Không thể tải lịch sử giao dịch ví: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    _messageBox($"Unable to load wallet transaction history: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -682,12 +682,12 @@ namespace GamingCenterManagementSystem
 
             ApplyGridHeaders(dgvTopSoDu, new Dictionary<string, string>
             {
-                ["Hang"] = "Hạng",
-                ["TenDangNhap"] = "Tên đăng nhập",
-                ["HoVaTen"] = "Họ và tên",
-                ["HangThe"] = "Hạng thẻ",
-                ["SoDuVi"] = "Số dư ví (VNĐ)",
-                ["TrangThai"] = "Trạng thái"
+                ["Hang"] = "Rank",
+                ["TenDangNhap"] = "Username",
+                ["HoVaTen"] = "Full Name",
+                ["HangThe"] = "Tier",
+                ["SoDuVi"] = "Balance (VND)",
+                ["TrangThai"] = "Status"
             }, "SoDuVi");
         }
 
@@ -698,12 +698,12 @@ namespace GamingCenterManagementSystem
 
             ApplyGridHeaders(dgvTopNapTien, new Dictionary<string, string>
             {
-                ["Hang"] = "Hạng",
-                ["TenDangNhap"] = "Tên đăng nhập",
-                ["HoVaTen"] = "Họ và tên",
-                ["SoLanNap"] = "Số lần nạp",
-                ["TongTienNap"] = "Tổng tiền nạp thực (VNĐ, không gồm KM)",
-                ["HangThe"] = "Hạng thẻ"
+                ["Hang"] = "Rank",
+                ["TenDangNhap"] = "Username",
+                ["HoVaTen"] = "Full Name",
+                ["SoLanNap"] = "Top-Ups",
+                ["TongTienNap"] = "Real Top-Up Total (VND, excl. Bonus)",
+                ["HangThe"] = "Tier"
             }, "SoLanNap", "TongTienNap");
         }
 
@@ -711,14 +711,14 @@ namespace GamingCenterManagementSystem
         {
             ApplyGridHeaders(dgvLichSuVi, new Dictionary<string, string>
             {
-                ["MaGD"] = "Mã GD",
-                ["LoaiGiaoDich"] = "Loại giao dịch",
-                ["SoTien"] = "Số tiền (VNĐ)",
-                ["SoDuTruoc"] = "Số dư trước (VNĐ)",
-                ["SoDuSau"] = "Số dư sau (VNĐ)",
-                ["HinhThuc"] = "Hình thức",
-                ["MoTa"] = "Mô tả",
-                ["ThoiGian"] = "Thời gian"
+                ["MaGD"] = "Tx ID",
+                ["LoaiGiaoDich"] = "Type",
+                ["SoTien"] = "Amount (VND)",
+                ["SoDuTruoc"] = "Balance Before (VND)",
+                ["SoDuSau"] = "Balance After (VND)",
+                ["HinhThuc"] = "Method",
+                ["MoTa"] = "Description",
+                ["ThoiGian"] = "Timestamp"
             }, "SoTien", "SoDuTruoc", "SoDuSau");
 
             if (dgvLichSuVi.Columns["MaGD"] is DataGridViewColumn idColumn)
@@ -729,12 +729,12 @@ namespace GamingCenterManagementSystem
             foreach (DataGridViewRow row in dgvLichSuVi.Rows)
             {
                 string type = row.Cells["LoaiGiaoDich"].Value?.ToString() ?? string.Empty;
-                if (type == "Nạp tiền gốc")
+                if (type == "Wallet Top-Up")
                 {
                     row.DefaultCellStyle.BackColor = Color.FromArgb(232, 245, 233);
                     row.DefaultCellStyle.ForeColor = Color.FromArgb(27, 94, 32);
                 }
-                else if (type == "Khuyến mãi tặng")
+                else if (type == "Promo Bonus")
                 {
                     row.DefaultCellStyle.BackColor = Color.FromArgb(255, 243, 224);
                     row.DefaultCellStyle.ForeColor = Color.FromArgb(194, 65, 12);
@@ -750,7 +750,7 @@ namespace GamingCenterManagementSystem
             var topUps = transactions.Where(t => string.Equals(t.TransactionType, "TopUp", StringComparison.OrdinalIgnoreCase)).ToList();
             decimal cash = topUps.Where(t => !DBUser.IsPromoBonusTransaction(t.PaymentMethod)).Sum(t => t.Amount);
             decimal bonus = topUps.Where(t => DBUser.IsPromoBonusTransaction(t.PaymentMethod)).Sum(t => t.Amount);
-            _lblWalletTotals.Text = $"Tổng nạp thực: {cash:N0} VNĐ  |  Tổng khuyến mãi: {bonus:N0} VNĐ  |  Tổng vào ví: {cash + bonus:N0} VNĐ";
+            _lblWalletTotals.Text = $"Total Top-Up: {cash:N0} VND  |  Total Promo Bonus: {bonus:N0} VND  |  Total Credited: {cash + bonus:N0} VND";
         }
 
         private static bool IsStaffSession => CurrentUserSession.IsLoggedIn && CurrentUserSession.IsStaff;
@@ -780,7 +780,7 @@ namespace GamingCenterManagementSystem
             if (!TryParseBalanceText(txtSoTienNap.Text, out decimal amount) || amount <= 0)
             {
                 lblKhuyenMaiPreview.ForeColor = Color.Gray;
-                lblKhuyenMaiPreview.Text = "Nhập số tiền nạp để xem khuyến mãi.";
+                lblKhuyenMaiPreview.Text = "Enter top-up amount to preview promo.";
                 return;
             }
 
@@ -793,7 +793,7 @@ namespace GamingCenterManagementSystem
             lblKhuyenMaiPreview.Text =
                 DepositPromotionEngine.BuildPreviewText(amount) + Environment.NewLine +
                 DepositPromotionEngine.BuildNextTierHint(amount) +
-                $" | Tích +{earnPoints:N0} điểm ({tier})";
+                $" | Earn +{earnPoints:N0} pts ({tier})";
         }
 
         private void LoadData(int? selectUserId = null)
@@ -805,7 +805,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                _messageBox($"Lỗi tải danh sách hội viên: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _messageBox($"Failed to load member list: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -818,7 +818,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                _messageBox($"Lỗi tải danh sách hội viên: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _messageBox($"Failed to load member list: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -840,37 +840,37 @@ namespace GamingCenterManagementSystem
                     MaHoiVien = u.UserId,
                     TenDangNhap = u.Username,
                     HoVaTen = u.FullName,
-                    SoDienThoai = string.IsNullOrWhiteSpace(u.PhoneNumber) ? "Chưa khai báo" : u.PhoneNumber,
-                    SoCCCD = string.IsNullOrWhiteSpace(u.CitizenId) ? "Chưa khai báo" : u.CitizenId,
+                    SoDienThoai = string.IsNullOrWhiteSpace(u.PhoneNumber) ? "Not provided" : u.PhoneNumber,
+                    SoCCCD = string.IsNullOrWhiteSpace(u.CitizenId) ? "Not provided" : u.CitizenId,
                     VaiTro = u.Role,
-                    SoDuVi = $"{u.Balance:N0} VNĐ",
+                    SoDuVi = $"{u.Balance:N0} VND",
                     HangThe = u.MemberTier,
                     DiemThuong = u.LoyaltyPoints,
                     NgayTao = u.CreatedAt.ToString("dd/MM/yyyy HH:mm"),
-                    TrangThai = u.IsActive ? "Hoạt động" : "Đã khóa"
+                    TrangThai = u.IsActive ? "Active" : "Locked"
                 }).ToList();
 
                 dgvHoiVien.DataSource = displayData;
 
-                if (dgvHoiVien.Columns["MaHoiVien"] is DataGridViewColumn col1) col1.HeaderText = "Mã";
-                if (dgvHoiVien.Columns["TenDangNhap"] is DataGridViewColumn col2) col2.HeaderText = "Tên Đăng Nhập";
-                if (dgvHoiVien.Columns["HoVaTen"] is DataGridViewColumn col3) col3.HeaderText = "Họ và Tên";
-                if (dgvHoiVien.Columns["SoDienThoai"] is DataGridViewColumn colPhone) colPhone.HeaderText = "Số Điện Thoại";
-                if (dgvHoiVien.Columns["SoCCCD"] is DataGridViewColumn colCccd) colCccd.HeaderText = "Số CCCD/CMND";
-                if (dgvHoiVien.Columns["VaiTro"] is DataGridViewColumn col4) col4.HeaderText = "Vai Trò";
-                if (dgvHoiVien.Columns["SoDuVi"] is DataGridViewColumn col5) col5.HeaderText = "Số Dư Ví";
-                if (dgvHoiVien.Columns["HangThe"] is DataGridViewColumn col6) col6.HeaderText = "Hạng Thẻ";
+                if (dgvHoiVien.Columns["MaHoiVien"] is DataGridViewColumn col1) col1.HeaderText = "ID";
+                if (dgvHoiVien.Columns["TenDangNhap"] is DataGridViewColumn col2) col2.HeaderText = "Username";
+                if (dgvHoiVien.Columns["HoVaTen"] is DataGridViewColumn col3) col3.HeaderText = "Full Name";
+                if (dgvHoiVien.Columns["SoDienThoai"] is DataGridViewColumn colPhone) colPhone.HeaderText = "Phone";
+                if (dgvHoiVien.Columns["SoCCCD"] is DataGridViewColumn colCccd) colCccd.HeaderText = "Citizen ID";
+                if (dgvHoiVien.Columns["VaiTro"] is DataGridViewColumn col4) col4.HeaderText = "Role";
+                if (dgvHoiVien.Columns["SoDuVi"] is DataGridViewColumn col5) col5.HeaderText = "Balance";
+                if (dgvHoiVien.Columns["HangThe"] is DataGridViewColumn col6) col6.HeaderText = "Tier";
                 if (dgvHoiVien.Columns["DiemThuong"] is DataGridViewColumn colPts)
                 {
-                    colPts.HeaderText = "Điểm Thưởng";
+                    colPts.HeaderText = "Points";
                     colPts.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
                 }
-                if (dgvHoiVien.Columns["NgayTao"] is DataGridViewColumn col7) col7.HeaderText = "Ngày Đăng Ký";
-                if (dgvHoiVien.Columns["TrangThai"] is DataGridViewColumn col8) col8.HeaderText = "Trạng Thái";
+                if (dgvHoiVien.Columns["NgayTao"] is DataGridViewColumn col7) col7.HeaderText = "Registered";
+                if (dgvHoiVien.Columns["TrangThai"] is DataGridViewColumn col8) col8.HeaderText = "Status";
 
                 foreach (DataGridViewRow row in dgvHoiVien.Rows)
                 {
-                    if (string.Equals(row.Cells["TrangThai"].Value?.ToString(), "Đã khóa", StringComparison.Ordinal))
+                    if (string.Equals(row.Cells["TrangThai"].Value?.ToString(), "Locked", StringComparison.Ordinal))
                     {
                         row.DefaultCellStyle.BackColor = Color.FromArgb(255, 235, 238);
                         row.DefaultCellStyle.ForeColor = Color.DarkRed;
@@ -907,9 +907,9 @@ namespace GamingCenterManagementSystem
                 u.MemberTier.Equals("Silver", StringComparison.OrdinalIgnoreCase) ||
                 u.MemberTier.Equals("Gold", StringComparison.OrdinalIgnoreCase));
 
-            lblTongHoiVien.Text = $"Tổng hội viên: {total}";
-            lblTongSoDuVi.Text = $"Tổng quỹ ví: {totalBalance:N0} VNĐ";
-            lblHoiVienVip.Text = $"Hội viên VIP (Gold/Silver): {vipCount}";
+            lblTongHoiVien.Text = $"Total Members: {total}";
+            lblTongSoDuVi.Text = $"Total Wallet Pool: {totalBalance:N0} VND";
+            lblHoiVienVip.Text = $"VIP Members (Gold/Silver): {vipCount}";
         }
 
         private void SearchUsers(int? selectUserId = null)
@@ -937,7 +937,7 @@ namespace GamingCenterManagementSystem
             txtUserId.Clear();
             txtUsername.Clear();
             txtPassword.Clear();
-            txtPassword.PlaceholderText = "Tối thiểu 6 ký tự";
+            txtPassword.PlaceholderText = "Min 6 characters";
             txtFullName.Clear();
             txtPhoneNumber.Clear();
             txtCccd.Clear();
@@ -945,13 +945,13 @@ namespace GamingCenterManagementSystem
             cboMemberTier.SelectedItem = "Standard";
             SetBalanceEditable(true, DBUser.MinimumMemberInitialBalance.ToString("F0", CultureInfo.InvariantCulture));
             txtDoiMatKhauUser.Clear();
-            lblDangChon.Text = "Tài khoản nhận: Chưa chọn tài khoản";
+            lblDangChon.Text = "Target Account: None selected";
             UpdateLockButtonState(null);
             UpdateLoyaltyAndResetControls(null);
             UpdateDepositPromotionPreview();
             dgvLichSuVi.DataSource = null;
             UpdateWalletTotals(Array.Empty<WalletTransaction>());
-            lblLichSuUser.Text = "Lịch sử giao dịch ví: Chưa chọn hội viên";
+            lblLichSuUser.Text = "Wallet History: No member selected";
         }
 
         private void ResetEditorToCreateMode()
@@ -995,20 +995,20 @@ namespace GamingCenterManagementSystem
                 txtUserId.Text = _selectedUser.UserId.ToString();
                 txtUsername.Text = _selectedUser.Username;
                 txtPassword.Clear();
-                txtPassword.PlaceholderText = "Để trống (dùng khung Đổi Mật Khẩu)";
+                txtPassword.PlaceholderText = "Leave blank (use Change Password below)";
                 txtFullName.Text = _selectedUser.FullName;
                 txtPhoneNumber.Text = _selectedUser.PhoneNumber ?? string.Empty;
                 txtCccd.Text = _selectedUser.CitizenId ?? string.Empty;
                 cboMemberTier.SelectedItem = _selectedUser.MemberTier;
                 cboRole.SelectedItem = _selectedUser.Role;
-                SetBalanceEditable(false, $"{_selectedUser.Balance:N0} VNĐ");
+                SetBalanceEditable(false, $"{_selectedUser.Balance:N0} VND");
 
                 txtDoiMatKhauUser.Text = _selectedUser.Username;
-                lblDangChon.Text = $"Tài khoản nhận: {_selectedUser.Username} ({_selectedUser.FullName})";
+                lblDangChon.Text = $"Target Account: {_selectedUser.Username} ({_selectedUser.FullName})";
                 UpdateLockButtonState(_selectedUser);
                 UpdateLoyaltyAndResetControls(_selectedUser);
                 UpdateDepositPromotionPreview();
-                lblLichSuUser.Text = $"Lịch sử giao dịch ví: {_selectedUser.Username} ({_selectedUser.FullName})";
+                lblLichSuUser.Text = $"Wallet History: {_selectedUser.Username} ({_selectedUser.FullName})";
                 if (IsHandleCreated && tabMain.SelectedTab == tabLichSuVi)
                     _ = LoadWalletTransactionsForSelectedUserAsync();
             }
@@ -1045,12 +1045,12 @@ namespace GamingCenterManagementSystem
                     }
                 }
                 SetBalanceEditable(true, DBUser.MinimumMemberInitialBalance.ToString("F0", CultureInfo.InvariantCulture));
-                lblDangChon.Text = "Tài khoản nhận: Chưa chọn tài khoản";
+                lblDangChon.Text = "Target Account: None selected";
 
                 string hint = sameUsername
-                    ? $"Đang chọn tài khoản '{previousUsername}'. Hệ thống đã chuyển sang chế độ tạo mới — vui lòng nhập Username mới, mật khẩu và Số dư ban đầu rồi bấm 'Thêm Mới'."
-                    : "Ô Số dư ví trước đó đang khóa theo dòng đã chọn. Hệ thống đã mở khóa về mặc định 10.000 VNĐ — vui lòng kiểm tra lại số dư ban đầu rồi bấm 'Thêm Mới' lần nữa.";
-                _messageBox(hint, "Chế độ tạo tài khoản mới", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ? $"Account '{previousUsername}' was selected. Switched to create mode — enter a new username, password, and initial balance, then click 'Add Member'."
+                    : "Wallet balance was locked for the previously selected row. It has been unlocked to the default 10,000 VND — please verify the initial balance and click 'Add Member' again.";
+                _messageBox(hint, "Create New Account Mode", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 if (sameUsername)
                     txtUsername.Focus();
                 else
@@ -1064,7 +1064,7 @@ namespace GamingCenterManagementSystem
             string role = cboRole.SelectedItem?.ToString() ?? "Member";
             if (IsStaffSession && string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
             {
-                _messageBox("Nhân viên (Staff) không có quyền tạo tài khoản Quản trị viên (Admin)!", "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("Staff accounts do not have permission to create Admin accounts.", "Permission Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -1073,8 +1073,8 @@ namespace GamingCenterManagementSystem
             if (!TryParseBalanceText(txtBalance.Text, out decimal initialBalance))
             {
                 _messageBox(
-                    "Số dư ban đầu không hợp lệ! Vui lòng nhập số hợp lệ (hội viên tối thiểu 10.000 VNĐ).",
-                    "Kiểm tra dữ liệu",
+                    "Invalid initial balance. Please enter a valid amount (minimum 10,000 VND for members).",
+                    "Validation Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 SetBalanceEditable(true);
@@ -1086,8 +1086,8 @@ namespace GamingCenterManagementSystem
             if (string.IsNullOrWhiteSpace(cccd))
             {
                 _messageBox(
-                    "Theo quy định Nghị định 72/2013/NĐ-CP & 27/2018/NĐ-CP, bắt buộc phải khai báo CCCD/CMND khi tạo tài khoản hội viên!",
-                    "Thiếu số CCCD/CMND",
+                    "Citizen ID / National ID is required when registering a member account (per Decree 72/2013/ND-CP & 27/2018/ND-CP).",
+                    "Missing Citizen ID",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 txtCccd.Focus();
@@ -1097,8 +1097,8 @@ namespace GamingCenterManagementSystem
             if (!DBUser.IsValidCitizenId(cccd))
             {
                 _messageBox(
-                    "Số CCCD/CMND không đúng định dạng! Vui lòng nhập đúng 12 chữ số (CCCD) hoặc 9 chữ số (CMND cũ).",
-                    "CCCD/CMND không hợp lệ",
+                    "Invalid Citizen ID format. Please enter exactly 12 digits (CCCD) or 9 digits (legacy ID).",
+                    "Invalid Citizen ID",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 txtCccd.Focus();
@@ -1109,8 +1109,8 @@ namespace GamingCenterManagementSystem
             if (_dbUser.IsCitizenIdExists(cccd))
             {
                 _messageBox(
-                    "Số CCCD/CMND này đã được đăng ký cho một tài khoản khác trong hệ thống!",
-                    "Trùng lặp CCCD/CMND",
+                    "This Citizen ID is already registered to another account.",
+                    "Duplicate Citizen ID",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 txtCccd.Focus();
@@ -1124,8 +1124,8 @@ namespace GamingCenterManagementSystem
                 if (!DBUser.IsValidPhoneNumber(phone))
                 {
                     _messageBox(
-                        "Số điện thoại không đúng định dạng di động Việt Nam (10 số, bắt đầu bằng 03, 05, 07, 08, 09)!",
-                        "Số điện thoại không hợp lệ",
+                        "Invalid mobile phone number format (10 digits starting with 03, 05, 07, 08, or 09).",
+                        "Invalid Phone Number",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     txtPhoneNumber.Focus();
@@ -1136,8 +1136,8 @@ namespace GamingCenterManagementSystem
                 if (_dbUser.IsPhoneNumberExists(phone))
                 {
                     _messageBox(
-                        "Số điện thoại này đã được đăng ký cho một tài khoản khác trong hệ thống!",
-                        "Trùng lặp Số điện thoại",
+                        "This phone number is already registered to another account.",
+                        "Duplicate Phone Number",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     txtPhoneNumber.Focus();
@@ -1148,8 +1148,9 @@ namespace GamingCenterManagementSystem
 
             if (!DBUser.ValidateMemberInput(txtUsername.Text, txtFullName.Text, txtPassword.Text, initialBalance, role, cccd, phone, out string validationError, requireCitizenId: true))
             {
-                _messageBox(validationError, "Không thể tạo tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                if (validationError.Contains("Số dư", StringComparison.OrdinalIgnoreCase))
+                _messageBox(validationError, "Cannot Create Account", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (validationError.Contains("balance", StringComparison.OrdinalIgnoreCase) ||
+                    validationError.Contains("Số dư", StringComparison.OrdinalIgnoreCase))
                 {
                     SetBalanceEditable(true, DBUser.MinimumMemberInitialBalance.ToString("F0", CultureInfo.InvariantCulture));
                     txtBalance.Focus();
@@ -1174,23 +1175,23 @@ namespace GamingCenterManagementSystem
                 var (success, errorMessage) = await _dbUser.CreateMemberAsync(newUser, txtPassword.Text);
                 if (!success)
                 {
-                    _messageBox(errorMessage, "Không thể tạo tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    _messageBox(errorMessage, "Cannot Create Account", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 _messageBox(
-                    $"Tạo tài khoản '{newUser.Username}' thành công!\nHạng thẻ: {newUser.MemberTier} | Số dư: {newUser.Balance:N0} VNĐ",
-                    "Thành công",
+                    $"Account '{newUser.Username}' created successfully!\nTier: {newUser.MemberTier} | Balance: {newUser.Balance:N0} VND",
+                    "Success",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
-                OnMemberChanged?.Invoke($"Đã thêm tài khoản: {newUser.Username}");
+                OnMemberChanged?.Invoke($"Added account: {newUser.Username}");
                 await LoadDataAsync();
                 ResetEditorToCreateMode();
             }
             catch (Exception ex)
             {
-                _messageBox($"Lỗi tạo tài khoản: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _messageBox($"Failed to create account: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1198,15 +1199,15 @@ namespace GamingCenterManagementSystem
         {
             if (_selectedUser == null || !int.TryParse(txtUserId.Text, out int id))
             {
-                _messageBox("Vui lòng chọn hội viên cần sửa từ bảng!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("Please select a member from the table to update.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (!string.IsNullOrEmpty(txtPassword.Text))
             {
                 _messageBox(
-                    "Nút 'Cập Nhật' không dùng để đổi mật khẩu. Vui lòng xóa ô Mật khẩu hoặc dùng khung 'Đổi Mật Khẩu Hội Viên' bên dưới.",
-                    "Lưu ý bảo mật",
+                    "Use the 'Change Member Password' section below to change passwords. Clear the Password box to update profile info.",
+                    "Security Notice",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 txtPassword.Clear();
@@ -1217,13 +1218,13 @@ namespace GamingCenterManagementSystem
             {
                 if (string.Equals(_selectedUser.Role, "Admin", StringComparison.OrdinalIgnoreCase))
                 {
-                    _messageBox("Nhân viên (Staff) không có quyền sửa tài khoản Quản trị viên (Admin)!", "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    _messageBox("Staff accounts cannot edit Admin accounts.", "Permission Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 if (string.Equals(cboRole.SelectedItem?.ToString(), "Admin", StringComparison.OrdinalIgnoreCase))
                 {
-                    _messageBox("Nhân viên (Staff) không được nâng quyền tài khoản lên Quản trị viên (Admin)!", "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    _messageBox("Staff accounts cannot promote accounts to Admin.", "Permission Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     cboRole.SelectedItem = _selectedUser.Role;
                     return;
                 }
@@ -1235,8 +1236,8 @@ namespace GamingCenterManagementSystem
             if (string.Equals(role, "Member", StringComparison.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(cccd))
             {
                 _messageBox(
-                    "Theo quy định Nghị định 72/2013/NĐ-CP & 27/2018/NĐ-CP, bắt buộc phải khai báo CCCD/CMND cho tài khoản hội viên!",
-                    "Thiếu số CCCD/CMND",
+                    "Citizen ID / National ID is required for member accounts (per Decree 72/2013/ND-CP & 27/2018/ND-CP).",
+                    "Missing Citizen ID",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 txtCccd.Focus();
@@ -1248,8 +1249,8 @@ namespace GamingCenterManagementSystem
                 if (!DBUser.IsValidCitizenId(cccd))
                 {
                     _messageBox(
-                        "Số CCCD/CMND không đúng định dạng! Vui lòng nhập đúng 12 chữ số (CCCD) hoặc 9 chữ số (CMND cũ).",
-                        "CCCD/CMND không hợp lệ",
+                        "Invalid Citizen ID format. Please enter exactly 12 digits (CCCD) or 9 digits (legacy ID).",
+                        "Invalid Citizen ID",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     txtCccd.Focus();
@@ -1259,8 +1260,8 @@ namespace GamingCenterManagementSystem
                 if (_dbUser.IsCitizenIdExists(cccd, id))
                 {
                     _messageBox(
-                        "Số CCCD/CMND này đã thuộc về tài khoản khác trong hệ thống!",
-                        "Trùng lặp CCCD/CMND",
+                        "This Citizen ID already belongs to another account.",
+                        "Duplicate Citizen ID",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     txtCccd.Focus();
@@ -1274,8 +1275,8 @@ namespace GamingCenterManagementSystem
                 if (!DBUser.IsValidPhoneNumber(phone))
                 {
                     _messageBox(
-                        "Số điện thoại không đúng định dạng di động Việt Nam (10 số, bắt đầu bằng 03, 05, 07, 08, 09)!",
-                        "Số điện thoại không hợp lệ",
+                        "Invalid mobile phone number format (10 digits starting with 03, 05, 07, 08, or 09).",
+                        "Invalid Phone Number",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     txtPhoneNumber.Focus();
@@ -1285,8 +1286,8 @@ namespace GamingCenterManagementSystem
                 if (_dbUser.IsPhoneNumberExists(phone, id))
                 {
                     _messageBox(
-                        "Số điện thoại này đã thuộc về tài khoản khác trong hệ thống!",
-                        "Trùng lặp Số điện thoại",
+                        "This phone number already belongs to another account.",
+                        "Duplicate Phone Number",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     txtPhoneNumber.Focus();
@@ -1310,23 +1311,23 @@ namespace GamingCenterManagementSystem
                 bool updated = await _dbUser.UpdateUserAsync(user);
                 if (updated)
                 {
-                    _messageBox($"Cập nhật hội viên {user.Username} thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    OnMemberChanged?.Invoke($"Đã cập nhật tài khoản: {user.Username}");
+                    _messageBox($"Updated member '{user.Username}' successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    OnMemberChanged?.Invoke($"Updated account: {user.Username}");
                     await LoadDataAsync(id);
                 }
                 else
                 {
-                    _messageBox("Không tìm thấy tài khoản cần cập nhật (có thể đã bị xóa).", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    _messageBox("Account not found (it may have been deleted).", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     await LoadDataAsync();
                 }
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
             {
-                _messageBox(ex.Message, "Kiểm tra thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox(ex.Message, "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
-                _messageBox($"Lỗi cập nhật hội viên: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _messageBox($"Failed to update member: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1334,40 +1335,40 @@ namespace GamingCenterManagementSystem
         {
             if (_selectedUser == null || !int.TryParse(txtUserId.Text, out int id))
             {
-                _messageBox("Vui lòng chọn tài khoản cần khóa hoặc mở khóa!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("Please select an account to lock or unlock.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (_selectedUser.IsActive && CurrentUserSession.IsLoggedIn && _selectedUser.UserId == CurrentUserSession.UserId)
             {
-                _messageBox("Không thể tự khóa tài khoản đang đăng nhập!", "Không thể thực hiện", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("You cannot lock the currently signed-in account.", "Action Not Allowed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (_selectedUser.IsActive &&
                 string.Equals(_selectedUser.Username, "admin", StringComparison.OrdinalIgnoreCase))
             {
-                _messageBox("Không thể khóa tài khoản quản trị mặc định (admin)!", "Không thể thực hiện", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("You cannot lock the default administrator account (admin).", "Action Not Allowed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (CurrentUserSession.IsLoggedIn && CurrentUserSession.IsStaff &&
                 string.Equals(_selectedUser.Role, "Admin", StringComparison.OrdinalIgnoreCase))
             {
-                _messageBox("Nhân viên (Staff) không có quyền khóa/mở khóa tài khoản Quản trị viên (Admin)!", "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("Staff accounts cannot lock or unlock Admin accounts.", "Permission Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             int targetUserId = _selectedUser.UserId;
             string targetUsername = _selectedUser.Username;
             bool nextActiveState = !_selectedUser.IsActive;
-            string action = nextActiveState ? "mở khóa" : "khóa";
+            string action = nextActiveState ? "unlock" : "lock";
             string detail = nextActiveState
-                ? "Tài khoản sẽ được phép đăng nhập và sử dụng máy trở lại."
-                : "Tài khoản sẽ không thể đăng nhập hoặc mở máy cho đến khi được mở khóa.";
+                ? "This account will be able to sign in and start sessions again."
+                : "This account will be blocked from signing in or starting sessions until unlocked.";
             var confirm = _messageBox(
-                $"Bạn có chắc chắn muốn {action} tài khoản '{targetUsername}'?\n{detail}",
-                "Xác nhận khóa / mở khóa",
+                $"Are you sure you want to {action} account '{targetUsername}'?\n{detail}",
+                "Confirm Lock / Unlock",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
             if (confirm != DialogResult.Yes)
@@ -1378,19 +1379,19 @@ namespace GamingCenterManagementSystem
                 bool ok = await _dbUser.SetUserActiveStatusAsync(targetUserId, nextActiveState);
                 if (!ok)
                 {
-                    _messageBox("Không thể cập nhật trạng thái tài khoản. Vui lòng kiểm tra cơ sở dữ liệu đã chạy Database.sql và có cột IsActive.", "Cập nhật thất bại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    _messageBox("Unable to update account status. Please verify that the database includes the IsActive column.", "Update Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                string resultMessage = nextActiveState ? "đã được mở khóa" : "đã bị khóa";
-                _messageBox($"Tài khoản '{targetUsername}' {resultMessage} thành công.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                OnMemberChanged?.Invoke($"Tài khoản {targetUsername} {resultMessage}");
+                string resultMessage = nextActiveState ? "unlocked" : "locked";
+                _messageBox($"Account '{targetUsername}' has been {resultMessage} successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                OnMemberChanged?.Invoke($"Account {targetUsername} {resultMessage}");
                 await LoadDataAsync(targetUserId);
                 await LoadTopMembersAsync();
             }
             catch (Exception ex)
             {
-                _messageBox($"Lỗi cập nhật trạng thái tài khoản: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _messageBox($"Failed to update account status: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1398,13 +1399,13 @@ namespace GamingCenterManagementSystem
         {
             if (_selectedUser == null)
             {
-                _messageBox("Vui lòng chọn một tài khoản hội viên từ danh sách để nạp tiền!", "Chưa chọn tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("Please select a member account from the list to top up.", "No Account Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (!_selectedUser.IsActive)
             {
-                _messageBox("Tài khoản này đang bị khóa. Vui lòng mở khóa tài khoản trước khi nạp tiền!", "Tài khoản bị khóa", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("This account is locked. Please unlock it before topping up.", "Account Locked", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -1413,23 +1414,23 @@ namespace GamingCenterManagementSystem
                 amount > DBUser.MaximumTopUpAmount ||
                 decimal.Round(amount, 2) != amount)
             {
-                _messageBox("Số tiền nạp không hợp lệ! Vui lòng nhập số tiền từ 1 VNĐ đến 50,000,000 VNĐ (tối đa 2 chữ số thập phân).", "Lỗi nhập tiền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("Invalid top-up amount. Please enter an amount between 1 VND and 50,000,000 VND (up to 2 decimal places).", "Invalid Amount", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            string hinhThuc = cboHinhThucNap.SelectedItem?.ToString() ?? "Tiền mặt tại quầy";
+            string hinhThuc = cboHinhThucNap.SelectedItem?.ToString() ?? "Cash at Counter";
             var promo = DepositPromotionEngine.Calculate(amount);
 
-            string confirmText = $"Xác nhận nạp {amount:N0} VNĐ vào ví của hội viên: {_selectedUser.Username}?\nHình thức: {hinhThuc}";
+            string confirmText = $"Confirm top-up of {amount:N0} VND to member '{_selectedUser.Username}'?\nMethod: {hinhThuc}";
             if (promo.HasBonus)
             {
-                confirmText += $"\nKhuyến mãi: +{promo.BonusAmount:N0} VNĐ ({promo.BonusPercent:0.##}%)" +
-                               $"\nTổng tiền vào ví: {promo.TotalCredited:N0} VNĐ";
+                confirmText += $"\nPromo Bonus: +{promo.BonusAmount:N0} VND ({promo.BonusPercent:0.##}%)" +
+                               $"\nTotal Credited: {promo.TotalCredited:N0} VND";
             }
 
             var confirm = _messageBox(
                 confirmText,
-                "Xác nhận giao dịch ví",
+                "Confirm Wallet Top-Up",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question
             );
@@ -1464,14 +1465,14 @@ namespace GamingCenterManagementSystem
                     else
                     {
                         string successText = promo.HasBonus
-                            ? $"Nạp thành công {amount:N0} VNĐ (+{bonusAmount:N0} KM) cho {targetUsername}!"
-                            : $"Nạp thành công {amount:N0} VNĐ cho {targetUsername}!";
-                        _messageBox(successText, "Giao dịch thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            ? $"Successfully topped up {amount:N0} VND (+{bonusAmount:N0} VND bonus) for {targetUsername}!"
+                            : $"Successfully topped up {amount:N0} VND for {targetUsername}!";
+                        _messageBox(successText, "Transaction Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     OnBalanceTopUpSuccess?.Invoke(targetUsername, promo.TotalCredited);
                     OnMemberChanged?.Invoke(promo.HasBonus
-                        ? $"Đã nạp {amount:N0} VNĐ (+{promo.BonusAmount:N0} KM) cho {targetUsername}"
-                        : $"Đã nạp {amount:N0} VNĐ cho {targetUsername}");
+                        ? $"Topped up {amount:N0} VND (+{promo.BonusAmount:N0} VND bonus) for {targetUsername}"
+                        : $"Topped up {amount:N0} VND for {targetUsername}");
                     await LoadDataAsync(targetUserId);
                     await LoadTopMembersAsync();
                     if (tabMain.SelectedTab == tabLichSuVi)
@@ -1479,13 +1480,13 @@ namespace GamingCenterManagementSystem
                 }
                 else
                 {
-                    _messageBox("Không thể nạp tiền cho tài khoản này (tài khoản không tồn tại hoặc số tiền không hợp lệ).", "Nạp tiền thất bại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    _messageBox("Unable to top up this account (account not found or invalid amount).", "Top-Up Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     await LoadDataAsync();
                 }
             }
             catch (Exception ex)
             {
-                _messageBox($"Lỗi nạp tiền: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _messageBox($"Top-up error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1501,8 +1502,8 @@ namespace GamingCenterManagementSystem
                 if (success)
                 {
                     _messageBox(
-                        $"Đổi mật khẩu cho tài khoản '{username}' thành công (đã mã hóa PBKDF2)!",
-                        "Thành công",
+                        $"Password updated for '{username}' (secured with PBKDF2).",
+                        "Success",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
                     txtMatKhauCu.Clear();
@@ -1512,12 +1513,12 @@ namespace GamingCenterManagementSystem
                 }
                 else
                 {
-                    _messageBox(errorMessage, "Đổi mật khẩu thất bại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    _messageBox(errorMessage, "Password Change Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
             {
-                _messageBox($"Lỗi đổi mật khẩu: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _messageBox($"Password change error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1528,7 +1529,7 @@ namespace GamingCenterManagementSystem
 
             int pts = (int)_nudDiemDoi.Value;
             decimal cash = LoyaltyReward.RedeemPointsToCash(pts);
-            _lblQuyDoiPreview.Text = $"= +{cash:N0} VNĐ";
+            _lblQuyDoiPreview.Text = $"= +{cash:N0} VND";
         }
 
         private void UpdateLoyaltyAndResetControls(AppUser? user)
@@ -1537,14 +1538,14 @@ namespace GamingCenterManagementSystem
             {
                 if (user == null)
                 {
-                    _lblDiemHienCo.Text = "Điểm hiện có: 0 điểm (Chưa chọn hội viên)";
+                    _lblDiemHienCo.Text = "Available Points: 0 pts (No member selected)";
                     _btnDoiDiem.Enabled = false;
                 }
                 else
                 {
                     double mult = LoyaltyReward.GetTierMultiplier(user.MemberTier);
                     decimal cashEquivalent = LoyaltyReward.RedeemPointsToCash(user.LoyaltyPoints);
-                    _lblDiemHienCo.Text = $"Điểm hiện có: {user.LoyaltyPoints:N0} điểm (~{cashEquivalent:N0}đ)\nHạng {user.MemberTier} (hệ số tích điểm x{mult:0.#})";
+                    _lblDiemHienCo.Text = $"Points: {user.LoyaltyPoints:N0} pts (~{cashEquivalent:N0} VND)\n{user.MemberTier} tier (earn rate x{mult:0.#})";
                     _btnDoiDiem.Enabled = user.IsActive && user.LoyaltyPoints >= LoyaltyReward.MinimumRedeemPoints;
                     if (user.LoyaltyPoints >= LoyaltyReward.MinimumRedeemPoints)
                     {
@@ -1577,33 +1578,33 @@ namespace GamingCenterManagementSystem
         {
             if (_selectedUser == null || _nudDiemDoi == null)
             {
-                _messageBox("Vui lòng chọn tài khoản hội viên để đổi điểm thưởng!", "Chưa chọn tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("Please select a member account to redeem loyalty points.", "No Account Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (!_selectedUser.IsActive)
             {
-                _messageBox("Tài khoản đang bị khóa, không thể quy đổi điểm thưởng.", "Tài khoản bị khóa", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("This account is locked and cannot redeem loyalty points.", "Account Locked", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             int points = (int)_nudDiemDoi.Value;
             if (points < LoyaltyReward.MinimumRedeemPoints)
             {
-                _messageBox($"Số điểm quy đổi tối thiểu là {LoyaltyReward.MinimumRedeemPoints} điểm.", "Điểm chưa đủ mức tối thiểu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox($"Minimum redemption is {LoyaltyReward.MinimumRedeemPoints} points.", "Minimum Not Met", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (_selectedUser.LoyaltyPoints < points)
             {
-                _messageBox($"Hội viên '{_selectedUser.Username}' chỉ có {_selectedUser.LoyaltyPoints:N0} điểm, không đủ để đổi {points:N0} điểm.", "Không đủ điểm thưởng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox($"Member '{_selectedUser.Username}' only has {_selectedUser.LoyaltyPoints:N0} pts, not enough to redeem {points:N0} pts.", "Insufficient Points", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             decimal cashPreview = LoyaltyReward.RedeemPointsToCash(points);
             var confirm = _messageBox(
-                $"Xác nhận quy đổi {points:N0} điểm thưởng của hội viên '{_selectedUser.Username}' thành +{cashPreview:N0} VNĐ cộng vào ví?",
-                "Xác nhận đổi điểm thưởng",
+                $"Redeem {points:N0} loyalty points for '{_selectedUser.Username}' to credit +{cashPreview:N0} VND to their wallet?",
+                "Confirm Points Redemption",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
             if (confirm != DialogResult.Yes)
@@ -1616,24 +1617,24 @@ namespace GamingCenterManagementSystem
                 var (ok, cashCredited, err) = await _dbUser.RedeemLoyaltyPointsAsync(targetUserId, points);
                 if (!ok)
                 {
-                    _messageBox(err, "Đổi điểm thất bại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    _messageBox(err, "Redemption Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 _messageBox(
-                    $"Đã quy đổi {points:N0} điểm thưởng thành +{cashCredited:N0} VNĐ vào ví của '{targetUsername}'!",
-                    "Đổi điểm thành công",
+                    $"Redeemed {points:N0} points for +{cashCredited:N0} VND into '{targetUsername}' wallet!",
+                    "Redemption Successful",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
                 OnBalanceTopUpSuccess?.Invoke(targetUsername, cashCredited);
-                OnMemberChanged?.Invoke($"Đổi {points:N0} điểm thưởng (+{cashCredited:N0}đ) cho {targetUsername}");
+                OnMemberChanged?.Invoke($"Redeemed {points:N0} pts (+{cashCredited:N0} VND) for {targetUsername}");
                 await LoadDataAsync(targetUserId);
                 if (tabMain.SelectedTab == tabLichSuVi)
                     await LoadWalletTransactionsForSelectedUserAsync();
             }
             catch (Exception ex)
             {
-                _messageBox($"Lỗi đổi điểm thưởng: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _messageBox($"Points redemption error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1648,13 +1649,13 @@ namespace GamingCenterManagementSystem
 
             if (target == null)
             {
-                _messageBox("Vui lòng chọn tài khoản cần cấp lại mật khẩu từ bảng hội viên!", "Chưa chọn tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("Please select an account from the member table to reset its password.", "No Account Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
             if (string.IsNullOrEmpty(newPassword) || newPassword.Length < 6)
             {
-                _messageBox("Vui lòng nhập Mật khẩu mới (tối thiểu 6 ký tự) vào ô 'Mật khẩu mới' trước khi cấp lại!", "Mật khẩu mới chưa hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox("Please enter a new password (at least 6 characters) in the 'New Password' field before resetting.", "Invalid New Password", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtMatKhauMoi.Focus();
                 return false;
             }
@@ -1665,13 +1666,13 @@ namespace GamingCenterManagementSystem
 
             if (!DBUser.CanResetTargetPassword(actorRole, target.Role, out string rbacErr))
             {
-                _messageBox(rbacErr, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _messageBox(rbacErr, "Permission Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
             var confirm = _messageBox(
-                $"Xác nhận CẤP LẠI MẬT KHẨU tại quầy cho tài khoản '{target.Username}' ({target.FullName} — {target.Role})?\nThao tác này không yêu cầu mật khẩu cũ và sẽ được ghi vào Nhật ký hệ thống (Audit Log).",
-                "Xác nhận cấp lại mật khẩu",
+                $"Confirm COUNTER PASSWORD RESET for '{target.Username}' ({target.FullName} — {target.Role})?\nNo old password is required, and this action will be recorded in the Audit Log.",
+                "Confirm Counter Reset",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
             if (confirm != DialogResult.Yes)
@@ -1682,24 +1683,24 @@ namespace GamingCenterManagementSystem
                 var (ok, err) = await _dbUser.AdminResetPasswordAsync(target.UserId, newPassword, actorRole, actorUsername, actorUserId);
                 if (!ok)
                 {
-                    _messageBox(err, "Cấp lại mật khẩu thất bại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    _messageBox(err, "Password Reset Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return false;
                 }
 
                 txtMatKhauCu.Clear();
                 txtMatKhauMoi.Clear();
                 _messageBox(
-                    $"Đã cấp lại mật khẩu mới (PBKDF2) cho tài khoản '{target.Username}' thành công!\nSự kiện đã được ghi vào Nhật ký hệ thống (Audit Log).",
-                    "Cấp lại mật khẩu thành công",
+                    $"Password reset (PBKDF2) completed for '{target.Username}'.\nThis event has been recorded in the Audit Log.",
+                    "Password Reset Successful",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
-                OnMemberChanged?.Invoke($"Đã cấp lại mật khẩu cho {target.Username}");
+                OnMemberChanged?.Invoke($"Counter password reset for {target.Username}");
                 await LoadDataAsync(target.UserId);
                 return true;
             }
             catch (Exception ex)
             {
-                _messageBox($"Lỗi cấp lại mật khẩu: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _messageBox($"Password reset error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
         }

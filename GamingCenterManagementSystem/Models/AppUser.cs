@@ -19,14 +19,14 @@ namespace GamingCenterManagementSystem.Models
             set
             {
                 if (value < 0)
-                    throw new ArgumentException("Số dư ví không được âm.", nameof(value));
+                    throw new ArgumentException("Wallet balance cannot be negative.", nameof(value));
                 _balance = value;
             }
         }
 
         public string MemberTier { get; set; } = "Standard"; // Standard, Silver, Gold
-        public string? PhoneNumber { get; set; } // Số điện thoại di động Việt Nam (10 số)
-        public string? CitizenId { get; set; } // Khai báo CCCD 12 số (hoặc CMND 9 số) theo Nghị định 72/2013/NĐ-CP & 27/2018/NĐ-CP
+        public string? PhoneNumber { get; set; } // Mobile phone number (10 digits)
+        public string? CitizenId { get; set; } // Citizen ID (12-digit CCCD or 9-digit legacy ID per Decree 72/2013/ND-CP & 27/2018/ND-CP)
 
         public int LoyaltyPoints
         {
@@ -34,7 +34,7 @@ namespace GamingCenterManagementSystem.Models
             set
             {
                 if (value < 0)
-                    throw new ArgumentException("Điểm thưởng hội viên không được âm.", nameof(value));
+                    throw new ArgumentException("Member loyalty points cannot be negative.", nameof(value));
                 _loyaltyPoints = value;
             }
         }

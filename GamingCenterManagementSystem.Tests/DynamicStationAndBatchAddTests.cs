@@ -171,8 +171,8 @@ namespace GamingCenterManagementSystem.Tests
 
                 var chkBroadcast = FindControlByName<CheckBox>(dlg, "chkBroadcast");
                 Assert.NotNull(chkBroadcast);
-                Assert.Contains("7 máy", chkBroadcast!.Text);
-                Assert.DoesNotContain("30 máy", chkBroadcast.Text);
+                Assert.Contains("7 stations", chkBroadcast!.Text);
+                Assert.DoesNotContain("30 stations", chkBroadcast.Text);
 
                 dlg.Close();
             });

@@ -146,7 +146,7 @@ namespace GamingCenterManagementSystem
         {
             ArgumentNullException.ThrowIfNull(entry);
             if (entry.EntryId <= 0)
-                throw new ArgumentException("Mã bản ghi MVP không hợp lệ.", nameof(entry));
+                throw new ArgumentException("Invalid MVP entry ID.", nameof(entry));
             ValidateEntry(entry);
 
             if (_dbTournament != null)
@@ -188,30 +188,30 @@ namespace GamingCenterManagementSystem
         public static void ValidateEntry(TournamentMvpEntry entry)
         {
             if (string.IsNullOrWhiteSpace(entry.PlayerName))
-                throw new ArgumentException("Tên tuyển thủ MVP không được để trống.", nameof(entry));
+                throw new ArgumentException("MVP player name cannot be empty.", nameof(entry));
             if (entry.PlayerName.Trim().Length > 100)
-                throw new ArgumentException("Tên tuyển thủ MVP không được vượt quá 100 ký tự.", nameof(entry));
+                throw new ArgumentException("MVP player name cannot exceed 100 characters.", nameof(entry));
 
             if (string.IsNullOrWhiteSpace(entry.TeamName))
-                throw new ArgumentException("Tên đội tuyển không được để trống.", nameof(entry));
+                throw new ArgumentException("Team name cannot be empty.", nameof(entry));
             if (entry.TeamName.Trim().Length > 100)
-                throw new ArgumentException("Tên đội tuyển không được vượt quá 100 ký tự.", nameof(entry));
+                throw new ArgumentException("Team name cannot exceed 100 characters.", nameof(entry));
 
             if (string.IsNullOrWhiteSpace(entry.TournamentTitle))
-                throw new ArgumentException("Tên giải đấu không được để trống.", nameof(entry));
+                throw new ArgumentException("Tournament title cannot be empty.", nameof(entry));
             if (entry.TournamentTitle.Trim().Length > 150)
-                throw new ArgumentException("Tên giải đấu không được vượt quá 150 ký tự.", nameof(entry));
+                throw new ArgumentException("Tournament title cannot exceed 150 characters.", nameof(entry));
 
             if (string.IsNullOrWhiteSpace(entry.GameTitle))
-                throw new ArgumentException("Tựa game không được để trống.", nameof(entry));
+                throw new ArgumentException("Game title cannot be empty.", nameof(entry));
             if (entry.GameTitle.Trim().Length > 100)
-                throw new ArgumentException("Tựa game không được vượt quá 100 ký tự.", nameof(entry));
+                throw new ArgumentException("Game title cannot exceed 100 characters.", nameof(entry));
 
             if (entry.MvpScore <= 0)
-                throw new ArgumentException("Điểm vinh danh MVP phải lớn hơn 0.", nameof(entry));
+                throw new ArgumentException("MVP score must be greater than 0.", nameof(entry));
 
             if (entry.PrizeAmount < 0)
-                throw new ArgumentException("Tiền thưởng không được là số âm.", nameof(entry));
+                throw new ArgumentException("Prize amount cannot be negative.", nameof(entry));
         }
 
         public IReadOnlyList<string> GetDistinctGames()
@@ -231,6 +231,7 @@ namespace GamingCenterManagementSystem
             IEnumerable<TournamentMvpEntry> query = _dbTournament != null ? GetAllEntries() : _entries;
 
             if (!string.IsNullOrWhiteSpace(gameFilter) &&
+                !string.Equals(gameFilter.Trim(), "All", StringComparison.OrdinalIgnoreCase) &&
                 !string.Equals(gameFilter.Trim(), "Tất cả", StringComparison.OrdinalIgnoreCase))
             {
                 string filter = gameFilter.Trim();
@@ -272,7 +273,7 @@ namespace GamingCenterManagementSystem
         public IReadOnlyList<TournamentLeaderboardRankEntry> GetTopPodium(int topCount = 3, string? gameFilter = null)
         {
             if (topCount <= 0)
-                throw new ArgumentOutOfRangeException(nameof(topCount), "Số lượng vinh danh phải lớn hơn 0.");
+                throw new ArgumentOutOfRangeException(nameof(topCount), "Top count must be greater than 0.");
 
             return GetRankedEntries(gameFilter).Take(topCount).ToList();
         }
@@ -292,44 +293,46 @@ namespace GamingCenterManagementSystem
         {
             var topEntries = GetTopPodium(topCount, gameFilter);
             DateTime timestamp = generatedAt ?? DateTime.Now;
-            string scope = string.IsNullOrWhiteSpace(gameFilter) || string.Equals(gameFilter, "Tất cả", StringComparison.OrdinalIgnoreCase)
-                ? "Tất cả các bộ môn giải đấu"
-                : $"Bộ môn: {gameFilter.Trim()}";
+            string scope = string.IsNullOrWhiteSpace(gameFilter) ||
+                           string.Equals(gameFilter, "All", StringComparison.OrdinalIgnoreCase) ||
+                           string.Equals(gameFilter, "Tất cả", StringComparison.OrdinalIgnoreCase)
+                ? "All Tournament Games"
+                : $"Game: {gameFilter.Trim()}";
 
             var sb = new StringBuilder();
             sb.AppendLine("========================================================================");
-            sb.AppendLine($"        BẢNG VINH DANH TOP MVP & THÀNH TÍCH GIẢI ĐẤU - {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}");
+            sb.AppendLine($"        TOP MVP HALL OF FAME & ACHIEVEMENTS - {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}");
             sb.AppendLine("========================================================================");
-            sb.AppendLine($"Địa điểm : {DefaultVenue}");
-            sb.AppendLine($"Phạm vi  : {scope}");
-            sb.AppendLine($"Ngày xuất: {timestamp:dd/MM/yyyy HH:mm}");
+            sb.AppendLine($"Venue    : {DefaultVenue}");
+            sb.AppendLine($"Scope    : {scope}");
+            sb.AppendLine($"Exported : {timestamp:dd/MM/yyyy HH:mm}");
             sb.AppendLine("------------------------------------------------------------------------");
 
             if (topEntries.Count == 0)
             {
-                sb.AppendLine("Chưa có dữ liệu tuyển thủ MVP nào trong danh sách vinh danh.");
+                sb.AppendLine("No MVP player records found in the Hall of Fame.");
             }
             else
             {
                 foreach (var item in topEntries)
                 {
                     var e = item.Entry;
-                    sb.AppendLine($"{item.MedalLabel} | Tuyển thủ: {e.PlayerName} — Đội: {e.TeamName}");
-                    sb.AppendLine($"   Giải đấu       : {e.TournamentTitle} ({e.GameTitle})");
-                    sb.AppendLine($"   Điểm vinh danh : {e.MvpScore:N0} điểm");
-                    sb.AppendLine($"   Tiền thưởng    : {e.PrizeAmount:N0} VNĐ");
+                    sb.AppendLine($"{item.MedalLabel} | Player: {e.PlayerName} - Team: {e.TeamName}");
+                    sb.AppendLine($"   Tournament  : {e.TournamentTitle} ({e.GameTitle})");
+                    sb.AppendLine($"   MVP Score   : {e.MvpScore:N0} pts");
+                    sb.AppendLine($"   Prize       : {e.PrizeAmount:N0} VND");
                     if (!string.IsNullOrWhiteSpace(e.AchievementNote))
                     {
-                        sb.AppendLine($"   Thành tích     : {e.AchievementNote}");
+                        sb.AppendLine($"   Achievement : {e.AchievementNote}");
                     }
-                    sb.AppendLine($"   Ngày vinh danh : {e.AwardedDate:dd/MM/yyyy}");
+                    sb.AppendLine($"   Award Date  : {e.AwardedDate:dd/MM/yyyy}");
                     sb.AppendLine("------------------------------------------------------------------------");
                 }
 
                 decimal totalPrize = topEntries.Sum(x => x.Entry.PrizeAmount);
                 int totalScore = topEntries.Sum(x => x.Entry.MvpScore);
-                sb.AppendLine($"Tổng tiền thưởng Top {topEntries.Count}: {totalPrize:N0} VNĐ");
-                sb.AppendLine($"Tổng điểm vinh danh Top {topEntries.Count}: {totalScore:N0} điểm");
+                sb.AppendLine($"Total Prize (Top {topEntries.Count}): {totalPrize:N0} VND");
+                sb.AppendLine($"Total MVP Score (Top {topEntries.Count}): {totalScore:N0} pts");
             }
 
             sb.AppendLine("========================================================================");
@@ -343,7 +346,7 @@ namespace GamingCenterManagementSystem
         {
             var topEntries = GetTopPodium(topCount, gameFilter);
             var sb = new StringBuilder();
-            sb.AppendLine("Hang,TuyenThuMVP,DoiTuyen,GiaiDau,TuaGame,DiemVinhDanh,TienThuongVND,ThanhTich,NgayVinhDanh,DiaDiem");
+            sb.AppendLine("Rank,MvpPlayer,Team,Tournament,Game,MvpScore,PrizeVND,Achievement,AwardDate,Venue");
 
             foreach (var item in topEntries)
             {
@@ -367,7 +370,7 @@ namespace GamingCenterManagementSystem
         public void ExportLeaderboardToFile(string filePath, string? gameFilter = null, int topCount = 3)
         {
             if (string.IsNullOrWhiteSpace(filePath))
-                throw new ArgumentException("Đường dẫn tệp xuất không được để trống.", nameof(filePath));
+                throw new ArgumentException("Export file path cannot be empty.", nameof(filePath));
 
             string fullPath = Path.GetFullPath(filePath);
             string? dir = Path.GetDirectoryName(fullPath);
@@ -441,7 +444,7 @@ namespace GamingCenterManagementSystem
 
         public TournamentLeaderboardService Service => _service;
 
-        public string CurrentGameFilter => _cboFilterGame.SelectedItem?.ToString() ?? "Tất cả";
+        public string CurrentGameFilter => _cboFilterGame.SelectedItem?.ToString() ?? "All";
 
         public FormTournamentLeaderboard() : this(new DBTournament(), null)
         {
@@ -462,7 +465,7 @@ namespace GamingCenterManagementSystem
             _service = service ?? throw new ArgumentNullException(nameof(service));
             _prefillTournament = selectedTournament;
 
-            Text = $"Bảng Vinh Danh Top MVP & Thành Tích Giải Đấu — {CenterProfileService.Current.DisplayCenterName}";
+            Text = $"Top MVP Hall of Fame & Achievements - {CenterProfileService.Current.DisplayCenterName}";
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1140, 720);
@@ -523,7 +526,7 @@ namespace GamingCenterManagementSystem
 
             var lblTitle = new Label
             {
-                Text = "BẢNG VINH DANH TOP MVP & THÀNH TÍCH GIẢI ĐẤU",
+                Text = "TOP MVP HALL OF FAME & TOURNAMENT ACHIEVEMENTS",
                 Font = new Font("Segoe UI", 14f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(250, 204, 21),
                 AutoSize = true,
@@ -557,13 +560,13 @@ namespace GamingCenterManagementSystem
             tblPodium.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.34f));
 
             tblPodium.Controls.Add(
-                CreatePodiumCard("TOP 1 — QUÁN QUÂN MVP", Color.FromArgb(255, 251, 235), Color.FromArgb(202, 138, 4), _lblTop1Player, _lblTop1Details),
+                CreatePodiumCard("TOP 1 - MVP CHAMPION", Color.FromArgb(255, 251, 235), Color.FromArgb(202, 138, 4), _lblTop1Player, _lblTop1Details),
                 0, 0);
             tblPodium.Controls.Add(
-                CreatePodiumCard("TOP 2 — Á QUÂN MVP", UiThemeHelper.SurfaceWhite, UiThemeHelper.TextSecondary, _lblTop2Player, _lblTop2Details),
+                CreatePodiumCard("TOP 2 - MVP RUNNER-UP", UiThemeHelper.SurfaceWhite, UiThemeHelper.TextSecondary, _lblTop2Player, _lblTop2Details),
                 1, 0);
             tblPodium.Controls.Add(
-                CreatePodiumCard("TOP 3 — HẠNG BA MVP", Color.FromArgb(255, 247, 237), Color.FromArgb(180, 83, 9), _lblTop3Player, _lblTop3Details),
+                CreatePodiumCard("TOP 3 - 3RD PLACE MVP", Color.FromArgb(255, 247, 237), Color.FromArgb(180, 83, 9), _lblTop3Player, _lblTop3Details),
                 2, 0);
 
             // 3. Footer Action Bar
@@ -575,22 +578,22 @@ namespace GamingCenterManagementSystem
                 Padding = new Padding(16, 10, 16, 10)
             };
 
-            ConfigureActionButton(_btnExportTxt, "Xuất Vinh Danh Top 3 (.txt)", Color.FromArgb(22, 163, 74), Color.White, 210);
+            ConfigureActionButton(_btnExportTxt, "Export Top 3 (.txt)", Color.FromArgb(22, 163, 74), Color.White, 210);
             _btnExportTxt.Name = "btnExportTxt";
             _btnExportTxt.Location = new Point(16, 11);
             _btnExportTxt.Click += BtnExportTxt_Click;
 
-            ConfigureActionButton(_btnExportCsv, "Xuất Excel (.csv)", UiThemeHelper.AccentBlue, Color.White, 155);
+            ConfigureActionButton(_btnExportCsv, "Export Excel (.csv)", UiThemeHelper.AccentBlue, Color.White, 155);
             _btnExportCsv.Name = "btnExportCsv";
             _btnExportCsv.Location = new Point(236, 11);
             _btnExportCsv.Click += BtnExportCsv_Click;
 
-            ConfigureActionButton(_btnPrintTop3, "In Bảng Vinh Danh Top 3", Color.FromArgb(124, 58, 237), Color.White, 200);
+            ConfigureActionButton(_btnPrintTop3, "Print Top 3 Hall of Fame", Color.FromArgb(124, 58, 237), Color.White, 200);
             _btnPrintTop3.Name = "btnPrintTop3";
             _btnPrintTop3.Location = new Point(401, 11);
             _btnPrintTop3.Click += BtnPrintTop3_Click;
 
-            ConfigureActionButton(_btnClose, "Đóng", UiThemeHelper.SurfaceWhite, UiThemeHelper.TextPrimary, 95);
+            ConfigureActionButton(_btnClose, "Close", UiThemeHelper.SurfaceWhite, UiThemeHelper.TextPrimary, 95);
             _btnClose.Name = "btnClose";
             _btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             _btnClose.Location = new Point(pnlFooter.Width - 111, 11);
@@ -662,12 +665,12 @@ namespace GamingCenterManagementSystem
             lblPlayer.ForeColor = UiThemeHelper.TextPrimary;
             lblPlayer.Dock = DockStyle.Top;
             lblPlayer.Height = 24;
-            lblPlayer.Text = "-- Chưa có --";
+            lblPlayer.Text = "-- None --";
 
             lblDetails.Font = new Font("Segoe UI", 8.5f, FontStyle.Regular);
             lblDetails.ForeColor = UiThemeHelper.TextSecondary;
             lblDetails.Dock = DockStyle.Fill;
-            lblDetails.Text = "Điểm vinh danh: 0 | Thưởng: 0 VNĐ";
+            lblDetails.Text = "MVP Score: 0 | Prize: 0 VND";
 
             card.Controls.Add(lblDetails);
             card.Controls.Add(lblPlayer);
@@ -679,7 +682,7 @@ namespace GamingCenterManagementSystem
         {
             var grp = new GroupBox
             {
-                Text = "Ghi Nhận & Cập Nhật Tuyển Thủ MVP",
+                Text = "Record & Update MVP Player",
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
                 ForeColor = UiThemeHelper.TextPrimary,
                 BackColor = UiThemeHelper.SurfaceWhite,
@@ -689,51 +692,51 @@ namespace GamingCenterManagementSystem
             var pnlScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
             int y = 6;
 
-            y = AddLabeledControl(pnlScroll, "Tên tuyển thủ (MVP):", _txtPlayerName, "txtPlayerName", y);
-            y = AddLabeledControl(pnlScroll, "Đội tuyển:", _txtTeamName, "txtTeamName", y);
-            y = AddLabeledControl(pnlScroll, "Tên giải đấu:", _txtTournamentTitle, "txtTournamentTitle", y);
+            y = AddLabeledControl(pnlScroll, "MVP Player Name:", _txtPlayerName, "txtPlayerName", y);
+            y = AddLabeledControl(pnlScroll, "Team:", _txtTeamName, "txtTeamName", y);
+            y = AddLabeledControl(pnlScroll, "Tournament Title:", _txtTournamentTitle, "txtTournamentTitle", y);
 
             _cboGameTitle.DropDownStyle = ComboBoxStyle.DropDown;
             _cboGameTitle.Items.AddRange(new object[] { "Valorant", "League of Legends", "CS2", "FC Online", "Dota 2" });
             _cboGameTitle.SelectedIndex = 0;
-            y = AddLabeledControl(pnlScroll, "Tựa game:", _cboGameTitle, "cboGameTitle", y);
+            y = AddLabeledControl(pnlScroll, "Game Title:", _cboGameTitle, "cboGameTitle", y);
 
             _numMvpScore.Minimum = 1;
             _numMvpScore.Maximum = 100000;
             _numMvpScore.Value = 850;
             _numMvpScore.Increment = 10;
-            y = AddLabeledControl(pnlScroll, "Điểm vinh danh (MVP):", _numMvpScore, "numMvpScore", y);
+            y = AddLabeledControl(pnlScroll, "MVP Score:", _numMvpScore, "numMvpScore", y);
 
             _numPrizeAmount.Minimum = 0;
             _numPrizeAmount.Maximum = 1000000000;
             _numPrizeAmount.Value = 2000000;
             _numPrizeAmount.Increment = 100000;
             _numPrizeAmount.ThousandsSeparator = true;
-            y = AddLabeledControl(pnlScroll, "Tiền thưởng (VNĐ):", _numPrizeAmount, "numPrizeAmount", y);
+            y = AddLabeledControl(pnlScroll, "Prize Amount (VND):", _numPrizeAmount, "numPrizeAmount", y);
 
             _dtpAwardedDate.Format = DateTimePickerFormat.Custom;
             _dtpAwardedDate.CustomFormat = "dd/MM/yyyy";
             _dtpAwardedDate.Value = DateTime.Today;
-            y = AddLabeledControl(pnlScroll, "Ngày vinh danh:", _dtpAwardedDate, "dtpAwardedDate", y);
+            y = AddLabeledControl(pnlScroll, "Award Date:", _dtpAwardedDate, "dtpAwardedDate", y);
 
-            y = AddLabeledControl(pnlScroll, "Thành tích / Ghi chú:", _txtAchievementNote, "txtAchievementNote", y);
+            y = AddLabeledControl(pnlScroll, "Achievement / Notes:", _txtAchievementNote, "txtAchievementNote", y);
 
-            ConfigureActionButton(_btnAddMvp, "Ghi Nhận MVP", UiThemeHelper.AccentBlue, Color.White, 146);
+            ConfigureActionButton(_btnAddMvp, "Add MVP", UiThemeHelper.AccentBlue, Color.White, 146);
             _btnAddMvp.Name = "btnAddMvp";
             _btnAddMvp.Location = new Point(4, y + 6);
             _btnAddMvp.Click += BtnAddMvp_Click;
 
-            ConfigureActionButton(_btnUpdateMvp, "Cập Nhật MVP", UiThemeHelper.SurfaceWhite, UiThemeHelper.TextPrimary, 146);
+            ConfigureActionButton(_btnUpdateMvp, "Update MVP", UiThemeHelper.SurfaceWhite, UiThemeHelper.TextPrimary, 146);
             _btnUpdateMvp.Name = "btnUpdateMvp";
             _btnUpdateMvp.Location = new Point(158, y + 6);
             _btnUpdateMvp.Click += BtnUpdateMvp_Click;
 
-            ConfigureActionButton(_btnDeleteMvp, "Xóa Mục Chọn", UiThemeHelper.StatusMaintenance, Color.White, 146);
+            ConfigureActionButton(_btnDeleteMvp, "Delete Selected", UiThemeHelper.StatusMaintenance, Color.White, 146);
             _btnDeleteMvp.Name = "btnDeleteMvp";
             _btnDeleteMvp.Location = new Point(4, y + 48);
             _btnDeleteMvp.Click += BtnDeleteMvp_Click;
 
-            ConfigureActionButton(_btnClearForm, "Nhập Mới", UiThemeHelper.SurfaceWhite, UiThemeHelper.TextPrimary, 146);
+            ConfigureActionButton(_btnClearForm, "Clear Form", UiThemeHelper.SurfaceWhite, UiThemeHelper.TextPrimary, 146);
             _btnClearForm.Name = "btnClearForm";
             _btnClearForm.Location = new Point(158, y + 48);
             _btnClearForm.Click += (_, _) =>
@@ -755,7 +758,7 @@ namespace GamingCenterManagementSystem
         {
             var grp = new GroupBox
             {
-                Text = "Danh Sách Vinh Danh Tuyển Thủ Xuất Sắc Nhất",
+                Text = "Top MVP Leaderboard",
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
                 ForeColor = UiThemeHelper.TextPrimary,
                 BackColor = UiThemeHelper.SurfaceWhite,
@@ -771,7 +774,7 @@ namespace GamingCenterManagementSystem
 
             var lblGame = new Label
             {
-                Text = "Bộ môn:",
+                Text = "Game:",
                 Font = new Font("Segoe UI", 9f),
                 AutoSize = true,
                 Location = new Point(4, 9)
@@ -786,7 +789,7 @@ namespace GamingCenterManagementSystem
 
             var lblSearch = new Label
             {
-                Text = "Tìm kiếm:",
+                Text = "Search:",
                 Font = new Font("Segoe UI", 9f),
                 AutoSize = true,
                 Location = new Point(228, 9)
@@ -796,7 +799,7 @@ namespace GamingCenterManagementSystem
             _txtSearch.Font = new Font("Segoe UI", 9f);
             _txtSearch.Location = new Point(292, 6);
             _txtSearch.Width = 220;
-            _txtSearch.PlaceholderText = "Tuyển thủ, đội, giải đấu...";
+            _txtSearch.PlaceholderText = "Player, team, tournament...";
             _txtSearch.TextChanged += (_, _) => RefreshLeaderboard();
 
             _lblTotalSummary.Name = "lblTotalSummary";
@@ -866,7 +869,7 @@ namespace GamingCenterManagementSystem
         {
             string? previous = _cboFilterGame.SelectedItem?.ToString();
             _cboFilterGame.Items.Clear();
-            _cboFilterGame.Items.Add("Tất cả");
+            _cboFilterGame.Items.Add("All");
             foreach (string game in _service.GetDistinctGames())
             {
                 _cboFilterGame.Items.Add(game);
@@ -897,21 +900,21 @@ namespace GamingCenterManagementSystem
                     GiaiDau = r.Entry.TournamentTitle,
                     TuaGame = r.Entry.GameTitle,
                     DiemVinhDanh = $"{r.Entry.MvpScore:N0}",
-                    TienThuong = $"{r.Entry.PrizeAmount:N0} VNĐ",
+                    TienThuong = $"{r.Entry.PrizeAmount:N0} VND",
                     NgayVinhDanh = r.Entry.AwardedDate.ToString("dd/MM/yyyy"),
                     ThanhTich = r.Entry.AchievementNote
                 }).ToList();
 
                 SetColumnHeader("MaVinhDanh", "ID", 40);
-                SetColumnHeader("Hang", "Hạng", 74);
-                SetColumnHeader("TuyenThu", "Tuyển Thủ MVP", 150);
-                SetColumnHeader("DoiTuyen", "Đội Tuyển", 120);
-                SetColumnHeader("GiaiDau", "Giải Đấu", 160);
-                SetColumnHeader("TuaGame", "Tựa Game", 95);
-                SetColumnHeader("DiemVinhDanh", "Điểm", 66, DataGridViewContentAlignment.MiddleRight);
-                SetColumnHeader("TienThuong", "Tiền Thưởng", 112, DataGridViewContentAlignment.MiddleRight);
-                SetColumnHeader("NgayVinhDanh", "Ngày", 82);
-                SetColumnHeader("ThanhTich", "Thành Tích", 160);
+                SetColumnHeader("Hang", "Rank", 74);
+                SetColumnHeader("TuyenThu", "MVP Player", 150);
+                SetColumnHeader("DoiTuyen", "Team", 120);
+                SetColumnHeader("GiaiDau", "Tournament", 160);
+                SetColumnHeader("TuaGame", "Game", 95);
+                SetColumnHeader("DiemVinhDanh", "Score", 66, DataGridViewContentAlignment.MiddleRight);
+                SetColumnHeader("TienThuong", "Prize", 112, DataGridViewContentAlignment.MiddleRight);
+                SetColumnHeader("NgayVinhDanh", "Date", 82);
+                SetColumnHeader("ThanhTich", "Achievement", 160);
             }
             finally
             {
@@ -924,8 +927,8 @@ namespace GamingCenterManagementSystem
             UpdatePodiumCard(podium.ElementAtOrDefault(2), _lblTop3Player, _lblTop3Details);
 
             decimal totalPrize = _currentRanked.Sum(r => r.Entry.PrizeAmount);
-            string storageLabel = _service.IsDatabaseBacked ? "Lưu SQL Server" : "Chế độ cục bộ";
-            _lblTotalSummary.Text = $"Tổng: {_currentRanked.Count} MVP | Quỹ thưởng: {totalPrize:N0} VNĐ | {storageLabel}";
+            string storageLabel = _service.IsDatabaseBacked ? "SQL Server" : "Local Mode";
+            _lblTotalSummary.Text = $"Total: {_currentRanked.Count} MVPs | Total Prizes: {totalPrize:N0} VND | {storageLabel}";
         }
 
         private void DgvLeaderboard_CellClick(object? sender, DataGridViewCellEventArgs e)
@@ -971,14 +974,14 @@ namespace GamingCenterManagementSystem
         {
             if (rankEntry is null)
             {
-                lblPlayer.Text = "-- Chưa có tuyển thủ --";
-                lblDetails.Text = "Điểm vinh danh: 0 điểm\nTiền thưởng: 0 VNĐ";
+                lblPlayer.Text = "-- No Player --";
+                lblDetails.Text = "MVP Score: 0 pts\nPrize: 0 VND";
                 return;
             }
 
             var e = rankEntry.Entry;
             lblPlayer.Text = $"{e.PlayerName} ({e.TeamName})";
-            lblDetails.Text = $"{e.GameTitle} • Điểm vinh danh: {e.MvpScore:N0} điểm\nTiền thưởng: {e.PrizeAmount:N0} VNĐ";
+            lblDetails.Text = $"{e.GameTitle} | MVP Score: {e.MvpScore:N0} pts\nPrize: {e.PrizeAmount:N0} VND";
         }
 
         private void DgvLeaderboard_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
@@ -1039,11 +1042,11 @@ namespace GamingCenterManagementSystem
                 RefreshLeaderboard();
                 ClearInputFields();
                 ApplyPrefillTournament();
-                ShowMessage("Đã ghi nhận tuyển thủ MVP vào Bảng Vinh Danh thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowMessage("MVP player added to the Hall of Fame successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (ArgumentException ex)
             {
-                ShowMessage(ex.Message, "Kiểm tra thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowMessage(ex.Message, "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -1051,7 +1054,7 @@ namespace GamingCenterManagementSystem
         {
             if (!_selectedEntryId.HasValue || _selectedEntryId.Value <= 0)
             {
-                ShowMessage("Vui lòng chọn một tuyển thủ trên bảng trước khi cập nhật.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowMessage("Please select a player from the table before updating.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -1075,16 +1078,16 @@ namespace GamingCenterManagementSystem
                 {
                     PopulateGameFilters();
                     RefreshLeaderboard();
-                    ShowMessage("Đã cập nhật thông tin tuyển thủ MVP thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ShowMessage("MVP player details updated successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
-                    ShowMessage("Không tìm thấy bản ghi MVP để cập nhật.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    ShowMessage("MVP record not found for update.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (ArgumentException ex)
             {
-                ShowMessage(ex.Message, "Kiểm tra thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowMessage(ex.Message, "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -1092,7 +1095,7 @@ namespace GamingCenterManagementSystem
         {
             if (_dgvLeaderboard.CurrentRow == null || !_dgvLeaderboard.Columns.Contains("MaVinhDanh"))
             {
-                ShowMessage("Vui lòng chọn một tuyển thủ cần xóa khỏi bảng vinh danh.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowMessage("Please select a player to remove from the leaderboard.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -1122,15 +1125,15 @@ namespace GamingCenterManagementSystem
         {
             using var sfd = new SaveFileDialog
             {
-                Title = "Xuất Bảng Vinh Danh Top 3 MVP (.txt)",
+                Title = "Export Top 3 MVP Hall of Fame (.txt)",
                 Filter = "Text Files (*.txt)|*.txt",
-                FileName = $"BangVinhDanh_TopMVP_MasterGame_{DateTime.Now:yyyyMMdd}.txt"
+                FileName = $"MVP_HallOfFame_{DateTime.Now:yyyyMMdd}.txt"
             };
 
             if (sfd.ShowDialog(this) == DialogResult.OK)
             {
                 ExportTopLeaderboard(sfd.FileName, topCount: 3);
-                ShowMessage("Đã xuất Bảng Vinh Danh Top 1, Top 2, Top 3 thành công!", "Xuất tệp", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowMessage("Top 3 MVP Hall of Fame exported successfully.", "Export", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
@@ -1138,15 +1141,15 @@ namespace GamingCenterManagementSystem
         {
             using var sfd = new SaveFileDialog
             {
-                Title = "Xuất Bảng Vinh Danh Top 3 MVP (.csv)",
+                Title = "Export Top 3 MVP Hall of Fame (.csv)",
                 Filter = "CSV Files (*.csv)|*.csv",
-                FileName = $"BangVinhDanh_TopMVP_MasterGame_{DateTime.Now:yyyyMMdd}.csv"
+                FileName = $"MVP_HallOfFame_{DateTime.Now:yyyyMMdd}.csv"
             };
 
             if (sfd.ShowDialog(this) == DialogResult.OK)
             {
                 ExportTopLeaderboard(sfd.FileName, topCount: 3);
-                ShowMessage("Đã xuất Bảng Vinh Danh Top 1, Top 2, Top 3 sang CSV thành công!", "Xuất tệp", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowMessage("Top 3 MVP Hall of Fame exported to CSV successfully.", "Export", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
@@ -1159,7 +1162,7 @@ namespace GamingCenterManagementSystem
 
                 using var printDoc = new PrintDocument
                 {
-                    DocumentName = $"Bang Vinh Danh Top MVP {CenterProfileService.Current.DisplayCenterName}"
+                    DocumentName = $"Top MVP Hall of Fame - {CenterProfileService.Current.DisplayCenterName}"
                 };
                 printDoc.PrintPage += PrintDocument_PrintPage;
 
@@ -1174,7 +1177,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                ShowMessage($"Không thể mở xem trước bản in: {ex.Message}", "Lỗi in ấn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowMessage($"Unable to open print preview: {ex.Message}", "Print Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

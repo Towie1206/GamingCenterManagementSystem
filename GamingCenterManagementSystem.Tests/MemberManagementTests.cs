@@ -80,7 +80,7 @@ namespace GamingCenterManagementSystem.Tests
             Assert.Single(byTier);
             Assert.Equal("van_vip", byTier[0].Username);
 
-            var all = DBUser.SearchUsers(sample, "   ", tierFilter: "Tất cả hạng");
+            var all = DBUser.SearchUsers(sample, "   ", tierFilter: "All tiers");
             Assert.Equal(3, all.Count);
         }
 
@@ -136,7 +136,7 @@ namespace GamingCenterManagementSystem.Tests
                 // 2. Reject duplicate username
                 bool duplicate = db.CreateMember(uniqueUsername, "Another Name", "initPass123", 20000m, out string dupError);
                 Assert.False(duplicate);
-                Assert.Contains("tồn tại", dupError, StringComparison.OrdinalIgnoreCase);
+                Assert.Contains("already exists", dupError, StringComparison.OrdinalIgnoreCase);
 
                 // 3. Reject wrong old password, short password, or identical new password
                 Assert.False(db.ChangePassword(uniqueUsername, "wrongPass", "newPass123", out _));
@@ -499,7 +499,7 @@ namespace GamingCenterManagementSystem.Tests
 
             // 3. Top-up & safe deduct append to wallet transaction history
             decimal balanceBefore = user.Balance;
-            bool topUpOk = await offlineDb.TopUpBalanceAsync(2, 50000m, "Tiền mặt tại quầy");
+            bool topUpOk = await offlineDb.TopUpBalanceAsync(2, 50000m, "Cash at Counter");
             Assert.True(topUpOk);
 
             var transactions = await offlineDb.GetWalletTransactionsByUserIdAsync(2);
@@ -538,12 +538,12 @@ namespace GamingCenterManagementSystem.Tests
 
                     Assert.NotNull(tabMain);
                     Assert.Equal(3, tabMain!.TabPages.Count);
-                    Assert.Contains("Danh Sách", tabMain.TabPages[0].Text);
-                    Assert.Contains("Lịch Sử", tabMain.TabPages[1].Text);
+                    Assert.Contains("Member List", tabMain.TabPages[0].Text);
+                    Assert.Contains("Wallet History", tabMain.TabPages[1].Text);
                     Assert.Contains("Top 5", tabMain.TabPages[2].Text);
 
                     Assert.NotNull(cboLocVaiTro);
-                    Assert.Contains("Tất cả", cboLocVaiTro!.Items.Cast<object>().Select(x => x.ToString()));
+                    Assert.Contains("All roles", cboLocVaiTro!.Items.Cast<object>().Select(x => x.ToString()));
                     Assert.Contains("Member", cboLocVaiTro.Items.Cast<object>().Select(x => x.ToString()));
 
                     Assert.NotNull(dgvLichSuVi);
@@ -551,7 +551,7 @@ namespace GamingCenterManagementSystem.Tests
                     Assert.NotNull(dgvTopNapTien);
 
                     Assert.NotNull(btnLock);
-                    Assert.Contains("Khóa", btnLock!.Text);
+                    Assert.Contains("Lock", btnLock!.Text, StringComparison.OrdinalIgnoreCase);
 
                     form.Close();
                 }
@@ -714,22 +714,45 @@ namespace GamingCenterManagementSystem.Tests
                             ?.Invoke(form, new object[] { dgv, EventArgs.Empty });
                         Application.DoEvents();
 
-                        // Lock the member
-                        var lockMethod = typeof(FormMember).GetMethod("BtnKhoaMoKhoa_ClickAsync", BindingFlags.NonPublic | BindingFlags.Instance);
-                        (lockMethod?.Invoke(form, null) as Task)?.GetAwaiter().GetResult();
-                        Application.DoEvents();
+                        // Ensure target starts Active before testing lock -> blocked top-up -> unlock
+                        var dbUserObj = typeof(FormMember).GetField("_dbUser", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(form) as DBUser;
+                        var targetIdVal = dgv.Rows[1].Cells[0]?.Value;
+                        int targetUserId = targetIdVal != null ? Convert.ToInt32(targetIdVal) : 0;
+                        var userList = typeof(FormMember).GetField("_userList", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(form) as List<AppUser>;
+                        var targetInList = userList?.FirstOrDefault(u => u.UserId == targetUserId);
+                        if (dbUserObj != null && targetUserId > 0 && targetInList != null && !targetInList.IsActive)
+                        {
+                            dbUserObj.SetUserActiveStatus(targetUserId, true);
+                            targetInList.IsActive = true;
+                            typeof(FormMember).GetMethod("DgvHoiVien_SelectionChanged", BindingFlags.NonPublic | BindingFlags.Instance)
+                                ?.Invoke(form, new object[] { dgv, EventArgs.Empty });
+                            Application.DoEvents();
+                        }
 
-                        // Attempt to top-up locked member
-                        txtSoTienNap!.Text = "50000";
-                        var napMethod = typeof(FormMember).GetMethod("BtnNapTien_ClickAsync", BindingFlags.NonPublic | BindingFlags.Instance);
-                        (napMethod?.Invoke(form, null) as Task)?.GetAwaiter().GetResult();
-                        Application.DoEvents();
+                        try
+                        {
+                            // Lock the member
+                            var lockMethod = typeof(FormMember).GetMethod("BtnKhoaMoKhoa_ClickAsync", BindingFlags.NonPublic | BindingFlags.Instance);
+                            (lockMethod?.Invoke(form, null) as Task)?.GetAwaiter().GetResult();
+                            Application.DoEvents();
 
-                        Assert.Contains(promptMessages, m => m.Contains("bị khóa", StringComparison.OrdinalIgnoreCase));
+                            // Attempt to top-up locked member
+                            txtSoTienNap!.Text = "50000";
+                            var napMethod = typeof(FormMember).GetMethod("BtnNapTien_ClickAsync", BindingFlags.NonPublic | BindingFlags.Instance);
+                            (napMethod?.Invoke(form, null) as Task)?.GetAwaiter().GetResult();
+                            Application.DoEvents();
 
-                        // Unlock the member
-                        (lockMethod?.Invoke(form, null) as Task)?.GetAwaiter().GetResult();
-                        Application.DoEvents();
+                            Assert.Contains(promptMessages, m => m.Contains("This account is locked", StringComparison.OrdinalIgnoreCase));
+
+                            // Unlock the member
+                            (lockMethod?.Invoke(form, null) as Task)?.GetAwaiter().GetResult();
+                            Application.DoEvents();
+                        }
+                        finally
+                        {
+                            if (dbUserObj != null && targetUserId > 0)
+                                dbUserObj.SetUserActiveStatus(targetUserId, true);
+                        }
                     }
 
                     form.Close();
@@ -878,7 +901,7 @@ namespace GamingCenterManagementSystem.Tests
 
             bool wrong = service.ValidateOtp(99, "000000", out string error);
             Assert.False(wrong);
-            Assert.Contains("không chính xác", error);
+            Assert.Contains("Incorrect OTP code", error);
 
             bool correct = service.ValidateOtp(99, code, out string okMsg);
             Assert.True(correct);
@@ -895,12 +918,12 @@ namespace GamingCenterManagementSystem.Tests
             service.ValidateOtp(101, "222222", out _); // Lan 2
             bool thirdWrong = service.ValidateOtp(101, "333333", out string err3); // Lan 3
             Assert.False(thirdWrong);
-            Assert.Contains("quá 3 lần", err3);
+            Assert.Contains("Too many invalid OTP attempts (3)", err3);
 
             // Nhập đúng mã sau 3 lần sai vẫn bị khóa
             bool fourthAttempt = service.ValidateOtp(101, code, out string err4);
             Assert.False(fourthAttempt);
-            Assert.Contains("quá 3 lần", err4);
+            Assert.Contains("Too many invalid OTP attempts (3)", err4);
         }
 
         [Fact]
@@ -912,7 +935,7 @@ namespace GamingCenterManagementSystem.Tests
             Assert.True(service.ValidateOtp(102, code, out _));
             bool secondUse = service.ValidateOtp(102, code, out string reuseErr);
             Assert.False(secondUse);
-            Assert.Contains("đã được sử dụng", reuseErr);
+            Assert.Contains("already been used", reuseErr);
         }
 
         [Fact]
@@ -1050,7 +1073,7 @@ namespace GamingCenterManagementSystem.Tests
                 "gamer_new", "Gamer Moi", "123456", 50000m, out string createErr,
                 role: "Member", requestedTier: "Standard", citizenId: "001200000999", phoneNumber: "0981000002");
             Assert.False(createDuplicate);
-            Assert.Contains("Số điện thoại", createErr);
+            Assert.Contains("Phone number is already registered", createErr);
 
             // 3. Add user rejects duplicate phone number
             var duplicateUser = new AppUser
@@ -1062,7 +1085,7 @@ namespace GamingCenterManagementSystem.Tests
                 PasswordHash = DBUser.HashPassword("123456")
             };
             var exAdd = Assert.Throws<InvalidOperationException>(() => offlineDb.Add(duplicateUser));
-            Assert.Contains("Số điện thoại", exAdd.Message);
+            Assert.Contains("Phone number is already registered", exAdd.Message);
 
             // 4. Update user rejects collision with another user's phone number
             var gamer02 = offlineDb.GetById(3);
@@ -1070,7 +1093,7 @@ namespace GamingCenterManagementSystem.Tests
             gamer02!.PhoneNumber = "0981000002"; // collision with gamer01
             bool updateDuplicate = offlineDb.UpdateUser(gamer02, out string updateErr);
             Assert.False(updateDuplicate);
-            Assert.Contains("Số điện thoại", updateErr);
+            Assert.Contains("phone number already belongs", updateErr, StringComparison.OrdinalIgnoreCase);
 
             // 5. Updating same user with their own phone number is allowed
             gamer02.PhoneNumber = "0981000003"; // own phone
@@ -1192,7 +1215,7 @@ namespace GamingCenterManagementSystem.Tests
 
                 // 7. Password too short (<6 chars) fails
                 Assert.False(offlineDb.ResetPassword(2, "123", out string shortErr));
-                Assert.Contains("độ dài từ 6 đến 100 ký tự", shortErr);
+                Assert.Contains("between 6 and 100 characters", shortErr);
             }
             finally
             {
@@ -1216,14 +1239,14 @@ namespace GamingCenterManagementSystem.Tests
                 "gamer_valid", "Nguyen Van Hop Le", "secret123", 50000m, "Member",
                 "001200000002", "0123456789", out string formatErr);
             Assert.False(invalidFormat);
-            Assert.Contains("Số điện thoại không đúng định dạng", formatErr);
+            Assert.Contains("Invalid phone number format", formatErr);
 
             // 3. Required phone number missing rejected
             bool requiredMissing = DBUser.ValidateMemberInput(
                 "gamer_valid", "Nguyen Van Hop Le", "secret123", 50000m, "Member",
                 "001200000002", "", out string reqErr, requirePhoneNumber: true);
             Assert.False(requiredMissing);
-            Assert.Contains("Số điện thoại không được để trống", reqErr);
+            Assert.Contains("Phone number cannot be empty", reqErr);
 
             // 4. Optional phone number empty accepted when requirePhoneNumber is false
             bool optionalEmpty = DBUser.ValidateMemberInput(

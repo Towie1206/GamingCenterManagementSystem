@@ -193,7 +193,7 @@ namespace GamingCenterManagementSystem.Models
                 cmd.Parameters.Add("@MemberUsername", SqlDbType.NVarChar, 50).Value =
                     string.IsNullOrWhiteSpace(call.MemberUsername) ? "guest" : call.MemberUsername.Trim();
                 cmd.Parameters.Add("@Reason", SqlDbType.NVarChar, 200).Value =
-                    string.IsNullOrWhiteSpace(call.Reason) ? "Cần hỗ trợ" : call.Reason.Trim();
+                    string.IsNullOrWhiteSpace(call.Reason) ? "Assistance requested" : call.Reason.Trim();
                 cmd.Parameters.Add("@Status", SqlDbType.NVarChar, 20).Value = call.Status;
                 cmd.Parameters.Add("@CreatedAt", SqlDbType.DateTime).Value = call.Timestamp;
 

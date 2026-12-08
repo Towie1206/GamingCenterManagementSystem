@@ -14,21 +14,21 @@ namespace GamingCenterManagementSystem.Models
     }
 
     /// <summary>
-    /// Dịch vụ sinh mã OTP ngẫu nhiên 6 số phục vụ mở khóa hoặc đặt lại mật khẩu cho hội viên.
+    /// Generates and validates 6-digit OTP codes for member account recovery and password resets.
     /// </summary>
     public class AccountRecoveryService
     {
         private readonly ConcurrentDictionary<int, RecoveryToken> _tokens = new();
 
         /// <summary>
-        /// Sinh mã OTP mới có hiệu lực trong 5 phút.
+        /// Generates a new OTP valid for 5 minutes by default.
         /// </summary>
         public string GenerateOtp(int userId, int validityMinutes = 5)
         {
             if (userId <= 0)
-                throw new ArgumentOutOfRangeException(nameof(userId), "Mã người dùng không hợp lệ.");
+                throw new ArgumentOutOfRangeException(nameof(userId), "Invalid user ID.");
             if (validityMinutes <= 0)
-                throw new ArgumentOutOfRangeException(nameof(validityMinutes), "Thời gian hiệu lực phải lớn hơn 0 phút.");
+                throw new ArgumentOutOfRangeException(nameof(validityMinutes), "Validity duration must be greater than 0 minutes.");
 
             string code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString("D6");
             var token = new RecoveryToken
@@ -44,20 +44,20 @@ namespace GamingCenterManagementSystem.Models
         }
 
         /// <summary>
-        /// Xác thực mã OTP. Chặn nếu hết hạn hoặc nhập sai quá 3 lần.
+        /// Validates an OTP code. Rejects expired codes or more than 3 failed attempts.
         /// </summary>
         public bool ValidateOtp(int userId, string? inputOtp, out string errorMessage)
         {
             errorMessage = string.Empty;
             if (userId <= 0)
             {
-                errorMessage = "Mã người dùng không hợp lệ.";
+                errorMessage = "Invalid user ID.";
                 return false;
             }
 
             if (!_tokens.TryGetValue(userId, out var token))
             {
-                errorMessage = "Không tìm thấy yêu cầu xác thực OTP.";
+                errorMessage = "No OTP verification request found.";
                 return false;
             }
 
@@ -65,19 +65,19 @@ namespace GamingCenterManagementSystem.Models
             {
                 if (token.IsUsed)
                 {
-                    errorMessage = "Mã OTP này đã được sử dụng trước đó.";
+                    errorMessage = "This OTP code has already been used.";
                     return false;
                 }
 
                 if (DateTime.Now > token.ExpireAt)
                 {
-                    errorMessage = "Mã OTP đã hết hạn (quá thời hạn 5 phút).";
+                    errorMessage = "OTP code has expired (exceeded 5-minute limit).";
                     return false;
                 }
 
                 if (token.FailedAttempts >= 3)
                 {
-                    errorMessage = "Bạn đã nhập sai OTP quá 3 lần. Vui lòng liên hệ quầy thu ngân.";
+                    errorMessage = "Too many invalid OTP attempts (3). Please contact the front desk.";
                     return false;
                 }
 
@@ -87,8 +87,8 @@ namespace GamingCenterManagementSystem.Models
                     token.FailedAttempts++;
                     int remaining = 3 - token.FailedAttempts;
                     errorMessage = remaining > 0
-                        ? $"Mã OTP không chính xác. Bạn còn {remaining} lần thử."
-                        : "Bạn đã nhập sai OTP quá 3 lần. Vui lòng liên hệ quầy thu ngân.";
+                        ? $"Incorrect OTP code. {remaining} attempt(s) remaining."
+                        : "Too many invalid OTP attempts (3). Please contact the front desk.";
                     return false;
                 }
 

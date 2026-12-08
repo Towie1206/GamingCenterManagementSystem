@@ -136,7 +136,7 @@ public class TournamentStationAndLeaderboardTests
 
         bool guestCanOpen = manager.CanGuestOrRegularAccountOpen("PC-12", out string guestReason);
         Assert.False(guestCanOpen);
-        Assert.Contains("Đang thi đấu giải - Trận Tứ kết 1", guestReason);
+        Assert.Contains("In Tournament - Trận Tứ kết 1", guestReason);
 
         var memberAccess = manager.CheckAccountAccess("PC-12", accountRole: "Member", isTournamentParticipant: false);
         Assert.False(memberAccess.IsAllowed);
@@ -159,9 +159,9 @@ public class TournamentStationAndLeaderboardTests
         var visual = manager.GetStationVisualInfo("PC-11");
 
         Assert.True(visual.TournamentMode);
-        Assert.Equal("🏆", visual.Icon);
-        Assert.Equal("Đang thi đấu giải - Trận Tứ kết 1", visual.BadgeText);
-        Assert.Contains("Đang thi đấu giải - Trận Tứ kết 1", visual.ButtonDisplayText);
+        Assert.Equal("[TOURNAMENT]", visual.Icon);
+        Assert.Equal("In Tournament - Trận Tứ kết 1", visual.BadgeText);
+        Assert.Contains("In Tournament - Trận Tứ kết 1", visual.ButtonDisplayText);
         Assert.Equal(TournamentMachineLockEngine.TournamentBackColor, visual.BackColor);
         Assert.Equal(TournamentMachineLockEngine.TournamentBorderColor, visual.BorderColor);
         Assert.Equal(TournamentMachineLockEngine.TournamentAccentGold, visual.AccentColor);
@@ -344,18 +344,18 @@ public class TournamentStationAndLeaderboardTests
             var service = new TournamentLeaderboardService(loadSampleData: true);
 
             string txt = service.BuildHallOfFameExportText(topCount: 3, generatedAt: new DateTime(2026, 11, 25, 10, 0, 0));
-            Assert.Contains("BẢNG VINH DANH TOP MVP", txt);
+            Assert.Contains("TOP MVP HALL OF FAME", txt);
             Assert.Contains(CenterProfileService.Current.DisplayBranchName, txt);
             Assert.Contains("Top 1", txt);
             Assert.Contains("Top 2", txt);
             Assert.Contains("Top 3", txt);
-            Assert.Contains("5,000,000 VNĐ", txt);
-            Assert.Contains("985 điểm", txt);
+            Assert.Contains("5,000,000 VND", txt);
+            Assert.Contains("985 pts", txt);
 
             string csv = service.BuildCsvExportText(topCount: 3);
             var lines = csv.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
             Assert.Equal(4, lines.Length);
-            Assert.StartsWith("Hang,TuyenThuMVP,DoiTuyen", lines[0]);
+            Assert.StartsWith("Rank,MvpPlayer,Team", lines[0]);
             Assert.Contains("Top 1", lines[1]);
             Assert.Contains("5000000", lines[1]);
 
@@ -369,8 +369,8 @@ public class TournamentStationAndLeaderboardTests
 
                 Assert.True(File.Exists(txtPath));
                 Assert.True(File.Exists(csvPath));
-                Assert.Contains("Nguyễn Minh Quân", File.ReadAllText(txtPath));
-                Assert.Contains("Nguyễn Minh Quân", File.ReadAllText(csvPath));
+                Assert.Contains("Nguyen Minh Quan", File.ReadAllText(txtPath));
+                Assert.Contains("Nguyen Minh Quan", File.ReadAllText(csvPath));
             }
             finally
             {
@@ -432,12 +432,12 @@ public class TournamentStationAndLeaderboardTests
             Application.DoEvents();
 
             Assert.Equal(6, dgv.Rows.Count);
-            Assert.Contains("thành công", lastPrompt ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("successfully", lastPrompt ?? string.Empty, StringComparison.OrdinalIgnoreCase);
 
             string exportText = form.BuildCurrentExportText(topCount: 3);
             Assert.Contains("Đỗ Trọng Kiên (KienBlack)", exportText);
-            Assert.Contains("8,000,000 VNĐ", exportText);
-            Assert.Contains("1,200 điểm", exportText);
+            Assert.Contains("8,000,000 VND", exportText);
+            Assert.Contains("1,200 pts", exportText);
 
             string tempFile = Path.Combine(Path.GetTempPath(), $"gcms_form_mvp_{Guid.NewGuid():N}.txt");
             try
@@ -585,12 +585,12 @@ public class TournamentStationAndLeaderboardTests
             string report = offlineDb.GeneratePrizeReport(tid, 12000000m);
 
             var profile = CenterProfileService.Current;
-            Assert.Contains($"BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — {profile.DisplayCenterName.ToUpperInvariant()}", report);
+            Assert.Contains($"PRIZE POOL DISTRIBUTION REPORT - {profile.DisplayCenterName.ToUpperInvariant()}", report);
             Assert.Contains(profile.DisplayBranchName.ToUpperInvariant(), report);
             Assert.Contains("Master Game Valorant Showdown 2026", report);
-            Assert.Contains("Đội vô địch: Master Dragon", report);
-            Assert.Contains("Đội á quân : Alpha Cyber Pro", report);
-            Assert.Contains("12.000.000 VNĐ", report);
+            Assert.Contains("Champion : Master Dragon", report);
+            Assert.Contains("Runner-Up: Alpha Cyber Pro", report);
+            Assert.Contains("12,000,000 VND", report);
         }
         finally
         {
@@ -730,11 +730,11 @@ public class TournamentStationAndLeaderboardTests
 
             cboMode.SelectedIndex = 1;
             Application.DoEvents();
-            Assert.Contains("/10 máy", lblCounter.Text);
+            Assert.Contains("/10 PCs", lblCounter.Text);
 
             cboMode.SelectedIndex = 2;
             Application.DoEvents();
-            Assert.Contains("/10 máy", lblCounter.Text);
+            Assert.Contains("/10 PCs", lblCounter.Text);
 
             form.Close();
         });

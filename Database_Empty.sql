@@ -9,8 +9,8 @@
 --   - Contains 0 zones, 0 stations, 0 demo members, 0 demo menus
 -- After running:
 --   1. Sign in as 'admin' -> change password immediately
---   2. Click 'Cài đặt quán' to configure your cafe name, branch, address, VietQR bank, and community links
---   3. Open 'Máy trạm & Dàn' -> create your Zones & prices -> Batch Add Stations
+--   2. Click 'Center Settings' to configure your cafe name, branch, address, VietQR bank, and community links
+--   3. Open 'Stations & Zones' -> create your Zones & prices -> Batch Add Stations
 --
 -- For quick demo/evaluation with sample 30-PC data, run Database.sql instead.
 -- =======================================================
@@ -181,7 +181,7 @@ BEGIN
     CREATE TABLE ServiceItem (
         ServiceId INT IDENTITY(1,1) PRIMARY KEY,
         ServiceName NVARCHAR(100) NOT NULL UNIQUE,
-        Category NVARCHAR(50) NOT NULL DEFAULT N'Đồ uống',
+        Category NVARCHAR(50) NOT NULL DEFAULT N'Drinks',
         UnitPrice DECIMAL(18,2) NOT NULL CHECK (UnitPrice >= 0),
         StockQuantity INT NOT NULL DEFAULT 0 CHECK (StockQuantity >= 0),
         IsActive BIT NOT NULL DEFAULT 1
@@ -284,7 +284,7 @@ BEGIN
         TeamName NVARCHAR(100) NOT NULL,
         TournamentTitle NVARCHAR(150) NOT NULL,
         GameTitle NVARCHAR(100) NOT NULL,
-        Venue NVARCHAR(200) NOT NULL DEFAULT N'Cyber Gaming Center',
+        Venue NVARCHAR(200) NOT NULL DEFAULT N'Cyber Gaming Center - Main Branch',
         MvpScore INT NOT NULL CHECK (MvpScore > 0),
         PrizeAmount DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (PrizeAmount >= 0),
         AchievementNote NVARCHAR(255) NULL,
@@ -363,7 +363,7 @@ BEGIN
         ExpectedCash DECIMAL(18,2) NOT NULL DEFAULT 0,
         ActualCash DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (ActualCash >= 0),
         Variance DECIMAL(18,2) NOT NULL DEFAULT 0,
-        StatusLabel NVARCHAR(30) NOT NULL DEFAULT N'Khớp két',
+        StatusLabel NVARCHAR(30) NOT NULL DEFAULT N'Balanced',
         Notes NVARCHAR(500) NULL,
         CONSTRAINT FK_ShiftHandoverLog_Cashier FOREIGN KEY (CashierUserId) REFERENCES dbo.AppUser(UserId) ON DELETE SET NULL
     );
@@ -390,7 +390,7 @@ BEGIN
 END
 GO
 
--- Default blank-slate CenterSettings row (owner customizes via 'Cài đặt quán' after first sign-in)
+-- Default blank-slate CenterSettings row (owner customizes via 'Center Settings' after first sign-in)
 IF NOT EXISTS (SELECT 1 FROM dbo.CenterSettings WHERE SettingId = 1)
 BEGIN
     INSERT INTO dbo.CenterSettings (
@@ -400,7 +400,7 @@ BEGIN
         HappyHourEnabled, HappyHourStartHour, HappyHourEndHour, HappyHourDiscountPercent
     )
     VALUES (
-        1, N'Cyber Gaming Center', N'Cơ sở chính', N'Chưa cấu hình địa chỉ', N'',
+        1, N'Cyber Gaming Center', N'Main Branch', N'High-Tech Park, Hanoi', N'',
         '970422', N'MBBank', NULL, N'CYBER GAMING CENTER',
         NULL, NULL, 8.00,
         1, 23, 11, 40.00
@@ -412,10 +412,10 @@ GO
 IF NOT EXISTS (SELECT 1 FROM dbo.TariffPlan)
 BEGIN
     INSERT INTO dbo.TariffPlan (PlanName, TariffType, FixedPrice, DiscountRate, StartHour, EndHour) VALUES
-    (N'Cước Theo Giờ Thường', 'Hourly', NULL, 0, NULL, NULL),
-    (N'Gói Combo Đêm Trọn Gói', 'NightCombo', 45000, 0, 22, 6),
-    (N'Gói Cước Ưu Đãi Giải Đấu Phòng Máy', 'Tournament', NULL, 0.5, NULL, NULL),
-    (N'Gói Ưu Đãi Hội Viên Vàng', 'MemberTier', NULL, 0.15, NULL, NULL);
+    (N'Standard Hourly Rate', 'Hourly', NULL, 0, NULL, NULL),
+    (N'Overnight Flat Combo', 'NightCombo', 45000, 0, 22, 6),
+    (N'Tournament 50% Rate', 'Tournament', NULL, 0.5, NULL, NULL),
+    (N'Member Tier Discount', 'MemberTier', NULL, 0.15, NULL, NULL);
 END
 GO
 
@@ -423,6 +423,6 @@ GO
 IF NOT EXISTS (SELECT 1 FROM dbo.AppUser WHERE Username = 'admin')
 BEGIN
     INSERT INTO dbo.AppUser (Username, PasswordHash, FullName, Role, Balance, MemberTier, IsActive)
-    VALUES ('admin', 'PBKDF2$100000$HT2Fz9/BeAfQTzMqnZjP/g==$RC7XFM/ytaI/u/f0Orj5uog92dHVeXzV4++U/PcRN9M=', N'Cyber Owner (Admin)', 'Admin', 0, 'Standard', 1);
+    VALUES ('admin', 'PBKDF2$100000$HT2Fz9/BeAfQTzMqnZjP/g==$RC7XFM/ytaI/u/f0Orj5uog92dHVeXzV4++U/PcRN9M=', N'Cyber Administrator', 'Admin', 0, 'Standard', 1);
 END
 GO

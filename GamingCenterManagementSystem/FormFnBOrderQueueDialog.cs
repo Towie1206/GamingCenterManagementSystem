@@ -9,8 +9,8 @@ using GamingCenterManagementSystem.Models;
 namespace GamingCenterManagementSystem
 {
     /// <summary>
-    /// Màn hình Hàng đợi duyệt đơn F&amp;B tại quầy (Pending -&gt; Served / Cancelled hoàn kho).
-    /// Dành cho cả Staff và Admin xử lý đơn gọi đồ ăn / nước uống từ máy khách hoặc POS.
+    /// Counter F&amp;B order approval queue (Pending -&gt; Served / Cancelled with stock restore).
+    /// Allows Staff and Admin to process food and drink orders from client stations or POS.
     /// </summary>
     public sealed class FormFnBOrderQueueDialog : Form
     {
@@ -49,8 +49,8 @@ namespace GamingCenterManagementSystem
                 {
                     MessageBox.Show(
                         this,
-                        "Chỉ Quản trị viên (Admin) hoặc Nhân viên thu ngân (Staff) mới có quyền duyệt đơn F&B!",
-                        "Giới hạn phân quyền",
+                        "Only Administrators (Admin) or Cashiers (Staff) are authorized to manage F&B orders!",
+                        "Access Denied",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     DialogResult = DialogResult.Cancel;
@@ -62,7 +62,7 @@ namespace GamingCenterManagementSystem
 
         private void InitializeLayout()
         {
-            Text = "Hàng Đợi Duyệt Đơn F&B Tại Quầy";
+            Text = "F&B Counter Order Queue";
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(920, 560);
@@ -79,7 +79,7 @@ namespace GamingCenterManagementSystem
             };
             var lblTitle = new Label
             {
-                Text = "HÀNG ĐỢI PHỤC VỤ ĐƠN F&B (CHỜ DUYỆT / ĐÃ GIAO / HỦY HOÀN KHO)",
+                Text = "F&B ORDER QUEUE (PENDING / SERVED / CANCELLED)",
                 Font = new Font("Segoe UI", 11.5F, FontStyle.Bold),
                 ForeColor = Color.White,
                 AutoSize = true,
@@ -87,7 +87,7 @@ namespace GamingCenterManagementSystem
             };
             var lblSub = new Label
             {
-                Text = "Xác nhận giao món tới máy trạm hoặc hủy đơn chờ để tự động hoàn tồn kho và trừ tiền khỏi phiên chơi",
+                Text = "Confirm delivery to stations or cancel pending orders to automatically restore stock and deduct session charges",
                 Font = new Font("Segoe UI", 8.5F),
                 ForeColor = Color.FromArgb(148, 163, 184),
                 AutoSize = true,
@@ -108,10 +108,10 @@ namespace GamingCenterManagementSystem
             _lblSummary.Location = new Point(14, 14);
             _lblSummary.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             _lblSummary.ForeColor = UiThemeHelper.TextPrimary;
-            _lblSummary.Text = "Đang tải danh sách đơn F&B...";
+            _lblSummary.Text = "Loading F&B orders...";
 
             _chkShowAll.Name = "chkShowAllActiveOrders";
-            _chkShowAll.Text = "Hiển thị cả đơn đã giao / đã hủy trong các phiên đang chơi";
+            _chkShowAll.Text = "Show served / cancelled orders in active sessions";
             _chkShowAll.AutoSize = true;
             _chkShowAll.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             _chkShowAll.Location = new Point(550, 14);
@@ -129,28 +129,28 @@ namespace GamingCenterManagementSystem
             };
 
             _btnServed.Name = "btnMarkOrderServed";
-            _btnServed.Text = "Xác nhận đã giao (Served)";
+            _btnServed.Text = "Mark as Served";
             _btnServed.Location = new Point(14, 10);
             _btnServed.Size = new Size(195, 36);
             _btnServed.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             _btnServed.Click += (_, _) => ProcessSelectedOrder("Served");
 
             _btnCancelOrder.Name = "btnCancelOrderRefundStock";
-            _btnCancelOrder.Text = "Hủy đơn & Hoàn kho";
+            _btnCancelOrder.Text = "Cancel & Restock";
             _btnCancelOrder.Location = new Point(218, 10);
             _btnCancelOrder.Size = new Size(165, 36);
             _btnCancelOrder.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             _btnCancelOrder.Click += (_, _) => ProcessSelectedOrder("Cancelled");
 
             _btnRefresh.Name = "btnRefreshOrderQueue";
-            _btnRefresh.Text = "Làm mới";
+            _btnRefresh.Text = "Refresh";
             _btnRefresh.Location = new Point(392, 10);
             _btnRefresh.Size = new Size(100, 36);
             _btnRefresh.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             _btnRefresh.Click += (_, _) => ReloadOrders();
 
             _btnClose.Name = "btnCloseOrderQueue";
-            _btnClose.Text = "Đóng";
+            _btnClose.Text = "Close";
             _btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             _btnClose.Location = new Point(806, 10);
             _btnClose.Size = new Size(100, 36);
@@ -195,36 +195,39 @@ namespace GamingCenterManagementSystem
                     MaPhien = $"#{o.SessionId}",
                     TenMon = o.ServiceName,
                     SoLuong = o.Quantity,
-                    ThanhTien = $"{o.TotalPrice:N0} đ",
+                    ThanhTien = $"{o.TotalPrice:N0} VND",
                     ThoiGian = o.OrderedAt.ToString("HH:mm:ss dd/MM"),
                     GhiChu = o.Note ?? string.Empty,
                     TrangThai = SessionService.GetOrderStatusDisplay(o.OrderStatus)
                 }).ToList();
 
-                SetHeader("MaDon", "Mã đơn");
-                SetHeader("MayTram", "Máy trạm");
-                SetHeader("MaPhien", "Phiên");
-                SetHeader("TenMon", "Món F&B");
-                SetHeader("SoLuong", "SL");
-                SetHeader("ThanhTien", "Thành tiền");
-                SetHeader("ThoiGian", "Giờ gọi");
-                SetHeader("GhiChu", "Ghi chú");
-                SetHeader("TrangThai", "Trạng thái");
+                SetHeader("MaDon", "Order ID");
+                SetHeader("MayTram", "Station");
+                SetHeader("MaPhien", "Session");
+                SetHeader("TenMon", "F&B Item");
+                SetHeader("SoLuong", "Qty");
+                SetHeader("ThanhTien", "Amount");
+                SetHeader("ThoiGian", "Ordered At");
+                SetHeader("GhiChu", "Note");
+                SetHeader("TrangThai", "Status");
 
                 foreach (DataGridViewRow row in _dgvOrders.Rows)
                 {
                     string st = row.Cells["TrangThai"].Value?.ToString() ?? string.Empty;
-                    if (st.Contains("Chờ", StringComparison.OrdinalIgnoreCase))
+                    if (st.Contains("Pending", StringComparison.OrdinalIgnoreCase)
+                        || st.Contains("Chờ", StringComparison.OrdinalIgnoreCase))
                     {
                         row.DefaultCellStyle.BackColor = Color.FromArgb(255, 247, 237);
                         row.DefaultCellStyle.ForeColor = Color.FromArgb(154, 52, 18);
                     }
-                    else if (st.Contains("Đã phục vụ", StringComparison.OrdinalIgnoreCase))
+                    else if (st.Contains("Served", StringComparison.OrdinalIgnoreCase)
+                        || st.Contains("Đã phục vụ", StringComparison.OrdinalIgnoreCase))
                     {
                         row.DefaultCellStyle.BackColor = Color.FromArgb(240, 253, 244);
                         row.DefaultCellStyle.ForeColor = Color.FromArgb(22, 101, 52);
                     }
-                    else if (st.Contains("Đã hủy", StringComparison.OrdinalIgnoreCase))
+                    else if (st.Contains("Cancelled", StringComparison.OrdinalIgnoreCase)
+                        || st.Contains("Đã hủy", StringComparison.OrdinalIgnoreCase))
                     {
                         row.DefaultCellStyle.BackColor = Color.FromArgb(254, 242, 242);
                         row.DefaultCellStyle.ForeColor = Color.FromArgb(153, 27, 27);
@@ -233,14 +236,14 @@ namespace GamingCenterManagementSystem
 
                 int pendingCount = _orders.Count(o => string.Equals(o.OrderStatus, "Pending", StringComparison.OrdinalIgnoreCase));
                 _lblSummary.Text = pendingCount > 0
-                    ? $"Đang có {pendingCount} đơn F&B chờ phục vụ (Tổng hiển thị: {_orders.Count})"
-                    : $"Không có đơn F&B chờ phục vụ (Tổng hiển thị: {_orders.Count})";
+                    ? $"{pendingCount} pending F&B order(s) (Showing: {_orders.Count})"
+                    : $"No pending F&B orders (Showing: {_orders.Count})";
 
                 UpdateActionButtonStates();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Không thể tải hàng đợi đơn F&B: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, $"Unable to load F&B order queue: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -274,7 +277,7 @@ namespace GamingCenterManagementSystem
             var selected = GetSelectedOrder();
             if (selected == null)
             {
-                MessageBox.Show(this, "Vui lòng chọn một đơn F&B đang chờ xử lý.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Please select a pending F&B order.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -282,9 +285,9 @@ namespace GamingCenterManagementSystem
             {
                 var confirm = MessageBox.Show(
                     this,
-                    $"Xác nhận hủy đơn #{selected.SessionServiceId} ({selected.Quantity}x {selected.ServiceName} — {selected.StationName})?\n" +
-                    $"Hệ thống sẽ tự động hoàn {selected.Quantity} vào tồn kho và trừ {selected.TotalPrice:N0} VNĐ khỏi phiên chơi.",
-                    "Xác nhận hủy đơn & hoàn kho",
+                    $"Confirm cancellation of order #{selected.SessionServiceId} ({selected.Quantity}x {selected.ServiceName} - {selected.StationName})?\n" +
+                    $"This will automatically return {selected.Quantity} to stock and deduct {selected.TotalPrice:N0} VND from the session.",
+                    "Confirm Cancel & Restock",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
                 if (confirm != DialogResult.Yes)
@@ -297,7 +300,7 @@ namespace GamingCenterManagementSystem
                 MessageBox.Show(
                     this,
                     msg,
-                    ok ? "Cập nhật đơn F&B thành công" : "Không thể cập nhật đơn",
+                    ok ? "Order Updated" : "Unable to Update Order",
                     MessageBoxButtons.OK,
                     ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
 
@@ -309,7 +312,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Lỗi cập nhật trạng thái đơn F&B: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, $"Error updating F&B order status: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

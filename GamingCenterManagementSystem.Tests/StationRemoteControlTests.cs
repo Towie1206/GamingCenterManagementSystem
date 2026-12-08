@@ -219,7 +219,7 @@ namespace GamingCenterManagementSystem.Tests
                     // Client attempts to unlock with correct password -> must fail because of server lock!
                     bool unlockResult = dashboard.TryUnlockStation("123456", out string unlockMsg);
                     Assert.False(unlockResult);
-                    Assert.Contains("khóa cưỡng chế", unlockMsg, StringComparison.OrdinalIgnoreCase);
+                    Assert.Contains("force-locked", unlockMsg, StringComparison.OrdinalIgnoreCase);
 
                     // Server dispatches unlock
                     StationRemoteControlService.SendUnlock(stId, stName, "Admin");

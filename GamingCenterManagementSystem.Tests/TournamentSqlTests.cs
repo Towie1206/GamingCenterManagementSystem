@@ -62,7 +62,7 @@ public sealed class TournamentSqlTests : IClassFixture<TournamentSqlTests.SqlDat
         Assert.Equal("Charlie", secondRound.ByeTeamName);
         Assert.Equal(2, secondRound.CreatedMatches.Count);
         Assert.Equal(1, tournament.Count("RoundNumber = 2 AND Team1Name = N'Charlie'" +
-            " AND Team2Name = N'BYE (Miễn đấu)' AND WinnerTeamName = N'Charlie'" +
+            " AND Team2Name = N'BYE' AND WinnerTeamName = N'Charlie'" +
             " AND Score = N'1-0' AND Status = N'Finished' AND AssignedStationIds IS NULL"));
         var semifinal = Assert.Single(secondRound.CreatedMatches, match => match.Status == "Pending");
         tournament.Database.UpdateMatchScore(semifinal.MatchId, 2, 0, "Alpha");

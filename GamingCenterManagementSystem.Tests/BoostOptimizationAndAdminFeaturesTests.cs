@@ -268,13 +268,13 @@ namespace GamingCenterManagementSystem.Tests
             var summary = HappyHourRevenueAnalysis.Summarize(sessions, new DateTime(2026, 6, 1), new DateTime(2026, 6, 1), custom);
             Assert.Equal(2, summary.Count);
             Assert.Equal(30000m, summary.Single(x => x.Period == "Happy Hours").Revenue);
-            Assert.Equal(40000m, summary.Single(x => x.Period == "Giờ tiêu chuẩn").Revenue);
+            Assert.Equal(40000m, summary.Single(x => x.Period == "Standard Hours").Revenue);
 
             // Disabled Happy Hours routes all sessions to standard
             var disabled = new CenterProfile { HappyHourEnabled = false, HappyHourStartHour = 21, HappyHourEndHour = 7 };
             var disabledSummary = HappyHourRevenueAnalysis.Summarize(sessions, new DateTime(2026, 6, 1), new DateTime(2026, 6, 1), disabled);
             Assert.Single(disabledSummary);
-            Assert.Equal("Giờ tiêu chuẩn", disabledSummary[0].Period);
+            Assert.Equal("Standard Hours", disabledSummary[0].Period);
             Assert.Equal(70000m, disabledSummary[0].Revenue);
         }
 
@@ -316,16 +316,16 @@ namespace GamingCenterManagementSystem.Tests
 
             string receipt = ThermalReceiptFormatter.FormatSessionReceipt(result, services, "Thu ngân A");
 
-            Assert.Contains("HD-000042", receipt);
+            Assert.Contains("INV-000042", receipt);
             Assert.Contains("VIP-07", receipt);
             Assert.Contains("proplayer99", receipt);
             Assert.Contains("Mì Trứng Xúc Xích", receipt);
             Assert.Contains("Sting Dâu", receipt);
             Assert.DoesNotContain("Món Đã Hủy Không Tính", receipt);
-            Assert.Contains("Thuế GTGT (8%", receipt);
-            Assert.Contains("Trừ ví hội viên: 40.000 đ", receipt);
-            Assert.Contains("Thu tiền mặt: 13.000 đ", receipt);
-            Assert.Contains("Số dư ví còn lại: 0 đ", receipt);
+            Assert.Contains("VAT (8%", receipt);
+            Assert.Contains("Wallet Deducted: 40,000 VND", receipt);
+            Assert.Contains("Cash Due: 13,000 VND", receipt);
+            Assert.Contains("Remaining Balance: 0 VND", receipt);
 
             string[] lines = receipt.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
             foreach (string line in lines)
@@ -400,8 +400,8 @@ namespace GamingCenterManagementSystem.Tests
                     Assert.NotNull(capturedReceiptText);
                     Assert.Contains(availableStation.StationName, capturedReceiptText!);
                     Assert.Contains(firstItem.ServiceName, capturedReceiptText!);
-                    Assert.Contains("TỔNG THANH TOÁN", capturedReceiptText!);
-                    Assert.Contains("Thuế GTGT", capturedReceiptText!);
+                    Assert.Contains("GRAND TOTAL", capturedReceiptText!);
+                    Assert.Contains("VAT (", capturedReceiptText!);
 
                     form1.Close();
                 }
@@ -601,7 +601,7 @@ namespace GamingCenterManagementSystem.Tests
                 stationNames);
             Assert.Contains("VIP-01", csvReport);
             Assert.Contains("\"PRO, \"\"ESPORTS\"\"-05\"", csvReport);
-            Assert.Contains("TỔNG HỢP", csvReport);
+            Assert.Contains("SUMMARY", csvReport);
             Assert.DoesNotContain("PC-01", csvReport);
         }
 
@@ -742,17 +742,17 @@ namespace GamingCenterManagementSystem.Tests
             decimal balanceBefore = target.Balance;
 
             // Top up 500,000đ -> automatically earns >= 50 points
-            Assert.True(offlineUserDal.TopUpBalance(target.UserId, 500000m, "Tiền mặt tại quầy"));
+            Assert.True(offlineUserDal.TopUpBalance(target.UserId, 500000m, "Cash at Counter"));
             var afterTopUp = offlineUserDal.GetById(target.UserId)!;
             Assert.True(afterTopUp.LoyaltyPoints >= pointsBefore + 50);
 
             // Reject below minimum 50 points
             Assert.False(offlineUserDal.RedeemLoyaltyPoints(target.UserId, 20, out _, out string minErr));
-            Assert.Contains("tối thiểu", minErr, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Minimum redemption", minErr, StringComparison.OrdinalIgnoreCase);
 
             // Reject excessive points
             Assert.False(offlineUserDal.RedeemLoyaltyPoints(target.UserId, afterTopUp.LoyaltyPoints + 500, out _, out string insErr));
-            Assert.Contains("không đủ", insErr, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Insufficient loyalty points", insErr, StringComparison.OrdinalIgnoreCase);
 
             // Valid redemption of 50 points -> +5,000 VNĐ
             int ptsBeforeRedeem = afterTopUp.LoyaltyPoints;
@@ -790,7 +790,7 @@ namespace GamingCenterManagementSystem.Tests
                     Assert.True(createdId > 0);
 
                     // TopUp 500,000đ -> upgrades tier to Gold and awards points >= 50
-                    Assert.True(liveUserDal.TopUpBalance(createdId, 500000m, "Tiền mặt tại quầy"));
+                    Assert.True(liveUserDal.TopUpBalance(createdId, 500000m, "Cash at Counter"));
                     var refreshed = liveUserDal.GetById(createdId)!;
                     Assert.True(refreshed.LoyaltyPoints >= 50, $"Expected >= 50 points after 500k topup, got {refreshed.LoyaltyPoints}");
 
@@ -911,7 +911,7 @@ namespace GamingCenterManagementSystem.Tests
             Assert.Throws<ArgumentException>(() => offlineAudit.QueryLogs(new DateTime(2026, 6, 5), new DateTime(2026, 6, 1)));
 
             string csv = DBAuditLog.ExportToCsv(onlyCritical);
-            Assert.Contains("Mã log,Thời gian,Tài khoản thao tác", csv);
+            Assert.Contains("Log ID,Timestamp,Actor Username", csv);
             Assert.Contains("\"Reset mật khẩu, ghi chú \"\"khẩn\"\"\"", csv);
 
             // Live SQL test + cleanup
@@ -965,7 +965,7 @@ namespace GamingCenterManagementSystem.Tests
             Assert.True(offlineUserDal.SetUserActiveStatus(member.UserId, true));
 
             // 3. TopUp + Deduct
-            Assert.True(offlineUserDal.TopUpBalance(member.UserId, 50000m, "Tiền mặt tại quầy"));
+            Assert.True(offlineUserDal.TopUpBalance(member.UserId, 50000m, "Cash at Counter"));
             Assert.True(offlineUserDal.DeductBalance(member.UserId, 10000m));
 
             // 4. Close session
@@ -1243,13 +1243,13 @@ namespace GamingCenterManagementSystem.Tests
 
                 // Double cancellation must be blocked!
                 Assert.False(offlineBilling.UpdateSessionServiceStatus(orderToCancel.SessionServiceId, "Cancelled", out string doubleCancelErr));
-                Assert.Contains("hủy", doubleCancelErr, StringComparison.OrdinalIgnoreCase);
+                Assert.Contains("already cancelled", doubleCancelErr, StringComparison.OrdinalIgnoreCase);
 
                 // Serve Order #2 -> removes from pending queue and blocks subsequent cancellation
                 var orderToServe = pendingBefore[1];
                 Assert.True(offlineBilling.UpdateSessionServiceStatus(orderToServe.SessionServiceId, "Served", out string serveErr), serveErr);
                 Assert.False(offlineBilling.UpdateSessionServiceStatus(orderToServe.SessionServiceId, "Cancelled", out string cancelServedErr));
-                Assert.Contains("đã giao", cancelServedErr, StringComparison.OrdinalIgnoreCase);
+                Assert.Contains("already been served", cancelServedErr, StringComparison.OrdinalIgnoreCase);
 
                 var pendingAfter = offlineBilling.GetPendingServiceOrders().Where(p => p.SessionId == activeSession.SessionId).ToList();
                 Assert.Empty(pendingAfter);

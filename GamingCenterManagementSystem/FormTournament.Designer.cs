@@ -110,7 +110,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(517, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Tổ chức giải đấu cộng đồng, khóa cụm máy thi đấu & trao thưởng";
+            lblSubtitle.Text = "Organize community tournaments, lock match station clusters & award prizes";
             // 
             // lblTitle
             // 
@@ -121,7 +121,7 @@ namespace GamingCenterManagementSystem
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(424, 25);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "QUẢN LÝ GIẢI ĐẤU PHÒNG MÁY & XẾP TRẬN";
+            lblTitle.Text = "TOURNAMENT & MATCH MANAGEMENT";
             // 
             // pnlStats
             // 
@@ -144,7 +144,7 @@ namespace GamingCenterManagementSystem
             lblSoTranDau.Name = "lblSoTranDau";
             lblSoTranDau.Size = new Size(147, 17);
             lblSoTranDau.TabIndex = 2;
-            lblSoTranDau.Text = "Tổng số trận đấu: 0";
+            lblSoTranDau.Text = "Total Matches: 0";
             // 
             // lblGiaiDangDienRa
             // 
@@ -155,7 +155,7 @@ namespace GamingCenterManagementSystem
             lblGiaiDangDienRa.Name = "lblGiaiDangDienRa";
             lblGiaiDangDienRa.Size = new Size(139, 17);
             lblGiaiDangDienRa.TabIndex = 1;
-            lblGiaiDangDienRa.Text = "Đang diễn ra: 0";
+            lblGiaiDangDienRa.Text = "Ongoing: 0";
             // 
             // lblTongSoGiai
             // 
@@ -166,7 +166,7 @@ namespace GamingCenterManagementSystem
             lblTongSoGiai.Name = "lblTongSoGiai";
             lblTongSoGiai.Size = new Size(130, 17);
             lblTongSoGiai.TabIndex = 0;
-            lblTongSoGiai.Text = "Tổng số giải: 0";
+            lblTongSoGiai.Text = "Total Tournaments: 0";
             // 
             // pnlLeft
             // 
@@ -195,7 +195,7 @@ namespace GamingCenterManagementSystem
             grpDieuPhoiMay.Size = new Size(340, 326);
             grpDieuPhoiMay.TabIndex = 1;
             grpDieuPhoiMay.TabStop = false;
-            grpDieuPhoiMay.Text = "Điều Phối Cụm Máy Thi Đấu";
+            grpDieuPhoiMay.Text = "Match Station Cluster Control";
             // 
             // cboCheDoKhoaMay
             // 
@@ -204,8 +204,8 @@ namespace GamingCenterManagementSystem
             cboCheDoKhoaMay.FormattingEnabled = true;
             cboCheDoKhoaMay.Items.AddRange(new object[]
             {
-                "5 máy (1 đội)",
-                "10 máy (Trận 5v5)"
+                "5 PCs (1 Team)",
+                "10 PCs (5v5 Match)"
             });
             cboCheDoKhoaMay.Location = new Point(15, 42);
             cboCheDoKhoaMay.Name = "cboCheDoKhoaMay";
@@ -222,7 +222,7 @@ namespace GamingCenterManagementSystem
             btnMoKhoaMay.Name = "btnMoKhoaMay";
             btnMoKhoaMay.Size = new Size(305, 34);
             btnMoKhoaMay.TabIndex = 5;
-            btnMoKhoaMay.Text = "GIẢI PHÓNG CỤM MÁY (Available)";
+            btnMoKhoaMay.Text = "RELEASE STATIONS (Available)";
             btnMoKhoaMay.UseVisualStyleBackColor = false;
             // 
             // btnKhoaMayGiaiDau
@@ -235,7 +235,7 @@ namespace GamingCenterManagementSystem
             btnKhoaMayGiaiDau.Name = "btnKhoaMayGiaiDau";
             btnKhoaMayGiaiDau.Size = new Size(305, 34);
             btnKhoaMayGiaiDau.TabIndex = 4;
-            btnKhoaMayGiaiDau.Text = "KÍCH HOẠT & KHÓA CỤM MÁY THI ĐẤU";
+            btnKhoaMayGiaiDau.Text = "ACTIVATE & LOCK MATCH STATIONS";
             btnKhoaMayGiaiDau.UseVisualStyleBackColor = false;
             // 
             // clbDanMay
@@ -256,7 +256,7 @@ namespace GamingCenterManagementSystem
             lblSoMayDaChon.Name = "lblSoMayDaChon";
             lblSoMayDaChon.Size = new Size(268, 15);
             lblSoMayDaChon.TabIndex = 3;
-            lblSoMayDaChon.Text = "Đã chọn: 0/5 máy (Sẵn sàng khóa: 0/5)";
+            lblSoMayDaChon.Text = "Selected: 0/5 PCs (Ready to lock: 0/5)";
             // 
             // lblChonDanMay
             // 
@@ -267,7 +267,7 @@ namespace GamingCenterManagementSystem
             lblChonDanMay.Name = "lblChonDanMay";
             lblChonDanMay.Size = new Size(250, 15);
             lblChonDanMay.TabIndex = 0;
-            lblChonDanMay.Text = "Chế độ khóa cụm máy (5 / 10 / nguyên dàn):";
+            lblChonDanMay.Text = "Station lock mode (5 / 10 / full zone):";
             // 
             // grpGiaiDau
             // 
@@ -295,7 +295,7 @@ namespace GamingCenterManagementSystem
             grpGiaiDau.Size = new Size(340, 375);
             grpGiaiDau.TabIndex = 0;
             grpGiaiDau.TabStop = false;
-            grpGiaiDau.Text = "Thông Tin Giải Đấu";
+            grpGiaiDau.Text = "Tournament Details";
             // 
             // btnLamMoi
             // 
@@ -307,7 +307,7 @@ namespace GamingCenterManagementSystem
             btnLamMoi.Name = "btnLamMoi";
             btnLamMoi.Size = new Size(145, 30);
             btnLamMoi.TabIndex = 17;
-            btnLamMoi.Text = "Làm Mới";
+            btnLamMoi.Text = "Refresh";
             btnLamMoi.UseVisualStyleBackColor = false;
             // 
             // btnXoaGiai
@@ -320,7 +320,7 @@ namespace GamingCenterManagementSystem
             btnXoaGiai.Name = "btnXoaGiai";
             btnXoaGiai.Size = new Size(145, 30);
             btnXoaGiai.TabIndex = 16;
-            btnXoaGiai.Text = "Xóa Giải";
+            btnXoaGiai.Text = "Delete";
             btnXoaGiai.UseVisualStyleBackColor = false;
             // 
             // btnCapNhatGiai
@@ -333,7 +333,7 @@ namespace GamingCenterManagementSystem
             btnCapNhatGiai.Name = "btnCapNhatGiai";
             btnCapNhatGiai.Size = new Size(145, 30);
             btnCapNhatGiai.TabIndex = 15;
-            btnCapNhatGiai.Text = "Cập Nhật";
+            btnCapNhatGiai.Text = "Update";
             btnCapNhatGiai.UseVisualStyleBackColor = false;
             // 
             // btnTaoGiai
@@ -346,7 +346,7 @@ namespace GamingCenterManagementSystem
             btnTaoGiai.Name = "btnTaoGiai";
             btnTaoGiai.Size = new Size(145, 30);
             btnTaoGiai.TabIndex = 14;
-            btnTaoGiai.Text = "Tạo Giải Mới";
+            btnTaoGiai.Text = "Create Tournament";
             btnTaoGiai.UseVisualStyleBackColor = false;
             // 
             // cboTournamentStatus
@@ -368,7 +368,7 @@ namespace GamingCenterManagementSystem
             lblTournamentStatus.Name = "lblTournamentStatus";
             lblTournamentStatus.Size = new Size(62, 15);
             lblTournamentStatus.TabIndex = 12;
-            lblTournamentStatus.Text = "Trạng thái:";
+            lblTournamentStatus.Text = "Status:";
             // 
             // dtpStartDate
             // 
@@ -388,7 +388,7 @@ namespace GamingCenterManagementSystem
             lblStartDate.Name = "lblStartDate";
             lblStartDate.Size = new Size(82, 15);
             lblStartDate.TabIndex = 10;
-            lblStartDate.Text = "Ngày bắt đầu:";
+            lblStartDate.Text = "Start Date:";
             // 
             // txtPrizePool
             // 
@@ -407,7 +407,7 @@ namespace GamingCenterManagementSystem
             lblPrizePool.Name = "lblPrizePool";
             lblPrizePool.Size = new Size(80, 15);
             lblPrizePool.TabIndex = 8;
-            lblPrizePool.Text = "Tổng thưởng:";
+            lblPrizePool.Text = "Prize Pool:";
             // 
             // cboFormatType
             // 
@@ -428,7 +428,7 @@ namespace GamingCenterManagementSystem
             lblFormatType.Name = "lblFormatType";
             lblFormatType.Size = new Size(81, 15);
             lblFormatType.TabIndex = 6;
-            lblFormatType.Text = "Thể thức đấu:";
+            lblFormatType.Text = "Format:";
             // 
             // txtGameTitle
             // 
@@ -446,7 +446,7 @@ namespace GamingCenterManagementSystem
             lblGameTitle.Name = "lblGameTitle";
             lblGameTitle.Size = new Size(59, 15);
             lblGameTitle.TabIndex = 4;
-            lblGameTitle.Text = "Tựa game:";
+            lblGameTitle.Text = "Game Title:";
             // 
             // txtTenGiai
             // 
@@ -464,7 +464,7 @@ namespace GamingCenterManagementSystem
             lblTenGiai.Name = "lblTenGiai";
             lblTenGiai.Size = new Size(72, 15);
             lblTenGiai.TabIndex = 2;
-            lblTenGiai.Text = "Tên giải đấu:";
+            lblTenGiai.Text = "Tournament:";
             // 
             // txtTournamentId
             // 
@@ -483,7 +483,7 @@ namespace GamingCenterManagementSystem
             lblTournamentId.Name = "lblTournamentId";
             lblTournamentId.Size = new Size(49, 15);
             lblTournamentId.TabIndex = 0;
-            lblTournamentId.Text = "Mã giải:";
+            lblTournamentId.Text = "Tournament ID:";
             // 
             // pnlMain
             // 
@@ -523,7 +523,7 @@ namespace GamingCenterManagementSystem
             grpDanhSachGiai.Size = new Size(754, 250);
             grpDanhSachGiai.TabIndex = 0;
             grpDanhSachGiai.TabStop = false;
-            grpDanhSachGiai.Text = "Danh Sách Giải Đấu Phòng Máy";
+            grpDanhSachGiai.Text = "Tournament List";
             // 
             // dgvGiaiDau
             // 
@@ -554,7 +554,7 @@ namespace GamingCenterManagementSystem
             grpQuanLyTran.Size = new Size(754, 357);
             grpQuanLyTran.TabIndex = 0;
             grpQuanLyTran.TabStop = false;
-            grpQuanLyTran.Text = "Xếp Trận Đấu & Cập Nhật Tỉ Số";
+            grpQuanLyTran.Text = "Match Scheduling & Score Updates";
             // 
             // dgvTranDau
             // 
@@ -607,7 +607,7 @@ namespace GamingCenterManagementSystem
             btnTaoVongSau.Name = "btnTaoVongSau";
             btnTaoVongSau.Size = new Size(210, 32);
             btnTaoVongSau.TabIndex = 14;
-            btnTaoVongSau.Text = "Tạo cặp đấu vòng sau";
+            btnTaoVongSau.Text = "Generate Next Round";
             btnTaoVongSau.UseVisualStyleBackColor = false;
             // 
             // btnCapNhatKetQua
@@ -620,7 +620,7 @@ namespace GamingCenterManagementSystem
             btnCapNhatKetQua.Name = "btnCapNhatKetQua";
             btnCapNhatKetQua.Size = new Size(148, 32);
             btnCapNhatKetQua.TabIndex = 13;
-            btnCapNhatKetQua.Text = "Cập Nhật Tỉ Số";
+            btnCapNhatKetQua.Text = "Update Score";
             btnCapNhatKetQua.UseVisualStyleBackColor = false;
             // 
             // btnThemTranDau
@@ -633,7 +633,7 @@ namespace GamingCenterManagementSystem
             btnThemTranDau.Name = "btnThemTranDau";
             btnThemTranDau.Size = new Size(138, 32);
             btnThemTranDau.TabIndex = 12;
-            btnThemTranDau.Text = "Xếp Cặp Đấu";
+            btnThemTranDau.Text = "Add Match";
             btnThemTranDau.UseVisualStyleBackColor = false;
             // 
             // cboMatchStatus
@@ -655,7 +655,7 @@ namespace GamingCenterManagementSystem
             lblMatchStatus.Name = "lblMatchStatus";
             lblMatchStatus.Size = new Size(62, 15);
             lblMatchStatus.TabIndex = 10;
-            lblMatchStatus.Text = "Trạng thái:";
+            lblMatchStatus.Text = "Status:";
             // 
             // txtScore
             // 
@@ -674,7 +674,7 @@ namespace GamingCenterManagementSystem
             lblScore.Name = "lblScore";
             lblScore.Size = new Size(41, 15);
             lblScore.TabIndex = 8;
-            lblScore.Text = "Tỉ số:";
+            lblScore.Text = "Score:";
             // 
             // cboWinnerTeam
             // 
@@ -694,7 +694,7 @@ namespace GamingCenterManagementSystem
             lblWinnerTeam.Name = "lblWinnerTeam";
             lblWinnerTeam.Size = new Size(67, 15);
             lblWinnerTeam.TabIndex = 6;
-            lblWinnerTeam.Text = "Đội thắng:";
+            lblWinnerTeam.Text = "Winner:";
             // 
             // txtTeam2
             // 
@@ -708,11 +708,11 @@ namespace GamingCenterManagementSystem
             // 
             lblTeam2.AutoSize = true;
             lblTeam2.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
-            lblTeam2.Location = new Point(330, 15);
+            lblTeam2.Location = new Point(325, 15);
             lblTeam2.Name = "lblTeam2";
-            lblTeam2.Size = new Size(41, 15);
+            lblTeam2.Size = new Size(44, 15);
             lblTeam2.TabIndex = 4;
-            lblTeam2.Text = "Đội 2:";
+            lblTeam2.Text = "Team 2:";
             // 
             // txtTeam1
             // 
@@ -726,11 +726,11 @@ namespace GamingCenterManagementSystem
             // 
             lblTeam1.AutoSize = true;
             lblTeam1.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
-            lblTeam1.Location = new Point(115, 15);
+            lblTeam1.Location = new Point(110, 15);
             lblTeam1.Name = "lblTeam1";
-            lblTeam1.Size = new Size(41, 15);
+            lblTeam1.Size = new Size(44, 15);
             lblTeam1.TabIndex = 2;
-            lblTeam1.Text = "Đội 1:";
+            lblTeam1.Text = "Team 1:";
             // 
             // txtRoundNumber
             // 
@@ -749,7 +749,7 @@ namespace GamingCenterManagementSystem
             lblRoundNumber.Name = "lblRoundNumber";
             lblRoundNumber.Size = new Size(40, 15);
             lblRoundNumber.TabIndex = 0;
-            lblRoundNumber.Text = "Vòng:";
+            lblRoundNumber.Text = "Round:";
             // 
             // FormTournament
             // 
@@ -764,7 +764,7 @@ namespace GamingCenterManagementSystem
             MinimumSize = new Size(1000, 700);
             Name = "FormTournament";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Quản Lý Giải Đấu Phòng Máy | CyberPOS";
+            Text = "Tournament Management | CyberPOS";
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlStats.ResumeLayout(false);

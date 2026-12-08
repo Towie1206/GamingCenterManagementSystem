@@ -4,7 +4,7 @@ using System.Threading;
 namespace GamingCenterManagementSystem.Models
 {
     /// <summary>
-    /// Model tin nhắn trao đổi 2 chiều giữa Khách tại máy trạm và Thu ngân/Kỹ thuật viên tại quầy.
+    /// Model for two-way chat messages between station players and counter staff/technicians.
     /// </summary>
     public class ChatMessage
     {
@@ -43,10 +43,10 @@ namespace GamingCenterManagementSystem.Models
             string? quickTag = null)
         {
             if (stationId <= 0)
-                throw new ArgumentOutOfRangeException(nameof(stationId), "Mã máy trạm phải lớn hơn 0.");
+                throw new ArgumentOutOfRangeException(nameof(stationId), "Station ID must be greater than 0.");
 
             if (string.IsNullOrWhiteSpace(messageText))
-                throw new ArgumentException("Nội dung tin nhắn không được để trống.", nameof(messageText));
+                throw new ArgumentException("Message content cannot be empty.", nameof(messageText));
 
             MessageId = Interlocked.Increment(ref _idCounter);
             StationId = stationId;
@@ -82,8 +82,8 @@ namespace GamingCenterManagementSystem.Models
             if (IsSentByStaff)
             {
                 string rolePrefix = string.Equals(SenderRole, "Admin", StringComparison.OrdinalIgnoreCase)
-                    ? "Quản Lý"
-                    : "Thu Ngân";
+                    ? "Manager"
+                    : "Cashier";
                 return $"[{rolePrefix} - {SenderDisplayName}] ({FormattedTime})";
             }
 

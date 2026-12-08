@@ -11,10 +11,10 @@ using GamingCenterManagementSystem.Models;
 namespace GamingCenterManagementSystem
 {
     /// <summary>
-    /// Hộp thoại Trung tâm Quản trị &amp; Cài đặt Quán Net dành riêng cho Quản trị viên (Admin):
-    /// Tab 1: Thương hiệu quán, VietQR, QR cộng đồng và chính sách VAT / Happy Hours.
-    /// Tab 2: Nhật ký hệ thống &amp; Bảo mật (Audit Log) với bộ lọc và xuất Excel CSV.
-    /// Tab 3: Sao lưu (Backup .bak) &amp; Khôi phục (Restore .bak) cơ sở dữ liệu SQL Server trực tiếp.
+    /// Admin Control Center &amp; Gaming Center Settings dialog (Admin only):
+    /// Tab 1: Center branding, VietQR, community links, and VAT / Happy Hours policies.
+    /// Tab 2: System &amp; Security Audit Log with filtering and Excel CSV export.
+    /// Tab 3: Direct SQL Server Backup (.bak) and Restore (.bak) maintenance.
     /// </summary>
     public sealed class FormCenterSettingsDialog : Form
     {
@@ -114,8 +114,8 @@ namespace GamingCenterManagementSystem
                 {
                     MessageBox.Show(
                         this,
-                        "Chỉ Quản trị viên (Admin) mới có quyền cấu hình thương hiệu quán, xem Nhật ký hệ thống và Sao lưu/Khôi phục CSDL!",
-                        "Giới hạn phân quyền",
+                        "Only Administrators (Admin) can configure center branding, view Audit Logs, and run Database Backup/Restore.",
+                        "Access Restricted",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     DialogResult = DialogResult.Cancel;
@@ -126,7 +126,7 @@ namespace GamingCenterManagementSystem
 
         private void InitializeLayout()
         {
-            Text = "Quản Trị Hệ Thống, Thương Hiệu & Sao Lưu CSDL (Admin)";
+            Text = "System Administration, Branding & Database Backup (Admin)";
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 680);
@@ -145,7 +145,7 @@ namespace GamingCenterManagementSystem
             };
             var lblTitle = new Label
             {
-                Text = "TRUNG TÂM QUẢN TRỊ PHÒNG MÁY (ADMIN CONTROL CENTER)",
+                Text = "ADMIN CONTROL CENTER",
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 ForeColor = Color.White,
                 AutoSize = true,
@@ -153,7 +153,7 @@ namespace GamingCenterManagementSystem
             };
             var lblSub = new Label
             {
-                Text = "Cấu hình thương hiệu & VietQR / Happy Hours  |  Nhật ký bảo mật (Audit Log)  |  Sao lưu & Khôi phục SQL Server (.bak)",
+                Text = "Center Branding & VietQR / Happy Hours  |  Security Audit Log  |  SQL Server Backup & Restore (.bak)",
                 Font = new Font("Segoe UI", 8.5F),
                 ForeColor = Color.FromArgb(148, 163, 184),
                 AutoSize = true,
@@ -169,15 +169,15 @@ namespace GamingCenterManagementSystem
             _tabAdminCenter.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 
             _tabBranding.Name = "tabBrandingPolicy";
-            _tabBranding.Text = "Thương Hiệu & Chính Sách";
+            _tabBranding.Text = "Branding & Policies";
             _tabBranding.BackColor = UiThemeHelper.CanvasLight;
 
             _tabAuditLog.Name = "tabAuditLog";
-            _tabAuditLog.Text = "Nhật Ký Hệ Thống (Audit Log)";
+            _tabAuditLog.Text = "System Audit Log";
             _tabAuditLog.BackColor = UiThemeHelper.CanvasLight;
 
             _tabDatabaseBackup.Name = "tabDatabaseBackup";
-            _tabDatabaseBackup.Text = "Sao Lưu & Khôi Phục CSDL (.bak)";
+            _tabDatabaseBackup.Text = "Database Backup & Restore (.bak)";
             _tabDatabaseBackup.BackColor = UiThemeHelper.CanvasLight;
 
             BuildBrandingTab();
@@ -197,21 +197,21 @@ namespace GamingCenterManagementSystem
 
             // Bottom global action bar
             _btnSave.Name = "btnSaveSettings";
-            _btnSave.Text = "Lưu Cấu Hình Quán";
+            _btnSave.Text = "Save Center Settings";
             _btnSave.Location = new Point(12, 634);
             _btnSave.Size = new Size(185, 36);
             _btnSave.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             _btnSave.Click += (_, _) => SaveProfile();
 
             _btnReset.Name = "btnResetSettings";
-            _btnReset.Text = "Khôi phục mặc định";
+            _btnReset.Text = "Restore Defaults";
             _btnReset.Location = new Point(208, 634);
             _btnReset.Size = new Size(165, 36);
             _btnReset.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             _btnReset.Click += (_, _) => BindProfile(CenterProfile.CreateDefault());
 
             _btnClose.Name = "btnCloseSettings";
-            _btnClose.Text = "Đóng";
+            _btnClose.Text = "Close";
             _btnClose.Location = new Point(678, 634);
             _btnClose.Size = new Size(110, 36);
             _btnClose.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -229,27 +229,27 @@ namespace GamingCenterManagementSystem
             // Group 1: Brand & Location
             var grpBrand = new GroupBox
             {
-                Text = "1. Thông Tin Phòng Máy / Chi Nhánh",
+                Text = "1. Gaming Center & Branch Information",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 Location = new Point(12, 10),
                 Size = new Size(744, 142)
             };
 
-            AddField(grpBrand, "Tên phòng máy (*):", _txtCenterName, "txtCenterName", 16, 28, 330);
-            AddField(grpBrand, "Tên cơ sở / Chi nhánh:", _txtBranchName, "txtBranchName", 368, 28, 358);
-            AddField(grpBrand, "Địa chỉ phòng máy:", _txtAddress, "txtAddress", 16, 82, 505);
+            AddField(grpBrand, "Center Name (*):", _txtCenterName, "txtCenterName", 16, 28, 330);
+            AddField(grpBrand, "Branch / Location Name:", _txtBranchName, "txtBranchName", 368, 28, 358);
+            AddField(grpBrand, "Center Address:", _txtAddress, "txtAddress", 16, 82, 505);
             AddField(grpBrand, "Hotline:", _txtHotline, "txtHotline", 538, 82, 188);
 
             // Group 2: VietQR & Community Links
             var grpPayment = new GroupBox
             {
-                Text = "2. Tài Khoản VietQR & Liên Kết Cộng Đồng",
+                Text = "2. VietQR Payment Account & Community Links",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 Location = new Point(12, 160),
                 Size = new Size(744, 196)
             };
 
-            var lblBank = new Label { Text = "Ngân hàng:", Location = new Point(16, 28), AutoSize = true, Font = new Font("Segoe UI", 9F) };
+            var lblBank = new Label { Text = "Bank:", Location = new Point(16, 28), AutoSize = true, Font = new Font("Segoe UI", 9F) };
             _cboBank.Name = "cboBank";
             _cboBank.DropDownStyle = ComboBoxStyle.DropDownList;
             _cboBank.Location = new Point(16, 48);
@@ -268,15 +268,15 @@ namespace GamingCenterManagementSystem
             grpPayment.Controls.Add(lblBank);
             grpPayment.Controls.Add(_cboBank);
 
-            AddField(grpPayment, "Mã BIN (6 số):", _txtBankBin, "txtBankBin", 244, 28, 114);
-            AddField(grpPayment, "Số tài khoản:", _txtBankAccount, "txtBankAccount", 370, 28, 166);
-            AddField(grpPayment, "Chủ tài khoản:", _txtBankAccountName, "txtBankAccountName", 548, 28, 178);
-            AddField(grpPayment, "Link nhóm Zalo (QR Cộng đồng):", _txtZaloUrl, "txtZaloUrl", 16, 84, 346);
-            AddField(grpPayment, "Link Fanpage Facebook:", _txtFanpageUrl, "txtFanpageUrl", 378, 84, 348);
+            AddField(grpPayment, "BIN (6 digits):", _txtBankBin, "txtBankBin", 244, 28, 114);
+            AddField(grpPayment, "Account Number:", _txtBankAccount, "txtBankAccount", 370, 28, 166);
+            AddField(grpPayment, "Account Holder:", _txtBankAccountName, "txtBankAccountName", 548, 28, 178);
+            AddField(grpPayment, "Zalo Group URL (Community QR):", _txtZaloUrl, "txtZaloUrl", 16, 84, 346);
+            AddField(grpPayment, "Facebook Fanpage URL:", _txtFanpageUrl, "txtFanpageUrl", 378, 84, 348);
 
             var lblBankHint = new Label
             {
-                Text = "Mọi mã VietQR nạp ví tại máy khách & quầy thu ngân sẽ tự động sinh theo ngân hàng và số tài khoản trên.",
+                Text = "All wallet top-up VietQR codes on client workstations and the cashier POS will be generated using the bank account above.",
                 Font = new Font("Segoe UI", 8.25F, FontStyle.Italic),
                 ForeColor = UiThemeHelper.TextSecondary,
                 Location = new Point(16, 146),
@@ -287,13 +287,13 @@ namespace GamingCenterManagementSystem
             // Group 3: VAT & Happy Hours
             var grpPolicy = new GroupBox
             {
-                Text = "3. Chính Sách Hóa Đơn VAT & Khung Giờ Happy Hours (Động Toàn Hệ Thống)",
+                Text = "3. POS VAT Invoice & Dynamic Happy Hours Policy (System-Wide)",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 Location = new Point(12, 364),
                 Size = new Size(744, 96)
             };
 
-            var lblVat = new Label { Text = "Thuế VAT POS (%):", Location = new Point(16, 30), AutoSize = true, Font = new Font("Segoe UI", 9F) };
+            var lblVat = new Label { Text = "POS VAT (%):", Location = new Point(16, 30), AutoSize = true, Font = new Font("Segoe UI", 9F) };
             _nudVat.Name = "nudVat";
             _nudVat.Location = new Point(16, 52);
             _nudVat.Size = new Size(80, 24);
@@ -303,7 +303,7 @@ namespace GamingCenterManagementSystem
             _nudVat.Font = new Font("Segoe UI", 9F);
 
             _chkHappyHour.Name = "chkHappyHour";
-            _chkHappyHour.Text = "Áp dụng Happy Hours";
+            _chkHappyHour.Text = "Enable Happy Hours";
             _chkHappyHour.Location = new Point(132, 53);
             _chkHappyHour.AutoSize = true;
             _chkHappyHour.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -316,7 +316,7 @@ namespace GamingCenterManagementSystem
                 UpdatePreview();
             };
 
-            var lblStart = new Label { Text = "Từ (giờ):", Location = new Point(325, 30), AutoSize = true, Font = new Font("Segoe UI", 9F) };
+            var lblStart = new Label { Text = "From (hour):", Location = new Point(325, 30), AutoSize = true, Font = new Font("Segoe UI", 9F) };
             _nudStartHour.Name = "nudStartHour";
             _nudStartHour.Location = new Point(325, 52);
             _nudStartHour.Size = new Size(80, 24);
@@ -324,7 +324,7 @@ namespace GamingCenterManagementSystem
             _nudStartHour.Maximum = 23;
             _nudStartHour.Font = new Font("Segoe UI", 9F);
 
-            var lblEnd = new Label { Text = "Đến (giờ):", Location = new Point(430, 30), AutoSize = true, Font = new Font("Segoe UI", 9F) };
+            var lblEnd = new Label { Text = "To (hour):", Location = new Point(430, 30), AutoSize = true, Font = new Font("Segoe UI", 9F) };
             _nudEndHour.Name = "nudEndHour";
             _nudEndHour.Location = new Point(430, 52);
             _nudEndHour.Size = new Size(80, 24);
@@ -332,7 +332,7 @@ namespace GamingCenterManagementSystem
             _nudEndHour.Maximum = 23;
             _nudEndHour.Font = new Font("Segoe UI", 9F);
 
-            var lblDisc = new Label { Text = "Giảm giá (%):", Location = new Point(538, 30), AutoSize = true, Font = new Font("Segoe UI", 9F) };
+            var lblDisc = new Label { Text = "Discount (%):", Location = new Point(538, 30), AutoSize = true, Font = new Font("Segoe UI", 9F) };
             _nudDiscount.Name = "nudDiscount";
             _nudDiscount.Location = new Point(538, 52);
             _nudDiscount.Size = new Size(88, 24);
@@ -371,7 +371,7 @@ namespace GamingCenterManagementSystem
                 Padding = new Padding(8)
             };
 
-            var lblFrom = new Label { Text = "Từ ngày:", Location = new Point(10, 14), AutoSize = true, Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) };
+            var lblFrom = new Label { Text = "From:", Location = new Point(10, 14), AutoSize = true, Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) };
             _dtpAuditFrom.Name = "dtpAuditFrom";
             _dtpAuditFrom.Format = DateTimePickerFormat.Short;
             _dtpAuditFrom.Location = new Point(70, 10);
@@ -379,7 +379,7 @@ namespace GamingCenterManagementSystem
             _dtpAuditFrom.Font = new Font("Segoe UI", 8.5F);
             _dtpAuditFrom.Value = DateTime.Today.AddDays(-7);
 
-            var lblTo = new Label { Text = "Đến:", Location = new Point(188, 14), AutoSize = true, Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) };
+            var lblTo = new Label { Text = "To:", Location = new Point(188, 14), AutoSize = true, Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) };
             _dtpAuditTo.Name = "dtpAuditTo";
             _dtpAuditTo.Format = DateTimePickerFormat.Short;
             _dtpAuditTo.Location = new Point(224, 10);
@@ -387,40 +387,40 @@ namespace GamingCenterManagementSystem
             _dtpAuditTo.Font = new Font("Segoe UI", 8.5F);
             _dtpAuditTo.Value = DateTime.Today;
 
-            var lblActor = new Label { Text = "Từ khóa:", Location = new Point(342, 14), AutoSize = true, Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) };
+            var lblActor = new Label { Text = "Keyword:", Location = new Point(342, 14), AutoSize = true, Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) };
             _txtAuditActor.Name = "txtAuditActor";
             _txtAuditActor.Location = new Point(402, 10);
             _txtAuditActor.Size = new Size(146, 24);
             _txtAuditActor.Font = new Font("Segoe UI", 8.5F);
-            _txtAuditActor.PlaceholderText = "nhân viên / chi tiết...";
+            _txtAuditActor.PlaceholderText = "staff / details...";
 
-            var lblAction = new Label { Text = "Hành động:", Location = new Point(10, 48), AutoSize = true, Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) };
+            var lblAction = new Label { Text = "Action:", Location = new Point(10, 48), AutoSize = true, Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) };
             _cboAuditAction.Name = "cboAuditAction";
             _cboAuditAction.DropDownStyle = ComboBoxStyle.DropDownList;
             _cboAuditAction.Location = new Point(84, 44);
             _cboAuditAction.Size = new Size(216, 24);
             _cboAuditAction.Font = new Font("Segoe UI", 8.5F);
-            _cboAuditAction.Items.Add(new AuditActionOption("Tất cả", "Tất cả hành động"));
+            _cboAuditAction.Items.Add(new AuditActionOption("All", "All actions"));
             foreach (string action in AuditActionType.All)
                 _cboAuditAction.Items.Add(new AuditActionOption(action, AuditActionType.GetDisplayLabel(action)));
             _cboAuditAction.SelectedIndex = 0;
 
             _btnAuditFilter.Name = "btnAuditFilter";
-            _btnAuditFilter.Text = "Lọc nhật ký";
+            _btnAuditFilter.Text = "Filter Logs";
             _btnAuditFilter.Location = new Point(312, 42);
             _btnAuditFilter.Size = new Size(108, 28);
             _btnAuditFilter.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             _btnAuditFilter.Click += (_, _) => ReloadEmbeddedAuditLogs();
 
             _btnAuditExport.Name = "btnAuditExport";
-            _btnAuditExport.Text = "Xuất CSV";
+            _btnAuditExport.Text = "Export CSV";
             _btnAuditExport.Location = new Point(428, 42);
             _btnAuditExport.Size = new Size(104, 28);
             _btnAuditExport.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             _btnAuditExport.Click += (_, _) => ExportEmbeddedAuditCsv();
 
             _btnAuditFullScreen.Name = "btnAuditFullScreen";
-            _btnAuditFullScreen.Text = "Mở cửa sổ lớn";
+            _btnAuditFullScreen.Text = "Full Window";
             _btnAuditFullScreen.Location = new Point(540, 42);
             _btnAuditFullScreen.Size = new Size(124, 28);
             _btnAuditFullScreen.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
@@ -436,7 +436,7 @@ namespace GamingCenterManagementSystem
             _lblAuditCount.Size = new Size(740, 18);
             _lblAuditCount.Font = new Font("Segoe UI", 8.25F, FontStyle.Italic);
             _lblAuditCount.ForeColor = UiThemeHelper.TextSecondary;
-            _lblAuditCount.Text = "Chọn 'Lọc nhật ký' để tra cứu thao tác nhạy cảm trong hệ thống.";
+            _lblAuditCount.Text = "Click 'Filter Logs' to search sensitive system operations.";
 
             pnlFilter.Controls.AddRange(new Control[]
             {
@@ -470,7 +470,7 @@ namespace GamingCenterManagementSystem
             // Group Backup
             var grpBackup = new GroupBox
             {
-                Text = "1. Sao Lưu Cơ Sở Dữ Liệu SQL Server (.bak)",
+                Text = "1. SQL Server Database Backup (.bak)",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 Location = new Point(12, 60),
                 Size = new Size(744, 124)
@@ -478,7 +478,7 @@ namespace GamingCenterManagementSystem
 
             var lblBakPath = new Label
             {
-                Text = "Đường dẫn tệp sao lưu (.bak):",
+                Text = "Backup file path (.bak):",
                 Location = new Point(14, 28),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F)
@@ -490,14 +490,14 @@ namespace GamingCenterManagementSystem
             _txtBackupPath.Font = new Font("Segoe UI", 9F);
 
             _btnBrowseBackup.Name = "btnBrowseBackup";
-            _btnBrowseBackup.Text = "Chọn nơi lưu...";
+            _btnBrowseBackup.Text = "Browse...";
             _btnBrowseBackup.Location = new Point(610, 46);
             _btnBrowseBackup.Size = new Size(118, 28);
             _btnBrowseBackup.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             _btnBrowseBackup.Click += (_, _) => BrowseBackupFile();
 
             _btnRunBackup.Name = "btnBackupDb";
-            _btnRunBackup.Text = "Sao Lưu CSDL Ngay (.bak)";
+            _btnRunBackup.Text = "Backup Database Now (.bak)";
             _btnRunBackup.Location = new Point(14, 82);
             _btnRunBackup.Size = new Size(216, 32);
             _btnRunBackup.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -505,7 +505,7 @@ namespace GamingCenterManagementSystem
 
             var lblBackupHint = new Label
             {
-                Text = "Khuyến nghị lưu vào thư mục Backup mặc định của SQL Server để tránh lỗi quyền ghi (Error 3201).",
+                Text = "Recommended: save to SQL Server's default Backup folder to avoid write permission errors (Error 3201).",
                 Location = new Point(242, 86),
                 Size = new Size(486, 28),
                 Font = new Font("Segoe UI", 8.25F, FontStyle.Italic),
@@ -517,7 +517,7 @@ namespace GamingCenterManagementSystem
             // Group Restore
             var grpRestore = new GroupBox
             {
-                Text = "2. Kiểm Tra & Khôi Phục Cơ Sở Dữ Liệu (.bak)",
+                Text = "2. Verify & Restore Database (.bak)",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 Location = new Point(12, 194),
                 Size = new Size(744, 144)
@@ -525,7 +525,7 @@ namespace GamingCenterManagementSystem
 
             var lblResPath = new Label
             {
-                Text = "Tệp sao lưu (.bak) cần khôi phục:",
+                Text = "Backup file (.bak) to restore:",
                 Location = new Point(14, 28),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F)
@@ -537,21 +537,21 @@ namespace GamingCenterManagementSystem
             _txtRestorePath.Font = new Font("Segoe UI", 9F);
 
             _btnBrowseRestore.Name = "btnBrowseRestore";
-            _btnBrowseRestore.Text = "Chọn tệp .bak...";
+            _btnBrowseRestore.Text = "Select .bak...";
             _btnBrowseRestore.Location = new Point(610, 46);
             _btnBrowseRestore.Size = new Size(118, 28);
             _btnBrowseRestore.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             _btnBrowseRestore.Click += (_, _) => BrowseRestoreFile();
 
             _btnVerifyBackup.Name = "btnVerifyBak";
-            _btnVerifyBackup.Text = "Kiểm Tra Toàn Vẹn (.bak)";
+            _btnVerifyBackup.Text = "Verify Integrity (.bak)";
             _btnVerifyBackup.Location = new Point(14, 82);
             _btnVerifyBackup.Size = new Size(192, 32);
             _btnVerifyBackup.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             _btnVerifyBackup.Click += (_, _) => VerifyBackup();
 
             _btnRunRestore.Name = "btnRestoreDb";
-            _btnRunRestore.Text = "Khôi Phục CSDL (Ghi Đè)";
+            _btnRunRestore.Text = "Restore DB (Overwrite)";
             _btnRunRestore.Location = new Point(218, 82);
             _btnRunRestore.Size = new Size(204, 32);
             _btnRunRestore.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -564,7 +564,7 @@ namespace GamingCenterManagementSystem
 
             var lblRestoreWarn = new Label
             {
-                Text = "Cảnh báo: Khôi phục sẽ ngắt tạm thời các kết nối hiện tại và ghi đè toàn bộ dữ liệu trong SQL Server bằng bản sao lưu.",
+                Text = "Warning: Restoring will disconnect active sessions and overwrite all SQL Server data with the backup.",
                 Location = new Point(14, 118),
                 Size = new Size(714, 20),
                 Font = new Font("Segoe UI", 8.25F, FontStyle.Bold),
@@ -579,7 +579,7 @@ namespace GamingCenterManagementSystem
             // Log output
             var lblLog = new Label
             {
-                Text = "Nhật ký thao tác bảo trì CSDL:",
+                Text = "Database maintenance log:",
                 Location = new Point(12, 346),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold)
@@ -612,8 +612,8 @@ namespace GamingCenterManagementSystem
             _txtBackupPath.Text = Path.Combine(defaultDir, fileName);
 
             _lblServerBackupInfo.Text = !string.IsNullOrWhiteSpace(_serverDefaultBackupDir)
-                ? $"CSDL đang kết nối: {Database.DefaultDatabase} | Thư mục Backup mặc định SQL Server:\n{_serverDefaultBackupDir}"
-                : $"CSDL mục tiêu: {Database.DefaultDatabase} | Chưa truy vấn được thư mục Backup SQL Server (kiểm tra dịch vụ SQL).";
+                ? $"Connected DB: {Database.DefaultDatabase} | SQL Server Default Backup Folder:\n{_serverDefaultBackupDir}"
+                : $"Target DB: {Database.DefaultDatabase} | Could not query SQL Server backup folder (check SQL service).";
         }
 
         private void AppendMaintenanceLog(string message)
@@ -626,7 +626,7 @@ namespace GamingCenterManagementSystem
         {
             using var sfd = new SaveFileDialog
             {
-                Title = "Chọn vị trí lưu tệp sao lưu CSDL (.bak)",
+                Title = "Select destination for Database Backup (.bak)",
                 Filter = "SQL Server Backup (*.bak)|*.bak",
                 FileName = $"{Database.DefaultDatabase}_{DateTime.Now:yyyyMMdd_HHmm}.bak"
             };
@@ -641,7 +641,7 @@ namespace GamingCenterManagementSystem
         {
             using var ofd = new OpenFileDialog
             {
-                Title = "Chọn tệp sao lưu CSDL (.bak) để khôi phục",
+                Title = "Select Database Backup (.bak) to restore",
                 Filter = "SQL Server Backup (*.bak)|*.bak"
             };
             if (!string.IsNullOrWhiteSpace(_serverDefaultBackupDir) && Directory.Exists(_serverDefaultBackupDir))
@@ -655,7 +655,7 @@ namespace GamingCenterManagementSystem
         {
             if (CurrentUserSession.IsLoggedIn && !CurrentUserSession.IsAdmin)
             {
-                MessageBox.Show(this, "Chỉ Admin mới có quyền sao lưu CSDL.", "Giới hạn phân quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Only Admin can back up the database.", "Access Restricted", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -663,8 +663,8 @@ namespace GamingCenterManagementSystem
             try
             {
                 bool ok = _dbMaintenance.BackupDatabase(_txtBackupPath.Text, out string msg);
-                AppendMaintenanceLog(ok ? $"[OK] {msg.Replace("\n", " ")}" : $"[LỖI] {msg.Replace("\n", " ")}");
-                MessageBox.Show(this, msg, ok ? "Sao lưu CSDL thành công" : "Sao lưu thất bại",
+                AppendMaintenanceLog(ok ? $"[OK] {msg.Replace("\n", " ")}" : $"[ERROR] {msg.Replace("\n", " ")}");
+                MessageBox.Show(this, msg, ok ? "Database Backup Succeeded" : "Backup Failed",
                     MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Error);
                 if (ok)
                 {
@@ -684,8 +684,8 @@ namespace GamingCenterManagementSystem
             try
             {
                 bool ok = _dbMaintenance.VerifyBackupFile(_txtRestorePath.Text, out string msg);
-                AppendMaintenanceLog(ok ? $"[VERIFY OK] {msg}" : $"[VERIFY LỖI] {msg}");
-                MessageBox.Show(this, msg, ok ? "Tệp sao lưu hợp lệ" : "Tệp sao lưu không hợp lệ",
+                AppendMaintenanceLog(ok ? $"[VERIFY OK] {msg}" : $"[VERIFY ERROR] {msg}");
+                MessageBox.Show(this, msg, ok ? "Valid Backup File" : "Invalid Backup File",
                     MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
             }
             finally
@@ -698,22 +698,22 @@ namespace GamingCenterManagementSystem
         {
             if (CurrentUserSession.IsLoggedIn && !CurrentUserSession.IsAdmin)
             {
-                MessageBox.Show(this, "Chỉ Admin mới có quyền khôi phục CSDL.", "Giới hạn phân quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Only Admin can restore the database.", "Access Restricted", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             string path = _txtRestorePath.Text.Trim();
             if (string.IsNullOrWhiteSpace(path))
             {
-                MessageBox.Show(this, "Vui lòng chọn tệp sao lưu (.bak) cần khôi phục.", "Thiếu tệp sao lưu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Please select a backup file (.bak) to restore.", "Missing Backup File", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             var confirm1 = MessageBox.Show(
                 this,
-                $"BẠN SẮP KHÔI PHỤC TOÀN BỘ CƠ SỞ DỮ LIỆU TỪ TỆP:\n{path}\n\n" +
-                "Mọi dữ liệu phát sinh sau thời điểm tạo bản sao lưu này sẽ bị ghi đè hoàn toàn. Bạn có chắc chắn muốn tiếp tục?",
-                "Xác nhận khôi phục CSDL (Bước 1/2)",
+                $"YOU ARE ABOUT TO RESTORE THE ENTIRE DATABASE FROM:\n{path}\n\n" +
+                "All data created after this backup will be permanently overwritten. Are you sure you want to continue?",
+                "Confirm Database Restore (Step 1/2)",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
             if (confirm1 != DialogResult.Yes)
@@ -721,8 +721,8 @@ namespace GamingCenterManagementSystem
 
             var confirm2 = MessageBox.Show(
                 this,
-                "Xác nhận lần cuối: Đóng toàn bộ phiên kết nối SQL hiện hành và ghi đè CSDL ngay bây giờ?",
-                "Xác nhận khôi phục CSDL (Bước 2/2)",
+                "Final confirmation: Close all active SQL connections and overwrite the database now?",
+                "Confirm Database Restore (Step 2/2)",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Exclamation);
             if (confirm2 != DialogResult.Yes)
@@ -732,8 +732,8 @@ namespace GamingCenterManagementSystem
             try
             {
                 bool ok = _dbMaintenance.RestoreDatabase(path, out string msg);
-                AppendMaintenanceLog(ok ? $"[RESTORE OK] {msg.Replace("\n", " ")}" : $"[RESTORE LỖI] {msg.Replace("\n", " ")}");
-                MessageBox.Show(this, msg, ok ? "Khôi phục CSDL thành công" : "Khôi phục thất bại",
+                AppendMaintenanceLog(ok ? $"[RESTORE OK] {msg.Replace("\n", " ")}" : $"[RESTORE ERROR] {msg.Replace("\n", " ")}");
+                MessageBox.Show(this, msg, ok ? "Database Restore Succeeded" : "Restore Failed",
                     MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Error);
                 if (ok && _auditLoadedOnce)
                     ReloadEmbeddedAuditLogs();
@@ -752,11 +752,11 @@ namespace GamingCenterManagementSystem
                 DateTime to = _dtpAuditTo.Value.Date;
                 if (from > to)
                 {
-                    MessageBox.Show(this, "Từ ngày không được sau Đến ngày.", "Bộ lọc ngày không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, "Start date cannot be later than end date.", "Invalid Date Filter", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                string? action = _cboAuditAction.SelectedItem is AuditActionOption opt && opt.Value != "Tất cả" ? opt.Value : null;
+                string? action = _cboAuditAction.SelectedItem is AuditActionOption opt && opt.Value != "All" ? opt.Value : null;
                 _embeddedAuditLogs = _dbAudit.QueryLogs(from, to, _txtAuditActor.Text.Trim(), action, null, maxRows: 300);
 
                 _dgvAudit.DataSource = _embeddedAuditLogs.Select(x => new
@@ -768,19 +768,19 @@ namespace GamingCenterManagementSystem
                     ChiTiet = x.Details
                 }).ToList();
 
-                if (_dgvAudit.Columns["ThoiGian"] is DataGridViewColumn cTime) { cTime.HeaderText = "Thời gian"; cTime.FillWeight = 95; }
-                if (_dgvAudit.Columns["NhanVien"] is DataGridViewColumn cActor) { cActor.HeaderText = "Người thực hiện"; cActor.FillWeight = 95; }
-                if (_dgvAudit.Columns["HanhDong"] is DataGridViewColumn cAct) { cAct.HeaderText = "Hành động"; cAct.FillWeight = 115; }
-                if (_dgvAudit.Columns["MucDo"] is DataGridViewColumn cSev) { cSev.HeaderText = "Mức độ"; cSev.FillWeight = 55; }
-                if (_dgvAudit.Columns["ChiTiet"] is DataGridViewColumn cDet) { cDet.HeaderText = "Chi tiết thao tác"; cDet.FillWeight = 220; }
+                if (_dgvAudit.Columns["ThoiGian"] is DataGridViewColumn cTime) { cTime.HeaderText = "Timestamp"; cTime.FillWeight = 95; }
+                if (_dgvAudit.Columns["NhanVien"] is DataGridViewColumn cActor) { cActor.HeaderText = "Actor"; cActor.FillWeight = 95; }
+                if (_dgvAudit.Columns["HanhDong"] is DataGridViewColumn cAct) { cAct.HeaderText = "Action"; cAct.FillWeight = 115; }
+                if (_dgvAudit.Columns["MucDo"] is DataGridViewColumn cSev) { cSev.HeaderText = "Severity"; cSev.FillWeight = 55; }
+                if (_dgvAudit.Columns["ChiTiet"] is DataGridViewColumn cDet) { cDet.HeaderText = "Details"; cDet.FillWeight = 220; }
 
                 int criticals = _embeddedAuditLogs.Count(x => string.Equals(x.Severity, "Critical", StringComparison.OrdinalIgnoreCase));
                 int warnings = _embeddedAuditLogs.Count(x => string.Equals(x.Severity, "Warning", StringComparison.OrdinalIgnoreCase));
-                _lblAuditCount.Text = $"Tìm thấy {_embeddedAuditLogs.Count:N0} bản ghi | Quan trọng (Critical): {criticals} | Cảnh báo (Warning): {warnings}";
+                _lblAuditCount.Text = $"Found {_embeddedAuditLogs.Count:N0} records | Critical: {criticals} | Warning: {warnings}";
             }
             catch (Exception ex)
             {
-                _lblAuditCount.Text = $"Lỗi tải nhật ký: {ex.Message}";
+                _lblAuditCount.Text = $"Error loading audit logs: {ex.Message}";
             }
         }
 
@@ -791,23 +791,23 @@ namespace GamingCenterManagementSystem
                 ReloadEmbeddedAuditLogs();
                 if (_embeddedAuditLogs.Count == 0)
                 {
-                    MessageBox.Show(this, "Không có dữ liệu nhật ký để xuất CSV.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, "No audit log records available to export.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
             }
 
             using var sfd = new SaveFileDialog
             {
-                Title = "Xuất Nhật Ký Hệ Thống ra Excel CSV",
+                Title = "Export System Audit Log to Excel CSV",
                 Filter = "Excel CSV (UTF-8) (*.csv)|*.csv",
-                FileName = $"NhatKyHeThong_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+                FileName = $"AuditLog_{DateTime.Now:yyyyMMdd_HHmm}.csv"
             };
             if (sfd.ShowDialog(this) != DialogResult.OK)
                 return;
 
             string csv = DBAuditLog.ExportToCsv(_embeddedAuditLogs);
             File.WriteAllText(sfd.FileName, csv, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
-            MessageBox.Show(this, $"Đã xuất {_embeddedAuditLogs.Count:N0} bản ghi Nhật ký hệ thống tới:\n{sfd.FileName}", "Xuất CSV thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, $"Exported {_embeddedAuditLogs.Count:N0} audit log records to:\n{sfd.FileName}", "CSV Export Succeeded", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private static void AddField(GroupBox parent, string labelText, TextBox tb, string name, int x, int y, int width)
@@ -870,7 +870,7 @@ namespace GamingCenterManagementSystem
         {
             string selectedBankName = _cboBank.SelectedItem is VietnamBankOption opt
                 ? opt.ShortName
-                : CenterProfileService.VietnamBanks.FirstOrDefault(b => b.Bin == _txtBankBin.Text.Trim())?.ShortName ?? "Ngân hàng";
+                : CenterProfileService.VietnamBanks.FirstOrDefault(b => b.Bin == _txtBankBin.Text.Trim())?.ShortName ?? "Bank";
 
             return new CenterProfile
             {
@@ -896,16 +896,16 @@ namespace GamingCenterManagementSystem
         {
             var p = BuildProfileFromInputs();
             string bankText = string.IsNullOrWhiteSpace(p.BankAccountNumber)
-                ? "Chưa cấu hình STK"
+                ? "Not configured"
                 : $"{p.BankName} {p.BankAccountNumber}";
-            _lblPreview.Text = $"Xem trước tiêu đề hóa đơn: {p.ReceiptHeader}  |  VietQR: {bankText}  |  {p.HappyHourSummary}";
+            _lblPreview.Text = $"Receipt header preview: {p.ReceiptHeader}  |  VietQR: {bankText}  |  {p.HappyHourSummary}";
         }
 
         public bool TrySaveFromUi(out string message)
         {
             if (CurrentUserSession.IsLoggedIn && !CurrentUserSession.IsAdmin)
             {
-                message = "Chỉ Quản trị viên (Admin) mới có quyền lưu cấu hình quán.";
+                message = "Only Administrators (Admin) can save center settings.";
                 return false;
             }
 
@@ -921,15 +921,15 @@ namespace GamingCenterManagementSystem
         {
             if (!TrySaveFromUi(out string note))
             {
-                MessageBox.Show(this, note, "Kiểm tra cấu hình", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, note, "Settings Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             string info = string.IsNullOrWhiteSpace(note)
-                ? "Đã lưu cấu hình phòng máy vào SQL Server! Toàn bộ giao diện, hóa đơn, VietQR, Happy Hours và Trợ lý AI đã được cập nhật."
+                ? "Center settings saved to SQL Server! Branding, receipts, VietQR, Happy Hours, and AI Advisor have been updated."
                 : note;
 
-            MessageBox.Show(this, info, "Lưu cấu hình thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, info, "Settings Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
             DialogResult = DialogResult.OK;
             Close();
         }

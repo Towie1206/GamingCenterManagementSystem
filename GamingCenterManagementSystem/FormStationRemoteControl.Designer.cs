@@ -71,7 +71,7 @@ namespace GamingCenterManagementSystem
             this.ClientSize = new System.Drawing.Size(920, 680);
             this.MinimumSize = new System.Drawing.Size(860, 620);
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Trung Tâm Điều Khiển & Quản Trị Máy Trạm Từ Xa | CyberPOS";
+            this.Text = "Remote Station Control & Management | CyberPOS";
             this.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
             this.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
 
@@ -87,14 +87,14 @@ namespace GamingCenterManagementSystem
             this.lblHeaderTitle.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblHeaderTitle.Font = new System.Drawing.Font("Segoe UI", 13.5F, System.Drawing.FontStyle.Bold);
             this.lblHeaderTitle.ForeColor = System.Drawing.Color.White;
-            this.lblHeaderTitle.Text = "TRUNG TÂM ĐIỀU KHIỂN & QUẢN TRỊ MÁY TRẠM TỪ XA";
+            this.lblHeaderTitle.Text = "REMOTE STATION CONTROL & MANAGEMENT";
             this.lblHeaderTitle.Height = 26;
 
             // lblHeaderSub
             this.lblHeaderSub.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lblHeaderSub.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblHeaderSub.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-            this.lblHeaderSub.Text = "Quyền Quản Trị Máy Tổng • Tắt game, chuyển trạm, khóa cưỡng chế & chụp màn hình";
+            this.lblHeaderSub.Text = "Server Admin Authority | Kill apps, transfer sessions, force lock & capture screenshots";
             this.lblHeaderSub.Height = 20;
 
             // pnlStationBanner
@@ -109,7 +109,7 @@ namespace GamingCenterManagementSystem
             this.lblStationInfo.Dock = System.Windows.Forms.DockStyle.Left;
             this.lblStationInfo.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.lblStationInfo.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            this.lblStationInfo.Text = "Máy trạm: PC-01 | Zone: Dàn Standard (10.000đ/h) | Khách: Khách vãng lai";
+            this.lblStationInfo.Text = "Station: PC-01 | Zone: Standard Zone (10,000 VND/h) | Guest: Walk-in";
             this.lblStationInfo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblStationInfo.AutoSize = true;
 
@@ -118,7 +118,7 @@ namespace GamingCenterManagementSystem
             this.lblStationStatusBadge.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblStationStatusBadge.ForeColor = System.Drawing.Color.White;
             this.lblStationStatusBadge.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
-            this.lblStationStatusBadge.Text = "TRẠNG THÁI: BÌNH THƯỜNG";
+            this.lblStationStatusBadge.Text = "STATUS: NORMAL";
             this.lblStationStatusBadge.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.lblStationStatusBadge.Padding = new System.Windows.Forms.Padding(10, 4, 10, 4);
             this.lblStationStatusBadge.AutoSize = true;
@@ -133,7 +133,7 @@ namespace GamingCenterManagementSystem
             this.tabMain.Controls.Add(this.tabScreenshot);
 
             // tabForceLock
-            this.tabForceLock.Text = "Khóa máy & Nguồn";
+            this.tabForceLock.Text = "Lock & Power";
             this.tabForceLock.BackColor = System.Drawing.Color.White;
             this.tabForceLock.Padding = new System.Windows.Forms.Padding(16);
             this.tabForceLock.Controls.Add(this.grpAlert);
@@ -143,7 +143,7 @@ namespace GamingCenterManagementSystem
             // grpLockControls
             this.grpLockControls.Dock = System.Windows.Forms.DockStyle.Top;
             this.grpLockControls.Height = 150;
-            this.grpLockControls.Text = "Khóa Màn Hình Cưỡng Chế (Client Force Lock)";
+            this.grpLockControls.Text = "Force Screen Lock (Client Force Lock)";
             this.grpLockControls.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             this.grpLockControls.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.grpLockControls.Padding = new System.Windows.Forms.Padding(12);
@@ -151,7 +151,7 @@ namespace GamingCenterManagementSystem
             this.lblLockReason.Location = new System.Drawing.Point(14, 25);
             this.lblLockReason.Size = new System.Drawing.Size(250, 18);
             this.lblLockReason.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.lblLockReason.Text = "Lý do khóa / Chọn mẫu quy định vi phạm:";
+            this.lblLockReason.Text = "Lock reason / Violation template:";
 
             this.cboLockTemplates.Location = new System.Drawing.Point(16, 45);
             this.cboLockTemplates.Size = new System.Drawing.Size(520, 23);
@@ -160,11 +160,11 @@ namespace GamingCenterManagementSystem
             this.txtLockReason.Location = new System.Drawing.Point(16, 75);
             this.txtLockReason.Size = new System.Drawing.Size(520, 23);
             this.txtLockReason.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.txtLockReason.PlaceholderText = "Nhập lý do cụ thể hiển thị trực tiếp lên màn hình máy con...";
+            this.txtLockReason.PlaceholderText = "Enter specific reason to display on the client screen...";
 
             this.btnForceLock.Location = new System.Drawing.Point(16, 106);
             this.btnForceLock.Size = new System.Drawing.Size(240, 32);
-            this.btnForceLock.Text = "Khóa cưỡng chế máy này";
+            this.btnForceLock.Text = "Force Lock Station";
             this.btnForceLock.BackColor = System.Drawing.Color.FromArgb(220, 38, 38);
             this.btnForceLock.ForeColor = System.Drawing.Color.White;
             this.btnForceLock.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -173,7 +173,7 @@ namespace GamingCenterManagementSystem
 
             this.btnUnlock.Location = new System.Drawing.Point(265, 106);
             this.btnUnlock.Size = new System.Drawing.Size(220, 32);
-            this.btnUnlock.Text = "Mở khóa máy trạm";
+            this.btnUnlock.Text = "Unlock Station";
             this.btnUnlock.BackColor = System.Drawing.Color.FromArgb(22, 163, 74);
             this.btnUnlock.ForeColor = System.Drawing.Color.White;
             this.btnUnlock.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -189,14 +189,14 @@ namespace GamingCenterManagementSystem
             // grpPowerControls
             this.grpPowerControls.Dock = System.Windows.Forms.DockStyle.Top;
             this.grpPowerControls.Height = 85;
-            this.grpPowerControls.Text = "Điều Khiển Nguồn Từ Xa (Remote Power Control)";
+            this.grpPowerControls.Text = "Remote Power Control";
             this.grpPowerControls.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             this.grpPowerControls.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.grpPowerControls.Padding = new System.Windows.Forms.Padding(12);
 
             this.btnShutdown.Location = new System.Drawing.Point(16, 32);
             this.btnShutdown.Size = new System.Drawing.Size(240, 34);
-            this.btnShutdown.Text = "Tắt máy từ xa (10s)";
+            this.btnShutdown.Text = "Remote Shutdown (10s)";
             this.btnShutdown.BackColor = System.Drawing.Color.FromArgb(71, 85, 105);
             this.btnShutdown.ForeColor = System.Drawing.Color.White;
             this.btnShutdown.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -205,7 +205,7 @@ namespace GamingCenterManagementSystem
 
             this.btnRestart.Location = new System.Drawing.Point(265, 32);
             this.btnRestart.Size = new System.Drawing.Size(220, 34);
-            this.btnRestart.Text = "Khởi động lại (Reboot)";
+            this.btnRestart.Text = "Remote Restart (Reboot)";
             this.btnRestart.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
             this.btnRestart.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             this.btnRestart.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -218,7 +218,7 @@ namespace GamingCenterManagementSystem
 
             // grpAlert
             this.grpAlert.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpAlert.Text = "Gửi Thông Báo Trực Tiếp Lên Màn Hình (Screen Popup Alert)";
+            this.grpAlert.Text = "Send On-Screen Popup Alert";
             this.grpAlert.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             this.grpAlert.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.grpAlert.Padding = new System.Windows.Forms.Padding(12);
@@ -226,7 +226,7 @@ namespace GamingCenterManagementSystem
             this.lblAlertMsg.Location = new System.Drawing.Point(14, 25);
             this.lblAlertMsg.Size = new System.Drawing.Size(350, 18);
             this.lblAlertMsg.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.lblAlertMsg.Text = "Nội dung thông báo hiển thị trực tiếp cho người chơi:";
+            this.lblAlertMsg.Text = "Alert message to display directly to the player:";
 
             this.cboAlertTemplates.Location = new System.Drawing.Point(16, 45);
             this.cboAlertTemplates.Size = new System.Drawing.Size(520, 23);
@@ -236,18 +236,18 @@ namespace GamingCenterManagementSystem
             this.txtAlertMessage.Size = new System.Drawing.Size(520, 48);
             this.txtAlertMessage.Multiline = true;
             this.txtAlertMessage.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.txtAlertMessage.PlaceholderText = "Nhập nội dung cảnh báo / nhắc nhở gửi riêng hoặc toàn quán...";
+            this.txtAlertMessage.PlaceholderText = "Enter warning or announcement for this station or all stations...";
 
             this.chkBroadcast.Name = "chkBroadcast";
             this.chkBroadcast.Location = new System.Drawing.Point(16, 132);
             this.chkBroadcast.Size = new System.Drawing.Size(340, 22);
-            this.chkBroadcast.Text = "Gửi cho toàn bộ máy trong quán (Broadcast)";
+            this.chkBroadcast.Text = "Broadcast to all stations in center";
             this.chkBroadcast.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.chkBroadcast.ForeColor = System.Drawing.Color.FromArgb(180, 83, 9);
 
             this.btnSendAlert.Location = new System.Drawing.Point(16, 160);
             this.btnSendAlert.Size = new System.Drawing.Size(260, 34);
-            this.btnSendAlert.Text = "Gửi thông báo pop-up ngay";
+            this.btnSendAlert.Text = "Send Popup Alert Now";
             this.btnSendAlert.BackColor = System.Drawing.Color.FromArgb(29, 78, 216);
             this.btnSendAlert.ForeColor = System.Drawing.Color.White;
             this.btnSendAlert.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -261,7 +261,7 @@ namespace GamingCenterManagementSystem
             this.grpAlert.Controls.Add(this.btnSendAlert);
 
             // tabProcessManager
-            this.tabProcessManager.Text = "Tắt game & Quản lý App";
+            this.tabProcessManager.Text = "App & Game Manager";
             this.tabProcessManager.BackColor = System.Drawing.Color.White;
             this.tabProcessManager.Padding = new System.Windows.Forms.Padding(12);
 
@@ -282,7 +282,7 @@ namespace GamingCenterManagementSystem
 
             this.btnKillApp.Dock = System.Windows.Forms.DockStyle.Left;
             this.btnKillApp.Width = 260;
-            this.btnKillApp.Text = "Đóng ứng dụng / game đã chọn";
+            this.btnKillApp.Text = "Terminate Selected App / Game";
             this.btnKillApp.BackColor = System.Drawing.Color.FromArgb(220, 38, 38);
             this.btnKillApp.ForeColor = System.Drawing.Color.White;
             this.btnKillApp.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -291,7 +291,7 @@ namespace GamingCenterManagementSystem
 
             this.btnRefreshApps.Dock = System.Windows.Forms.DockStyle.Left;
             this.btnRefreshApps.Width = 140;
-            this.btnRefreshApps.Text = "Làm mới";
+            this.btnRefreshApps.Text = "Refresh";
             this.btnRefreshApps.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
             this.btnRefreshApps.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             this.btnRefreshApps.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -303,7 +303,7 @@ namespace GamingCenterManagementSystem
             this.lblAppNotice.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.lblAppNotice.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Italic);
             this.lblAppNotice.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            this.lblAppNotice.Text = "Quyền máy tổng: Ép đóng game bị treo hoặc phần mềm gian lận không cho phép.";
+            this.lblAppNotice.Text = "Server Admin: Force close frozen games or unauthorized software.";
             this.lblAppNotice.Width = 400;
 
             this.pnlAppToolbar.Controls.Add(this.lblAppNotice);
@@ -314,13 +314,13 @@ namespace GamingCenterManagementSystem
             this.tabProcessManager.Controls.Add(this.pnlAppToolbar);
 
             // tabTransfer
-            this.tabTransfer.Text = "Chuyển trạm chơi";
+            this.tabTransfer.Text = "Transfer Station";
             this.tabTransfer.BackColor = System.Drawing.Color.White;
             this.tabTransfer.Padding = new System.Windows.Forms.Padding(18);
 
             this.grpTransfer.Dock = System.Windows.Forms.DockStyle.Top;
             this.grpTransfer.Height = 280;
-            this.grpTransfer.Text = "Chuyển Phiên Chơi Sang Máy Khác (Session Transfer)";
+            this.grpTransfer.Text = "Transfer Active Session to Another Station";
             this.grpTransfer.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             this.grpTransfer.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.grpTransfer.Padding = new System.Windows.Forms.Padding(16);
@@ -329,12 +329,12 @@ namespace GamingCenterManagementSystem
             this.lblSourceInfo.Size = new System.Drawing.Size(600, 30);
             this.lblSourceInfo.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.lblSourceInfo.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
-            this.lblSourceInfo.Text = "Máy nguồn hiện tại: PC-01 (Khu vực: Dàn Standard • 10.000đ/h)";
+            this.lblSourceInfo.Text = "Source Station: PC-01 (Zone: Standard Zone | 10,000 VND/h)";
 
             this.lblTargetPrompt.Location = new System.Drawing.Point(16, 75);
             this.lblTargetPrompt.Size = new System.Drawing.Size(350, 18);
             this.lblTargetPrompt.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblTargetPrompt.Text = "Chọn máy đích muốn chuyển sang (Chỉ các máy đang trống):";
+            this.lblTargetPrompt.Text = "Select target station (Available stations only):";
 
             this.cboTargetStation.Location = new System.Drawing.Point(16, 98);
             this.cboTargetStation.Size = new System.Drawing.Size(520, 24);
@@ -344,11 +344,11 @@ namespace GamingCenterManagementSystem
             this.lblTransferNotice.Size = new System.Drawing.Size(550, 60);
             this.lblTransferNotice.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblTransferNotice.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            this.lblTransferNotice.Text = "• Khi bấm xác nhận chuyển, toàn bộ phiên chơi, tài khoản hội viên và thời gian của khách sẽ được bốc sang máy đích.\n• Máy cũ sẽ tự động đóng lại và trở về trạng thái Trống.\n• Nếu chuyển khác khu vực, cước phí giờ chơi sẽ tự động tính theo đơn giá của dàn máy mới.";
+            this.lblTransferNotice.Text = "- Confirming transfers the active session, member account, and elapsed time to the target station.\n- The source station will automatically close and return to Available status.\n- If switching zones, hourly billing automatically adjusts to the new zone rate.";
 
             this.btnTransferStation.Location = new System.Drawing.Point(16, 210);
             this.btnTransferStation.Size = new System.Drawing.Size(260, 36);
-            this.btnTransferStation.Text = "Xác nhận chuyển máy";
+            this.btnTransferStation.Text = "Confirm Station Transfer";
             this.btnTransferStation.BackColor = System.Drawing.Color.FromArgb(29, 78, 216);
             this.btnTransferStation.ForeColor = System.Drawing.Color.White;
             this.btnTransferStation.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -364,7 +364,7 @@ namespace GamingCenterManagementSystem
             this.tabTransfer.Controls.Add(this.grpTransfer);
 
             // tabScreenshot
-            this.tabScreenshot.Text = "Chụp màn hình từ xa";
+            this.tabScreenshot.Text = "Remote Screenshot";
             this.tabScreenshot.BackColor = System.Drawing.Color.White;
             this.tabScreenshot.Padding = new System.Windows.Forms.Padding(12);
 
@@ -379,7 +379,7 @@ namespace GamingCenterManagementSystem
 
             this.btnCaptureScreen.Dock = System.Windows.Forms.DockStyle.Left;
             this.btnCaptureScreen.Width = 200;
-            this.btnCaptureScreen.Text = "Chụp màn hình ngay";
+            this.btnCaptureScreen.Text = "Capture Screen Now";
             this.btnCaptureScreen.BackColor = System.Drawing.Color.FromArgb(29, 78, 216);
             this.btnCaptureScreen.ForeColor = System.Drawing.Color.White;
             this.btnCaptureScreen.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -388,7 +388,7 @@ namespace GamingCenterManagementSystem
 
             this.btnSaveScreenshot.Dock = System.Windows.Forms.DockStyle.Left;
             this.btnSaveScreenshot.Width = 140;
-            this.btnSaveScreenshot.Text = "Lưu file ảnh";
+            this.btnSaveScreenshot.Text = "Save Image";
             this.btnSaveScreenshot.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
             this.btnSaveScreenshot.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             this.btnSaveScreenshot.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -400,7 +400,7 @@ namespace GamingCenterManagementSystem
             this.lblScreenshotMeta.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.lblScreenshotMeta.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Italic);
             this.lblScreenshotMeta.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            this.lblScreenshotMeta.Text = "Giám sát màn hình trực tiếp chống gian lận & hỗ trợ sự cố từ xa.";
+            this.lblScreenshotMeta.Text = "Live screen monitoring for anti-cheat & remote troubleshooting.";
             this.lblScreenshotMeta.Width = 400;
 
             this.pnlScreenshotToolbar.Controls.Add(this.lblScreenshotMeta);
@@ -423,13 +423,13 @@ namespace GamingCenterManagementSystem
             this.lblStatusFooter.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblStatusFooter.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblStatusFooter.ForeColor = System.Drawing.Color.FromArgb(30, 41, 59);
-            this.lblStatusFooter.Text = "Sẵn sàng nhận lệnh điều khiển máy trạm.";
+            this.lblStatusFooter.Text = "Ready for remote station commands.";
             this.lblStatusFooter.AutoSize = true;
 
             // btnClose
             this.btnClose.Dock = System.Windows.Forms.DockStyle.Right;
             this.btnClose.Width = 110;
-            this.btnClose.Text = "Đóng";
+            this.btnClose.Text = "Close";
             this.btnClose.BackColor = System.Drawing.Color.White;
             this.btnClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnClose.Cursor = System.Windows.Forms.Cursors.Hand;

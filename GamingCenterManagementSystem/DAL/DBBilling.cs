@@ -111,10 +111,10 @@ namespace GamingCenterManagementSystem.DAL
 
         private static readonly List<TariffPlan> _fallbackPlans = new()
         {
-            new TariffPlan { PlanId = 1, PlanName = "Cước Theo Giờ Thường", TariffType = "Hourly", FixedPrice = null, DiscountRate = 0, StartHour = null, EndHour = null },
-            new TariffPlan { PlanId = 2, PlanName = "Gói Combo Đêm Trọn Gói", TariffType = "NightCombo", FixedPrice = 45000, DiscountRate = 0, StartHour = 22, EndHour = 6 },
-            new TariffPlan { PlanId = 3, PlanName = "Gói Ưu Đãi Giải Đấu Phòng Máy", TariffType = "Tournament", FixedPrice = null, DiscountRate = 0.5, StartHour = null, EndHour = null },
-            new TariffPlan { PlanId = 4, PlanName = "Ưu Đãi Hội Viên Vàng", TariffType = "MemberTier", FixedPrice = null, DiscountRate = 0.15, StartHour = null, EndHour = null }
+            new TariffPlan { PlanId = 1, PlanName = "Standard Hourly Rate", TariffType = "Hourly", FixedPrice = null, DiscountRate = 0, StartHour = null, EndHour = null },
+            new TariffPlan { PlanId = 2, PlanName = "Night Combo Flat Rate", TariffType = "NightCombo", FixedPrice = 45000, DiscountRate = 0, StartHour = 22, EndHour = 6 },
+            new TariffPlan { PlanId = 3, PlanName = "Tournament Promo Rate", TariffType = "Tournament", FixedPrice = null, DiscountRate = 0.5, StartHour = null, EndHour = null },
+            new TariffPlan { PlanId = 4, PlanName = "Gold Member Tier Discount", TariffType = "MemberTier", FixedPrice = null, DiscountRate = 0.15, StartHour = null, EndHour = null }
         };
 
         private static readonly List<GamingSession> _fallbackSessions = new()
@@ -129,18 +129,18 @@ namespace GamingCenterManagementSystem.DAL
         // Shared offline fallback used when SQL Server is unavailable.
         private static readonly List<ServiceItem> _fallbackServiceItems = new()
         {
-            new() { ServiceId = 1, ServiceName = "Sting Dâu", Category = "Đồ uống", UnitPrice = 15000m, StockQuantity = 50, IsActive = true },
-            new() { ServiceId = 2, ServiceName = "Red Bull", Category = "Đồ uống", UnitPrice = 20000m, StockQuantity = 40, IsActive = true },
-            new() { ServiceId = 3, ServiceName = "Coca-Cola Lon", Category = "Đồ uống", UnitPrice = 15000m, StockQuantity = 60, IsActive = true },
-            new() { ServiceId = 4, ServiceName = "Mì Tôm Trứng Xúc Xích", Category = "Đồ ăn", UnitPrice = 25000m, StockQuantity = 30, IsActive = true },
-            new() { ServiceId = 5, ServiceName = "Cơm Gà Xối Mỡ", Category = "Đồ ăn", UnitPrice = 45000m, StockQuantity = 20, IsActive = true },
-            new() { ServiceId = 6, ServiceName = "Bánh Mì Trứng Ốp La", Category = "Đồ ăn", UnitPrice = 20000m, StockQuantity = 25, IsActive = true }
+            new() { ServiceId = 1, ServiceName = "Sting Strawberry", Category = "Drinks", UnitPrice = 15000m, StockQuantity = 50, IsActive = true },
+            new() { ServiceId = 2, ServiceName = "Red Bull", Category = "Drinks", UnitPrice = 20000m, StockQuantity = 40, IsActive = true },
+            new() { ServiceId = 3, ServiceName = "Coca-Cola Can", Category = "Drinks", UnitPrice = 15000m, StockQuantity = 60, IsActive = true },
+            new() { ServiceId = 4, ServiceName = "Instant Noodles w/ Egg & Sausage", Category = "Food", UnitPrice = 25000m, StockQuantity = 30, IsActive = true },
+            new() { ServiceId = 5, ServiceName = "Crispy Chicken Rice", Category = "Food", UnitPrice = 45000m, StockQuantity = 20, IsActive = true },
+            new() { ServiceId = 6, ServiceName = "Omelette Banh Mi", Category = "Food", UnitPrice = 20000m, StockQuantity = 25, IsActive = true }
         };
 
         private static readonly List<SessionService> _fallbackSessionServices = new()
         {
             new() { SessionServiceId = 1, SessionId = 1, ServiceId = 1, Quantity = 1,
-                UnitPrice = 15000m, TotalPrice = 15000m, Note = "Dịch vụ mẫu phiên 1", OrderedAt = DateTime.Today.AddHours(9) }
+                UnitPrice = 15000m, TotalPrice = 15000m, Note = "Sample service order for session 1", OrderedAt = DateTime.Today.AddHours(9) }
         };
 
         public List<TariffPlan> GetAllPlans()
@@ -214,7 +214,7 @@ namespace GamingCenterManagementSystem.DAL
                         {
                             DBAuditLog.RecordSafe(
                                 AuditActionType.PricingChanged,
-                                $"Thêm gói cước '{plan.PlanName}' ({plan.TariffType}, giá trọn gói: {plan.FixedPrice?.ToString("N0") ?? "--"}, CK: {plan.DiscountRate * 100:0.##}%)",
+                                $"Added tariff plan '{plan.PlanName}' ({plan.TariffType}, fixed: {plan.FixedPrice?.ToString("N0") ?? "--"}, discount: {plan.DiscountRate * 100:0.##}%)",
                                 targetEntity: "TariffPlan",
                                 severity: "Warning",
                                 connectionFactory: _connectionFactory);
@@ -232,7 +232,7 @@ namespace GamingCenterManagementSystem.DAL
                 }
                 DBAuditLog.RecordSafe(
                     AuditActionType.PricingChanged,
-                    $"Thêm gói cước '{plan.PlanName}' ({plan.TariffType})",
+                    $"Added tariff plan '{plan.PlanName}' ({plan.TariffType})",
                     targetEntity: "TariffPlan",
                     targetId: plan.PlanId.ToString(CultureInfo.InvariantCulture),
                     severity: "Warning",
@@ -275,7 +275,7 @@ namespace GamingCenterManagementSystem.DAL
                         {
                             DBAuditLog.RecordSafe(
                                 AuditActionType.PricingChanged,
-                                $"Cập nhật gói cước #{plan.PlanId} '{plan.PlanName}' ({plan.TariffType}, giá: {plan.FixedPrice?.ToString("N0") ?? "--"}, CK: {plan.DiscountRate * 100:0.##}%)",
+                                $"Updated tariff plan #{plan.PlanId} '{plan.PlanName}' ({plan.TariffType}, fixed: {plan.FixedPrice?.ToString("N0") ?? "--"}, discount: {plan.DiscountRate * 100:0.##}%)",
                                 targetEntity: "TariffPlan",
                                 targetId: plan.PlanId.ToString(CultureInfo.InvariantCulture),
                                 severity: "Warning",
@@ -306,7 +306,7 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     DBAuditLog.RecordSafe(
                         AuditActionType.PricingChanged,
-                        $"Cập nhật gói cước #{plan.PlanId} '{plan.PlanName}' ({plan.TariffType})",
+                        $"Updated tariff plan #{plan.PlanId} '{plan.PlanName}' ({plan.TariffType})",
                         targetEntity: "TariffPlan",
                         targetId: plan.PlanId.ToString(CultureInfo.InvariantCulture),
                         severity: "Warning",
@@ -320,7 +320,7 @@ namespace GamingCenterManagementSystem.DAL
         public bool DeletePlan(int planId)
         {
             if (planId <= 0)
-                throw new ArgumentOutOfRangeException(nameof(planId), "Mã gói cước không hợp lệ.");
+                throw new ArgumentOutOfRangeException(nameof(planId), "Invalid tariff plan ID.");
 
             bool opened = false;
             try
@@ -335,7 +335,7 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     DBAuditLog.RecordSafe(
                         AuditActionType.PricingChanged,
-                        $"Xóa gói cước #{planId}",
+                        $"Deleted tariff plan #{planId}",
                         targetEntity: "TariffPlan",
                         targetId: planId.ToString(CultureInfo.InvariantCulture),
                         severity: "Warning",
@@ -354,7 +354,7 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     DBAuditLog.RecordSafe(
                         AuditActionType.PricingChanged,
-                        $"Xóa gói cước #{planId}",
+                        $"Deleted tariff plan #{planId}",
                         targetEntity: "TariffPlan",
                         targetId: planId.ToString(CultureInfo.InvariantCulture),
                         severity: "Warning",
@@ -400,11 +400,11 @@ namespace GamingCenterManagementSystem.DAL
         {
             var all = GetAllSessions();
             var filtered = all.FindAll(s => s.StartTime >= fromDate.Date && s.StartTime <= toDate.Date.AddDays(1).AddTicks(-1));
-            if (!string.IsNullOrEmpty(tariffType) && tariffType != "Tất cả")
+            if (!string.IsNullOrEmpty(tariffType) && tariffType != "Tất cả" && !tariffType.Equals("All", StringComparison.OrdinalIgnoreCase))
             {
                 filtered = filtered.FindAll(s => s.TariffType.Equals(tariffType, StringComparison.OrdinalIgnoreCase));
             }
-            if (!string.IsNullOrEmpty(status) && status != "Tất cả")
+            if (!string.IsNullOrEmpty(status) && status != "Tất cả" && !status.Equals("All", StringComparison.OrdinalIgnoreCase))
             {
                 filtered = filtered.FindAll(s => s.Status.Equals(status, StringComparison.OrdinalIgnoreCase));
             }
@@ -420,7 +420,7 @@ namespace GamingCenterManagementSystem.DAL
         {
             if (sessions == null) throw new ArgumentNullException(nameof(sessions));
             if (fromDate.Date > toDate.Date)
-                throw new ArgumentException("Từ ngày không được sau Đến ngày.");
+                throw new ArgumentException("From Date cannot be later than To Date.");
 
             DateTime from = fromDate.Date;
             DateTime toExclusive = toDate.Date.AddDays(1);
@@ -432,6 +432,7 @@ namespace GamingCenterManagementSystem.DAL
                     && string.Equals(s.Status, "Completed", StringComparison.OrdinalIgnoreCase)
                     && (string.IsNullOrWhiteSpace(tariffType)
                         || tariffType == "Tất cả"
+                        || tariffType.Equals("All", StringComparison.OrdinalIgnoreCase)
                         || string.Equals(s.TariffType, tariffType, StringComparison.OrdinalIgnoreCase)))
                 .OrderBy(s => s.EndTime)
                 .ThenBy(s => s.SessionId)
@@ -518,14 +519,14 @@ namespace GamingCenterManagementSystem.DAL
             List<GamingSession> sessions = FilterCompletedRevenueSessions(
                 filteredSessions, fromDate, toDate);
             List<StationRevenueSummary> byStation = GroupRevenueByStation(sessions);
-            var vn = CultureInfo.GetCultureInfo("vi-VN");
+            var culture = CultureInfo.InvariantCulture;
             var report = new StringBuilder();
 
-            report.AppendLine($"BÁO CÁO DOANH THU CA TRỰC - {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}");
-            report.AppendLine($"Từ ngày: {fromDate:dd/MM/yyyy} | Đến ngày: {toDate:dd/MM/yyyy}");
-            report.AppendLine($"Xuất lúc: {DateTime.Now:dd/MM/yyyy HH:mm:ss}");
+            report.AppendLine($"SHIFT REVENUE REPORT - {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}");
+            report.AppendLine($"From Date: {fromDate:dd/MM/yyyy} | To Date: {toDate:dd/MM/yyyy}");
+            report.AppendLine($"Exported At: {DateTime.Now:dd/MM/yyyy HH:mm:ss}");
             report.AppendLine(new string('-', 100));
-            report.AppendLine("Mã phiên\tMáy\tHội viên\tBắt đầu\tKết thúc\tGói cước\tTiền giờ\tDịch vụ\tThành tiền (VNĐ)");
+            report.AppendLine("Session ID\tStation\tMember\tStart Time\tEnd Time\tTariff\tPlaytime\tF&B Services\tTotal (VND)");
 
             foreach (GamingSession s in sessions)
             {
@@ -533,44 +534,44 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     s.SessionId.ToString(),
                     ResolveStationName(s.StationId, stationNames),
-                    s.UserId?.ToString() ?? "Khách vãng lai",
-                    s.StartTime.ToString("dd/MM/yyyy HH:mm", vn),
-                    s.EndTime!.Value.ToString("dd/MM/yyyy HH:mm", vn),
+                    s.UserId?.ToString() ?? "Walk-in Guest",
+                    s.StartTime.ToString("dd/MM/yyyy HH:mm", culture),
+                    s.EndTime!.Value.ToString("dd/MM/yyyy HH:mm", culture),
                     s.TariffType,
-                    s.PlayCost.ToString("N0", vn),
-                    s.ServiceCost.ToString("N0", vn),
-                    s.TotalCost.ToString("N0", vn)
+                    s.PlayCost.ToString("N0", culture),
+                    s.ServiceCost.ToString("N0", culture),
+                    s.TotalCost.ToString("N0", culture)
                 }));
             }
 
             report.AppendLine(new string('-', 100));
-            report.AppendLine($"Tổng số phiên hoàn thành: {sessions.Count}");
-            report.AppendLine($"Tổng tiền giờ: {sessions.Sum(s => s.PlayCost).ToString("N0", vn)} VNĐ");
-            report.AppendLine($"Tổng tiền dịch vụ: {sessions.Sum(s => s.ServiceCost).ToString("N0", vn)} VNĐ");
-            report.AppendLine($"TỔNG DOANH THU: {sessions.Sum(s => s.TotalCost).ToString("N0", vn)} VNĐ");
+            report.AppendLine($"Total Completed Sessions: {sessions.Count}");
+            report.AppendLine($"Total Playtime Revenue: {sessions.Sum(s => s.PlayCost).ToString("N0", culture)} VND");
+            report.AppendLine($"Total F&B Revenue: {sessions.Sum(s => s.ServiceCost).ToString("N0", culture)} VND");
+            report.AppendLine($"TOTAL REVENUE: {sessions.Sum(s => s.TotalCost).ToString("N0", culture)} VND");
             report.AppendLine();
-            report.AppendLine("THỐNG KÊ DOANH THU THEO MÁY (CAO NHẤT TRƯỚC)");
-            report.AppendLine("Máy\tSố phiên\tDoanh thu (VNĐ)");
+            report.AppendLine("REVENUE BY STATION (HIGHEST FIRST)");
+            report.AppendLine("Station\tSessions\tRevenue (VND)");
             foreach (StationRevenueSummary item in byStation)
-                report.AppendLine($"{ResolveStationName(item.StationId, stationNames)}\t{item.SessionCount}\t{item.Revenue.ToString("N0", vn)}");
+                report.AppendLine($"{ResolveStationName(item.StationId, stationNames)}\t{item.SessionCount}\t{item.Revenue.ToString("N0", culture)}");
 
             if (byStation.Count > 0)
-                report.AppendLine($"MÁY DOANH THU CAO NHẤT: {ResolveStationName(byStation[0].StationId, stationNames)} - {byStation[0].Revenue.ToString("N0", vn)} VNĐ");
+                report.AppendLine($"TOP REVENUE STATION: {ResolveStationName(byStation[0].StationId, stationNames)} - {byStation[0].Revenue.ToString("N0", culture)} VND");
             else
-                report.AppendLine("Không có phiên chơi hoàn thành trong khoảng ngày đã chọn.");
+                report.AppendLine("No completed sessions in the selected date range.");
 
 
             report.AppendLine();
-            report.AppendLine("THỐNG KÊ DOANH THU THEO NGÀY");
-            report.AppendLine("Ngày\tSố phiên\tTiền giờ\tTiền dịch vụ\tTổng doanh thu (VNĐ)");
+            report.AppendLine("REVENUE BY DAY");
+            report.AppendLine("Date\tSessions\tPlaytime\tF&B Services\tTotal Revenue (VND)");
             foreach (DailyRevenueSummary item in GroupRevenueByDay(sessions))
-                report.AppendLine($"{item.Date:dd/MM/yyyy}\t{item.SessionCount}\t{item.PlayRevenue.ToString("N0", vn)}\t{item.ServiceRevenue.ToString("N0", vn)}\t{item.Revenue.ToString("N0", vn)}");
+                report.AppendLine($"{item.Date:dd/MM/yyyy}\t{item.SessionCount}\t{item.PlayRevenue.ToString("N0", culture)}\t{item.ServiceRevenue.ToString("N0", culture)}\t{item.Revenue.ToString("N0", culture)}");
 
             report.AppendLine();
-            report.AppendLine("THỐNG KÊ DOANH THU THEO GÓI CƯỚC");
-            report.AppendLine("Gói cước\tSố phiên\tTiền giờ\tTiền dịch vụ\tTổng doanh thu (VNĐ)");
+            report.AppendLine("REVENUE BY TARIFF");
+            report.AppendLine("Tariff\tSessions\tPlaytime\tF&B Services\tTotal Revenue (VND)");
             foreach (TariffRevenueSummary item in GroupRevenueByTariffType(sessions))
-                report.AppendLine($"{item.TariffType}\t{item.SessionCount}\t{item.PlayRevenue.ToString("N0", vn)}\t{item.ServiceRevenue.ToString("N0", vn)}\t{item.Revenue.ToString("N0", vn)}");
+                report.AppendLine($"{item.TariffType}\t{item.SessionCount}\t{item.PlayRevenue.ToString("N0", culture)}\t{item.ServiceRevenue.ToString("N0", culture)}\t{item.Revenue.ToString("N0", culture)}");
 
             return report.ToString();
         }
@@ -585,7 +586,7 @@ namespace GamingCenterManagementSystem.DAL
 
             List<GamingSession> sessions = FilterCompletedRevenueSessions(filteredSessions, fromDate, toDate);
             var sb = new StringBuilder();
-            sb.AppendLine("Mã phiên,Máy trạm,Hội viên,Bắt đầu,Kết thúc,Gói cước,Tiền giờ (VNĐ),Dịch vụ F&B (VNĐ),Tổng cộng (VNĐ),Trạng thái");
+            sb.AppendLine("Session ID,Station,Member,Start Time,End Time,Tariff,Playtime (VND),F&B Services (VND),Total (VND),Status");
 
             foreach (GamingSession s in sessions)
             {
@@ -593,7 +594,7 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     DBAuditLog.CsvEscape(s.SessionId.ToString(CultureInfo.InvariantCulture)),
                     DBAuditLog.CsvEscape(ResolveStationName(s.StationId, stationNames)),
-                    DBAuditLog.CsvEscape(s.UserId.HasValue ? $"User #{s.UserId.Value}" : "Khách vãng lai"),
+                    DBAuditLog.CsvEscape(s.UserId.HasValue ? $"User #{s.UserId.Value}" : "Walk-in Guest"),
                     DBAuditLog.CsvEscape(s.StartTime.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)),
                     DBAuditLog.CsvEscape(s.EndTime?.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture) ?? string.Empty),
                     DBAuditLog.CsvEscape(s.TariffType),
@@ -605,7 +606,7 @@ namespace GamingCenterManagementSystem.DAL
             }
 
             sb.AppendLine();
-            sb.AppendLine($"TỔNG HỢP ({fromDate:dd/MM/yyyy} - {toDate:dd/MM/yyyy}),Số phiên: {sessions.Count},,,,,{sessions.Sum(s => s.PlayCost).ToString("0.##", CultureInfo.InvariantCulture)},{sessions.Sum(s => s.ServiceCost).ToString("0.##", CultureInfo.InvariantCulture)},{sessions.Sum(s => s.TotalCost).ToString("0.##", CultureInfo.InvariantCulture)},");
+            sb.AppendLine($"SUMMARY ({fromDate:dd/MM/yyyy} - {toDate:dd/MM/yyyy}),Sessions: {sessions.Count},,,,,{sessions.Sum(s => s.PlayCost).ToString("0.##", CultureInfo.InvariantCulture)},{sessions.Sum(s => s.ServiceCost).ToString("0.##", CultureInfo.InvariantCulture)},{sessions.Sum(s => s.TotalCost).ToString("0.##", CultureInfo.InvariantCulture)},");
 
             return sb.ToString();
         }
@@ -625,7 +626,7 @@ namespace GamingCenterManagementSystem.DAL
             if (trimmed.Equals("MemberTier", StringComparison.OrdinalIgnoreCase))
                 return "MemberTier";
 
-            throw new ArgumentException("Loại gói cước không hợp lệ (Hourly, NightCombo, Tournament, MemberTier).", nameof(tariffType));
+            throw new ArgumentException("Invalid tariff type (Hourly, NightCombo, Tournament, MemberTier).", nameof(tariffType));
         }
 
         public static bool IsWithinTariffHourWindow(DateTime timestamp, int? startHour, int? endHour)
@@ -812,13 +813,13 @@ namespace GamingCenterManagementSystem.DAL
         {
             ArgumentNullException.ThrowIfNull(item);
             item.ServiceName = (item.ServiceName ?? string.Empty).Trim();
-            item.Category = string.IsNullOrWhiteSpace(item.Category) ? "Đồ uống" : item.Category.Trim();
+            item.Category = string.IsNullOrWhiteSpace(item.Category) ? "Drinks" : item.Category.Trim();
             if (item.ServiceName.Length == 0 || item.ServiceName.Length > 100)
-                throw new ArgumentException("Tên món phải có từ 1 đến 100 ký tự.");
+                throw new ArgumentException("Item name must be between 1 and 100 characters.");
             if (item.Category.Length > 50)
-                throw new ArgumentException("Phân loại không được vượt quá 50 ký tự.");
+                throw new ArgumentException("Category cannot exceed 50 characters.");
             if (item.UnitPrice < 0m || item.StockQuantity < 0)
-                throw new ArgumentException("Giá hoặc số lượng tồn kho không được âm.");
+                throw new ArgumentException("Unit price and stock quantity cannot be negative.");
         }
 
         private static ServiceItem CopyServiceItem(ServiceItem item) => new()
@@ -834,7 +835,7 @@ namespace GamingCenterManagementSystem.DAL
         public List<ServiceItem> GetLowStockItems(int threshold = 5)
         {
             if (threshold < 0)
-                throw new ArgumentOutOfRangeException(nameof(threshold), "Ngưỡng tồn kho không được âm.");
+                throw new ArgumentOutOfRangeException(nameof(threshold), "Low stock threshold cannot be negative.");
             return FilterLowStockItems(GetAllServiceItems(), threshold);
         }
 
@@ -842,7 +843,7 @@ namespace GamingCenterManagementSystem.DAL
         {
             ArgumentNullException.ThrowIfNull(items);
             if (threshold < 0)
-                throw new ArgumentOutOfRangeException(nameof(threshold), "Ngưỡng tồn kho không được âm.");
+                throw new ArgumentOutOfRangeException(nameof(threshold), "Low stock threshold cannot be negative.");
             return items.Where(item => item != null && item.StockQuantity <= threshold).ToList();
         }
 
@@ -865,7 +866,7 @@ namespace GamingCenterManagementSystem.DAL
                     {
                         ServiceId = reader.GetInt32(0),
                         ServiceName = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
-                        Category = reader.IsDBNull(2) ? "Đồ uống" : reader.GetString(2),
+                        Category = reader.IsDBNull(2) ? "Drinks" : reader.GetString(2),
                         UnitPrice = reader.IsDBNull(3) ? 0m : reader.GetDecimal(3),
                         StockQuantity = reader.IsDBNull(4) ? 0 : reader.GetInt32(4),
                         IsActive = !reader.IsDBNull(5) && reader.GetBoolean(5)
@@ -899,7 +900,7 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     exists.Parameters.Add("@ServiceName", SqlDbType.NVarChar, 100).Value = item.ServiceName;
                     if (Convert.ToInt32(exists.ExecuteScalar(), CultureInfo.InvariantCulture) > 0)
-                        throw new InvalidOperationException("Đã có món ăn hoặc đồ uống trùng tên.");
+                        throw new InvalidOperationException("An F&B item with the same name already exists.");
                 }
 
                 const string sql = @"INSERT INTO dbo.ServiceItem
@@ -917,14 +918,14 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch (SqlException ex) when (opened && (ex.Number == 2627 || ex.Number == 2601))
             {
-                throw new InvalidOperationException("Đã có món ăn hoặc đồ uống trùng tên.", ex);
+                throw new InvalidOperationException("An F&B item with the same name already exists.", ex);
             }
             catch (Exception ex) when (!opened && ex is not (ArgumentException or InvalidOperationException))
             {
                 lock (_fallbackLock)
                 {
                     if (_fallbackServiceItems.Any(s => s.ServiceName.Trim().Equals(item.ServiceName, StringComparison.OrdinalIgnoreCase)))
-                        throw new InvalidOperationException("Đã có món ăn hoặc đồ uống trùng tên.");
+                        throw new InvalidOperationException("An F&B item with the same name already exists.");
                     item.ServiceId = _fallbackServiceItems.Count == 0 ? 1 : _fallbackServiceItems.Max(s => s.ServiceId) + 1;
                     _fallbackServiceItems.Add(CopyServiceItem(item));
                     return true;
@@ -952,7 +953,7 @@ namespace GamingCenterManagementSystem.DAL
                     exists.Parameters.Add("@ServiceId", SqlDbType.Int).Value = item.ServiceId;
                     exists.Parameters.Add("@ServiceName", SqlDbType.NVarChar, 100).Value = item.ServiceName;
                     if (Convert.ToInt32(exists.ExecuteScalar(), CultureInfo.InvariantCulture) > 0)
-                        throw new InvalidOperationException("Tên món đã được dùng cho một món khác.");
+                        throw new InvalidOperationException("This item name is already used by another item.");
                 }
                 const string sql = @"UPDATE dbo.ServiceItem SET ServiceName=@ServiceName, Category=@Category,
                     UnitPrice=@UnitPrice, StockQuantity=@StockQuantity, IsActive=@IsActive WHERE ServiceId=@ServiceId
@@ -969,14 +970,14 @@ namespace GamingCenterManagementSystem.DAL
             }
             catch (SqlException ex) when (opened && (ex.Number == 2627 || ex.Number == 2601))
             {
-                throw new InvalidOperationException("Tên món đã được dùng cho một món khác.", ex);
+                throw new InvalidOperationException("This item name is already used by another item.", ex);
             }
             catch (Exception ex) when (!opened && ex is not (ArgumentException or InvalidOperationException))
             {
                 lock (_fallbackLock)
                 {
                     if (_fallbackServiceItems.Any(s => s.ServiceId != item.ServiceId && s.ServiceName.Trim().Equals(item.ServiceName, StringComparison.OrdinalIgnoreCase)))
-                        throw new InvalidOperationException("Tên món đã được dùng cho một món khác.");
+                        throw new InvalidOperationException("This item name is already used by another item.");
                     int index = _fallbackServiceItems.FindIndex(s => s.ServiceId == item.ServiceId);
                     if (index < 0 || (expectedStock.HasValue && _fallbackServiceItems[index].StockQuantity != expectedStock.Value)) return false;
                     _fallbackServiceItems[index] = CopyServiceItem(item);
@@ -1018,7 +1019,7 @@ namespace GamingCenterManagementSystem.DAL
             if (serviceId <= 0)
                 throw new ArgumentOutOfRangeException(nameof(serviceId));
             if (addedQuantity <= 0)
-                throw new ArgumentOutOfRangeException(nameof(addedQuantity), "Số lượng nhập thêm phải lớn hơn 0.");
+                throw new ArgumentOutOfRangeException(nameof(addedQuantity), "Restock quantity must be greater than 0.");
 
             bool opened = false;
             try
@@ -1219,7 +1220,7 @@ namespace GamingCenterManagementSystem.DAL
             message = string.Empty;
             if (sessionServiceId <= 0)
             {
-                message = "Mã đơn gọi món không hợp lệ.";
+                message = "Invalid F&B order ID.";
                 return false;
             }
 
@@ -1236,7 +1237,7 @@ namespace GamingCenterManagementSystem.DAL
 
             if (string.Equals(normalized, "Pending", StringComparison.OrdinalIgnoreCase))
             {
-                message = "Chỉ hỗ trợ chuyển trạng thái đơn sang Đã phục vụ (Served) hoặc Hủy & hoàn kho (Cancelled).";
+                message = "Orders can only be updated to Served or Cancelled (restock).";
                 return false;
             }
 
@@ -1248,7 +1249,7 @@ namespace GamingCenterManagementSystem.DAL
                 opened = true;
                 if (!HasSessionServiceOrderStatusColumn(conn))
                 {
-                    message = "CSDL chưa có cột OrderStatus trên bảng SessionService. Vui lòng chạy cập nhật Database.sql.";
+                    message = "Database is missing the OrderStatus column on SessionService. Please run Database.sql migration.";
                     return false;
                 }
 
@@ -1277,7 +1278,7 @@ namespace GamingCenterManagementSystem.DAL
                         using var reader = selectCmd.ExecuteReader();
                         if (!reader.Read())
                         {
-                            message = "Không tìm thấy đơn gọi món cần cập nhật.";
+                            message = "F&B order not found.";
                             return false;
                         }
 
@@ -1292,21 +1293,21 @@ namespace GamingCenterManagementSystem.DAL
 
                     if (!string.Equals(sessionStatus, "Active", StringComparison.OrdinalIgnoreCase))
                     {
-                        message = "Phiên chơi đã thanh toán/đóng, không thể thay đổi trạng thái đơn F&B.";
+                        message = "Session is already closed/settled; F&B order status cannot be changed.";
                         return false;
                     }
 
                     if (string.Equals(currentOrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
                     {
-                        message = "Đơn gọi món này đã bị hủy và hoàn kho trước đó.";
+                        message = "This F&B order was already cancelled and restocked.";
                         return false;
                     }
 
                     if (string.Equals(currentOrderStatus, "Served", StringComparison.OrdinalIgnoreCase))
                     {
                         message = string.Equals(normalized, "Served", StringComparison.OrdinalIgnoreCase)
-                            ? "Đơn gọi món này đã ở trạng thái Đã phục vụ."
-                            : "Đơn đã giao cho khách (Served), không thể hủy hoàn kho.";
+                            ? "This F&B order is already marked as Served."
+                            : "Order has already been served and cannot be cancelled or restocked.";
                         return false;
                     }
 
@@ -1317,7 +1318,7 @@ namespace GamingCenterManagementSystem.DAL
                         updateCmd.Parameters.Add("@Id", SqlDbType.Int).Value = sessionServiceId;
                         if (updateCmd.ExecuteNonQuery() != 1)
                         {
-                            message = "Không thể cập nhật trạng thái đơn gọi món.";
+                            message = "Unable to update F&B order status.";
                             return false;
                         }
                     }
@@ -1366,16 +1367,16 @@ namespace GamingCenterManagementSystem.DAL
                     DBAuditLog.RecordSafe(
                         AuditActionType.OrderStatusChanged,
                         isCancelled
-                            ? $"Hủy đơn F&B #{sessionServiceId} ({quantity}x {serviceName}, phiên #{sessionId}) — đã hoàn {quantity} vào kho và trừ {totalPrice:N0}đ"
-                            : $"Xác nhận đã giao đơn F&B #{sessionServiceId} ({quantity}x {serviceName}, phiên #{sessionId})",
+                            ? $"Cancelled F&B order #{sessionServiceId} ({quantity}x {serviceName}, session #{sessionId}) - restocked {quantity} and deducted {totalPrice:N0} VND"
+                            : $"Marked F&B order #{sessionServiceId} ({quantity}x {serviceName}, session #{sessionId}) as Served",
                         targetEntity: "SessionService",
                         targetId: sessionServiceId.ToString(CultureInfo.InvariantCulture),
                         severity: isCancelled ? "Warning" : "Info",
                         connectionFactory: _connectionFactory);
 
                     message = isCancelled
-                        ? $"Đã hủy đơn #{sessionServiceId} ({quantity}x {serviceName}), hoàn lại {quantity} tồn kho và cập nhật tiền phiên."
-                        : $"Đã xác nhận giao món thành công cho đơn #{sessionServiceId} ({quantity}x {serviceName}).";
+                        ? $"Cancelled order #{sessionServiceId} ({quantity}x {serviceName}), restocked {quantity} item(s), and updated session total."
+                        : $"Marked order #{sessionServiceId} ({quantity}x {serviceName}) as Served.";
                     return true;
                 }
                 catch
@@ -1396,28 +1397,28 @@ namespace GamingCenterManagementSystem.DAL
                     var order = _fallbackSessionServices.FirstOrDefault(x => x.SessionServiceId == sessionServiceId);
                     if (order == null)
                     {
-                        message = "Không tìm thấy đơn gọi món cần cập nhật.";
+                        message = "F&B order not found.";
                         return false;
                     }
 
                     var session = _fallbackSessions.FirstOrDefault(s => s.SessionId == order.SessionId);
                     if (session == null || !string.Equals(session.Status, "Active", StringComparison.OrdinalIgnoreCase))
                     {
-                        message = "Phiên chơi đã thanh toán/đóng, không thể thay đổi trạng thái đơn F&B.";
+                        message = "Session is already closed/settled; F&B order status cannot be changed.";
                         return false;
                     }
 
                     if (string.Equals(order.OrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
                     {
-                        message = "Đơn gọi món này đã bị hủy và hoàn kho trước đó.";
+                        message = "This F&B order was already cancelled and restocked.";
                         return false;
                     }
 
                     if (string.Equals(order.OrderStatus, "Served", StringComparison.OrdinalIgnoreCase))
                     {
                         message = isCancelled
-                            ? "Đơn đã giao cho khách (Served), không thể hủy hoàn kho."
-                            : "Đơn gọi món này đã ở trạng thái Đã phục vụ.";
+                            ? "Order has already been served and cannot be cancelled or restocked."
+                            : "This F&B order is already marked as Served.";
                         return false;
                     }
 
@@ -1444,16 +1445,16 @@ namespace GamingCenterManagementSystem.DAL
                 DBAuditLog.RecordSafe(
                     AuditActionType.OrderStatusChanged,
                     isCancelled
-                        ? $"Hủy đơn F&B #{sessionServiceId} ({qty}x {svcName}, phiên #{sessId}) — hoàn kho {qty}"
-                        : $"Xác nhận đã giao đơn F&B #{sessionServiceId} ({qty}x {svcName}, phiên #{sessId})",
+                        ? $"Cancelled F&B order #{sessionServiceId} ({qty}x {svcName}, session #{sessId}) - restocked {qty}"
+                        : $"Marked F&B order #{sessionServiceId} ({qty}x {svcName}, session #{sessId}) as Served",
                     targetEntity: "SessionService",
                     targetId: sessionServiceId.ToString(CultureInfo.InvariantCulture),
                     severity: isCancelled ? "Warning" : "Info",
                     connectionFactory: _connectionFactory);
 
                 message = isCancelled
-                    ? $"Đã hủy đơn #{sessionServiceId} ({qty}x {svcName}), hoàn lại {qty} tồn kho và cập nhật tiền phiên."
-                    : $"Đã xác nhận giao món thành công cho đơn #{sessionServiceId} ({qty}x {svcName}).";
+                    ? $"Cancelled order #{sessionServiceId} ({qty}x {svcName}), restocked {qty} item(s), and updated session total."
+                    : $"Marked order #{sessionServiceId} ({qty}x {svcName}) as Served.";
                 return true;
             }
         }
@@ -1466,7 +1467,7 @@ namespace GamingCenterManagementSystem.DAL
 
             string? cleanNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
             if (cleanNote is { Length: > 255 })
-                throw new ArgumentException("Ghi chú không được vượt quá 255 ký tự.", nameof(note));
+                throw new ArgumentException("Note cannot exceed 255 characters.", nameof(note));
 
             bool opened = false;
             try
@@ -1485,7 +1486,7 @@ namespace GamingCenterManagementSystem.DAL
                     cmd.Parameters.Add("@SessionId", SqlDbType.Int).Value = sessionId;
                     string? status = cmd.ExecuteScalar() as string;
                     if (!string.Equals(status, "Active", StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidOperationException("Phiên chơi không tồn tại hoặc đã thanh toán, không thể gọi thêm món.");
+                        throw new InvalidOperationException("Session does not exist or is already settled; cannot add more items.");
                 }
 
                 decimal unitPrice;
@@ -1496,7 +1497,7 @@ namespace GamingCenterManagementSystem.DAL
                     cmd.Parameters.Add("@ServiceId", SqlDbType.Int).Value = serviceId;
                     using var reader = cmd.ExecuteReader();
                     if (!reader.Read())
-                        throw new InvalidOperationException("Không tìm thấy món cần gọi.");
+                        throw new InvalidOperationException("Selected item not found.");
                     unitPrice = reader.GetDecimal(1);
                     var item = new ServiceItem
                     {
@@ -1507,9 +1508,9 @@ namespace GamingCenterManagementSystem.DAL
                         IsActive = reader.GetBoolean(3)
                     };
                     if (!item.IsActive)
-                        throw new InvalidOperationException("Món đang tạm ngừng bán.");
+                        throw new InvalidOperationException("This item is currently inactive.");
                     if (!item.IsAvailableForOrder(quantity))
-                        throw new InvalidOperationException($"{item.ServiceName}: Tồn kho chỉ còn {item.StockQuantity}, không đủ số lượng yêu cầu.");
+                        throw new InvalidOperationException($"{item.ServiceName}: Only {item.StockQuantity} left in stock, insufficient for requested quantity.");
                 }
 
                 const string reduceSql = @"UPDATE dbo.ServiceItem SET StockQuantity = StockQuantity - @Quantity
@@ -1519,7 +1520,7 @@ namespace GamingCenterManagementSystem.DAL
                     cmd.Parameters.Add("@ServiceId", SqlDbType.Int).Value = serviceId;
                     cmd.Parameters.Add("@Quantity", SqlDbType.Int).Value = quantity;
                     if (cmd.ExecuteNonQuery() != 1)
-                        throw new InvalidOperationException("Không đủ tồn kho để gọi món.");
+                        throw new InvalidOperationException("Insufficient stock to place this order.");
                 }
 
                 var order = new SessionService
@@ -1554,7 +1555,7 @@ namespace GamingCenterManagementSystem.DAL
                     cmd.Parameters.Add("@Note", SqlDbType.NVarChar, 255).Value = (object?)cleanNote ?? DBNull.Value;
                     object? orderId = cmd.ExecuteScalar();
                     if (orderId == null || orderId == DBNull.Value)
-                        throw new InvalidOperationException("Không lưu được món đã gọi.");
+                        throw new InvalidOperationException("Failed to save F&B order.");
                 }
 
                 // Older sessions can include charges without itemized orders.
@@ -1572,7 +1573,7 @@ namespace GamingCenterManagementSystem.DAL
                     cmd.Parameters.Add("@SessionId", SqlDbType.Int).Value = sessionId;
                     cmd.Parameters.Add(CreateDecimalParameter("@Charge", order.TotalPrice));
                     if (cmd.ExecuteNonQuery() != 1)
-                        throw new InvalidOperationException("Không cập nhật được tiền dịch vụ của phiên chơi.");
+                        throw new InvalidOperationException("Failed to update session service charges.");
                 }
 
                     trans.Commit();
@@ -1590,12 +1591,12 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     GamingSession? session = _fallbackSessions.FirstOrDefault(s => s.SessionId == sessionId);
                     if (session == null || !string.Equals(session.Status, "Active", StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidOperationException("Phiên chơi không tồn tại hoặc đã thanh toán, không thể gọi thêm món.");
+                        throw new InvalidOperationException("Session does not exist or is already settled; cannot add more items.");
                     ServiceItem? item = _fallbackServiceItems.FirstOrDefault(s => s.ServiceId == serviceId);
-                    if (item == null) throw new InvalidOperationException("Không tìm thấy món cần gọi.");
-                    if (!item.IsActive) throw new InvalidOperationException("Món đang tạm ngừng bán.");
+                    if (item == null) throw new InvalidOperationException("Selected item not found.");
+                    if (!item.IsActive) throw new InvalidOperationException("This item is currently inactive.");
                     if (!item.IsAvailableForOrder(quantity))
-                        throw new InvalidOperationException($"{item.ServiceName}: Tồn kho chỉ còn {item.StockQuantity}, không đủ số lượng yêu cầu.");
+                        throw new InvalidOperationException($"{item.ServiceName}: Only {item.StockQuantity} left in stock, insufficient for requested quantity.");
                     var order = new SessionService
                     {
                         SessionServiceId = _fallbackSessionServices.Count == 0 ? 1 : _fallbackSessionServices.Max(s => s.SessionServiceId) + 1,
@@ -1872,11 +1873,11 @@ namespace GamingCenterManagementSystem.DAL
             decimal minimumRequiredBalance = 1m)
         {
             if (stationId <= 0)
-                throw new ArgumentException("Mã máy trạm không hợp lệ.", nameof(stationId));
+                throw new ArgumentException("Invalid station ID.", nameof(stationId));
 
             string normalizedTariff = NormalizeTariffType(tariffType);
             if (string.Equals(normalizedTariff, "MemberTier", StringComparison.OrdinalIgnoreCase) && !userId.HasValue)
-                throw new InvalidOperationException("Gói cước Ưu đãi hội viên (MemberTier) chỉ áp dụng khi có tài khoản hội viên.");
+                throw new InvalidOperationException("MemberTier tariff requires a registered member account.");
 
             DateTime effectiveStart = startTime ?? DateTime.Now;
             decimal requiredFloor = minimumRequiredBalance > 0m ? minimumRequiredBalance : 1m;
@@ -1901,7 +1902,7 @@ namespace GamingCenterManagementSystem.DAL
                     stationCmd.Parameters.Add("@StationId", SqlDbType.Int).Value = stationId;
                     using var reader = stationCmd.ExecuteReader();
                     if (!reader.Read())
-                        throw new InvalidOperationException("Không tìm thấy máy trạm được chọn.");
+                        throw new InvalidOperationException("Selected station not found.");
 
                     stationName = reader.IsDBNull(0) ? $"PC-{stationId:D2}" : reader.GetString(0);
                     stationStatus = reader.IsDBNull(1) ? "Available" : reader.GetString(1);
@@ -1924,7 +1925,7 @@ namespace GamingCenterManagementSystem.DAL
                     throw new StationInUseException(stationId, stationName);
 
                 if (!string.Equals(stationStatus, "Available", StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException($"Máy {stationName} hiện đang ở trạng thái '{stationStatus}', không thể mở.");
+                    throw new InvalidOperationException($"Station {stationName} is currently '{stationStatus}' and cannot be started.");
 
                 if (userId.HasValue)
                 {
@@ -1943,14 +1944,14 @@ namespace GamingCenterManagementSystem.DAL
                     userCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId.Value;
                     using var userReader = userCmd.ExecuteReader();
                     if (!userReader.Read())
-                        throw new InvalidOperationException("Không tìm thấy tài khoản hội viên.");
+                        throw new InvalidOperationException("Member account not found.");
 
                     string username = userReader.IsDBNull(0) ? string.Empty : userReader.GetString(0);
                     decimal balance = userReader.IsDBNull(1) ? 0m : userReader.GetDecimal(1);
                     bool isActive = !hasIsActive || userReader.IsDBNull(2) || userReader.GetBoolean(2);
 
                     if (!isActive)
-                        throw new InvalidOperationException($"Tài khoản '{username}' hiện đang bị khóa, không thể mở máy.");
+                        throw new InvalidOperationException($"Account '{username}' is currently locked and cannot start a session.");
 
                     if (balance <= 0m || balance < requiredFloor)
                         throw new InsufficientBalanceException(balance, requiredFloor);
@@ -1971,7 +1972,7 @@ namespace GamingCenterManagementSystem.DAL
 
                     object? newSessionId = insertCmd.ExecuteScalar();
                     if (newSessionId == null || newSessionId == DBNull.Value)
-                        throw new InvalidOperationException("Không thể khởi tạo phiên chơi mới.");
+                        throw new InvalidOperationException("Failed to create a new gaming session.");
 
                     sessionId = Convert.ToInt32(newSessionId, CultureInfo.InvariantCulture);
                 }
@@ -1983,7 +1984,7 @@ namespace GamingCenterManagementSystem.DAL
                 {
                     updateStationCmd.Parameters.Add("@StationId", SqlDbType.Int).Value = stationId;
                     if (updateStationCmd.ExecuteNonQuery() != 1)
-                        throw new InvalidOperationException("Không thể cập nhật trạng thái máy trạm.");
+                        throw new InvalidOperationException("Failed to update station status.");
                 }
 
                 trans.Commit();
@@ -2045,9 +2046,9 @@ namespace GamingCenterManagementSystem.DAL
             int? processedByUserId = null)
         {
             if (stationId <= 0)
-                throw new ArgumentException("Mã máy trạm không hợp lệ.", nameof(stationId));
+                throw new ArgumentException("Invalid station ID.", nameof(stationId));
             if (basePricePerHour < 0m)
-                throw new ArgumentOutOfRangeException(nameof(basePricePerHour), "Đơn giá giờ không được âm.");
+                throw new ArgumentOutOfRangeException(nameof(basePricePerHour), "Hourly base rate cannot be negative.");
 
             DateTime effectiveEnd = endTime ?? DateTime.Now;
             bool opened = false;
@@ -2070,7 +2071,7 @@ namespace GamingCenterManagementSystem.DAL
                     stationCmd.Parameters.Add("@StationId", SqlDbType.Int).Value = stationId;
                     using var reader = stationCmd.ExecuteReader();
                     if (!reader.Read())
-                        throw new InvalidOperationException("Không tìm thấy máy trạm được chọn.");
+                        throw new InvalidOperationException("Selected station not found.");
 
                     stationName = reader.IsDBNull(0) ? $"PC-{stationId:D2}" : reader.GetString(0);
                     stationStatus = reader.IsDBNull(1) ? "Available" : reader.GetString(1);
@@ -2100,7 +2101,7 @@ namespace GamingCenterManagementSystem.DAL
                     }
                     else if (!string.Equals(stationStatus, "InUse", StringComparison.OrdinalIgnoreCase))
                     {
-                        throw new InvalidOperationException($"Máy {stationName} hiện không có phiên chơi đang hoạt động.");
+                        throw new InvalidOperationException($"Station {stationName} does not have an active session.");
                     }
                 }
 
@@ -2142,7 +2143,7 @@ namespace GamingCenterManagementSystem.DAL
                     userCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId.Value;
                     using var userReader = userCmd.ExecuteReader();
                     if (!userReader.Read())
-                        throw new InvalidOperationException("Không tìm thấy tài khoản hội viên của phiên chơi.");
+                        throw new InvalidOperationException("Member account for this session was not found.");
 
                     username = userReader.IsDBNull(0) ? string.Empty : userReader.GetString(0);
                     balanceBefore = userReader.IsDBNull(1) ? 0m : userReader.GetDecimal(1);
@@ -2213,7 +2214,7 @@ namespace GamingCenterManagementSystem.DAL
                     completeCmd.Parameters.Add(CreateDecimalParameter("@TotalCost", totalCost));
                     completeCmd.Parameters.Add("@SessionId", SqlDbType.Int).Value = sessionId;
                     if (completeCmd.ExecuteNonQuery() != 1)
-                        throw new InvalidOperationException("Phiên chơi đã được đóng trước đó.");
+                        throw new InvalidOperationException("This session has already been closed.");
                 }
                 else
                 {
@@ -2240,10 +2241,10 @@ namespace GamingCenterManagementSystem.DAL
 
                 if (userId.HasValue && walletDeducted > 0m && balanceAfter.HasValue)
                 {
-                    string paymentMethod = cashDue > 0m ? "Ví hội viên + Tiền mặt" : "Ví hội viên";
+                    string paymentMethod = cashDue > 0m ? "Member Wallet + Cash" : "Member Wallet";
                     string description = cashDue > 0m
-                        ? $"Thanh toán phiên {stationName} (#{sessionId}) - trừ ví {walletDeducted:N0}đ, thu thêm tiền mặt {cashDue:N0}đ"
-                        : $"Thanh toán phiên {stationName} (#{sessionId}) qua ví hội viên";
+                        ? $"Session checkout {stationName} (#{sessionId}) - wallet deducted {walletDeducted:N0} VND, cash due {cashDue:N0} VND"
+                        : $"Session checkout {stationName} (#{sessionId}) via Member Wallet";
 
                     const string walletTxSql = @"IF OBJECT_ID('dbo.WalletTransaction', 'U') IS NOT NULL
                                                  BEGIN
@@ -2282,7 +2283,7 @@ namespace GamingCenterManagementSystem.DAL
 
                 DBAuditLog.RecordSafe(
                     AuditActionType.SessionClose,
-                    $"Chốt phiên #{sessionId} ({stationName}) | Gói: {tariffDisplayName} | Giờ: {playCost:N0}đ + F&B: {serviceCost:N0}đ = {totalCost:N0}đ | Trừ ví: {walletDeducted:N0}đ | Tiền mặt: {cashDue:N0}đ",
+                    $"Closed session #{sessionId} ({stationName}) | Tariff: {tariffDisplayName} | Playtime: {playCost:N0} VND + F&B: {serviceCost:N0} VND = {totalCost:N0} VND | Wallet: {walletDeducted:N0} VND | Cash: {cashDue:N0} VND",
                     targetEntity: "GamingSession",
                     targetId: sessionId.ToString(CultureInfo.InvariantCulture),
                     severity: cashDue > 0m ? "Warning" : "Info",
@@ -2380,7 +2381,7 @@ namespace GamingCenterManagementSystem.DAL
 
                 DBAuditLog.RecordSafe(
                     AuditActionType.SessionClose,
-                    $"Chốt phiên #{offlineResult.SessionId} ({offlineResult.StationName}) [Offline] | Tổng: {offlineResult.TotalCost:N0}đ | Tiền mặt: {offlineResult.CashDue:N0}đ",
+                    $"Closed session #{offlineResult.SessionId} ({offlineResult.StationName}) [Offline] | Total: {offlineResult.TotalCost:N0} VND | Cash: {offlineResult.CashDue:N0} VND",
                     targetEntity: "GamingSession",
                     targetId: offlineResult.SessionId.ToString(CultureInfo.InvariantCulture),
                     severity: "Info",
@@ -2394,7 +2395,7 @@ namespace GamingCenterManagementSystem.DAL
         public string ToggleStationMaintenance(int stationId)
         {
             if (stationId <= 0)
-                throw new ArgumentException("Mã máy trạm không hợp lệ.", nameof(stationId));
+                throw new ArgumentException("Invalid station ID.", nameof(stationId));
 
             bool opened = false;
             try
@@ -2416,7 +2417,7 @@ namespace GamingCenterManagementSystem.DAL
                     cmd.Parameters.Add("@StationId", SqlDbType.Int).Value = stationId;
                     using var reader = cmd.ExecuteReader();
                     if (!reader.Read())
-                        throw new InvalidOperationException("Không tìm thấy máy trạm được chọn.");
+                        throw new InvalidOperationException("Selected station not found.");
 
                     stationName = reader.IsDBNull(0) ? $"PC-{stationId:D2}" : reader.GetString(0);
                     currentStatus = reader.IsDBNull(1) ? "Available" : reader.GetString(1);
@@ -2439,7 +2440,7 @@ namespace GamingCenterManagementSystem.DAL
                     throw new StationInUseException(stationId, stationName);
 
                 if (string.Equals(currentStatus, "TournamentLocked", StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException($"Máy {stationName} đang khóa cho giải đấu phòng máy, không thể chuyển bảo trì.");
+                    throw new InvalidOperationException($"Station {stationName} is locked for a tournament and cannot be set to maintenance.");
 
                 string targetStatus = string.Equals(currentStatus, "Maintenance", StringComparison.OrdinalIgnoreCase)
                     ? "Available"

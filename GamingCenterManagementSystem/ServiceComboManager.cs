@@ -12,22 +12,30 @@ namespace GamingCenterManagementSystem
     {
         public static IReadOnlyList<ServiceCombo> Combos { get; } = Array.AsReadOnly(new[]
         {
-            new ServiceCombo("Combo Cày Đêm", 40000m, "Mì tôm bò trứng", "Bò húc / Sting"),
-            new ServiceCombo("Combo Năng Lượng", 50000m, "Cơm chiên dưa bò", "Cà phê sữa đá")
+            new ServiceCombo("Night Owl Combo", 40000m, "Instant Noodles w/ Egg & Sausage", "Red Bull / Sting"),
+            new ServiceCombo("Energy Boost Combo", 50000m, "Crispy Chicken Rice", "Iced Milk Coffee / Soft Drink")
         });
 
         public static bool MatchesIngredient(int comboIndex, bool food, string? name, string? category = null)
         {
             if (string.IsNullOrWhiteSpace(name) || comboIndex < 0 || comboIndex >= Combos.Count) return false;
-            string expected = food ? "Đồ ăn" : "Đồ uống";
             if (!string.IsNullOrWhiteSpace(category))
-                return string.Equals(category.Trim(), expected, StringComparison.OrdinalIgnoreCase);
+            {
+                string trimmed = category.Trim();
+                return food
+                    ? trimmed.Equals("Food", StringComparison.OrdinalIgnoreCase)
+                      || trimmed.Equals("Snacks", StringComparison.OrdinalIgnoreCase)
+                      || trimmed.Equals("Đồ ăn", StringComparison.OrdinalIgnoreCase)
+                    : trimmed.Equals("Drinks", StringComparison.OrdinalIgnoreCase)
+                      || trimmed.Equals("Drink", StringComparison.OrdinalIgnoreCase)
+                      || trimmed.Equals("Đồ uống", StringComparison.OrdinalIgnoreCase);
+            }
             string[] keywords = (comboIndex, food) switch
             {
-                (0, true) => new[] { "Mì" },
-                (1, true) => new[] { "Cơm" },
-                (0, false) => new[] { "Bò húc", "Red Bull", "Sting" },
-                _ => new[] { "Cà phê" }
+                (0, true) => new[] { "Noodle", "Mì" },
+                (1, true) => new[] { "Rice", "Cơm" },
+                (0, false) => new[] { "Red Bull", "Sting", "Bò húc" },
+                _ => new[] { "Coffee", "Cà phê", "Cola", "Coca" }
             };
             return keywords.Any(keyword => name.Contains(keyword, StringComparison.OrdinalIgnoreCase));
         }
@@ -54,7 +62,7 @@ namespace GamingCenterManagementSystem
         {
             if (comboIndex < 0 || comboIndex >= Combos.Count || quantity < 1 || quantity > 100
                 || sessionId <= 0 || foodId <= 0 || drinkId <= 0 || foodId == drinkId)
-                throw new ArgumentException("Chọn combo, phiên và hai món khác nhau; số lượng từ 1 đến 100.");
+                throw new ArgumentException("Please select a combo, an active session, and two distinct items; quantity must be 1 to 100.");
 
             ServiceCombo combo = Combos[comboIndex];
             using var connection = connectionFactory();
@@ -66,7 +74,7 @@ namespace GamingCenterManagementSystem
             {
                 command.Parameters.Add("@Id", SqlDbType.Int).Value = sessionId;
                 if (!string.Equals(command.ExecuteScalar() as string, "Active", StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException("Phiên đã đóng hoặc không tồn tại.");
+                    throw new InvalidOperationException("Session is already closed or does not exist.");
             }
 
             var prices = new Dictionary<int, decimal>();
@@ -78,9 +86,9 @@ namespace GamingCenterManagementSystem
                 command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
                 using var reader = command.ExecuteReader();
                 if (!reader.Read() || !reader.GetBoolean(2) || reader.GetInt32(1) < quantity)
-                    throw new InvalidOperationException("Một thành phần đã ngừng bán hoặc không đủ tồn kho.");
+                    throw new InvalidOperationException("One of the selected items is inactive or out of stock.");
                 if (!MatchesIngredient(comboIndex, id == foodId, reader.GetString(3), reader.IsDBNull(4) ? null : reader.GetString(4)))
-                    throw new InvalidOperationException("Món được chọn không thuộc combo.");
+                    throw new InvalidOperationException("Selected item is not eligible for this combo.");
                 prices.Add(id, reader.GetDecimal(0));
             }
 
@@ -124,7 +132,7 @@ namespace GamingCenterManagementSystem
             {
                 command.Parameters.Add("@Id", SqlDbType.Int).Value = sessionId;
                 command.Parameters.Add(Money("@Charge", combo.Price * quantity));
-                if (command.ExecuteNonQuery() != 1) throw new InvalidOperationException("Không cập nhật được phiên.");
+                if (command.ExecuteNonQuery() != 1) throw new InvalidOperationException("Unable to update session charges.");
             }
             transaction.Commit();
         }

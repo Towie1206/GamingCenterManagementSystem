@@ -9,7 +9,7 @@ using Microsoft.Data.SqlClient;
 namespace GamingCenterManagementSystem.DAL
 {
     /// <summary>
-    /// Lưu trữ và truy vấn lịch sử Chốt ca & Bàn giao ca thu ngân (dbo.ShiftHandoverLog), hỗ trợ Fallback Offline.
+    /// Data access layer for persisting and querying Shift Closure &amp; Cashier Handover records (dbo.ShiftHandoverLog), with Offline Fallback.
     /// </summary>
     public sealed class DBShiftHandover
     {
@@ -64,7 +64,7 @@ namespace GamingCenterManagementSystem.DAL
                         ExpectedCash DECIMAL(18,2) NOT NULL DEFAULT 0,
                         ActualCash DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (ActualCash >= 0),
                         Variance DECIMAL(18,2) NOT NULL DEFAULT 0,
-                        StatusLabel NVARCHAR(30) NOT NULL DEFAULT N'Khớp két',
+                        StatusLabel NVARCHAR(30) NOT NULL DEFAULT N'Balanced',
                         Notes NVARCHAR(500) NULL,
                         CONSTRAINT FK_ShiftHandoverLog_Cashier FOREIGN KEY (CashierUserId) REFERENCES dbo.AppUser(UserId) ON DELETE SET NULL
                     );
@@ -78,14 +78,14 @@ namespace GamingCenterManagementSystem.DAL
         {
             ArgumentNullException.ThrowIfNull(record);
             if (string.IsNullOrWhiteSpace(record.ShiftName))
-                throw new ArgumentException("Tên ca làm việc không được để trống.", nameof(record));
+                throw new ArgumentException("Shift name cannot be empty.", nameof(record));
             if (record.ActualCash < 0m)
-                throw new ArgumentOutOfRangeException(nameof(record), "Tiền mặt thực đếm không được âm.");
+                throw new ArgumentOutOfRangeException(nameof(record), "Actual cash counted cannot be negative.");
 
             record.ShiftName = Truncate(record.ShiftName.Trim(), 60);
-            record.CashierName = Truncate(string.IsNullOrWhiteSpace(record.CashierName) ? "Thu ngân trực quầy" : record.CashierName.Trim(), 100);
+            record.CashierName = Truncate(string.IsNullOrWhiteSpace(record.CashierName) ? "On-Duty Cashier" : record.CashierName.Trim(), 100);
             record.ReceiverName = string.IsNullOrWhiteSpace(record.ReceiverName) ? null : Truncate(record.ReceiverName.Trim(), 100);
-            record.StatusLabel = Truncate(string.IsNullOrWhiteSpace(record.StatusLabel) ? "Khớp két" : record.StatusLabel.Trim(), 30);
+            record.StatusLabel = Truncate(string.IsNullOrWhiteSpace(record.StatusLabel) ? "Balanced" : record.StatusLabel.Trim(), 30);
             record.Notes = string.IsNullOrWhiteSpace(record.Notes) ? null : Truncate(record.Notes.Trim(), 500);
             if (record.HandoverTime == default)
                 record.HandoverTime = DateTime.Now;
@@ -164,7 +164,7 @@ namespace GamingCenterManagementSystem.DAL
             {
                 DBAuditLog.RecordSafe(
                     AuditActionType.ShiftHandover,
-                    $"Chốt {record.ShiftName} | Dự kiến: {record.ExpectedCash:N0}đ | Thực đếm: {record.ActualCash:N0}đ | {record.StatusLabel} ({record.Variance:+#,0;-#,0;0}đ) | Nhận ca: {record.ReceiverName ?? "Chưa ghi"}",
+                    $"Closed {record.ShiftName} | Expected: {record.ExpectedCash:N0} VND | Counted: {record.ActualCash:N0} VND | {record.StatusLabel} ({record.Variance:+#,0;-#,0;0} VND) | Receiver: {record.ReceiverName ?? "Not specified"}",
                     targetEntity: "ShiftHandoverLog",
                     targetId: record.HandoverId.ToString(CultureInfo.InvariantCulture),
                     severity: record.Variance == 0m ? "Info" : "Warning",
@@ -178,7 +178,7 @@ namespace GamingCenterManagementSystem.DAL
         public List<ShiftHandoverRecord> GetHistory(DateTime? fromDate = null, DateTime? toDate = null, int maxRows = 200)
         {
             if (fromDate.HasValue && toDate.HasValue && fromDate.Value.Date > toDate.Value.Date)
-                throw new ArgumentException("Từ ngày không được sau Đến ngày.");
+                throw new ArgumentException("From date cannot be later than To date.");
 
             int safeLimit = Math.Clamp(maxRows, 1, 1000);
             bool opened = false;
@@ -238,7 +238,7 @@ namespace GamingCenterManagementSystem.DAL
                         ExpectedCash = reader.IsDBNull(15) ? 0m : reader.GetDecimal(15),
                         ActualCash = reader.IsDBNull(16) ? 0m : reader.GetDecimal(16),
                         Variance = reader.IsDBNull(17) ? 0m : reader.GetDecimal(17),
-                        StatusLabel = reader.IsDBNull(18) ? "Khớp két" : reader.GetString(18),
+                        StatusLabel = reader.IsDBNull(18) ? "Balanced" : reader.GetString(18),
                         Notes = reader.IsDBNull(19) ? null : reader.GetString(19)
                     });
                 }

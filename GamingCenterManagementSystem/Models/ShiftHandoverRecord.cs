@@ -3,7 +3,7 @@ using System;
 namespace GamingCenterManagementSystem.Models
 {
     /// <summary>
-    /// Bản ghi chốt ca & bàn giao ca thu ngân lưu trữ trong SQL Server (dbo.ShiftHandoverLog).
+    /// Shift closure and cashier handover record persisted in SQL Server (dbo.ShiftHandoverLog).
     /// </summary>
     public sealed class ShiftHandoverRecord
     {
@@ -30,7 +30,7 @@ namespace GamingCenterManagementSystem.Models
         public decimal ExpectedCash { get; set; }
         public decimal ActualCash { get; set; }
         public decimal Variance { get; set; }
-        public string StatusLabel { get; set; } = "Khớp két";
+        public string StatusLabel { get; set; } = "Balanced";
         public string? Notes { get; set; }
     }
 }

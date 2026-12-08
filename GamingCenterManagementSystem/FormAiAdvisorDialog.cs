@@ -12,7 +12,7 @@ using GamingCenterManagementSystem.Models;
 namespace GamingCenterManagementSystem
 {
     /// <summary>
-    /// Hộp thoại Trợ lý AI quản trị phòng máy Master Game (tích hợp Google Gemini REST API + Fallback cục bộ).
+    /// AI Operations Advisor dialog integrating Google Gemini REST API with a built-in Local Analytics Engine fallback.
     /// </summary>
     public sealed class FormAiAdvisorDialog : Form
     {
@@ -59,7 +59,7 @@ namespace GamingCenterManagementSystem
 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Text = $"Trợ Lý AI Quản Trị Phòng Máy — {CenterProfileService.Current.DisplayCenterName} (Gemini API)";
+            Text = $"AI Operations Advisor - {CenterProfileService.Current.DisplayCenterName} (Gemini API)";
             ClientSize = new Size(1060, 690);
             MinimumSize = new Size(920, 620);
             StartPosition = FormStartPosition.CenterParent;
@@ -69,6 +69,8 @@ namespace GamingCenterManagementSystem
             _snapshot = CyberAiAdvisorService.CaptureLiveSnapshot(_dbStation, _dbBilling, _dbUser, _dbTournament);
 
             BuildLayout();
+            UiThemeHelper.ApplyAppIcon(this);
+            UiThemeHelper.DisableMnemonics(this);
             LoadSavedSettings();
             RenderSnapshotSummary();
             AppendWelcomeMessage();
@@ -87,7 +89,7 @@ namespace GamingCenterManagementSystem
 
             var lblTitle = new Label
             {
-                Text = $"TRỢ LÝ AI QUẢN TRỊ PHÒNG MÁY — {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}",
+                Text = $"AI OPERATIONS ADVISOR - {CenterProfileService.Current.DisplayCenterName.ToUpperInvariant()}",
                 Font = new Font("Segoe UI", 13F, FontStyle.Bold),
                 ForeColor = Color.White,
                 AutoSize = true,
@@ -96,7 +98,7 @@ namespace GamingCenterManagementSystem
 
             var lblSub = new Label
             {
-                Text = "Google Gemini REST API  |  Phân tích doanh thu, công suất dàn máy, Happy Hours & tồn kho F&B",
+                Text = "Google Gemini REST API  |  Revenue analytics, station occupancy, Happy Hours & F&B stock",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Regular),
                 ForeColor = Color.FromArgb(148, 163, 184),
                 AutoSize = true,
@@ -127,7 +129,7 @@ namespace GamingCenterManagementSystem
             // 2a. Live Snapshot Group
             var grpSnapshot = new GroupBox
             {
-                Text = "Số liệu trực tiếp từ SQL Server",
+                Text = "Live SQL Server Snapshot",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = UiThemeHelper.TextPrimary,
                 BackColor = UiThemeHelper.SurfaceWhite,
@@ -140,7 +142,7 @@ namespace GamingCenterManagementSystem
             _lblSnapshotSummary.Location = new Point(10, 22);
             _lblSnapshotSummary.Size = new Size(275, 118);
 
-            _btnRefreshSnapshot.Text = "Cập nhật số liệu mới nhất";
+            _btnRefreshSnapshot.Text = "Refresh Live Metrics";
             _btnRefreshSnapshot.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             UiThemeHelper.StyleSecondaryButton(_btnRefreshSnapshot);
             _btnRefreshSnapshot.Location = new Point(10, 144);
@@ -153,7 +155,7 @@ namespace GamingCenterManagementSystem
             // 2b. Quick Prompts Group
             var grpQuick = new GroupBox
             {
-                Text = "Gợi ý phân tích nhanh (1-Click)",
+                Text = "Quick Analysis Prompts (1-Click)",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = UiThemeHelper.TextPrimary,
                 BackColor = UiThemeHelper.SurfaceWhite,
@@ -189,7 +191,7 @@ namespace GamingCenterManagementSystem
             // 2c. Gemini API Configuration Group
             var grpConfig = new GroupBox
             {
-                Text = "Cấu hình Google Gemini API",
+                Text = "Google Gemini API Settings",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = UiThemeHelper.TextPrimary,
                 BackColor = UiThemeHelper.SurfaceWhite,
@@ -199,7 +201,7 @@ namespace GamingCenterManagementSystem
 
             var lblKey = new Label
             {
-                Text = "Gemini API Key (để trống = chạy Offline):",
+                Text = "Gemini API Key (blank = Offline Mode):",
                 Font = new Font("Segoe UI", 8.2F, FontStyle.Regular),
                 ForeColor = UiThemeHelper.TextSecondary,
                 Location = new Point(10, 22),
@@ -208,13 +210,13 @@ namespace GamingCenterManagementSystem
 
             _txtApiKey.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
             _txtApiKey.UseSystemPasswordChar = true;
-            _txtApiKey.PlaceholderText = "Dán khóa AIza... (lưu cục bộ %AppData%)";
+            _txtApiKey.PlaceholderText = "Paste AIza... key (saved locally in %AppData%)";
             _txtApiKey.Location = new Point(10, 42);
             _txtApiKey.Size = new Size(275, 23);
 
             var lblModel = new Label
             {
-                Text = "Model Gemini:",
+                Text = "Gemini Model:",
                 Font = new Font("Segoe UI", 8.2F, FontStyle.Regular),
                 ForeColor = UiThemeHelper.TextSecondary,
                 Location = new Point(10, 72),
@@ -231,7 +233,7 @@ namespace GamingCenterManagementSystem
             }
             _cboModel.SelectedIndex = 0;
 
-            _btnSaveConfig.Text = "Lưu Key";
+            _btnSaveConfig.Text = "Save Key";
             _btnSaveConfig.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             UiThemeHelper.StylePrimaryButton(_btnSaveConfig);
             _btnSaveConfig.Location = new Point(186, 89);
@@ -240,7 +242,7 @@ namespace GamingCenterManagementSystem
 
             var lblKeyHint = new Label
             {
-                Text = "Lấy Key miễn phí tại aistudio.google.com.\nKey chỉ lưu trên máy cá nhân, không đẩy lên Git.",
+                Text = "Get a free key at aistudio.google.com.\nSaved locally on this PC only; never pushed to Git.",
                 Font = new Font("Segoe UI", 7.8F, FontStyle.Italic),
                 ForeColor = UiThemeHelper.TextSecondary,
                 Location = new Point(10, 124),
@@ -282,21 +284,21 @@ namespace GamingCenterManagementSystem
 
             var lblChatHeader = new Label
             {
-                Text = "Hội thoại Tư vấn Vận hành & Kinh doanh",
+                Text = "Operations & Business Advisory Chat",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 ForeColor = UiThemeHelper.TextPrimary,
                 AutoSize = true,
                 Location = new Point(0, 6)
             };
 
-            _btnExport.Text = "Xuất báo cáo (.txt)";
+            _btnExport.Text = "Export Report (.txt)";
             _btnExport.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             UiThemeHelper.StyleSecondaryButton(_btnExport);
             _btnExport.Dock = DockStyle.Right;
             _btnExport.Width = 138;
             _btnExport.Click += (s, e) => ExportConversation();
 
-            _btnClear.Text = "Xóa chat";
+            _btnClear.Text = "Clear Chat";
             _btnClear.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             UiThemeHelper.StyleSecondaryButton(_btnClear);
             _btnClear.ForeColor = UiThemeHelper.StatusMaintenance;
@@ -333,7 +335,7 @@ namespace GamingCenterManagementSystem
             _lblStatus.Height = 20;
             _lblStatus.Font = new Font("Segoe UI", 8.2F, FontStyle.Italic);
             _lblStatus.ForeColor = UiThemeHelper.TextSecondary;
-            _lblStatus.Text = "Sẵn sàng nhận câu hỏi (Enter để gửi, Shift+Enter để xuống dòng).";
+            _lblStatus.Text = "Ready for your question (Enter to send, Shift+Enter for new line).";
 
             var pnlPromptRow = new Panel
             {
@@ -345,7 +347,7 @@ namespace GamingCenterManagementSystem
             _txtPrompt.Multiline = true;
             _txtPrompt.ScrollBars = ScrollBars.Vertical;
             _txtPrompt.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-            _txtPrompt.PlaceholderText = "Hỏi Trợ lý AI về doanh thu, tỷ lệ lấp đầy máy, Happy Hours, tồn kho F&B, hoặc kế hoạch giải đấu...";
+            _txtPrompt.PlaceholderText = "Ask the AI Advisor about revenue, occupancy, Happy Hours, F&B stock, or tournament plans...";
             _txtPrompt.KeyDown += async (s, e) =>
             {
                 if (e.KeyCode == Keys.Enter && !e.Shift)
@@ -357,7 +359,7 @@ namespace GamingCenterManagementSystem
 
             _btnSend.Dock = DockStyle.Right;
             _btnSend.Width = 118;
-            _btnSend.Text = "Gửi câu hỏi";
+            _btnSend.Text = "Ask AI";
             _btnSend.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             UiThemeHelper.StylePrimaryButton(_btnSend);
             _btnSend.Click += async (s, e) => await SendPromptAsync(_txtPrompt.Text);
@@ -410,8 +412,8 @@ namespace GamingCenterManagementSystem
             _aiService.SaveSettings(key, model);
             UpdateModeBadge();
             _lblStatus.Text = string.IsNullOrWhiteSpace(key)
-                ? "Đã xóa API Key — chuyển sang chế độ phân tích cục bộ (Offline Fallback)."
-                : $"Đã lưu Gemini API Key & model {model} thành công!";
+                ? "API key cleared - switched to Local Offline Analytics mode."
+                : $"Saved Gemini API key & model {model} successfully!";
         }
 
         private void UpdateModeBadge()
@@ -419,12 +421,12 @@ namespace GamingCenterManagementSystem
             string effectiveKey = _aiService.ResolveEffectiveApiKey(_txtApiKey.Text);
             if (!string.IsNullOrWhiteSpace(effectiveKey))
             {
-                _lblModeBadge.Text = $"LIVE GEMINI API ({_cboModel.SelectedItem ?? CyberAiAdvisorService.DefaultModel})";
+                _lblModeBadge.Text = $"GEMINI API ONLINE ({_cboModel.SelectedItem ?? CyberAiAdvisorService.DefaultModel})";
                 _lblModeBadge.BackColor = Color.FromArgb(22, 163, 74);
             }
             else
             {
-                _lblModeBadge.Text = "CHẾ ĐỘ PHÂN TÍCH OFFLINE";
+                _lblModeBadge.Text = "OFFLINE ANALYTICS MODE";
                 _lblModeBadge.BackColor = Color.FromArgb(217, 119, 6);
             }
 
@@ -438,33 +440,33 @@ namespace GamingCenterManagementSystem
         {
             _snapshot = CyberAiAdvisorService.CaptureLiveSnapshot(_dbStation, _dbBilling, _dbUser, _dbTournament);
             RenderSnapshotSummary();
-            _lblStatus.Text = $"Đã làm mới số liệu thực tế lúc {_snapshot.CapturedAt:HH:mm:ss}.";
+            _lblStatus.Text = $"Refreshed live metrics at {_snapshot.CapturedAt:HH:mm:ss}.";
         }
 
         private void RenderSnapshotSummary()
         {
-            var vi = CultureInfo.GetCultureInfo("vi-VN");
+            var ci = CultureInfo.InvariantCulture;
             string lowStockText = _snapshot.LowStockItems.Count > 0
-                ? $"Cảnh báo: {_snapshot.LowStockItems.Count} món sắp hết"
-                : "Tồn kho F&B ổn định";
+                ? $"Alert: {_snapshot.LowStockItems.Count} low-stock items"
+                : "F&B stock healthy";
 
             _lblSnapshotSummary.Text =
-                $"• Công suất: {_snapshot.InUseStations}/{_snapshot.TotalStations} máy ({_snapshot.OccupancyRatePercent:0.#}%)\n" +
-                $"• Trống: {_snapshot.AvailableStations} | Bảo trì: {_snapshot.MaintenanceStations} | Giải: {_snapshot.TournamentLockedStations}\n" +
-                $"• Doanh thu hôm nay: {_snapshot.TodayRevenue.ToString("N0", vi)} đ\n" +
-                $"• Quỹ ví hội viên ({_snapshot.TotalMembers} HV): {_snapshot.TotalWalletBalance.ToString("N0", vi)} đ\n" +
-                $"• Happy Hours: {(_snapshot.IsHappyHourActive ? "Đang giảm 40%" : "Giờ chuẩn")}\n" +
-                $"• Kho F&B: {lowStockText}";
+                $"- Occupancy: {_snapshot.InUseStations}/{_snapshot.TotalStations} PCs ({_snapshot.OccupancyRatePercent:0.#}%)\n" +
+                $"- Ready: {_snapshot.AvailableStations} | Maint.: {_snapshot.MaintenanceStations} | Tourn.: {_snapshot.TournamentLockedStations}\n" +
+                $"- Today's Revenue: {_snapshot.TodayRevenue.ToString("N0", ci)} VND\n" +
+                $"- Member Float ({_snapshot.TotalMembers} accts): {_snapshot.TotalWalletBalance.ToString("N0", ci)} VND\n" +
+                $"- Happy Hours: {(_snapshot.IsHappyHourActive ? "40% Off Active" : "Standard Rate")}\n" +
+                $"- F&B Inventory: {lowStockText}";
         }
 
         private void AppendWelcomeMessage()
         {
             var profile = CenterProfileService.Current;
             AppendMessage(
-                $"TRỢ LÝ AI {profile.DisplayCenterName.ToUpperInvariant()}",
-                $"Xin chào Quản trị viên! Tôi đã đọc xong số liệu thời gian thực từ SQL Server của phòng máy {profile.FullVenueLabel}.\n" +
-                "• Bạn có thể bấm nhanh 1 trong 5 nút gợi ý bên trái hoặc gõ câu hỏi bất kỳ bên dưới.\n" +
-                "• Dán khóa Google Gemini API ở góc trái dưới để bật trả lời AI trực tuyến; nếu chưa nhập key hoặc mất mạng, hệ thống sẽ tự chuyển mượt sang Bộ phân tích cục bộ.",
+                $"AI ADVISOR - {profile.DisplayCenterName.ToUpperInvariant()}",
+                $"Welcome, Administrator! Live metrics have been loaded from SQL Server for {profile.FullVenueLabel}.\n" +
+                "- Click any of the 5 quick prompts on the left or type your own question below.\n" +
+                "- Paste your Google Gemini API key in the bottom-left panel for live online AI responses; if no key is configured or offline, the built-in Local Analytics Engine answers automatically.",
                 UiThemeHelper.AccentBlue);
         }
 
@@ -482,7 +484,7 @@ namespace GamingCenterManagementSystem
                 _snapshot = CyberAiAdvisorService.CaptureLiveSnapshot(_dbStation, _dbBilling, _dbUser, _dbTournament);
                 RenderSnapshotSummary();
 
-                string userName = CurrentUserSession.IsLoggedIn ? CurrentUserSession.FullName : "Quản trị viên";
+                string userName = CurrentUserSession.IsLoggedIn ? CurrentUserSession.FullName : "Administrator";
                 AppendMessage($"{userName} ({DateTime.Now:HH:mm:ss})", trimmed, UiThemeHelper.TextPrimary);
 
                 string model = _cboModel.SelectedItem?.ToString() ?? CyberAiAdvisorService.DefaultModel;
@@ -495,13 +497,13 @@ namespace GamingCenterManagementSystem
                 AppendMessage($"{result.SourceLabel} ({result.RespondedAt:HH:mm:ss})", result.Content, headerColor);
 
                 _lblStatus.Text = result.UsedLiveApi
-                    ? $"Đã nhận phản hồi trực tuyến từ {model}."
-                    : (result.DiagnosticNote ?? "Đã phân tích bằng bộ phân tích cục bộ.");
+                    ? $"Received live response from {model}."
+                    : (result.DiagnosticNote ?? "Generated report via Local Analytics Engine.");
             }
             catch (Exception ex)
             {
-                AppendMessage("Lỗi hệ thống", ex.Message, Color.FromArgb(220, 38, 38));
-                _lblStatus.Text = "Có lỗi khi xử lý yêu cầu AI.";
+                AppendMessage("System Error", ex.Message, Color.FromArgb(220, 38, 38));
+                _lblStatus.Text = "Error processing AI request.";
             }
             finally
             {
@@ -513,7 +515,7 @@ namespace GamingCenterManagementSystem
         {
             _isBusy = busy;
             _btnSend.Enabled = !busy;
-            _btnSend.Text = busy ? "Đang xử lý..." : "Gửi câu hỏi";
+            _btnSend.Text = busy ? "Thinking..." : "Ask AI";
             _txtPrompt.Enabled = !busy;
             foreach (var btn in _quickPromptButtons)
             {
@@ -521,7 +523,7 @@ namespace GamingCenterManagementSystem
             }
             if (busy)
             {
-                _lblStatus.Text = "Trợ lý AI đang tổng hợp dữ liệu phòng máy và tạo đề xuất...";
+                _lblStatus.Text = "AI Advisor is analyzing center data and generating recommendations...";
             }
         }
 
@@ -556,14 +558,14 @@ namespace GamingCenterManagementSystem
             using var sfd = new SaveFileDialog
             {
                 Filter = "Text Report (*.txt)|*.txt",
-                FileName = $"BaoCao_AI_MasterGame_{DateTime.Now:yyyyMMdd_HHmmss}.txt"
+                FileName = $"AI_Advisor_Report_{DateTime.Now:yyyyMMdd_HHmmss}.txt"
             };
 
             if (sfd.ShowDialog(this) == DialogResult.OK)
             {
                 File.WriteAllText(sfd.FileName, _rtbConversation.Text, Encoding.UTF8);
-                _lblStatus.Text = $"Đã xuất báo cáo AI ra file: {Path.GetFileName(sfd.FileName)}";
-                MessageBox.Show(this, $"Đã xuất báo cáo phân tích AI tới:\n{sfd.FileName}", "Xuất báo cáo thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                _lblStatus.Text = $"Exported AI report to file: {Path.GetFileName(sfd.FileName)}";
+                MessageBox.Show(this, $"AI analysis report exported to:\n{sfd.FileName}", "Export Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
     }

@@ -24,10 +24,10 @@ namespace GamingCenterManagementSystem
         {
             ArgumentNullException.ThrowIfNull(dbBilling);
             if (sessionId <= 0)
-                throw new ArgumentOutOfRangeException(nameof(sessionId), "Mã phiên chơi không hợp lệ (phải lớn hơn 0).");
+                throw new ArgumentOutOfRangeException(nameof(sessionId), "Invalid session ID (must be greater than 0).");
             _dbBilling = dbBilling;
             _sessionId = sessionId;
-            _stationName = string.IsNullOrWhiteSpace(stationName) ? "Máy" : stationName;
+            _stationName = string.IsNullOrWhiteSpace(stationName) ? "Station" : stationName;
 
             InitializeComponent();
             UiThemeHelper.StyleSecondaryForm(this);
@@ -38,14 +38,14 @@ namespace GamingCenterManagementSystem
         }
 
         public FormOrderServiceDialog(DBBilling dbBilling, GamingSession session, ComputerStation station)
-            : this(dbBilling, session?.SessionId ?? throw new ArgumentNullException(nameof(session)), station?.StationName ?? "Máy")
+            : this(dbBilling, session?.SessionId ?? throw new ArgumentNullException(nameof(session)), station?.StationName ?? "Station")
         {
         }
 
         private void SetupForm()
         {
-            lblTitle.Text = $"GỌI MÓN F&B - MÁY {_stationName.ToUpperInvariant()}";
-            lblSubtitle.Text = $"Phiên chơi #{_sessionId} | Giám sát & Quản trị trực tiếp trên Dashboard";
+            lblTitle.Text = $"ORDER F&B - {_stationName.ToUpperInvariant()}";
+            lblSubtitle.Text = $"Session #{_sessionId} | Direct F&B ordering from Dashboard";
 
             cboFood.SelectedIndexChanged += CboFood_SelectedIndexChanged;
             nudQuantity.ValueChanged += (s, e) => UpdateCalculations();
@@ -74,7 +74,7 @@ namespace GamingCenterManagementSystem
                 using var receipt = CreateSessionReceiptPreview();
                 if (receipt == null)
                 {
-                    MessageBox.Show(this, "Phiên này chưa có món đã xác nhận.", "Hóa đơn POS",
+                    MessageBox.Show(this, "No confirmed items in this session yet.", "POS Receipt",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
@@ -82,7 +82,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Không thể mở hóa đơn của phiên. {ex.Message}", "Hóa đơn POS",
+                MessageBox.Show(this, $"Unable to open session receipt. {ex.Message}", "POS Receipt",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -97,7 +97,7 @@ namespace GamingCenterManagementSystem
                 cboFood.Items.Clear();
                 if (_availableItems.Count == 0)
                 {
-                    cboFood.Items.Add("Hiện không còn món nào trong kho!");
+                    cboFood.Items.Add("No items currently in stock!");
                     cboFood.SelectedIndex = 0;
                     cboFood.Enabled = false;
                     nudQuantity.Enabled = false;
@@ -113,14 +113,14 @@ namespace GamingCenterManagementSystem
 
                 foreach (var item in _availableItems)
                 {
-                    cboFood.Items.Add($"{item.ServiceName} ({item.Category}) - {item.UnitPrice:N0}đ [Còn: {item.StockQuantity}]");
+                    cboFood.Items.Add($"{item.ServiceName} ({item.Category}) - {item.UnitPrice:N0} VND [Stock: {item.StockQuantity}]");
                 }
 
                 cboFood.SelectedIndex = 0;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi tải danh mục dịch vụ: {ex.Message}", "Lỗi CSDL", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Failed to load service menu: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -132,16 +132,16 @@ namespace GamingCenterManagementSystem
                 _selectedItem = _availableItems[idx];
                 nudQuantity.Maximum = Math.Max(1, _selectedItem.StockQuantity);
                 nudQuantity.Value = 1;
-                lblItemCategory.Text = $"Danh mục: {_selectedItem.Category} | Tồn kho: {_selectedItem.StockQuantity}";
-                lblUnitPrice.Text = $"Đơn giá: {_selectedItem.UnitPrice:N0} VNĐ";
+                lblItemCategory.Text = $"Category: {_selectedItem.Category} | Stock: {_selectedItem.StockQuantity}";
+                lblUnitPrice.Text = $"Unit Price: {_selectedItem.UnitPrice:N0} VND";
                 UpdateCalculations();
             }
             else
             {
                 _selectedItem = null;
-                lblItemCategory.Text = "Danh mục: -- | Tồn kho: --";
-                lblUnitPrice.Text = "Đơn giá: 0 VNĐ";
-                lblTotalAmount.Text = "0 VNĐ";
+                lblItemCategory.Text = "Category: -- | Stock: --";
+                lblUnitPrice.Text = "Unit Price: 0 VND";
+                lblTotalAmount.Text = "0 VND";
             }
         }
 
@@ -150,11 +150,11 @@ namespace GamingCenterManagementSystem
             if (_selectedItem != null)
             {
                 decimal total = _selectedItem.UnitPrice * nudQuantity.Value;
-                lblTotalAmount.Text = $"{total:N0} VNĐ";
+                lblTotalAmount.Text = $"{total:N0} VND";
             }
             else
             {
-                lblTotalAmount.Text = "0 VNĐ";
+                lblTotalAmount.Text = "0 VND";
             }
         }
 
@@ -162,20 +162,20 @@ namespace GamingCenterManagementSystem
         {
             if (_selectedItem == null)
             {
-                MessageBox.Show("Vui lòng chọn món F&B cần gọi!", "Chưa chọn món", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please select an F&B item to order!", "No Item Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             int qty = (int)nudQuantity.Value;
             if (qty <= 0)
             {
-                MessageBox.Show("Số lượng gọi phải lớn hơn 0!", "Số lượng không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Order quantity must be greater than 0!", "Invalid Quantity", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (qty > _selectedItem.StockQuantity)
             {
-                MessageBox.Show($"Món '{_selectedItem.ServiceName}' chỉ còn {_selectedItem.StockQuantity} phần trong kho!", "Không đủ tồn kho", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show($"Only {_selectedItem.StockQuantity} left in stock for '{_selectedItem.ServiceName}'!", "Insufficient Stock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -188,11 +188,11 @@ namespace GamingCenterManagementSystem
                 {
                     decimal total = _selectedItem.UnitPrice * qty;
                     MessageBox.Show(
-                        $"Đã gọi thành công {qty}x {_selectedItem.ServiceName} cho máy {_stationName}!\n" +
-                        $"Tổng tiền dịch vụ: {total:N0} VNĐ\n" +
-                        (string.IsNullOrEmpty(note) ? string.Empty : $"Ghi chú: {note}\n") +
-                        "Dữ liệu phiên chơi đã được cập nhật trực tiếp trên màn hình!",
-                        "Gọi món thành công",
+                        $"Successfully ordered {qty}x {_selectedItem.ServiceName} for {_stationName}!\n" +
+                        $"Service Total: {total:N0} VND\n" +
+                        (string.IsNullOrEmpty(note) ? string.Empty : $"Note: {note}\n") +
+                        "Session billing has been updated live.",
+                        "Order Confirmed",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
 
@@ -201,12 +201,12 @@ namespace GamingCenterManagementSystem
                 }
                 else
                 {
-                    MessageBox.Show("Không thể gọi món vào phiên chơi này.", "Gọi món thất bại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Unable to add item to this session.", "Order Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi khi gọi món: {ex.Message}", "Lỗi gọi món", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show($"Failed to place order: {ex.Message}", "Order Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
     }

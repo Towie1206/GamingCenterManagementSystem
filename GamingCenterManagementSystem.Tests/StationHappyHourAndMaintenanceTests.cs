@@ -97,15 +97,15 @@ namespace GamingCenterManagementSystem.Tests
                     mouse: "Razer DeathAdder V3",
                     keyboard: "DrunkDeer A75 Rapid Trigger",
                     headset: "HyperX Cloud II",
-                    conditionStatus: "Đang bảo trì",
+                    conditionStatus: "Maintenance",
                     notes: "Hỏng click trái chuột",
                     out string error);
 
                 Assert.True(result, error);
-                Assert.Equal("Đang bảo trì", form.GearLogs[1].ConditionStatus);
+                Assert.Equal("Maintenance", form.GearLogs[1].ConditionStatus);
 
                 // Trả lại trạng thái Available để tránh ảnh hưởng dữ liệu fallback cho test khác
-                form.ApplyGearMaintenanceStatus(1, "Endgamegear XM1R", "FL-Esport GP 108", "Somic G936 Pro", "Bình thường", "", out _);
+                form.ApplyGearMaintenanceStatus(1, "Endgamegear XM1R", "FL-Esport GP 108", "Somic G936 Pro", "Normal", "", out _);
             });
         }
 
@@ -131,7 +131,7 @@ namespace GamingCenterManagementSystem.Tests
                         "Razer DA V3 Ultra 8K",
                         "DrunkDeer A75 Pro",
                         "HyperX Cloud 2",
-                        "Đang bảo trì",
+                        "Maintenance",
                         "Test block",
                         out string error);
 

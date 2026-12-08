@@ -29,22 +29,22 @@ namespace GamingCenterManagementSystem
         public decimal ServiceRevenue { get; set; }
         public decimal TotalSessionRevenue => PlayRevenue + ServiceRevenue;
 
-        /// <summary>Tổng tiền nạp ví thực thu từ khách (KHÔNG bao gồm tiền thưởng khuyến mãi).</summary>
+        /// <summary>Net wallet top-ups received from customers (EXCLUDING promotional bonus credits).</summary>
         public decimal WalletTopUpCashReceived { get; set; }
 
-        /// <summary>Tổng tiền nạp ví bằng tiền mặt tại quầy (không tính chuyển khoản / VietQR).</summary>
+        /// <summary>Cash wallet top-ups collected at the counter (excluding bank transfer / VietQR).</summary>
         public decimal WalletTopUpCashDrawer { get; set; }
 
-        /// <summary>Tổng tiền nạp ví qua chuyển khoản / VietQR.</summary>
+        /// <summary>Wallet top-ups received via bank transfer / VietQR.</summary>
         public decimal WalletTopUpTransfer { get; set; }
 
-        /// <summary>Tổng tiền thưởng khuyến mãi nạp ví (tách riêng, không cộng vào tiền mặt két).</summary>
+        /// <summary>Promotional bonus wallet credits (tracked separately, excluded from cash drawer).</summary>
         public decimal WalletTopUpPromoBonus { get; set; }
 
-        /// <summary>Doanh thu tiền mặt thu trực tiếp từ khách vãng lai (phiên không gắn hội viên).</summary>
+        /// <summary>Direct cash revenue from walk-in guests (sessions without member accounts).</summary>
         public decimal WalkInCashRevenue { get; set; }
 
-        /// <summary>Tổng tiền mặt dự kiến trong két = Nạp ví tiền mặt + Phiên khách vãng lai.</summary>
+        /// <summary>Expected cash in drawer = Counter Cash Top-Ups + Walk-in Cash Revenue.</summary>
         public decimal ExpectedCashInDrawer => WalletTopUpCashDrawer + WalkInCashRevenue;
     }
 
@@ -53,26 +53,26 @@ namespace GamingCenterManagementSystem
         public decimal ExpectedCash { get; init; }
         public decimal ActualCash { get; init; }
         public decimal Variance { get; init; }
-        public string StatusLabel { get; init; } = "Khớp két";
+        public string StatusLabel { get; init; } = "Balanced";
         public Color StatusColor { get; init; } = UiThemeHelper.StatusAvailable;
         public string DisplayText { get; init; } = string.Empty;
     }
 
     /// <summary>
-    /// Phiếu Chốt Ca & Bàn Giao Ca Thu Ngân chuẩn POS thương mại cho Master Game.
-    /// Tổng hợp doanh thu giờ chơi, F&B, nạp ví thực thu (tách riêng thưởng KM),
-    /// đối soát két tiền mặt và hỗ trợ xuất biên bản (.txt UTF-8 BOM) hoặc in trực tiếp.
+    /// Commercial POS Shift Closure &amp; Cashier Handover dialog.
+    /// Summarizes play revenue, F&amp;B revenue, net wallet top-ups (separating promo bonuses),
+    /// cash drawer reconciliation, and supports UTF-8 BOM .txt export or direct printing.
     /// </summary>
     public class FormShiftHandoverDialog : Form
     {
         public static readonly string[] ShiftOptions =
         {
-            "Ca Sáng 06:00-14:00",
-            "Ca Chiều 14:00-22:00",
-            "Ca Đêm 22:00-06:00"
+            "Morning Shift 06:00-14:00",
+            "Afternoon Shift 14:00-22:00",
+            "Night Shift 22:00-06:00"
         };
 
-        private static readonly CultureInfo VnCulture = CultureInfo.GetCultureInfo("vi-VN");
+        private static readonly CultureInfo VnCulture = CultureInfo.InvariantCulture;
 
         private readonly DBBilling _dbBilling;
         private readonly DBStation _dbStation;
@@ -151,8 +151,8 @@ namespace GamingCenterManagementSystem
                 {
                     MessageBox.Show(
                         this,
-                        "Chỉ Quản trị viên (Admin) hoặc Nhân viên thu ngân (Staff) mới có quyền chốt ca & bàn giao ca!",
-                        "Giới hạn phân quyền",
+                        "Only Administrators (Admin) or Cashiers (Staff) can close and hand over shifts!",
+                        "Access Restricted",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     DialogResult = DialogResult.Cancel;
@@ -183,9 +183,9 @@ namespace GamingCenterManagementSystem
                     ExpectedCash = expectedCash,
                     ActualCash = actualCash,
                     Variance = 0m,
-                    StatusLabel = "Khớp két",
+                    StatusLabel = "Balanced",
                     StatusColor = UiThemeHelper.StatusAvailable,
-                    DisplayText = "Khớp két (0 VNĐ)"
+                    DisplayText = "Balanced (0 VND)"
                 };
             }
 
@@ -196,9 +196,9 @@ namespace GamingCenterManagementSystem
                     ExpectedCash = expectedCash,
                     ActualCash = actualCash,
                     Variance = variance,
-                    StatusLabel = "Thừa két",
+                    StatusLabel = "Over",
                     StatusColor = UiThemeHelper.StatusInUse,
-                    DisplayText = $"Thừa két (+{variance.ToString("N0", VnCulture)} VNĐ)"
+                    DisplayText = $"Over (+{variance.ToString("N0", VnCulture)} VND)"
                 };
             }
 
@@ -207,9 +207,9 @@ namespace GamingCenterManagementSystem
                 ExpectedCash = expectedCash,
                 ActualCash = actualCash,
                 Variance = variance,
-                StatusLabel = "Thiếu két",
+                StatusLabel = "Short",
                 StatusColor = UiThemeHelper.StatusMaintenance,
-                DisplayText = $"Thiếu két ({variance.ToString("N0", VnCulture)} VNĐ)"
+                DisplayText = $"Short ({variance.ToString("N0", VnCulture)} VND)"
             };
         }
 
@@ -270,7 +270,7 @@ namespace GamingCenterManagementSystem
             {
                 ReportDate = reportDate,
                 ShiftName = string.IsNullOrWhiteSpace(shiftName) ? DetectShiftName(reportDate) : shiftName.Trim(),
-                CashierName = string.IsNullOrWhiteSpace(cashierName) ? "Thu ngân trực quầy" : cashierName.Trim(),
+                CashierName = string.IsNullOrWhiteSpace(cashierName) ? "On-Duty Cashier" : cashierName.Trim(),
                 ReceiverName = receiverName?.Trim() ?? string.Empty,
                 CompletedSessionCount = completedToday.Count,
                 ActiveSessionCount = activeCount,
@@ -294,6 +294,7 @@ namespace GamingCenterManagementSystem
 
             string m = paymentMethod.Trim();
             return m.Contains("chuyển khoản", StringComparison.OrdinalIgnoreCase)
+                || m.Contains("transfer", StringComparison.OrdinalIgnoreCase)
                 || m.Contains("vietqr", StringComparison.OrdinalIgnoreCase)
                 || m.Contains("ngân hàng", StringComparison.OrdinalIgnoreCase)
                 || m.Contains("momo", StringComparison.OrdinalIgnoreCase)
@@ -310,53 +311,53 @@ namespace GamingCenterManagementSystem
 
             CashVarianceResult variance = CalculateVariance(summary.ExpectedCashInDrawer, actualCash);
             string receiver = string.IsNullOrWhiteSpace(summary.ReceiverName)
-                ? "(Chưa điền nhân viên nhận ca)"
+                ? "(Incoming cashier not specified)"
                 : summary.ReceiverName.Trim();
             string cleanNotes = string.IsNullOrWhiteSpace(notes)
-                ? "Không có sự cố máy trạm hoặc ghi chú tồn kho."
+                ? "No station issues or inventory notes."
                 : notes.Trim();
 
             var profile = CenterProfileService.Current;
             var sb = new StringBuilder();
             sb.AppendLine("========================================================================");
             sb.AppendLine($"               {profile.ReceiptHeader}");
-            sb.AppendLine($"            {profile.DisplayAddress.ToUpperInvariant()} | QUẦY THU NGÂN");
+            sb.AppendLine($"            {profile.DisplayAddress.ToUpperInvariant()} | CASHIER DESK");
             sb.AppendLine("========================================================================");
-            sb.AppendLine("            BIÊN BẢN CHỐT CA & BÀN GIAO CA THU NGÂN");
+            sb.AppendLine("               SHIFT CLOSURE & CASHIER HANDOVER REPORT");
             sb.AppendLine("------------------------------------------------------------------------");
-            sb.AppendLine($"Ngày lập biên bản  : {summary.ReportDate:dd/MM/yyyy HH:mm:ss}");
-            sb.AppendLine($"Ca làm việc        : {summary.ShiftName}");
-            sb.AppendLine($"Nhân viên bàn giao : {summary.CashierName}");
-            sb.AppendLine($"Nhân viên nhận ca  : {receiver}");
+            sb.AppendLine($"Report Date        : {summary.ReportDate:dd/MM/yyyy HH:mm:ss}");
+            sb.AppendLine($"Work Shift         : {summary.ShiftName}");
+            sb.AppendLine($"Outgoing Cashier   : {summary.CashierName}");
+            sb.AppendLine($"Incoming Cashier   : {receiver}");
             sb.AppendLine("------------------------------------------------------------------------");
-            sb.AppendLine("1. TÌNH HÌNH PHIÊN CHƠI & PHÒNG MÁY");
-            sb.AppendLine($"   - Số phiên đã chốt trong ngày    : {summary.CompletedSessionCount} phiên");
-            sb.AppendLine($"   - Số phiên đang hoạt động        : {summary.ActiveSessionCount} phiên");
-            sb.AppendLine($"   - Tình trạng máy trạm            : {summary.AvailableStationCount}/{summary.TotalStationsCount} sẵn sàng | {summary.MaintenanceStationCount} bảo trì");
+            sb.AppendLine("1. SESSIONS & STATION STATUS");
+            sb.AppendLine($"   - Completed Sessions Today       : {summary.CompletedSessionCount} sessions");
+            sb.AppendLine($"   - Active Sessions                : {summary.ActiveSessionCount} sessions");
+            sb.AppendLine($"   - Station Status                 : {summary.AvailableStationCount}/{summary.TotalStationsCount} ready | {summary.MaintenanceStationCount} maintenance");
             sb.AppendLine();
-            sb.AppendLine("2. TỔNG HỢP DOANH THU & NẠP VÍ HỘI VIÊN");
-            sb.AppendLine($"   - Doanh thu giờ chơi             : {summary.PlayRevenue.ToString("N0", VnCulture)} VNĐ");
-            sb.AppendLine($"   - Doanh thu dịch vụ F&B          : {summary.ServiceRevenue.ToString("N0", VnCulture)} VNĐ");
-            sb.AppendLine($"   - Tổng doanh thu phiên đã chốt   : {summary.TotalSessionRevenue.ToString("N0", VnCulture)} VNĐ");
-            sb.AppendLine($"   - Tổng tiền nạp ví thực thu      : {summary.WalletTopUpCashReceived.ToString("N0", VnCulture)} VNĐ");
-            sb.AppendLine($"     + Nạp ví tiền mặt tại quầy     : {summary.WalletTopUpCashDrawer.ToString("N0", VnCulture)} VNĐ");
-            sb.AppendLine($"     + Nạp ví chuyển khoản / VietQR : {summary.WalletTopUpTransfer.ToString("N0", VnCulture)} VNĐ");
-            sb.AppendLine($"   - Tiền thưởng khuyến mãi (KM)    : {summary.WalletTopUpPromoBonus.ToString("N0", VnCulture)} VNĐ (tách riêng, không tính tiền mặt)");
-            sb.AppendLine($"   - Thu tiền mặt khách vãng lai    : {summary.WalkInCashRevenue.ToString("N0", VnCulture)} VNĐ");
+            sb.AppendLine("2. REVENUE & MEMBER WALLET TOP-UP SUMMARY");
+            sb.AppendLine($"   - Play Time Revenue              : {summary.PlayRevenue.ToString("N0", VnCulture)} VND");
+            sb.AppendLine($"   - F&B Service Revenue            : {summary.ServiceRevenue.ToString("N0", VnCulture)} VND");
+            sb.AppendLine($"   - Total Closed Session Revenue   : {summary.TotalSessionRevenue.ToString("N0", VnCulture)} VND");
+            sb.AppendLine($"   - Net Wallet Top-Up Received     : {summary.WalletTopUpCashReceived.ToString("N0", VnCulture)} VND");
+            sb.AppendLine($"     + Cash Top-Ups at Counter      : {summary.WalletTopUpCashDrawer.ToString("N0", VnCulture)} VND");
+            sb.AppendLine($"     + Bank Transfer / VietQR       : {summary.WalletTopUpTransfer.ToString("N0", VnCulture)} VND");
+            sb.AppendLine($"   - Promotional Bonus Credits      : {summary.WalletTopUpPromoBonus.ToString("N0", VnCulture)} VND (tracked separately, excluded from cash)");
+            sb.AppendLine($"   - Walk-in Cash Revenue           : {summary.WalkInCashRevenue.ToString("N0", VnCulture)} VND");
             sb.AppendLine();
-            sb.AppendLine("3. ĐỐI SOÁT KÉT TIỀN MẶT");
-            sb.AppendLine($"   - Tiền mặt dự kiến trong két     : {summary.ExpectedCashInDrawer.ToString("N0", VnCulture)} VNĐ");
-            sb.AppendLine($"   - Tiền mặt thực đếm trong két    : {actualCash.ToString("N0", VnCulture)} VNĐ");
-            sb.AppendLine($"   - Kết quả đối soát (Chênh lệch)  : {variance.DisplayText}");
+            sb.AppendLine("3. CASH DRAWER RECONCILIATION");
+            sb.AppendLine($"   - Expected Cash in Drawer        : {summary.ExpectedCashInDrawer.ToString("N0", VnCulture)} VND");
+            sb.AppendLine($"   - Actual Cash Counted            : {actualCash.ToString("N0", VnCulture)} VND");
+            sb.AppendLine($"   - Reconciliation Result          : {variance.DisplayText}");
             sb.AppendLine();
-            sb.AppendLine("4. GHI CHÚ SỰ CỐ MÁY TRẠM / TỒN KHO BÀN GIAO CHO CA SAU");
+            sb.AppendLine("4. STATION ISSUES / F&B INVENTORY HANDOVER NOTES");
             foreach (string line in cleanNotes.Replace("\r\n", "\n").Split('\n'))
             {
                 sb.AppendLine($"   {line}");
             }
             sb.AppendLine("------------------------------------------------------------------------");
-            sb.AppendLine("   NGƯỜI BÀN GIAO                NGƯỜI NHẬN CA               QUẢN LÝ");
-            sb.AppendLine("   (Ký & ghi rõ họ tên)          (Ký & ghi rõ họ tên)        (Xác nhận)");
+            sb.AppendLine("   OUTGOING CASHIER              INCOMING CASHIER            MANAGER");
+            sb.AppendLine("   (Signature & Full Name)       (Signature & Full Name)     (Verified)");
             sb.AppendLine();
             sb.AppendLine();
             sb.AppendLine($"   {summary.CashierName,-29} {receiver}");
@@ -375,7 +376,7 @@ namespace GamingCenterManagementSystem
         private void InitializeLayout()
         {
             var profile = CenterProfileService.Current;
-            Text = $"Chốt Ca & Bàn Giao Ca Thu Ngân - {profile.DisplayCenterName}";
+            Text = $"Shift Closure & Cashier Handover - {profile.DisplayCenterName}";
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(920, 730);
@@ -403,7 +404,7 @@ namespace GamingCenterManagementSystem
                 Location = new Point(18, 10),
                 Font = new Font("Segoe UI", 13.5F, FontStyle.Bold),
                 ForeColor = Color.White,
-                Text = "PHIẾU CHỐT CA & BÀN GIAO CA THU NGÂN"
+                Text = "SHIFT CLOSURE & CASHIER HANDOVER"
             };
 
             var lblSub = new Label
@@ -412,7 +413,7 @@ namespace GamingCenterManagementSystem
                 Location = new Point(20, 39),
                 Font = new Font("Segoe UI", 8.75F, FontStyle.Regular),
                 ForeColor = Color.FromArgb(148, 163, 184),
-                Text = $"{CenterProfileService.Current.FullVenueLabel}  |  Đối soát doanh thu & két tiền mặt"
+                Text = $"{CenterProfileService.Current.FullVenueLabel}  |  Revenue & Cash Drawer Reconciliation"
             };
 
             _lblThoiGianChot = new Label
@@ -448,7 +449,7 @@ namespace GamingCenterManagementSystem
             _btnLamMoi = new Button
             {
                 Name = "btnLamMoiSoLieu",
-                Text = "Làm mới số liệu",
+                Text = "Refresh Data",
                 Location = new Point(16, 11),
                 Size = new Size(130, 36),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold)
@@ -459,7 +460,7 @@ namespace GamingCenterManagementSystem
             _btnLuuChotCa = new Button
             {
                 Name = "btnLuuChotCa",
-                Text = "Lưu chốt ca vào CSDL",
+                Text = "Save Shift to DB",
                 Location = new Point(154, 11),
                 Size = new Size(176, 36),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold)
@@ -470,7 +471,7 @@ namespace GamingCenterManagementSystem
             _btnDong = new Button
             {
                 Name = "btnDong",
-                Text = "Đóng",
+                Text = "Close",
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 Location = new Point(814, 11),
                 Size = new Size(90, 36),
@@ -483,7 +484,7 @@ namespace GamingCenterManagementSystem
             _btnInBienBan = new Button
             {
                 Name = "btnInBienBan",
-                Text = "In biên bản",
+                Text = "Print Report",
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 Location = new Point(692, 11),
                 Size = new Size(114, 36),
@@ -495,7 +496,7 @@ namespace GamingCenterManagementSystem
             _btnXuatBienBan = new Button
             {
                 Name = "btnXuatBienBan",
-                Text = "Xuất biên bản (.txt)",
+                Text = "Export Report (.txt)",
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 Location = new Point(526, 11),
                 Size = new Size(158, 36),
@@ -507,19 +508,19 @@ namespace GamingCenterManagementSystem
             pnlActions.Controls.AddRange(new Control[] { _btnLamMoi, _btnLuuChotCa, _btnXuatBienBan, _btnInBienBan, _btnDong });
             CancelButton = _btnDong;
 
-            // TabControl: Tab 1 = Chốt ca hiện tại, Tab 2 = Lịch sử chốt ca (SQL)
+            // TabControl: Tab 1 = Current Shift Handover, Tab 2 = Shift Handover History (SQL)
             _tabShiftMain = new TabControl
             {
                 Name = "tabShiftMain",
                 Dock = DockStyle.Fill,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold)
             };
-            _tabChotCa = new TabPage("Chốt Ca Hiện Tại")
+            _tabChotCa = new TabPage("Current Shift Handover")
             {
                 Name = "tabChotCa",
                 BackColor = UiThemeHelper.CanvasLight
             };
-            _tabLichSuCa = new TabPage("Lịch Sử Bàn Giao Ca (SQL)")
+            _tabLichSuCa = new TabPage("Handover History (SQL)")
             {
                 Name = "tabLichSuChotCa",
                 BackColor = UiThemeHelper.CanvasLight
@@ -544,7 +545,7 @@ namespace GamingCenterManagementSystem
             var grpShiftInfo = new GroupBox
             {
                 Name = "grpThongTinCa",
-                Text = "Thông Tin Ca Trực & Nhân Sự Bàn Giao",
+                Text = "Shift Details & Handover Staff",
                 Location = new Point(16, 12),
                 Size = new Size(848, 92),
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
@@ -554,7 +555,7 @@ namespace GamingCenterManagementSystem
 
             var lblCa = new Label
             {
-                Text = "Ca làm việc:",
+                Text = "Work Shift:",
                 Location = new Point(14, 30),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
@@ -574,7 +575,7 @@ namespace GamingCenterManagementSystem
 
             var lblGiao = new Label
             {
-                Text = "Nhân viên bàn giao:",
+                Text = "Outgoing Cashier:",
                 Location = new Point(268, 30),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
@@ -594,7 +595,7 @@ namespace GamingCenterManagementSystem
 
             var lblNhan = new Label
             {
-                Text = "Nhân viên nhận ca:",
+                Text = "Incoming Cashier:",
                 Location = new Point(556, 30),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
@@ -606,7 +607,7 @@ namespace GamingCenterManagementSystem
                 Location = new Point(556, 52),
                 Size = new Size(276, 24),
                 Font = new Font("Segoe UI", 9F),
-                PlaceholderText = "Nhập họ tên nhân viên ca tiếp theo..."
+                PlaceholderText = "Enter incoming cashier's full name..."
             };
             _txtNhanVienNhanCa.TextChanged += (s, e) => SyncHeaderFieldsIntoSummary();
 
@@ -633,22 +634,22 @@ namespace GamingCenterManagementSystem
             tblKpi.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             tblKpi.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
 
-            tblKpi.Controls.Add(CreateKpiCard("PHIÊN CHƠI HÔM NAY", UiThemeHelper.AccentBlue, out _lblKpiSessionsVal, out _lblKpiSessionsSub), 0, 0);
-            tblKpi.Controls.Add(CreateKpiCard("DOANH THU GIỜ CHƠI", UiThemeHelper.StatusAvailable, out _lblKpiPlayVal, out var lblPlaySub), 1, 0);
-            lblPlaySub.Text = "Tổng tiền giờ các phiên đã chốt";
+            tblKpi.Controls.Add(CreateKpiCard("TODAY'S SESSIONS", UiThemeHelper.AccentBlue, out _lblKpiSessionsVal, out _lblKpiSessionsSub), 0, 0);
+            tblKpi.Controls.Add(CreateKpiCard("PLAY TIME REVENUE", UiThemeHelper.StatusAvailable, out _lblKpiPlayVal, out var lblPlaySub), 1, 0);
+            lblPlaySub.Text = "Total play charges from closed sessions";
 
-            tblKpi.Controls.Add(CreateKpiCard("DOANH THU DỊCH VỤ F&B", UiThemeHelper.StatusInUse, out _lblKpiServiceVal, out var lblSvcSub), 2, 0);
-            lblSvcSub.Text = "Đồ ăn, nước uống đã thanh toán";
+            tblKpi.Controls.Add(CreateKpiCard("F&B SERVICE REVENUE", UiThemeHelper.StatusInUse, out _lblKpiServiceVal, out var lblSvcSub), 2, 0);
+            lblSvcSub.Text = "Paid food & beverage orders";
 
-            tblKpi.Controls.Add(CreateKpiCard("NẠP VÍ THỰC THU", UiThemeHelper.AccentBlue, out _lblKpiTopUpVal, out _lblKpiTopUpSub), 0, 1);
-            tblKpi.Controls.Add(CreateKpiCard("TIỀN MẶT DỰ KIẾN TRONG KÉT", UiThemeHelper.HeaderDark, out _lblKpiExpectedCashVal, out _lblKpiExpectedCashSub, highlightCard: true), 1, 1);
-            tblKpi.Controls.Add(CreateKpiCard("TRẠNG THÁI PHÒNG MÁY", UiThemeHelper.StatusAvailable, out _lblKpiStationVal, out _lblKpiStationSub), 2, 1);
+            tblKpi.Controls.Add(CreateKpiCard("NET WALLET TOP-UPS", UiThemeHelper.AccentBlue, out _lblKpiTopUpVal, out _lblKpiTopUpSub), 0, 1);
+            tblKpi.Controls.Add(CreateKpiCard("EXPECTED CASH IN DRAWER", UiThemeHelper.HeaderDark, out _lblKpiExpectedCashVal, out _lblKpiExpectedCashSub, highlightCard: true), 1, 1);
+            tblKpi.Controls.Add(CreateKpiCard("STATION STATUS", UiThemeHelper.StatusAvailable, out _lblKpiStationVal, out _lblKpiStationSub), 2, 1);
 
             // Section 3: Cash reconciliation & notes
             var grpCash = new GroupBox
             {
                 Name = "grpDoiSoatKet",
-                Text = "Đối Soát Két Tiền Mặt & Ghi Chú Bàn Giao",
+                Text = "Cash Drawer Reconciliation & Handover Notes",
                 Location = new Point(16, 302),
                 Size = new Size(848, 250),
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
@@ -658,7 +659,7 @@ namespace GamingCenterManagementSystem
 
             var lblDuKienTitle = new Label
             {
-                Text = "Tiền mặt dự kiến trong két:",
+                Text = "Expected Cash in Drawer:",
                 Location = new Point(16, 30),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
@@ -671,12 +672,12 @@ namespace GamingCenterManagementSystem
                 Size = new Size(240, 28),
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 ForeColor = UiThemeHelper.AccentBlue,
-                Text = "0 VNĐ"
+                Text = "0 VND"
             };
 
             var lblThucDemTitle = new Label
             {
-                Text = "Tiền mặt thực đếm trong két (VNĐ):",
+                Text = "Actual Cash Counted (VND):",
                 Location = new Point(276, 30),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
@@ -695,7 +696,7 @@ namespace GamingCenterManagementSystem
 
             var lblChenhLechTitle = new Label
             {
-                Text = "Chênh lệch két:",
+                Text = "Drawer Variance:",
                 Location = new Point(544, 30),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
@@ -711,12 +712,12 @@ namespace GamingCenterManagementSystem
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 ForeColor = UiThemeHelper.StatusAvailable,
                 TextAlign = ContentAlignment.MiddleCenter,
-                Text = "Khớp két (0 VNĐ)"
+                Text = "Balanced (0 VND)"
             };
 
             var lblGhiChuTitle = new Label
             {
-                Text = "Ghi chú sự cố máy trạm, thiết bị hoặc tồn kho F&B bàn giao cho ca sau:",
+                Text = "Station issues, hardware faults, or F&B inventory notes for the next shift:",
                 Location = new Point(16, 94),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
@@ -731,7 +732,7 @@ namespace GamingCenterManagementSystem
                 ScrollBars = ScrollBars.Vertical,
                 Font = new Font("Segoe UI", 9.5F),
                 BorderStyle = BorderStyle.FixedSingle,
-                PlaceholderText = "Ghi rõ máy đang bảo trì, tồn kho đồ uống/đồ ăn sắp hết, hoặc khoản cần lưu ý cho ca sau..."
+                PlaceholderText = "Note stations under maintenance, low F&B stock, or reminders for the next shift..."
             };
 
             grpCash.Controls.AddRange(new Control[]
@@ -768,7 +769,7 @@ namespace GamingCenterManagementSystem
                 Padding = new Padding(12, 12, 12, 8)
             };
 
-            var lblFrom = new Label { Text = "Từ ngày:", Location = new Point(12, 17), AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold) };
+            var lblFrom = new Label { Text = "From:", Location = new Point(12, 17), AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold) };
             _dtpHistFrom = new DateTimePicker
             {
                 Name = "dtpLichSuTu",
@@ -779,7 +780,7 @@ namespace GamingCenterManagementSystem
                 Value = DateTime.Today.AddDays(-30)
             };
 
-            var lblTo = new Label { Text = "Đến ngày:", Location = new Point(202, 17), AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold) };
+            var lblTo = new Label { Text = "To:", Location = new Point(202, 17), AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold) };
             _dtpHistTo = new DateTimePicker
             {
                 Name = "dtpLichSuDen",
@@ -793,7 +794,7 @@ namespace GamingCenterManagementSystem
             var btnLocLichSu = new Button
             {
                 Name = "btnLocLichSuCa",
-                Text = "Lọc lịch sử",
+                Text = "Filter",
                 Location = new Point(398, 11),
                 Size = new Size(98, 30),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
@@ -804,7 +805,7 @@ namespace GamingCenterManagementSystem
             var btnXemBienBanCu = new Button
             {
                 Name = "btnXemLaiBienBanCa",
-                Text = "Xuất lại biên bản (.txt)",
+                Text = "Re-export Report (.txt)",
                 Location = new Point(504, 11),
                 Size = new Size(165, 30),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
@@ -821,7 +822,7 @@ namespace GamingCenterManagementSystem
                 TextAlign = ContentAlignment.MiddleRight,
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = UiThemeHelper.AccentBlue,
-                Text = "0 phiếu chốt ca"
+                Text = "0 shift handovers"
             };
 
             pnlHistFilter.Controls.AddRange(new Control[] { lblFrom, _dtpHistFrom, lblTo, _dtpHistTo, btnLocLichSu, btnXemBienBanCu, _lblHistSummary });
@@ -881,12 +882,12 @@ namespace GamingCenterManagementSystem
             bool ok = _dbShiftHandover.SaveHandover(record);
             if (!ok)
             {
-                message = "Không thể lưu phiếu bàn giao ca vào cơ sở dữ liệu.";
+                message = "Unable to save shift handover record to the database.";
                 return false;
             }
 
             LoadShiftHistory();
-            message = $"Đã lưu phiếu bàn giao ca #{record.HandoverId} ({record.ShiftName} — {record.StatusLabel}) thành công!";
+            message = $"Shift handover #{record.HandoverId} ({record.ShiftName} - {record.StatusLabel}) saved successfully!";
             return true;
         }
 
@@ -909,47 +910,47 @@ namespace GamingCenterManagementSystem
                     BanGiao = r.CashierName,
                     NhanCa = string.IsNullOrWhiteSpace(r.ReceiverName) ? "--" : r.ReceiverName,
                     Phien = r.CompletedSessionCount,
-                    DoanhThu = $"{r.TotalSessionRevenue:N0} đ",
-                    DuKienKet = $"{r.ExpectedCash:N0} đ",
-                    ThucDem = $"{r.ActualCash:N0} đ",
-                    ChenhLech = $"{r.Variance:+#,0;-#,0;0} đ",
+                    DoanhThu = $"{r.TotalSessionRevenue:N0} VND",
+                    DuKienKet = $"{r.ExpectedCash:N0} VND",
+                    ThucDem = $"{r.ActualCash:N0} VND",
+                    ChenhLech = $"{r.Variance:+#,0;-#,0;0} VND",
                     TrangThai = r.StatusLabel,
                     GhiChu = r.Notes ?? string.Empty
                 }).ToList();
 
-                SetHistHeader("MaPhieu", "Mã");
-                SetHistHeader("ThoiGian", "Thời gian chốt");
-                SetHistHeader("CaTruc", "Ca trực");
-                SetHistHeader("BanGiao", "Người bàn giao");
-                SetHistHeader("NhanCa", "Người nhận ca");
-                SetHistHeader("Phien", "Phiên");
-                SetHistHeader("DoanhThu", "DT phiên");
-                SetHistHeader("DuKienKet", "Dự kiến két");
-                SetHistHeader("ThucDem", "Thực đếm");
-                SetHistHeader("ChenhLech", "Chênh lệch");
-                SetHistHeader("TrangThai", "Đối soát");
-                SetHistHeader("GhiChu", "Ghi chú");
+                SetHistHeader("MaPhieu", "ID");
+                SetHistHeader("ThoiGian", "Closed At");
+                SetHistHeader("CaTruc", "Shift");
+                SetHistHeader("BanGiao", "Outgoing");
+                SetHistHeader("NhanCa", "Incoming");
+                SetHistHeader("Phien", "Sessions");
+                SetHistHeader("DoanhThu", "Session Rev.");
+                SetHistHeader("DuKienKet", "Expected");
+                SetHistHeader("ThucDem", "Counted");
+                SetHistHeader("ChenhLech", "Variance");
+                SetHistHeader("TrangThai", "Status");
+                SetHistHeader("GhiChu", "Notes");
 
                 foreach (DataGridViewRow row in _dgvLichSuCa.Rows)
                 {
                     string st = row.Cells["TrangThai"].Value?.ToString() ?? string.Empty;
-                    if (st.Contains("Thiếu", StringComparison.OrdinalIgnoreCase))
+                    if (st.Contains("Short", StringComparison.OrdinalIgnoreCase) || st.Contains("Thiếu", StringComparison.OrdinalIgnoreCase))
                     {
                         row.DefaultCellStyle.BackColor = Color.FromArgb(254, 242, 242);
                         row.DefaultCellStyle.ForeColor = Color.FromArgb(153, 27, 27);
                     }
-                    else if (st.Contains("Thừa", StringComparison.OrdinalIgnoreCase))
+                    else if (st.Contains("Over", StringComparison.OrdinalIgnoreCase) || st.Contains("Thừa", StringComparison.OrdinalIgnoreCase))
                     {
                         row.DefaultCellStyle.BackColor = Color.FromArgb(255, 247, 237);
                         row.DefaultCellStyle.ForeColor = Color.FromArgb(154, 52, 18);
                     }
                 }
 
-                _lblHistSummary.Text = $"{_historyRecords.Count} phiếu chốt ca";
+                _lblHistSummary.Text = $"{_historyRecords.Count} shift handovers";
             }
             catch (Exception ex)
             {
-                _lblHistSummary.Text = $"Lỗi tải lịch sử: {ex.Message}";
+                _lblHistSummary.Text = $"Error loading history: {ex.Message}";
             }
         }
 
@@ -965,17 +966,17 @@ namespace GamingCenterManagementSystem
             {
                 if (SaveCurrentShiftHandover(out string msg))
                 {
-                    MessageBox.Show(this, msg, "Lưu chốt ca thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, msg, "Shift Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     _tabShiftMain.SelectedTab = _tabLichSuCa;
                 }
                 else
                 {
-                    MessageBox.Show(this, msg, "Lưu chốt ca thất bại", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, msg, "Save Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Lỗi lưu lịch sử bàn giao ca: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, $"Error saving shift handover history: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -983,7 +984,7 @@ namespace GamingCenterManagementSystem
         {
             if (_dgvLichSuCa.CurrentRow == null || !_dgvLichSuCa.Columns.Contains("MaPhieu"))
             {
-                MessageBox.Show(this, "Vui lòng chọn một phiếu chốt ca trong danh sách lịch sử.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "Please select a shift handover record from the history list.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -1011,21 +1012,21 @@ namespace GamingCenterManagementSystem
 
             using var sfd = new SaveFileDialog
             {
-                Title = $"Xuất lại biên bản chốt ca #{rec.HandoverId}",
-                Filter = "Tệp văn bản (*.txt)|*.txt",
+                Title = $"Re-export Shift Handover Report #{rec.HandoverId}",
+                Filter = "Text Files (*.txt)|*.txt",
                 DefaultExt = "txt",
-                FileName = $"BienBanBanGiaoCa_{rec.HandoverId}_{rec.HandoverTime:yyyyMMdd_HHmm}.txt"
+                FileName = $"ShiftHandover_{rec.HandoverId}_{rec.HandoverTime:yyyyMMdd_HHmm}.txt"
             };
             if (sfd.ShowDialog(this) != DialogResult.OK) return;
 
             try
             {
                 File.WriteAllText(sfd.FileName, report, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
-                MessageBox.Show(this, $"Đã xuất lại biên bản chốt ca #{rec.HandoverId} tại:\n{sfd.FileName}", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, $"Shift handover report #{rec.HandoverId} exported to:\n{sfd.FileName}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                MessageBox.Show(this, $"Không thể lưu tệp: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, $"Unable to save file: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1096,7 +1097,7 @@ namespace GamingCenterManagementSystem
                 if (!string.IsNullOrWhiteSpace(CurrentUserSession.Username))
                     return CurrentUserSession.Username;
             }
-            return "Thu ngân trực quầy";
+            return "On-Duty Cashier";
         }
 
         public void LoadShiftData()
@@ -1118,22 +1119,22 @@ namespace GamingCenterManagementSystem
                 stations,
                 transactions);
 
-            _lblKpiSessionsVal.Text = $"{CurrentSummary.CompletedSessionCount} đã chốt";
-            _lblKpiSessionsSub.Text = $"Đang chơi: {CurrentSummary.ActiveSessionCount} phiên";
+            _lblKpiSessionsVal.Text = $"{CurrentSummary.CompletedSessionCount} closed";
+            _lblKpiSessionsSub.Text = $"Active: {CurrentSummary.ActiveSessionCount} sessions";
 
-            _lblKpiPlayVal.Text = $"{CurrentSummary.PlayRevenue.ToString("N0", VnCulture)} đ";
-            _lblKpiServiceVal.Text = $"{CurrentSummary.ServiceRevenue.ToString("N0", VnCulture)} đ";
+            _lblKpiPlayVal.Text = $"{CurrentSummary.PlayRevenue.ToString("N0", VnCulture)} VND";
+            _lblKpiServiceVal.Text = $"{CurrentSummary.ServiceRevenue.ToString("N0", VnCulture)} VND";
 
-            _lblKpiTopUpVal.Text = $"{CurrentSummary.WalletTopUpCashReceived.ToString("N0", VnCulture)} đ";
-            _lblKpiTopUpSub.Text = $"Thưởng KM tách riêng: {CurrentSummary.WalletTopUpPromoBonus.ToString("N0", VnCulture)} đ";
+            _lblKpiTopUpVal.Text = $"{CurrentSummary.WalletTopUpCashReceived.ToString("N0", VnCulture)} VND";
+            _lblKpiTopUpSub.Text = $"Promo bonus (excl.): {CurrentSummary.WalletTopUpPromoBonus.ToString("N0", VnCulture)} VND";
 
-            _lblKpiExpectedCashVal.Text = $"{CurrentSummary.ExpectedCashInDrawer.ToString("N0", VnCulture)} đ";
-            _lblKpiExpectedCashSub.Text = $"Nạp TM: {CurrentSummary.WalletTopUpCashDrawer.ToString("N0", VnCulture)} đ | Vãng lai: {CurrentSummary.WalkInCashRevenue.ToString("N0", VnCulture)} đ";
+            _lblKpiExpectedCashVal.Text = $"{CurrentSummary.ExpectedCashInDrawer.ToString("N0", VnCulture)} VND";
+            _lblKpiExpectedCashSub.Text = $"Cash: {CurrentSummary.WalletTopUpCashDrawer.ToString("N0", VnCulture)} | Walk-in: {CurrentSummary.WalkInCashRevenue.ToString("N0", VnCulture)}";
 
-            _lblKpiStationVal.Text = $"{CurrentSummary.AvailableStationCount}/{CurrentSummary.TotalStationsCount} sẵn sàng";
-            _lblKpiStationSub.Text = $"Đang bảo trì: {CurrentSummary.MaintenanceStationCount} máy";
+            _lblKpiStationVal.Text = $"{CurrentSummary.AvailableStationCount}/{CurrentSummary.TotalStationsCount} ready";
+            _lblKpiStationSub.Text = $"Maintenance: {CurrentSummary.MaintenanceStationCount} PCs";
 
-            _lblDuKienTrongKet.Text = $"{CurrentSummary.ExpectedCashInDrawer.ToString("N0", VnCulture)} VNĐ";
+            _lblDuKienTrongKet.Text = $"{CurrentSummary.ExpectedCashInDrawer.ToString("N0", VnCulture)} VND";
             _txtTienMatThucDem.Text = CurrentSummary.ExpectedCashInDrawer.ToString("N0", VnCulture);
 
             if (string.IsNullOrWhiteSpace(_txtGhiChuBanGiao.Text))
@@ -1153,7 +1154,7 @@ namespace GamingCenterManagementSystem
                 .ToList();
             if (maintenanceStations.Count > 0)
             {
-                notes.Add($"Máy đang bảo trì ({maintenanceStations.Count}): {string.Join(", ", maintenanceStations)}.");
+                notes.Add($"Stations under maintenance ({maintenanceStations.Count}): {string.Join(", ", maintenanceStations)}.");
             }
 
             try
@@ -1161,8 +1162,8 @@ namespace GamingCenterManagementSystem
                 var lowStock = _dbBilling.GetLowStockItems(5);
                 if (lowStock.Count > 0)
                 {
-                    string items = string.Join(", ", lowStock.Take(5).Select(i => $"{i.ServiceName} (còn {i.StockQuantity})"));
-                    notes.Add($"Cảnh báo tồn kho F&B thấp: {items}.");
+                    string items = string.Join(", ", lowStock.Take(5).Select(i => $"{i.ServiceName} ({i.StockQuantity} left)"));
+                    notes.Add($"Low F&B stock alert: {items}.");
                 }
             }
             catch
@@ -1181,7 +1182,7 @@ namespace GamingCenterManagementSystem
             if (CurrentSummary == null) return;
             CurrentSummary.ShiftName = _cboCaLamViec.SelectedItem?.ToString() ?? DetectShiftName(DateTime.Now);
             CurrentSummary.CashierName = string.IsNullOrWhiteSpace(_txtNhanVienBanGiao.Text)
-                ? "Thu ngân trực quầy"
+                ? "On-Duty Cashier"
                 : _txtNhanVienBanGiao.Text.Trim();
             CurrentSummary.ReceiverName = _txtNhanVienNhanCa.Text.Trim();
         }
@@ -1208,10 +1209,10 @@ namespace GamingCenterManagementSystem
             string report = GetGeneratedReportText();
             using var sfd = new SaveFileDialog
             {
-                Title = "Xuất biên bản chốt ca & bàn giao ca thu ngân",
-                Filter = "Tệp văn bản (*.txt)|*.txt",
+                Title = "Export Shift Closure & Handover Report",
+                Filter = "Text Files (*.txt)|*.txt",
                 DefaultExt = "txt",
-                FileName = $"BienBanBanGiaoCa_{DateTime.Now:yyyyMMdd_HHmm}.txt"
+                FileName = $"ShiftHandover_{DateTime.Now:yyyyMMdd_HHmm}.txt"
             };
 
             if (sfd.ShowDialog(this) != DialogResult.OK)
@@ -1222,8 +1223,8 @@ namespace GamingCenterManagementSystem
                 File.WriteAllText(sfd.FileName, report, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
                 MessageBox.Show(
                     this,
-                    $"Đã xuất biên bản bàn giao ca thành công tại:\n{sfd.FileName}",
-                    "Xuất biên bản bàn giao",
+                    $"Shift handover report exported successfully to:\n{sfd.FileName}",
+                    "Export Complete",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
@@ -1231,8 +1232,8 @@ namespace GamingCenterManagementSystem
             {
                 MessageBox.Show(
                     this,
-                    $"Không thể lưu biên bản bàn giao ca. {ex.Message}",
-                    "Lỗi lưu tệp",
+                    $"Unable to save shift handover report. {ex.Message}",
+                    "File Save Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -1246,7 +1247,7 @@ namespace GamingCenterManagementSystem
 
             using var printDoc = new PrintDocument
             {
-                DocumentName = $"BienBanBanGiaoCa_{DateTime.Now:yyyyMMdd_HHmm}"
+                DocumentName = $"ShiftHandover_{DateTime.Now:yyyyMMdd_HHmm}"
             };
             printDoc.PrintPage += PrintDocument_PrintPage;
 
@@ -1256,7 +1257,7 @@ namespace GamingCenterManagementSystem
                 Width = 820,
                 Height = 640,
                 StartPosition = FormStartPosition.CenterParent,
-                Text = "Xem trước khi in - Biên bản bàn giao ca"
+                Text = "Print Preview - Shift Handover Report"
             };
             UiThemeHelper.ApplyAppIcon(preview);
 
@@ -1268,8 +1269,8 @@ namespace GamingCenterManagementSystem
             {
                 MessageBox.Show(
                     this,
-                    $"Không thể mở xem trước bản in. {ex.Message}",
-                    "Lỗi in biên bản",
+                    $"Unable to open print preview. {ex.Message}",
+                    "Print Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
             }

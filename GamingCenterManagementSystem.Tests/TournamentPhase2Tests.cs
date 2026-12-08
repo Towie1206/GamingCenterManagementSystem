@@ -12,7 +12,7 @@ namespace GamingCenterManagementSystem.Tests;
 [Collection("GamingCenterSequential")]
 public class TournamentPhase2Tests
 {
-    private const string ByeOpponent = "BYE (Miễn đấu)";
+    private const string ByeOpponent = "BYE";
 
     [Theory]
     [InlineData(2)]
@@ -190,8 +190,8 @@ public class TournamentPhase2Tests
 
         var error = Assert.Throws<InvalidOperationException>(() => fixture.Database.AutoAdvanceRound(fixture.TournamentId));
 
-        Assert.Contains("Vòng 1", error.Message);
-        Assert.Contains("1 trận", error.Message);
+        Assert.Contains("Round 1", error.Message);
+        Assert.Contains("1 unfinished match(es)", error.Message);
         Assert.Equal(2, fixture.Matches.Count);
         Assert.Equal("Upcoming", fixture.Tournament.Status);
     }
@@ -235,7 +235,7 @@ public class TournamentPhase2Tests
 
         var error = Assert.Throws<InvalidOperationException>(() => fixture.Database.AutoAdvanceRound(fixture.TournamentId));
 
-        Assert.Contains("Vòng 1", error.Message);
+        Assert.Contains("Round 1", error.Message);
         Assert.Empty(fixture.Matches);
         Assert.Equal("Upcoming", fixture.Tournament.Status);
     }
@@ -316,7 +316,7 @@ public class TournamentPhase2Tests
             Assert.Equal("0 - 0", Field<TextBox>(form, "txtScore")!.Text);
             var winner = Field<ComboBox>(form, "cboWinnerTeam")!;
             Assert.Single(winner.Items);
-            Assert.Equal("-- Chưa có --", winner.SelectedItem);
+            Assert.Equal("-- None --", winner.SelectedItem);
             Assert.Equal("Pending", Field<ComboBox>(form, "cboMatchStatus")!.SelectedItem);
         });
     }
@@ -358,17 +358,17 @@ public class TournamentPhase2Tests
             for (int index = 0; index < 5; index++)
             {
                 stations.SetItemChecked(index, true);
-                Assert.Equal($"Đã chọn: {index + 1}/5 máy (Sẵn sàng khóa: {index + 1}/5)", counter.Text);
+                Assert.Equal($"Selected: {index + 1}/5 PCs (Ready to lock: {index + 1}/5)", counter.Text);
             }
             Assert.Equal(Color.Green, counter.ForeColor);
 
             stations.SetItemChecked(4, false);
-            Assert.Equal("Đã chọn: 4/5 máy (Sẵn sàng khóa: 4/5)", counter.Text);
+            Assert.Equal("Selected: 4/5 PCs (Ready to lock: 4/5)", counter.Text);
             stations.SetItemChecked(5, true);
-            Assert.Equal("Đã chọn: 5/5 máy (Sẵn sàng khóa: 4/5)", counter.Text);
+            Assert.Equal("Selected: 5/5 PCs (Ready to lock: 4/5)", counter.Text);
             Assert.NotEqual(Color.Green, counter.ForeColor);
             stations.SetItemChecked(6, true);
-            Assert.Equal("Đã chọn: 6/5 máy (Sẵn sàng khóa: 4/5)", counter.Text);
+            Assert.Equal("Selected: 6/5 PCs (Ready to lock: 4/5)", counter.Text);
         });
     }
 
@@ -674,12 +674,12 @@ public class TournamentPhase2Tests
         string report = db.GeneratePrizeReport(1, 10000000m);
 
         var profile = CenterProfileService.Current;
-        Assert.Contains($"BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — {profile.DisplayCenterName.ToUpperInvariant()}", report);
+        Assert.Contains($"PRIZE POOL DISTRIBUTION REPORT - {profile.DisplayCenterName.ToUpperInvariant()}", report);
         Assert.Contains(profile.DisplayBranchName.ToUpperInvariant(), report);
-        Assert.Contains("Mã giải đấu: #1", report);
-        Assert.Contains("Quỹ thưởng: 10.000.000 VNĐ", report);
-        Assert.Contains("Quán Quân", report);
-        Assert.Contains("5.000.000 VNĐ", report);
+        Assert.Contains("Tournament ID: #1", report);
+        Assert.Contains("Prize Pool: 10,000,000 VND", report);
+        Assert.Contains("1st Place (Champion)", report);
+        Assert.Contains("5,000,000 VND", report);
     }
 
     [Fact]
@@ -716,8 +716,8 @@ public class TournamentPhase2Tests
 
             var txt = dlg.Controls.OfType<TextBox>().FirstOrDefault();
             Assert.NotNull(txt);
-            Assert.Contains("BIÊN BẢN CƠ CẤU GIẢI THƯỞNG", txt.Text);
-            Assert.Contains("5.000.000", txt.Text);
+            Assert.Contains("PRIZE POOL DISTRIBUTION REPORT", txt.Text);
+            Assert.Contains("5,000,000 VND", txt.Text);
 
             string? previewPath = Environment.GetEnvironmentVariable("GCMS_PRIZE_REPORT_PREVIEW_PATH");
             if (!string.IsNullOrWhiteSpace(previewPath))

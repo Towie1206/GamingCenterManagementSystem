@@ -69,7 +69,7 @@ namespace GamingCenterManagementSystem.Tests
             Assert.False(msg.IsSentByMember);
             Assert.True(msg.IsReadByStaff);
             Assert.False(msg.IsReadByMember);
-            Assert.Contains("Thu Ngân - Thu Ngân Ly", msg.GetDisplayHeader());
+            Assert.Contains("Cashier - Thu Ngân Ly", msg.GetDisplayHeader());
         }
 
         // =========================================================================
@@ -165,16 +165,16 @@ namespace GamingCenterManagementSystem.Tests
         [Fact]
         public void StationChatService_QuickTemplates_ContainExpectedPresets()
         {
-            Assert.Contains("Xin thêm nước lọc/đá", StationChatService.MemberQuickTemplates);
-            Assert.Contains("Nạp 50k ví", StationChatService.MemberQuickTemplates);
-            Assert.Contains("Kẹt phím/chuột", StationChatService.MemberQuickTemplates);
-            Assert.Contains("Chỉnh điều hòa", StationChatService.MemberQuickTemplates);
-            Assert.Contains("Bao lâu nữa có đồ ăn ạ?", StationChatService.MemberQuickTemplates);
+            Assert.Contains("Extra water / ice please", StationChatService.MemberQuickTemplates);
+            Assert.Contains("Top up 50K wallet", StationChatService.MemberQuickTemplates);
+            Assert.Contains("Keyboard / mouse issue", StationChatService.MemberQuickTemplates);
+            Assert.Contains("Adjust air conditioning", StationChatService.MemberQuickTemplates);
+            Assert.Contains("How long for my food order?", StationChatService.MemberQuickTemplates);
 
-            Assert.Contains("Nhân viên đang mang qua ngay", StationChatService.StaffQuickTemplates);
-            Assert.Contains("Đã nạp tiền thành công nhé", StationChatService.StaffQuickTemplates);
-            Assert.Contains("Kỹ thuật đang đến hỗ trợ", StationChatService.StaffQuickTemplates);
-            Assert.Contains("Bếp đang làm đồ, đợi 2 phút nhé", StationChatService.StaffQuickTemplates);
+            Assert.Contains("Staff is on the way", StationChatService.StaffQuickTemplates);
+            Assert.Contains("Wallet top-up completed", StationChatService.StaffQuickTemplates);
+            Assert.Contains("Tech support is coming", StationChatService.StaffQuickTemplates);
+            Assert.Contains("Kitchen preparing, ~2 mins", StationChatService.StaffQuickTemplates);
         }
 
         // =========================================================================
@@ -314,16 +314,16 @@ namespace GamingCenterManagementSystem.Tests
 
                 // Initial verify matching exact prompt specs
                 Assert.Contains("i7-14700K | 32GB DDR5 | RTX 4070 Ti | 240Hz Fast-IPS", dashboard.HardwareLatencyText);
-                Assert.Contains("Ping 12ms (Ổn định)", dashboard.HardwareLatencyText);
+                Assert.Contains("Ping 12ms (Stable)", dashboard.HardwareLatencyText);
 
                 // Simulate latency change
                 dashboard.NetworkPingMs = 85;
                 dashboard.UpdateRealtimeHud();
-                Assert.Contains("Ping 85ms (Cao)", dashboard.HardwareLatencyText);
+                Assert.Contains("Ping 85ms (High)", dashboard.HardwareLatencyText);
 
                 dashboard.NetworkPingMs = 45;
                 dashboard.UpdateRealtimeHud();
-                Assert.Contains("Ping 45ms (Trung bình)", dashboard.HardwareLatencyText);
+                Assert.Contains("Ping 45ms (Moderate)", dashboard.HardwareLatencyText);
 
                 CurrentUserSession.Clear();
             });
@@ -353,19 +353,19 @@ namespace GamingCenterManagementSystem.Tests
                 dashboard.btnChipWater.PerformClick();
                 System.Windows.Forms.Application.DoEvents();
                 var messages = StationChatService.GetMessages(stId);
-                Assert.Contains(messages, m => m.MessageText == "Xin thêm nước lọc/đá" && m.QuickTag == "Water");
+                Assert.Contains(messages, m => m.MessageText == "Request water / ice" && m.QuickTag == "Water");
 
                 // Test quick chip 2: Hardware
                 dashboard.btnChipHardware.PerformClick();
                 System.Windows.Forms.Application.DoEvents();
                 messages = StationChatService.GetMessages(stId);
-                Assert.Contains(messages, m => m.MessageText == "Kẹt phím/chuột" && m.QuickTag == "Hardware");
+                Assert.Contains(messages, m => m.MessageText == "Keyboard / mouse issue" && m.QuickTag == "Hardware");
 
                 // Test quick chip 3: Food
                 dashboard.btnChipFood.PerformClick();
                 System.Windows.Forms.Application.DoEvents();
                 messages = StationChatService.GetMessages(stId);
-                Assert.Contains(messages, m => m.MessageText == "Bao lâu nữa có đồ ăn ạ?" && m.QuickTag == "Food");
+                Assert.Contains(messages, m => m.MessageText == "How long until my food order arrives?" && m.QuickTag == "Food");
 
                 // Verify UI bubbles count
                 Assert.Equal(3, dashboard.ClientChatMessageCount);
@@ -440,7 +440,7 @@ namespace GamingCenterManagementSystem.Tests
                 dashboard.SwitchToChatTab();
                 System.Windows.Forms.Application.DoEvents();
                 Assert.Equal(0, StationChatService.GetUnreadCountForStation(stId));
-                Assert.Equal("HỖ TRỢ & CHAT QUẦY", dashboard.tabChat.Text);
+                Assert.Equal("SUPPORT & DESK CHAT", dashboard.tabChat.Text);
 
                 CurrentUserSession.Clear();
             });
@@ -542,10 +542,10 @@ namespace GamingCenterManagementSystem.Tests
 
                 var messages = StationChatService.GetMessages(1);
                 Assert.Equal(4, messages.Count);
-                Assert.Equal("Nhân viên đang mang qua ngay", messages[0].MessageText);
-                Assert.Equal("Đã nạp tiền thành công nhé", messages[1].MessageText);
-                Assert.Equal("Kỹ thuật đang đến hỗ trợ", messages[2].MessageText);
-                Assert.Equal("Bếp đang làm đồ, đợi 2 phút nhé", messages[3].MessageText);
+                Assert.Equal("Staff is on the way", messages[0].MessageText);
+                Assert.Equal("Wallet top-up completed", messages[1].MessageText);
+                Assert.Equal("Tech support is coming", messages[2].MessageText);
+                Assert.Equal("Kitchen preparing, ~2 mins", messages[3].MessageText);
 
                 CurrentUserSession.Clear();
             });
@@ -637,12 +637,12 @@ namespace GamingCenterManagementSystem.Tests
             Assert.False(adminMsg.IsSentByMember);
             Assert.True(adminMsg.IsReadByStaff);
             Assert.False(adminMsg.IsReadByMember);
-            Assert.Contains("Quản Lý - Nguyễn Sếp", adminMsg.GetDisplayHeader());
+            Assert.Contains("Manager - Nguyễn Sếp", adminMsg.GetDisplayHeader());
 
             var cashierMsg = new ChatMessage(1, "PC-01", "Cashier", "cashier01", "Ly Thu Ngân", "Đã nhận tiền mặt");
             Assert.True(cashierMsg.IsSentByStaff);
             Assert.False(cashierMsg.IsSentByMember);
-            Assert.Contains("Thu Ngân - Ly Thu Ngân", cashierMsg.GetDisplayHeader());
+            Assert.Contains("Cashier - Ly Thu Ngân", cashierMsg.GetDisplayHeader());
         }
 
         [Fact]
@@ -670,7 +670,7 @@ namespace GamingCenterManagementSystem.Tests
                 var itemSt2 = hub.cboStation.Items.Cast<FormCashierChatHub.StationComboItem>().FirstOrDefault(i => i.StationId == 2);
                 Assert.NotNull(itemSt2);
                 Assert.Equal(1, itemSt2.UnreadCount);
-                Assert.Contains("1 mới", itemSt2.ToString());
+                Assert.Contains("1 new", itemSt2.ToString());
 
                 // Now cashier selects Station 2
                 hub.SelectStation(2);
@@ -679,7 +679,7 @@ namespace GamingCenterManagementSystem.Tests
                 // Now unread for Station 2 should be cleared to 0
                 Assert.Equal(2, hub.SelectedStationId);
                 Assert.Equal(0, itemSt2.UnreadCount);
-                Assert.DoesNotContain("mới", itemSt2.ToString());
+                Assert.DoesNotContain("new", itemSt2.ToString());
 
                 CurrentUserSession.Clear();
             });

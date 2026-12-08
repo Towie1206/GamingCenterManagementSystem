@@ -38,7 +38,7 @@ namespace GamingCenterManagementSystem
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new System.Drawing.Size(326, 28);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "ĐỔI MẬT KHẨU TÀI KHOẢN";
+            lblTitle.Text = "CHANGE ACCOUNT PASSWORD";
             // 
             // lblAccount
             // 
@@ -49,7 +49,7 @@ namespace GamingCenterManagementSystem
             lblAccount.Name = "lblAccount";
             lblAccount.Size = new System.Drawing.Size(155, 21);
             lblAccount.TabIndex = 1;
-            lblAccount.Text = "Tài khoản: [username]";
+            lblAccount.Text = "Account: [username]";
             // 
             // lblOldPassword
             // 
@@ -60,7 +60,7 @@ namespace GamingCenterManagementSystem
             lblOldPassword.Name = "lblOldPassword";
             lblOldPassword.Size = new System.Drawing.Size(135, 20);
             lblOldPassword.TabIndex = 2;
-            lblOldPassword.Text = "Mật khẩu hiện tại:";
+            lblOldPassword.Text = "Current password:";
             // 
             // txtOldPassword
             // 
@@ -83,7 +83,7 @@ namespace GamingCenterManagementSystem
             lblNewPassword.Name = "lblNewPassword";
             lblNewPassword.Size = new System.Drawing.Size(186, 20);
             lblNewPassword.TabIndex = 4;
-            lblNewPassword.Text = "Mật khẩu mới (>= 6 ký tự):";
+            lblNewPassword.Text = "New password (min 6 chars):";
             // 
             // txtNewPassword
             // 
@@ -106,7 +106,7 @@ namespace GamingCenterManagementSystem
             lblConfirmPassword.Name = "lblConfirmPassword";
             lblConfirmPassword.Size = new System.Drawing.Size(176, 20);
             lblConfirmPassword.TabIndex = 6;
-            lblConfirmPassword.Text = "Xác nhận mật khẩu mới:";
+            lblConfirmPassword.Text = "Confirm new password:";
             // 
             // txtConfirmPassword
             // 
@@ -129,7 +129,7 @@ namespace GamingCenterManagementSystem
             chkShowPassword.Name = "chkShowPassword";
             chkShowPassword.Size = new System.Drawing.Size(150, 24);
             chkShowPassword.TabIndex = 8;
-            chkShowPassword.Text = "Hiển thị mật khẩu";
+            chkShowPassword.Text = "Show passwords";
             chkShowPassword.UseVisualStyleBackColor = true;
             // 
             // lblError
@@ -140,7 +140,7 @@ namespace GamingCenterManagementSystem
             lblError.Name = "lblError";
             lblError.Size = new System.Drawing.Size(352, 45);
             lblError.TabIndex = 9;
-            lblError.Text = "Lỗi xác thực...";
+            lblError.Text = "Validation error...";
             lblError.Visible = false;
             // 
             // btnConfirm
@@ -154,7 +154,7 @@ namespace GamingCenterManagementSystem
             btnConfirm.Name = "btnConfirm";
             btnConfirm.Size = new System.Drawing.Size(170, 42);
             btnConfirm.TabIndex = 10;
-            btnConfirm.Text = "XÁC NHẬN ĐỔI";
+            btnConfirm.Text = "UPDATE PASSWORD";
             btnConfirm.UseVisualStyleBackColor = false;
             // 
             // btnCancel
@@ -168,7 +168,7 @@ namespace GamingCenterManagementSystem
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new System.Drawing.Size(170, 42);
             btnCancel.TabIndex = 11;
-            btnCancel.Text = "HỦY BỎ";
+            btnCancel.Text = "CANCEL";
             btnCancel.UseVisualStyleBackColor = false;
             // 
             // FormChangePasswordDialog
@@ -195,7 +195,7 @@ namespace GamingCenterManagementSystem
             Name = "FormChangePasswordDialog";
             ShowInTaskbar = false;
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            Text = "Đổi Mật Khẩu Hội Viên";
+            Text = "Change Member Password";
             ResumeLayout(false);
             PerformLayout();
         }

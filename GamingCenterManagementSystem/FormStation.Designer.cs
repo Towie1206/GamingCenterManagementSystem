@@ -111,7 +111,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(543, 20);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Quản lý danh sách máy trạm, khu vực / dàn máy, bảng giá theo giờ & chuyển máy từ SQL Server";
+            lblSubtitle.Text = "Manage stations, zones, hourly rates, and live station transfers";
 
             // 
             // lblTitle
@@ -123,7 +123,7 @@ namespace GamingCenterManagementSystem
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(531, 32);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "QUẢN LÝ MÁY TRẠM & KHU VỰC PHÒNG MÁY";
+            lblTitle.Text = "STATION & ZONE MANAGEMENT";
 
             // 
             // pnlStats
@@ -150,7 +150,7 @@ namespace GamingCenterManagementSystem
             lblSoMayBaoTri.Name = "lblSoMayBaoTri";
             lblSoMayBaoTri.Size = new Size(149, 21);
             lblSoMayBaoTri.TabIndex = 3;
-            lblSoMayBaoTri.Text = "Đang bảo trì: 0";
+            lblSoMayBaoTri.Text = "Maintenance: 0";
 
             // 
             // lblSoMayDangChoi
@@ -162,7 +162,7 @@ namespace GamingCenterManagementSystem
             lblSoMayDangChoi.Name = "lblSoMayDangChoi";
             lblSoMayDangChoi.Size = new Size(161, 21);
             lblSoMayDangChoi.TabIndex = 2;
-            lblSoMayDangChoi.Text = "Đang sử dụng: 0";
+            lblSoMayDangChoi.Text = "In Use: 0";
 
             // 
             // lblSoMayTrong
@@ -174,7 +174,7 @@ namespace GamingCenterManagementSystem
             lblSoMayTrong.Name = "lblSoMayTrong";
             lblSoMayTrong.Size = new Size(157, 21);
             lblSoMayTrong.TabIndex = 1;
-            lblSoMayTrong.Text = "Máy sẵn sàng: 0";
+            lblSoMayTrong.Text = "Available: 0";
 
             // 
             // lblTongSoMay
@@ -186,7 +186,7 @@ namespace GamingCenterManagementSystem
             lblTongSoMay.Name = "lblTongSoMay";
             lblTongSoMay.Size = new Size(151, 21);
             lblTongSoMay.TabIndex = 0;
-            lblTongSoMay.Text = "Tổng số máy: 0";
+            lblTongSoMay.Text = "Total: 0";
 
             // 
             // grpThongTinMay
@@ -216,7 +216,7 @@ namespace GamingCenterManagementSystem
             grpThongTinMay.Size = new Size(366, 761);
             grpThongTinMay.TabIndex = 2;
             grpThongTinMay.TabStop = false;
-            grpThongTinMay.Text = "Thông Tin Máy Trạm";
+            grpThongTinMay.Text = "Station Details";
 
             // 
             // btnLamMoi
@@ -232,7 +232,7 @@ namespace GamingCenterManagementSystem
             btnLamMoi.Name = "btnLamMoi";
             btnLamMoi.Size = new Size(154, 42);
             btnLamMoi.TabIndex = 15;
-            btnLamMoi.Text = "Làm Mới";
+            btnLamMoi.Text = "Refresh";
             btnLamMoi.UseVisualStyleBackColor = false;
 
             // 
@@ -248,7 +248,7 @@ namespace GamingCenterManagementSystem
             btnMoMay.Name = "btnMoMay";
             btnMoMay.Size = new Size(154, 42);
             btnMoMay.TabIndex = 14;
-            btnMoMay.Text = "Mở Sẵn Sàng";
+            btnMoMay.Text = "Set Available";
             btnMoMay.UseVisualStyleBackColor = false;
 
             // 
@@ -265,7 +265,7 @@ namespace GamingCenterManagementSystem
             btnBaoTri.Name = "btnBaoTri";
             btnBaoTri.Size = new Size(154, 42);
             btnBaoTri.TabIndex = 13;
-            btnBaoTri.Text = "Đặt Bảo Trì";
+            btnBaoTri.Text = "Set Maintenance";
             btnBaoTri.UseVisualStyleBackColor = false;
 
             // 
@@ -281,7 +281,7 @@ namespace GamingCenterManagementSystem
             btnXoaMay.Name = "btnXoaMay";
             btnXoaMay.Size = new Size(154, 42);
             btnXoaMay.TabIndex = 12;
-            btnXoaMay.Text = "Xóa Máy";
+            btnXoaMay.Text = "Delete Station";
             btnXoaMay.UseVisualStyleBackColor = false;
 
             // 
@@ -297,7 +297,7 @@ namespace GamingCenterManagementSystem
             btnSuaMay.Name = "btnSuaMay";
             btnSuaMay.Size = new Size(154, 42);
             btnSuaMay.TabIndex = 11;
-            btnSuaMay.Text = "Cập Nhật";
+            btnSuaMay.Text = "Update";
             btnSuaMay.UseVisualStyleBackColor = false;
 
             // 
@@ -313,7 +313,7 @@ namespace GamingCenterManagementSystem
             btnThemMay.Name = "btnThemMay";
             btnThemMay.Size = new Size(154, 42);
             btnThemMay.TabIndex = 10;
-            btnThemMay.Text = "Thêm Máy";
+            btnThemMay.Text = "Add Station";
             btnThemMay.UseVisualStyleBackColor = false;
 
             // 
@@ -338,7 +338,7 @@ namespace GamingCenterManagementSystem
             lblTrangThai.Name = "lblTrangThai";
             lblTrangThai.Size = new Size(78, 20);
             lblTrangThai.TabIndex = 8;
-            lblTrangThai.Text = "Trạng thái:";
+            lblTrangThai.Text = "Status:";
 
             // 
             // txtIpAddress
@@ -359,7 +359,7 @@ namespace GamingCenterManagementSystem
             lblIpAddress.Name = "lblIpAddress";
             lblIpAddress.Size = new Size(74, 20);
             lblIpAddress.TabIndex = 6;
-            lblIpAddress.Text = "Địa chỉ IP:";
+            lblIpAddress.Text = "IP Address:";
 
             // 
             // cboKhuVuc
@@ -382,7 +382,7 @@ namespace GamingCenterManagementSystem
             lblKhuVuc.Name = "lblKhuVuc";
             lblKhuVuc.Size = new Size(64, 20);
             lblKhuVuc.TabIndex = 4;
-            lblKhuVuc.Text = "Khu vực:";
+            lblKhuVuc.Text = "Zone:";
 
             // 
             // txtStationName
@@ -403,7 +403,7 @@ namespace GamingCenterManagementSystem
             lblStationName.Name = "lblStationName";
             lblStationName.Size = new Size(67, 20);
             lblStationName.TabIndex = 2;
-            lblStationName.Text = "Tên máy:";
+            lblStationName.Text = "Station Name:";
 
             // 
             // txtStationId
@@ -425,7 +425,7 @@ namespace GamingCenterManagementSystem
             lblStationId.Name = "lblStationId";
             lblStationId.Size = new Size(65, 20);
             lblStationId.TabIndex = 0;
-            lblStationId.Text = "Mã máy:";
+            lblStationId.Text = "Station ID:";
 
             // 
             // pnlMain
@@ -464,7 +464,7 @@ namespace GamingCenterManagementSystem
             tabMayTram.Padding = new Padding(4);
             tabMayTram.Size = new Size(756, 701);
             tabMayTram.TabIndex = 0;
-            tabMayTram.Text = "Danh Sách Máy Trạm";
+            tabMayTram.Text = "Station List";
 
             // 
             // dgvMayTram (Add trước pnlFilter và pnlChuyenMay để Dock.Fill chuẩn Z-order)
@@ -518,7 +518,7 @@ namespace GamingCenterManagementSystem
             btnApDungLoc.Name = "btnApDungLoc";
             btnApDungLoc.Size = new Size(135, 38);
             btnApDungLoc.TabIndex = 4;
-            btnApDungLoc.Text = "Lọc Dữ Liệu";
+            btnApDungLoc.Text = "Apply Filter";
             btnApDungLoc.UseVisualStyleBackColor = false;
 
             // 
@@ -527,10 +527,10 @@ namespace GamingCenterManagementSystem
             cboLocTrangThai.DropDownStyle = ComboBoxStyle.DropDownList;
             cboLocTrangThai.Font = new Font("Segoe UI", 9F);
             cboLocTrangThai.FormattingEnabled = true;
-            cboLocTrangThai.Location = new Point(305, 15);
+            cboLocTrangThai.Location = new Point(280, 15);
             cboLocTrangThai.Margin = new Padding(3, 4, 3, 4);
             cboLocTrangThai.Name = "cboLocTrangThai";
-            cboLocTrangThai.Size = new Size(145, 28);
+            cboLocTrangThai.Size = new Size(170, 28);
             cboLocTrangThai.TabIndex = 3;
 
             // 
@@ -542,7 +542,7 @@ namespace GamingCenterManagementSystem
             lblLocTrangThai.Name = "lblLocTrangThai";
             lblLocTrangThai.Size = new Size(80, 20);
             lblLocTrangThai.TabIndex = 2;
-            lblLocTrangThai.Text = "Trạng thái:";
+            lblLocTrangThai.Text = "Status:";
 
             // 
             // cboLocKhuVuc
@@ -565,7 +565,7 @@ namespace GamingCenterManagementSystem
             lblLocKhuVuc.Name = "lblLocKhuVuc";
             lblLocKhuVuc.Size = new Size(68, 20);
             lblLocKhuVuc.TabIndex = 0;
-            lblLocKhuVuc.Text = "Khu vực:";
+            lblLocKhuVuc.Text = "Zone:";
 
             // 
             // pnlChuyenMay (Dark Theme đồng bộ pnlStats)
@@ -592,7 +592,7 @@ namespace GamingCenterManagementSystem
             lblChuyenMayTitle.Name = "lblChuyenMayTitle";
             lblChuyenMayTitle.Size = new Size(202, 21);
             lblChuyenMayTitle.TabIndex = 0;
-            lblChuyenMayTitle.Text = "CHUYỂN MÁY ĐANG CHƠI:";
+            lblChuyenMayTitle.Text = "TRANSFER ACTIVE SESSION:";
 
             // 
             // lblMayNguon
@@ -604,7 +604,7 @@ namespace GamingCenterManagementSystem
             lblMayNguon.Name = "lblMayNguon";
             lblMayNguon.Size = new Size(305, 21);
             lblMayNguon.TabIndex = 1;
-            lblMayNguon.Text = "Máy nguồn: Chọn máy đang InUse để chuyển";
+            lblMayNguon.Text = "Source: Select an InUse station to transfer";
 
             // 
             // lblMayDich
@@ -616,7 +616,7 @@ namespace GamingCenterManagementSystem
             lblMayDich.Name = "lblMayDich";
             lblMayDich.Size = new Size(158, 20);
             lblMayDich.TabIndex = 2;
-            lblMayDich.Text = "Chuyển sang máy trống:";
+            lblMayDich.Text = "Transfer to station:";
 
             // 
             // cboMayDich
@@ -642,7 +642,7 @@ namespace GamingCenterManagementSystem
             btnChuyenMay.Name = "btnChuyenMay";
             btnChuyenMay.Size = new Size(145, 32);
             btnChuyenMay.TabIndex = 4;
-            btnChuyenMay.Text = "Chuyển Máy";
+            btnChuyenMay.Text = "Transfer Station";
             btnChuyenMay.UseVisualStyleBackColor = false;
 
             // 
@@ -656,7 +656,7 @@ namespace GamingCenterManagementSystem
             tabKhuVuc.Padding = new Padding(4);
             tabKhuVuc.Size = new Size(756, 701);
             tabKhuVuc.TabIndex = 1;
-            tabKhuVuc.Text = "Khu Vực & Bảng Giá";
+            tabKhuVuc.Text = "Zones & Pricing";
 
             // 
             // dgvKhuVuc (Add trước grpThongTinKhuVuc để Dock.Fill chuẩn)
@@ -701,7 +701,7 @@ namespace GamingCenterManagementSystem
             grpThongTinKhuVuc.Size = new Size(748, 195);
             grpThongTinKhuVuc.TabIndex = 0;
             grpThongTinKhuVuc.TabStop = false;
-            grpThongTinKhuVuc.Text = "Quản Lý Khu Vực & Đơn Giá Giờ";
+            grpThongTinKhuVuc.Text = "Zone & Hourly Rate Management";
 
             // 
             // lblZoneId & txtZoneId
@@ -712,7 +712,7 @@ namespace GamingCenterManagementSystem
             lblZoneId.Name = "lblZoneId";
             lblZoneId.Size = new Size(60, 20);
             lblZoneId.TabIndex = 0;
-            lblZoneId.Text = "Mã khu:";
+            lblZoneId.Text = "Zone ID:";
 
             txtZoneId.Font = new Font("Segoe UI", 9.5F);
             txtZoneId.Location = new Point(115, 27);
@@ -730,7 +730,7 @@ namespace GamingCenterManagementSystem
             lblZoneName.Name = "lblZoneName";
             lblZoneName.Size = new Size(88, 20);
             lblZoneName.TabIndex = 2;
-            lblZoneName.Text = "Tên khu vực:";
+            lblZoneName.Text = "Zone Name:";
 
             txtZoneName.Font = new Font("Segoe UI", 9.5F);
             txtZoneName.Location = new Point(320, 27);
@@ -747,7 +747,7 @@ namespace GamingCenterManagementSystem
             lblZonePrice.Name = "lblZonePrice";
             lblZonePrice.Size = new Size(92, 20);
             lblZonePrice.TabIndex = 4;
-            lblZonePrice.Text = "Giá / giờ (đ):";
+            lblZonePrice.Text = "Rate/h (VND):";
 
             txtZonePrice.Font = new Font("Segoe UI", 9.5F);
             txtZonePrice.Location = new Point(115, 65);
@@ -764,7 +764,7 @@ namespace GamingCenterManagementSystem
             lblZoneDescription.Name = "lblZoneDescription";
             lblZoneDescription.Size = new Size(51, 20);
             lblZoneDescription.TabIndex = 6;
-            lblZoneDescription.Text = "Mô tả:";
+            lblZoneDescription.Text = "Description:";
 
             txtZoneDescription.Font = new Font("Segoe UI", 9.5F);
             txtZoneDescription.Location = new Point(115, 103);
@@ -785,7 +785,7 @@ namespace GamingCenterManagementSystem
             btnThemZone.Name = "btnThemZone";
             btnThemZone.Size = new Size(130, 38);
             btnThemZone.TabIndex = 8;
-            btnThemZone.Text = "Thêm Khu";
+            btnThemZone.Text = "Add Zone";
             btnThemZone.UseVisualStyleBackColor = false;
 
             btnSuaZone.BackColor = Color.FromArgb(29, 78, 216);
@@ -798,7 +798,7 @@ namespace GamingCenterManagementSystem
             btnSuaZone.Name = "btnSuaZone";
             btnSuaZone.Size = new Size(130, 38);
             btnSuaZone.TabIndex = 9;
-            btnSuaZone.Text = "Cập Nhật Khu";
+            btnSuaZone.Text = "Update Zone";
             btnSuaZone.UseVisualStyleBackColor = false;
 
             btnXoaZone.BackColor = Color.FromArgb(220, 38, 38);
@@ -811,7 +811,7 @@ namespace GamingCenterManagementSystem
             btnXoaZone.Name = "btnXoaZone";
             btnXoaZone.Size = new Size(130, 38);
             btnXoaZone.TabIndex = 10;
-            btnXoaZone.Text = "Xóa Khu";
+            btnXoaZone.Text = "Delete Zone";
             btnXoaZone.UseVisualStyleBackColor = false;
 
             btnLamMoiZone.BackColor = Color.White;
@@ -825,7 +825,7 @@ namespace GamingCenterManagementSystem
             btnLamMoiZone.Name = "btnLamMoiZone";
             btnLamMoiZone.Size = new Size(145, 38);
             btnLamMoiZone.TabIndex = 11;
-            btnLamMoiZone.Text = "Làm Mới";
+            btnLamMoiZone.Text = "Refresh";
             btnLamMoiZone.UseVisualStyleBackColor = false;
 
             // 
@@ -843,7 +843,7 @@ namespace GamingCenterManagementSystem
             MinimumSize = new Size(1026, 745);
             Name = "FormStation";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Quản Lý Máy Trạm & Khu Vực | CyberPOS";
+            Text = "Station & Zone Management | CyberPOS";
 
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();

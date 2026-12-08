@@ -36,7 +36,7 @@ namespace GamingCenterManagementSystem
 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            Text = $"Danh sách đăng ký giải đấu — {_tournament.Title}";
+            Text = $"Tournament Registrations - {_tournament.Title}";
             ClientSize = new Size(920, 620);
             MinimumSize = new Size(840, 560);
             StartPosition = FormStartPosition.CenterParent;
@@ -62,7 +62,7 @@ namespace GamingCenterManagementSystem
 
         private void BuildLayout()
         {
-            var vi = CultureInfo.GetCultureInfo("vi-VN");
+            var inv = CultureInfo.InvariantCulture;
 
             // 1. Header bar
             var pnlHeader = new Panel
@@ -75,7 +75,7 @@ namespace GamingCenterManagementSystem
 
             var lblTitle = new Label
             {
-                Text = $"DANH SÁCH ĐĂNG KÝ — {_tournament.Title.ToUpperInvariant()}",
+                Text = $"REGISTRATIONS - {_tournament.Title.ToUpperInvariant()}",
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 ForeColor = Color.White,
                 Location = new Point(18, 10),
@@ -85,7 +85,7 @@ namespace GamingCenterManagementSystem
 
             var lblSub = new Label
             {
-                Text = $"Bộ môn: {_tournament.GameTitle}  |  Thể thức: {_tournament.FormatType}  |  Quỹ thưởng: {_tournament.PrizePool.ToString("N0", vi)} VNĐ  |  Trạng thái: {_tournament.Status}",
+                Text = $"Game: {_tournament.GameTitle}  |  Format: {_tournament.FormatType}  |  Prize Pool: {_tournament.PrizePool.ToString("N0", inv)} VND  |  Status: {_tournament.Status}",
                 Font = new Font("Segoe UI", 8.5F),
                 ForeColor = Color.FromArgb(148, 163, 184),
                 Location = new Point(18, 38),
@@ -107,7 +107,7 @@ namespace GamingCenterManagementSystem
 
             var lblPromoLabel = new Label
             {
-                Text = "Thông điệp quảng bá máy trạm:",
+                Text = "Station promo message:",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = UiThemeHelper.TextPrimary,
                 Location = new Point(16, 19),
@@ -118,12 +118,12 @@ namespace GamingCenterManagementSystem
             _txtPromoNote.Location = new Point(206, 15);
             _txtPromoNote.Size = new Size(490, 25);
             _txtPromoNote.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            _txtPromoNote.PlaceholderText = $"VD: Giải {_tournament.GameTitle} sắp khởi tranh, đăng ký ngay nhận thưởng lớn!";
+            _txtPromoNote.PlaceholderText = $"e.g., {_tournament.GameTitle} tournament starting soon - register now for big prizes!";
 
             var btnBroadcast = new Button
             {
                 Name = "btnBroadcastPromo",
-                Text = "Phát quảng bá tới máy trạm",
+                Text = "Broadcast to Stations",
                 Location = new Point(708, 12),
                 Size = new Size(194, 32),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -134,12 +134,12 @@ namespace GamingCenterManagementSystem
             {
                 if (!string.Equals(_tournament.Status, "Upcoming", StringComparison.OrdinalIgnoreCase))
                 {
-                    SetFeedback("Chỉ có thể quảng bá mở đăng ký cho giải đang ở trạng thái Upcoming.", isError: true);
+                    SetFeedback("Only tournaments with 'Upcoming' status can be broadcast for registration.", isError: true);
                     return;
                 }
 
                 TournamentCommunityHub.BroadcastPromotion(_tournament, _txtPromoNote.Text);
-                SetFeedback($"Đã phát popup quảng bá giải '{_tournament.Title}' tới toàn bộ máy trạm đang hoạt động.", isError: false);
+                SetFeedback($"Broadcasted promo popup for '{_tournament.Title}' to all active stations.", isError: false);
             };
 
             pnlPromo.Controls.AddRange(new Control[] { lblPromoLabel, _txtPromoNote, btnBroadcast });
@@ -155,7 +155,7 @@ namespace GamingCenterManagementSystem
 
             var lblWalkIn = new Label
             {
-                Text = "Đăng ký tại quầy — Tên đội:",
+                Text = "Walk-in Team:",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = UiThemeHelper.TextPrimary,
                 Location = new Point(16, 14),
@@ -164,27 +164,27 @@ namespace GamingCenterManagementSystem
 
             _txtWalkInTeam.Name = "txtWalkInTeam";
             _txtWalkInTeam.Location = new Point(182, 11);
-            _txtWalkInTeam.Size = new Size(210, 24);
-            _txtWalkInTeam.PlaceholderText = "Nhập tên đội đăng ký tại quầy...";
+            _txtWalkInTeam.Size = new Size(204, 24);
+            _txtWalkInTeam.PlaceholderText = "Enter walk-in team name...";
 
             var lblPhone = new Label
             {
-                Text = "SĐT:",
+                Text = "Phone:",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = UiThemeHelper.TextPrimary,
-                Location = new Point(402, 14),
+                Location = new Point(394, 14),
                 AutoSize = true
             };
 
             _txtWalkInPhone.Name = "txtWalkInPhone";
-            _txtWalkInPhone.Location = new Point(438, 11);
-            _txtWalkInPhone.Size = new Size(130, 24);
-            _txtWalkInPhone.PlaceholderText = "09xxxxxxxx";
+            _txtWalkInPhone.Location = new Point(444, 11);
+            _txtWalkInPhone.Size = new Size(124, 24);
+            _txtWalkInPhone.PlaceholderText = "Phone number";
 
             var btnAddWalkIn = new Button
             {
                 Name = "btnAddWalkIn",
-                Text = "Thêm đội tại quầy",
+                Text = "Add Walk-in Team",
                 Location = new Point(578, 9),
                 Size = new Size(146, 28),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
@@ -203,7 +203,7 @@ namespace GamingCenterManagementSystem
             var btnApprove = new Button
             {
                 Name = "btnApproveReg",
-                Text = "Duyệt đội",
+                Text = "Approve Team",
                 Location = new Point(16, 48),
                 Size = new Size(110, 32),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
@@ -217,7 +217,7 @@ namespace GamingCenterManagementSystem
             var btnReject = new Button
             {
                 Name = "btnRejectReg",
-                Text = "Hủy đội",
+                Text = "Cancel Team",
                 Location = new Point(134, 48),
                 Size = new Size(96, 32),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
@@ -228,7 +228,7 @@ namespace GamingCenterManagementSystem
             var btnAutoPair = new Button
             {
                 Name = "btnCreateRound1FromRegs",
-                Text = "Tạo cặp đấu Vòng 1 từ DS ĐK",
+                Text = "Auto-Pair Round 1 Matches",
                 Location = new Point(242, 48),
                 Size = new Size(218, 32),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
@@ -239,7 +239,7 @@ namespace GamingCenterManagementSystem
             var btnClose = new Button
             {
                 Name = "btnClose",
-                Text = "Đóng",
+                Text = "Close",
                 Location = new Point(806, 48),
                 Size = new Size(96, 32),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -255,7 +255,7 @@ namespace GamingCenterManagementSystem
             _lblFeedback.Size = new Size(884, 22);
             _lblFeedback.Font = new Font("Segoe UI", 8.5F, FontStyle.Italic);
             _lblFeedback.ForeColor = UiThemeHelper.TextSecondary;
-            _lblFeedback.Text = "Hội viên đăng nhập tại máy trạm sẽ tự động thấy giải đang mở và có thể gửi đăng ký trực tiếp.";
+            _lblFeedback.Text = "Logged-in members at stations will automatically see open tournaments and can register directly.";
 
             pnlBottom.Controls.AddRange(new Control[]
             {
@@ -298,24 +298,25 @@ namespace GamingCenterManagementSystem
                 GhiChu = string.IsNullOrWhiteSpace(r.Note) ? "-" : r.Note,
                 TrangThai = r.Status switch
                 {
-                    "Approved" => "Đã duyệt",
-                    "Cancelled" => "Đã hủy",
-                    _ => "Chờ duyệt"
+                    "Approved" => "Approved",
+                    "Cancelled" => "Cancelled",
+                    "Rejected" => "Rejected",
+                    _ => "Pending"
                 },
                 ThoiGian = r.RegisteredAt.ToString("dd/MM/yyyy HH:mm")
             }).ToList();
 
-            SetHeader("MaDK", "Mã ĐK", 55);
-            SetHeader("TenDoi", "Tên đội / Nickname", 135);
-            SetHeader("HoiVien", "Hội viên đăng ký", 145);
-            SetHeader("SoDienThoai", "SĐT liên hệ", 95);
-            SetHeader("GhiChu", "Ghi chú", 160);
-            SetHeader("TrangThai", "Trạng thái", 85);
-            SetHeader("ThoiGian", "Thời gian ĐK", 110);
+            SetHeader("MaDK", "Reg ID", 55);
+            SetHeader("TenDoi", "Team / Nickname", 135);
+            SetHeader("HoiVien", "Member", 145);
+            SetHeader("SoDienThoai", "Phone", 95);
+            SetHeader("GhiChu", "Notes", 160);
+            SetHeader("TrangThai", "Status", 85);
+            SetHeader("ThoiGian", "Registered At", 110);
 
             int active = _registrations.Count(r => !string.Equals(r.Status, "Cancelled", StringComparison.OrdinalIgnoreCase));
             int approved = _registrations.Count(r => string.Equals(r.Status, "Approved", StringComparison.OrdinalIgnoreCase));
-            _lblSummary.Text = $"Đội hợp lệ: {active} (Đã duyệt: {approved})";
+            _lblSummary.Text = $"Active: {active} (Approved: {approved})";
         }
 
         private void SetHeader(string colName, string text, int fillWeight)
@@ -331,7 +332,7 @@ namespace GamingCenterManagementSystem
         {
             if (_dgvRegistrations.SelectedRows.Count == 0)
             {
-                SetFeedback("Vui lòng chọn một đội trong danh sách.", isError: true);
+                SetFeedback("Please select a team from the list.", isError: true);
                 return;
             }
 
@@ -339,7 +340,7 @@ namespace GamingCenterManagementSystem
             if (_dbTournament.UpdateRegistrationStatus(regId, newStatus))
             {
                 LoadRegistrations();
-                SetFeedback($"Đã cập nhật trạng thái đăng ký #{regId} sang '{newStatus}'.", isError: false);
+                SetFeedback($"Updated registration #{regId} status to '{newStatus}'.", isError: false);
             }
         }
 
@@ -348,7 +349,7 @@ namespace GamingCenterManagementSystem
             string team = _txtWalkInTeam.Text.Trim();
             if (string.IsNullOrWhiteSpace(team))
             {
-                SetFeedback("Vui lòng nhập tên đội đăng ký tại quầy.", isError: true);
+                SetFeedback("Please enter a walk-in team name.", isError: true);
                 _txtWalkInTeam.Focus();
                 return;
             }
@@ -359,16 +360,16 @@ namespace GamingCenterManagementSystem
                     _tournament.TournamentId,
                     null,
                     "walkin",
-                    "Đăng ký tại quầy",
+                    "Walk-in Registration",
                     team,
                     _txtWalkInPhone.Text.Trim(),
-                    "Thu ngân ghi nhận trực tiếp tại quầy",
+                    "Registered at front desk",
                     initialStatus: "Approved");
 
                 _txtWalkInTeam.Clear();
                 _txtWalkInPhone.Clear();
                 LoadRegistrations();
-                SetFeedback($"Đã thêm đội '{team}' (đã duyệt) vào giải đấu.", isError: false);
+                SetFeedback($"Added walk-in team '{team}' (Approved) to the tournament.", isError: false);
             }
             catch (Exception ex)
             {
@@ -382,13 +383,13 @@ namespace GamingCenterManagementSystem
             {
                 var created = _dbTournament.CreateRound1MatchesFromRegistrations(_tournament.TournamentId);
                 MatchesCreated = true;
-                SetFeedback($"Đã tự động xếp {created.Count} cặp đấu Vòng 1 từ danh sách đăng ký!", isError: false);
-                MessageBox.Show(this, $"Đã tạo thành công {created.Count} cặp đấu Vòng 1 cho giải '{_tournament.Title}'!", "Xếp cặp hoàn tất", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                SetFeedback($"Auto-paired {created.Count} Round 1 match(es) from registrations.", isError: false);
+                MessageBox.Show(this, $"Successfully created {created.Count} Round 1 match(es) for '{_tournament.Title}'.", "Pairing Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 SetFeedback(ex.Message, isError: true);
-                MessageBox.Show(this, ex.Message, "Không thể xếp cặp Vòng 1", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, ex.Message, "Cannot Pair Round 1", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

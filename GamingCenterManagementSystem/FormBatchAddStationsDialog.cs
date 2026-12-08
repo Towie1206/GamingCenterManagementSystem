@@ -49,7 +49,7 @@ namespace GamingCenterManagementSystem
             _zones = zones?.ToList() ?? throw new ArgumentNullException(nameof(zones));
             _existingStations = existingStations?.ToList() ?? _dbStation.GetAll();
 
-            Text = "Thêm Nhanh Hàng Loạt Máy Trạm Theo Dàn";
+            Text = "Batch Add Stations";
             Size = new Size(560, 520);
             MinimumSize = new Size(540, 500);
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -78,7 +78,7 @@ namespace GamingCenterManagementSystem
 
             var lblTitle = new Label
             {
-                Text = "THÊM NHANH HÀNG LOẠT MÁY TRẠM",
+                Text = "BATCH ADD STATIONS",
                 Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
                 ForeColor = Color.White,
                 AutoSize = true,
@@ -87,7 +87,7 @@ namespace GamingCenterManagementSystem
 
             var lblSub = new Label
             {
-                Text = "Sinh tự động dãy tên máy & IPv4 tuần tự, lưu trực tiếp vào SQL Server",
+                Text = "Auto-generate sequential station names and IPv4 addresses directly into SQL Server",
                 Font = new Font("Segoe UI", 8.75F),
                 ForeColor = Color.FromArgb(148, 163, 184),
                 AutoSize = true,
@@ -116,7 +116,7 @@ namespace GamingCenterManagementSystem
             const int inputX = 185;
             const int inputW = 290;
 
-            AddLabel(card, "Khu vực / Dàn máy:", labelX, y + 4);
+            AddLabel(card, "Zone:", labelX, y + 4);
             _cboZone.Name = "cboBatchZone";
             _cboZone.DropDownStyle = ComboBoxStyle.DropDownList;
             _cboZone.Location = new Point(inputX, y);
@@ -128,7 +128,7 @@ namespace GamingCenterManagementSystem
             card.Controls.Add(_cboZone);
             y += 38;
 
-            AddLabel(card, "Tiền tố tên máy:", labelX, y + 4);
+            AddLabel(card, "Name prefix:", labelX, y + 4);
             _txtPrefix.Name = "txtBatchPrefix";
             _txtPrefix.Location = new Point(inputX, y);
             _txtPrefix.Size = new Size(140, 27);
@@ -139,12 +139,12 @@ namespace GamingCenterManagementSystem
             _cboPadding.DropDownStyle = ComboBoxStyle.DropDownList;
             _cboPadding.Location = new Point(inputX + 150, y);
             _cboPadding.Size = new Size(140, 27);
-            _cboPadding.Items.AddRange(new object[] { "Đệm 2 số (01)", "Đệm 3 số (001)", "Không đệm (1)" });
+            _cboPadding.Items.AddRange(new object[] { "2 digits (01)", "3 digits (001)", "No padding (1)" });
             _cboPadding.SelectedIndexChanged += (s, e) => UpdatePreview();
             card.Controls.Add(_cboPadding);
             y += 38;
 
-            AddLabel(card, "Dãy số máy (Từ -> Đến):", labelX, y + 4);
+            AddLabel(card, "Number range:", labelX, y + 4);
             _nudStartNumber.Name = "nudBatchStart";
             _nudStartNumber.Minimum = 1;
             _nudStartNumber.Maximum = 999;
@@ -155,9 +155,9 @@ namespace GamingCenterManagementSystem
 
             var lblTo = new Label
             {
-                Text = "đến",
+                Text = "to",
                 AutoSize = true,
-                Location = new Point(inputX + 125, y + 4),
+                Location = new Point(inputX + 130, y + 4),
                 ForeColor = UiThemeHelper.TextSecondary
             };
             card.Controls.Add(lblTo);
@@ -171,7 +171,7 @@ namespace GamingCenterManagementSystem
             card.Controls.Add(_nudEndNumber);
             y += 38;
 
-            AddLabel(card, "Dải IP (3 octet đầu):", labelX, y + 4);
+            AddLabel(card, "IP subnet (3 octets):", labelX, y + 4);
             _txtSubnetPrefix.Name = "txtBatchSubnet";
             _txtSubnetPrefix.Location = new Point(inputX, y);
             _txtSubnetPrefix.Size = new Size(140, 27);
@@ -180,9 +180,9 @@ namespace GamingCenterManagementSystem
 
             var lblDot = new Label
             {
-                Text = ". từ",
+                Text = ". from",
                 AutoSize = true,
-                Location = new Point(inputX + 146, y + 4),
+                Location = new Point(inputX + 144, y + 4),
                 ForeColor = UiThemeHelper.TextSecondary
             };
             card.Controls.Add(lblDot);
@@ -190,13 +190,13 @@ namespace GamingCenterManagementSystem
             _nudStartOctet.Name = "nudBatchStartOctet";
             _nudStartOctet.Minimum = 1;
             _nudStartOctet.Maximum = 254;
-            _nudStartOctet.Location = new Point(inputX + 185, y);
-            _nudStartOctet.Size = new Size(105, 27);
+            _nudStartOctet.Location = new Point(inputX + 190, y);
+            _nudStartOctet.Size = new Size(100, 27);
             _nudStartOctet.ValueChanged += (s, e) => UpdatePreview();
             card.Controls.Add(_nudStartOctet);
             y += 38;
 
-            AddLabel(card, "Trạng thái khởi tạo:", labelX, y + 4);
+            AddLabel(card, "Initial status:", labelX, y + 4);
             _cboStatus.Name = "cboBatchStatus";
             _cboStatus.DropDownStyle = ComboBoxStyle.DropDownList;
             _cboStatus.Location = new Point(inputX, y);
@@ -206,7 +206,7 @@ namespace GamingCenterManagementSystem
             card.Controls.Add(_cboStatus);
             y += 42;
 
-            AddLabel(card, "Xem trước dãy máy sẽ tạo:", labelX, y);
+            AddLabel(card, "Preview of stations to create:", labelX, y);
             y += 24;
 
             _txtPreview.Name = "txtBatchPreview";
@@ -231,7 +231,7 @@ namespace GamingCenterManagementSystem
             };
 
             _btnCancel.Name = "btnBatchCancel";
-            _btnCancel.Text = "Hủy";
+            _btnCancel.Text = "Cancel";
             _btnCancel.Size = new Size(110, 38);
             _btnCancel.Location = new Point(pnlFooter.Width - 130, 12);
             _btnCancel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -243,7 +243,7 @@ namespace GamingCenterManagementSystem
             };
 
             _btnConfirm.Name = "btnBatchConfirm";
-            _btnConfirm.Text = "Thêm Vào Database";
+            _btnConfirm.Text = "Add to Database";
             _btnConfirm.Size = new Size(185, 38);
             _btnConfirm.Location = new Point(pnlFooter.Width - 325, 12);
             _btnConfirm.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -311,9 +311,9 @@ namespace GamingCenterManagementSystem
                 var last = plan.Last();
                 _txtPreview.ForeColor = UiThemeHelper.TextPrimary;
                 _txtPreview.Text =
-                    $"Tổng cộng: {plan.Count} máy vào [{zoneName}]\r\n" +
-                    $"Đầu tiên: {first.StationName} ({first.IpAddress})\r\n" +
-                    $"Cuối cùng: {last.StationName} ({last.IpAddress}) — Trạng thái: {first.Status}";
+                    $"Total: {plan.Count} stations in [{zoneName}]\r\n" +
+                    $"First: {first.StationName} ({first.IpAddress})\r\n" +
+                    $"Last: {last.StationName} ({last.IpAddress}) — Status: {first.Status}";
                 _btnConfirm.Enabled = _zones.Count > 0;
             }
             catch (Exception ex)
@@ -341,21 +341,21 @@ namespace GamingCenterManagementSystem
 
                 InsertResult = ExecuteBatchInsert(_dbStation, plan);
 
-                string summary = $"Đã thêm thành công {InsertResult.CreatedCount}/{plan.Count} máy trạm vào cơ sở dữ liệu.";
+                string summary = $"Successfully added {InsertResult.CreatedCount}/{plan.Count} stations to the database.";
                 if (InsertResult.SkippedNames.Count > 0)
                 {
-                    summary += $"\nBỏ qua {InsertResult.SkippedNames.Count} máy đã tồn tại: {string.Join(", ", InsertResult.SkippedNames.Take(10))}";
+                    summary += $"\nSkipped {InsertResult.SkippedNames.Count} existing stations: {string.Join(", ", InsertResult.SkippedNames.Take(10))}";
                     if (InsertResult.SkippedNames.Count > 10)
                         summary += "...";
                 }
 
-                MessageBox.Show(summary, "Thêm hàng loạt máy trạm", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(summary, "Batch Add Stations", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 DialogResult = InsertResult.CreatedCount > 0 ? DialogResult.OK : DialogResult.Cancel;
                 Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Dữ liệu không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(ex.Message, "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -370,28 +370,28 @@ namespace GamingCenterManagementSystem
             string status = "Available")
         {
             if (zoneId <= 0)
-                throw new ArgumentException("Vui lòng tạo ít nhất 1 Khu vực / Dàn máy trước khi thêm máy trạm.", nameof(zoneId));
+                throw new ArgumentException("Please create at least one zone before adding stations.", nameof(zoneId));
 
             string cleanPrefix = (prefix ?? string.Empty).Trim();
             if (string.IsNullOrEmpty(cleanPrefix) || cleanPrefix.Length > 20)
-                throw new ArgumentException("Tiền tố tên máy không được để trống và tối đa 20 ký tự (VD: PC-, VIP-).", nameof(prefix));
+                throw new ArgumentException("Station name prefix is required and must be 20 characters or fewer (e.g., PC-, VIP-).", nameof(prefix));
 
             if (startNumber < 1 || endNumber < startNumber)
-                throw new ArgumentException("Dãy số máy không hợp lệ (số bắt đầu phải >= 1 và <= số kết thúc).", nameof(endNumber));
+                throw new ArgumentException("Invalid station number range (start number must be >= 1 and <= end number).", nameof(endNumber));
 
             int count = endNumber - startNumber + 1;
             if (count > 100)
-                throw new ArgumentException("Mỗi lượt chỉ hỗ trợ thêm tối đa 100 máy trạm.", nameof(endNumber));
+                throw new ArgumentException("You can add up to 100 stations per batch.", nameof(endNumber));
 
             string cleanSubnet = (ipSubnetPrefix ?? string.Empty).Trim().TrimEnd('.');
             if (!SubnetPrefixRegex.IsMatch(cleanSubnet))
-                throw new ArgumentException("Dải IP 3 octet đầu không hợp lệ (ví dụ: 192.168.1).", nameof(ipSubnetPrefix));
+                throw new ArgumentException("Invalid IP subnet prefix (first 3 octets, e.g., 192.168.1).", nameof(ipSubnetPrefix));
 
             if (startLastOctet < 1 || startLastOctet > 254)
-                throw new ArgumentException("Octet cuối bắt đầu phải nằm trong khoảng 1 đến 254.", nameof(startLastOctet));
+                throw new ArgumentException("Starting last octet must be between 1 and 254.", nameof(startLastOctet));
 
             if (startLastOctet + count - 1 > 254)
-                throw new ArgumentException($"Dải IP vượt quá .254 (cần {count} địa chỉ từ .{startLastOctet} đến .{startLastOctet + count - 1}).", nameof(startLastOctet));
+                throw new ArgumentException($"IP range exceeds .254 ({count} addresses needed from .{startLastOctet} to .{startLastOctet + count - 1}).", nameof(startLastOctet));
 
             string normalizedStatus = string.Equals(status, "Maintenance", StringComparison.OrdinalIgnoreCase)
                 ? "Maintenance"

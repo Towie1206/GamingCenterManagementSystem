@@ -10,7 +10,7 @@ namespace GamingCenterManagementSystem.Exceptions
         public StationInUseException(string message) : base(message) { }
 
         public StationInUseException(int stationId, string stationName)
-            : base($"Máy trạm {stationName} (ID: {stationId}) hiện đang có khách chơi, không thể thực hiện thao tác!")
+            : base($"Station {stationName} (ID: {stationId}) is currently in use and cannot complete this action.")
         {
             StationId = stationId;
             StationName = stationName;

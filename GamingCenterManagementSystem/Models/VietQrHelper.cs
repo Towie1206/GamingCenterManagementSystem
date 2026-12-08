@@ -8,12 +8,12 @@ using QRCoder;
 namespace GamingCenterManagementSystem.Models
 {
     /// <summary>
-    /// Helper sinh chuỗi chuẩn VietQR (Napas247 / EMVCo) và hình ảnh mã QR động
-    /// phục vụ nạp tiền ví hội viên và thanh toán dịch vụ F&B tại máy trạm.
+    /// Helper for generating VietQR (Napas247 / EMVCo) payload strings and dynamic QR bitmaps
+    /// for member wallet top-ups and in-seat F&amp;B payments.
     /// </summary>
     public static class VietQrHelper
     {
-        public const string DefaultBankBin = "970422"; // MBBank (Ngân hàng TMCP Quân đội)
+        public const string DefaultBankBin = "970422"; // MBBank (Military Commercial Joint Stock Bank)
         public const string DefaultAccountNumber = "0868888888";
         public const string DefaultAccountName = "CYBER GAMING CENTER";
 
@@ -45,8 +45,8 @@ namespace GamingCenterManagementSystem.Models
         }
 
         /// <summary>
-        /// Tạo cú pháp chuyển khoản nạp tiền chuẩn Cyber Lounge: "NAP <STATION> <USERNAME>"
-        /// Ví dụ: "NAP PC02 TOWIE1206"
+        /// Builds standard Cyber Lounge top-up transfer syntax: "NAP &lt;STATION&gt; &lt;USERNAME&gt;"
+        /// Example: "NAP PC02 TOWIE1206"
         /// </summary>
         public static string BuildTransferSyntax(string stationName, string username)
         {
@@ -62,7 +62,7 @@ namespace GamingCenterManagementSystem.Models
         }
 
         /// <summary>
-        /// Tạo cú pháp chuyển khoản thanh toán gọi món F&B tại máy: "ORDER <STATION> <ORDER_ID>"
+        /// Builds transfer syntax for in-seat F&amp;B orders: "ORDER &lt;STATION&gt; #&lt;ORDER_ID&gt;"
         /// </summary>
         public static string BuildFnBOrderSyntax(string stationName, int orderId)
         {
@@ -74,7 +74,7 @@ namespace GamingCenterManagementSystem.Models
         }
 
         /// <summary>
-        /// Chuẩn hóa chuỗi mã trạm/tài khoản (bỏ ký tự đặc biệt, viết hoa, không dấu).
+        /// Normalizes station/account codes (removes diacritics and special characters, uppercases).
         /// </summary>
         public static string NormalizeCode(string? input)
         {
@@ -82,7 +82,7 @@ namespace GamingCenterManagementSystem.Models
                 return string.Empty;
 
             string normalized = RemoveDiacritics(input.Trim()).ToUpperInvariant();
-            // Cho phép chữ cái, chữ số và gạch ngang
+            // Allow ASCII letters, digits, and hyphens
             normalized = Regex.Replace(normalized, @"[^A-Z0-9\-]", "");
             return normalized;
         }
@@ -105,7 +105,7 @@ namespace GamingCenterManagementSystem.Models
         }
 
         /// <summary>
-        /// Đóng gói TLV (Tag-Length-Value) theo chuẩn EMVCo (Length tính theo số byte UTF-8).
+        /// Encodes a TLV (Tag-Length-Value) segment per EMVCo specification (UTF-8 byte length).
         /// </summary>
         public static string FormatTlv(string tag, string value)
         {
@@ -116,7 +116,7 @@ namespace GamingCenterManagementSystem.Models
         }
 
         /// <summary>
-        /// Tính mã kiểm tra CRC16-CCITT (poly 0x1021, init 0xFFFF) theo đặc tả EMVCo QR.
+        /// Computes CRC16-CCITT checksum (poly 0x1021, init 0xFFFF) per EMVCo QR specification.
         /// </summary>
         public static string CalculateCrc16(string input)
         {
@@ -141,7 +141,7 @@ namespace GamingCenterManagementSystem.Models
         }
 
         /// <summary>
-        /// Sinh chuỗi payload EMVCo Napas247 chuẩn VietQR đầy đủ kèm CRC16.
+        /// Generates a complete VietQR EMVCo Napas247 payload string including CRC16 checksum.
         /// </summary>
         public static string GenerateNapas247Payload(
             string bankBin,
@@ -154,7 +154,7 @@ namespace GamingCenterManagementSystem.Models
             if (string.IsNullOrWhiteSpace(accountNumber))
                 accountNumber = ActiveAccountNumber;
             if (string.IsNullOrWhiteSpace(transferContent))
-                transferContent = "NAP TIEN GAMING";
+                transferContent = "GAMING TOPUP";
 
             amount = Math.Max(0m, amount);
 
@@ -169,7 +169,7 @@ namespace GamingCenterManagementSystem.Models
             // Tag 00: Payload Format Indicator ("01")
             sb.Append(FormatTlv("00", "01"));
 
-            // Tag 01: Point of Initiation Method ("12" = Dynamic khi có số tiền, "11" = Static)
+            // Tag 01: Point of Initiation Method ("12" = Dynamic when amount > 0, "11" = Static)
             sb.Append(FormatTlv("01", amount > 0m ? "12" : "11"));
 
             // Tag 38: Merchant Account Information (Napas247)
@@ -185,7 +185,7 @@ namespace GamingCenterManagementSystem.Models
             // Tag 53: Transaction Currency (VND = 704)
             sb.Append(FormatTlv("53", "704"));
 
-            // Tag 54: Transaction Amount (nếu > 0)
+            // Tag 54: Transaction Amount (if > 0)
             if (amount > 0m)
             {
                 long integerAmount = (long)Math.Round(amount);
@@ -195,11 +195,11 @@ namespace GamingCenterManagementSystem.Models
             // Tag 58: Country Code ("VN")
             sb.Append(FormatTlv("58", "VN"));
 
-            // Tag 62: Additional Data Field Template (sub 08: nội dung chuyển khoản)
+            // Tag 62: Additional Data Field Template (sub 08: transfer reference)
             string tag62Value = FormatTlv("08", cleanContent);
             sb.Append(FormatTlv("62", tag62Value));
 
-            // Tag 63: CRC16 Checksum (tính trên chuỗi kết thúc bằng "6304")
+            // Tag 63: CRC16 Checksum (computed over payload ending with "6304")
             sb.Append("6304");
             string payloadWithoutCrc = sb.ToString();
             string crc = CalculateCrc16(payloadWithoutCrc);
@@ -208,7 +208,7 @@ namespace GamingCenterManagementSystem.Models
         }
 
         /// <summary>
-        /// Tạo payload nạp tiền ví nhanh: NAP <STATION> <USERNAME>
+        /// Generates a quick wallet top-up payload: NAP &lt;STATION&gt; &lt;USERNAME&gt;
         /// </summary>
         public static string GenerateWalletTopUpPayload(
             string stationName,
@@ -226,7 +226,7 @@ namespace GamingCenterManagementSystem.Models
         }
 
         /// <summary>
-        /// Tạo URL gọi ảnh VietQR nhanh phục vụ preview trực tuyến.
+        /// Generates a VietQR image URL for online preview.
         /// </summary>
         public static string GenerateVietQrUrl(
             string? bankBin,
@@ -246,7 +246,7 @@ namespace GamingCenterManagementSystem.Models
         }
 
         /// <summary>
-        /// Sinh đối tượng Bitmap trực quan cho mã QR Napas247 sử dụng QRCoder (hỗ trợ hiển thị trên WinForms PictureBox).
+        /// Generates a Bitmap image for a Napas247 QR code using QRCoder (for WinForms PictureBox display).
         /// </summary>
         public static Bitmap GenerateQrBitmap(string payload, int pixelsPerModule = 8)
         {
@@ -259,7 +259,7 @@ namespace GamingCenterManagementSystem.Models
             var matrix = qrCodeData.ModuleMatrix;
             int moduleCount = matrix.Count;
             int pixelSize = Math.Max(2, pixelsPerModule);
-            int quietZone = 2; // Vùng đệm trắng xung quanh chuẩn QR
+            int quietZone = 2; // Standard white quiet zone around QR code
             int totalModules = moduleCount + (quietZone * 2);
             int imageSize = totalModules * pixelSize;
 

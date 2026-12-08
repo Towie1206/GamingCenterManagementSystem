@@ -41,22 +41,22 @@ namespace GamingCenterManagementSystem.Models
 
         public static string GetDisplayLabel(string? actionType) => actionType switch
         {
-            LoginSuccess => "Đăng nhập thành công",
-            LoginFailed => "Đăng nhập thất bại",
-            WalletTopUp => "Nạp tiền vào ví",
-            WalletDeduct => "Trừ / điều chỉnh ví",
-            LoyaltyRedeem => "Đổi điểm thưởng",
-            SessionOpen => "Mở phiên chơi",
-            SessionClose => "Đóng phiên / Thu tiền",
-            PricingChanged => "Sửa bảng giá / Gói cước",
-            SettingsChanged => "Cập nhật Cài đặt quán",
-            AccountLockToggle => "Khóa / Mở khóa tài khoản",
-            PasswordReset => "Cấp lại / Đổi mật khẩu",
-            ShiftHandover => "Chốt ca & Bàn giao ca",
-            DatabaseBackup => "Sao lưu CSDL (.bak)",
-            DatabaseRestore => "Khôi phục CSDL (.bak)",
-            OrderStatusChanged => "Duyệt / Hủy đơn F&B",
-            _ => string.IsNullOrWhiteSpace(actionType) ? "Khác" : actionType
+            LoginSuccess => "Login Success",
+            LoginFailed => "Login Failed",
+            WalletTopUp => "Wallet Top-Up",
+            WalletDeduct => "Wallet Deduction / Adj.",
+            LoyaltyRedeem => "Loyalty Redemption",
+            SessionOpen => "Session Opened",
+            SessionClose => "Session Checkout",
+            PricingChanged => "Pricing / Tariff Update",
+            SettingsChanged => "Center Settings Update",
+            AccountLockToggle => "Account Lock / Unlock",
+            PasswordReset => "Password Reset",
+            ShiftHandover => "Shift Handover",
+            DatabaseBackup => "Database Backup",
+            DatabaseRestore => "Database Restore",
+            OrderStatusChanged => "F&B Order Action",
+            _ => string.IsNullOrWhiteSpace(actionType) ? "Other" : actionType
         };
     }
 

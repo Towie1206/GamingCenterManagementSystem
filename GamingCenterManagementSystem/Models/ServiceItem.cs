@@ -9,7 +9,7 @@ namespace GamingCenterManagementSystem.Models
 
         public int ServiceId { get; set; }
         public string ServiceName { get; set; } = string.Empty;
-        public string Category { get; set; } = "Đồ uống";
+        public string Category { get; set; } = "Drinks";
 
         public decimal UnitPrice
         {
@@ -17,7 +17,7 @@ namespace GamingCenterManagementSystem.Models
             set
             {
                 if (value < 0)
-                    throw new ArgumentException("Đơn giá dịch vụ không được âm.", nameof(value));
+                    throw new ArgumentException("Service unit price cannot be negative.", nameof(value));
                 _unitPrice = value;
             }
         }
@@ -28,7 +28,7 @@ namespace GamingCenterManagementSystem.Models
             set
             {
                 if (value < 0)
-                    throw new ArgumentException("Số lượng tồn kho không được âm.", nameof(value));
+                    throw new ArgumentException("Stock quantity cannot be negative.", nameof(value));
                 _stockQuantity = value;
             }
         }

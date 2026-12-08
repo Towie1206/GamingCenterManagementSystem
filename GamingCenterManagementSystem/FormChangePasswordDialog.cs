@@ -27,7 +27,7 @@ namespace GamingCenterManagementSystem
 
         private void SetupForm()
         {
-            lblAccount.Text = $"Tài khoản: {_username}";
+            lblAccount.Text = $"Account: {_username}";
 
             chkShowPassword.CheckedChanged += (s, e) =>
             {
@@ -71,31 +71,31 @@ namespace GamingCenterManagementSystem
 
             if (string.IsNullOrWhiteSpace(oldPass))
             {
-                errorMessage = "Vui lòng nhập mật khẩu hiện tại.";
+                errorMessage = "Please enter your current password.";
                 return false;
             }
 
             if (string.IsNullOrWhiteSpace(newPass))
             {
-                errorMessage = "Vui lòng nhập mật khẩu mới.";
+                errorMessage = "Please enter a new password.";
                 return false;
             }
 
             if (newPass.Length < 6)
             {
-                errorMessage = "Mật khẩu mới phải có độ dài tối thiểu từ 6 ký tự.";
+                errorMessage = "New password must be at least 6 characters long.";
                 return false;
             }
 
             if (!string.Equals(newPass, confirmPass, StringComparison.Ordinal))
             {
-                errorMessage = "Xác nhận mật khẩu mới không khớp.";
+                errorMessage = "Password confirmation does not match.";
                 return false;
             }
 
             if (string.Equals(oldPass, newPass, StringComparison.Ordinal))
             {
-                errorMessage = "Mật khẩu mới không được trùng với mật khẩu cũ.";
+                errorMessage = "New password cannot be the same as the current password.";
                 return false;
             }
 
@@ -106,7 +106,7 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                errorMessage = $"Lỗi đổi mật khẩu: {ex.Message}";
+                errorMessage = $"Error changing password: {ex.Message}";
                 return false;
             }
         }
@@ -119,8 +119,8 @@ namespace GamingCenterManagementSystem
                 if (TryChangePassword(out string errorMessage))
                 {
                     MessageBox.Show(
-                        "Đổi mật khẩu tài khoản thành công!\nVui lòng ghi nhớ mật khẩu mới để đăng nhập ở các phiên tiếp theo.",
-                        "Đổi mật khẩu thành công",
+                        "Password updated successfully!\nPlease remember your new password for future logins.",
+                        "Password Updated",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
 

@@ -48,7 +48,7 @@ namespace GamingCenterManagementSystem.Tests
 
             bool added = dbStation.AddZone(negativeZone, out string error);
             Assert.False(added);
-            Assert.Contains("Đơn giá", error);
+            Assert.Contains("Hourly rate", error);
         }
 
         [Fact]
@@ -58,7 +58,7 @@ namespace GamingCenterManagementSystem.Tests
             var invalidZone = new StationZone { ZoneId = 1, ZoneName = "VIP", BasePricePerHour = 0m };
             bool updated = dbStation.UpdateZone(invalidZone, out string error);
             Assert.False(updated);
-            Assert.Contains("Đơn giá", error);
+            Assert.Contains("Hourly rate", error);
         }
 
         [Fact]
@@ -90,7 +90,7 @@ namespace GamingCenterManagementSystem.Tests
 
             bool added = dbStation.AddZone(emptyZone, out string error);
             Assert.False(added);
-            Assert.Contains("Tên khu vực", error);
+            Assert.Contains("Zone name", error);
         }
 
         [Fact]
@@ -100,7 +100,7 @@ namespace GamingCenterManagementSystem.Tests
             bool result = dbStation.TransferStation(1, 1, out string error);
 
             Assert.False(result);
-            Assert.Contains("trùng nhau", error);
+            Assert.Contains("identical", error);
         }
 
         [Fact]
@@ -198,7 +198,7 @@ namespace GamingCenterManagementSystem.Tests
         public void StationNetworkHealth_GetStatusBadge_ReturnsDescriptiveText()
         {
             var health = new StationNetworkHealth { Status = NetworkHealthStatus.Good };
-            Assert.Contains("Ổn định", health.GetStatusBadge());
+            Assert.Contains("Good", health.GetStatusBadge());
         }
 
         [Fact]
@@ -239,10 +239,10 @@ namespace GamingCenterManagementSystem.Tests
             var hCrit = new StationNetworkHealth { Status = NetworkHealthStatus.Critical };
             var hOff = new StationNetworkHealth { Status = NetworkHealthStatus.Offline };
 
-            Assert.Contains("Ổn định", hGood.GetStatusBadge());
-            Assert.Contains("Chậm", hWarn.GetStatusBadge());
-            Assert.Contains("Lag cao", hCrit.GetStatusBadge());
-            Assert.Contains("Mất mạng", hOff.GetStatusBadge());
+            Assert.Contains("Good", hGood.GetStatusBadge());
+            Assert.Contains("Fair", hWarn.GetStatusBadge());
+            Assert.Contains("High Latency", hCrit.GetStatusBadge());
+            Assert.Contains("Offline", hOff.GetStatusBadge());
         }
 
         private static void RunOnSTA(Action action)

@@ -66,7 +66,7 @@ namespace GamingCenterManagementSystem
             MinimizeBox = false;
             Name = "FormSqlConfigDialog";
             StartPosition = FormStartPosition.CenterParent;
-            Text = "Cấu hình kết nối SQL Server — CyberPOS";
+            Text = "SQL Server Connection Settings — CyberPOS";
 
             // Top dark header
             pnlHeader = new Panel
@@ -80,7 +80,7 @@ namespace GamingCenterManagementSystem
             lblTitle = new Label
             {
                 Name = "lblTitle",
-                Text = "CẤU HÌNH KẾT NỐI SQL SERVER",
+                Text = "SQL SERVER CONNECTION SETTINGS",
                 Font = new Font("Segoe UI", 12.5F, FontStyle.Bold, GraphicsUnit.Point),
                 ForeColor = Color.White,
                 AutoSize = true,
@@ -90,7 +90,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle = new Label
             {
                 Name = "lblSubtitle",
-                Text = "Tùy chỉnh máy chủ SQL phòng máy hoặc chạy ở chế độ Demo Offline",
+                Text = "Configure SQL Server instance or run in Offline Demo mode",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point),
                 ForeColor = UiThemeHelper.AccentSky,
                 AutoSize = true,
@@ -117,7 +117,7 @@ namespace GamingCenterManagementSystem
             lblServer = new Label
             {
                 Name = "lblServer",
-                Text = "Máy chủ SQL (Server Name):",
+                Text = "SQL Server (Server Name):",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point),
                 ForeColor = UiThemeHelper.TextPrimary,
                 AutoSize = true,
@@ -133,14 +133,14 @@ namespace GamingCenterManagementSystem
                 BorderStyle = BorderStyle.FixedSingle,
                 Location = new Point(20, 35),
                 Size = new Size(440, 25),
-                PlaceholderText = @"Ví dụ: .\SQLEXPRESS hoặc (localdb)\MSSQLLocalDB",
+                PlaceholderText = @"e.g., .\SQLEXPRESS or (localdb)\MSSQLLocalDB",
                 TabIndex = 0
             };
 
             lblPresets = new Label
             {
                 Name = "lblPresets",
-                Text = "Chọn nhanh:",
+                Text = "Presets:",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point),
                 ForeColor = UiThemeHelper.TextSecondary,
                 AutoSize = true,
@@ -183,7 +183,7 @@ namespace GamingCenterManagementSystem
             lblDatabase = new Label
             {
                 Name = "lblDatabase",
-                Text = "Cơ sở dữ liệu (Database):",
+                Text = "Database Name:",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point),
                 ForeColor = UiThemeHelper.TextPrimary,
                 AutoSize = true,
@@ -206,7 +206,7 @@ namespace GamingCenterManagementSystem
             chkIntegratedSecurity = new CheckBox
             {
                 Name = "chkIntegratedSecurity",
-                Text = "Sử dụng Windows Authentication (Integrated Security)",
+                Text = "Use Windows Authentication (Integrated Security)",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point),
                 ForeColor = UiThemeHelper.TextPrimary,
                 AutoSize = true,
@@ -218,7 +218,7 @@ namespace GamingCenterManagementSystem
             lblUserId = new Label
             {
                 Name = "lblUserId",
-                Text = "Tài khoản SQL (User ID):",
+                Text = "SQL Login (User ID):",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point),
                 ForeColor = UiThemeHelper.TextSecondary,
                 AutoSize = true,
@@ -234,14 +234,14 @@ namespace GamingCenterManagementSystem
                 BorderStyle = BorderStyle.FixedSingle,
                 Location = new Point(20, 205),
                 Size = new Size(212, 25),
-                PlaceholderText = "Ví dụ: sa",
+                PlaceholderText = "e.g., sa",
                 TabIndex = 6
             };
 
             lblPassword = new Label
             {
                 Name = "lblPassword",
-                Text = "Mật khẩu SQL (Password):",
+                Text = "SQL Password:",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point),
                 ForeColor = UiThemeHelper.TextSecondary,
                 AutoSize = true,
@@ -258,14 +258,14 @@ namespace GamingCenterManagementSystem
                 Location = new Point(248, 205),
                 Size = new Size(212, 25),
                 UseSystemPasswordChar = true,
-                PlaceholderText = "Nhập mật khẩu SQL...",
+                PlaceholderText = "Enter SQL password...",
                 TabIndex = 7
             };
 
             lblStatus = new Label
             {
                 Name = "lblStatus",
-                Text = "Nhấn 'Kiểm tra kết nối' để xác nhận máy chủ SQL trước khi lưu.",
+                Text = "Click 'Test Connection' to verify SQL Server before saving.",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point),
                 ForeColor = UiThemeHelper.TextSecondary,
                 BackColor = UiThemeHelper.SurfaceMuted,
@@ -297,7 +297,7 @@ namespace GamingCenterManagementSystem
             btnTestConnection = new Button
             {
                 Name = "btnTestConnection",
-                Text = "Kiểm tra kết nối",
+                Text = "Test Connection",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point),
                 Location = new Point(20, 390),
                 Size = new Size(128, 36),
@@ -308,7 +308,7 @@ namespace GamingCenterManagementSystem
             btnSave = new Button
             {
                 Name = "btnSave",
-                Text = "Lưu cấu hình",
+                Text = "Save Config",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point),
                 Location = new Point(156, 390),
                 Size = new Size(114, 36),
@@ -319,7 +319,7 @@ namespace GamingCenterManagementSystem
             btnResetDefault = new Button
             {
                 Name = "btnResetDefault",
-                Text = "Khôi phục mặc định",
+                Text = "Reset Defaults",
                 Font = new Font("Segoe UI", 8.75F, FontStyle.Bold, GraphicsUnit.Point),
                 Location = new Point(278, 390),
                 Size = new Size(138, 36),
@@ -330,7 +330,7 @@ namespace GamingCenterManagementSystem
             btnClose = new Button
             {
                 Name = "btnClose",
-                Text = "Đóng",
+                Text = "Close",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point),
                 Location = new Point(424, 390),
                 Size = new Size(76, 36),
@@ -372,7 +372,7 @@ namespace GamingCenterManagementSystem
         private void ApplyServerPreset(string serverName)
         {
             txtServer.Text = serverName;
-            SetStatus($"Đã chọn máy chủ '{serverName}'. Nhấn 'Kiểm tra kết nối' hoặc 'Lưu cấu hình'.", isError: false, isSuccess: false);
+            SetStatus($"Selected server '{serverName}'. Click 'Test Connection' or 'Save Config'.", isError: false, isSuccess: false);
             txtServer.Focus();
             txtServer.SelectionStart = txtServer.Text.Length;
         }
@@ -387,11 +387,11 @@ namespace GamingCenterManagementSystem
             string? envOverride = Environment.GetEnvironmentVariable(Database.EnvVarName);
             if (_customConfigPath == null && !string.IsNullOrWhiteSpace(envOverride))
             {
-                SetStatus($"Đang ưu tiên biến môi trường {Database.EnvVarName}.", isError: false, isSuccess: false);
+                SetStatus($"Using environment variable override {Database.EnvVarName}.", isError: false, isSuccess: false);
             }
             else
             {
-                SetStatus("Nhấn 'Kiểm tra kết nối' để xác nhận máy chủ SQL trước khi lưu.", isError: false, isSuccess: false);
+                SetStatus("Click 'Test Connection' to verify SQL Server before saving.", isError: false, isSuccess: false);
             }
         }
 
@@ -452,7 +452,7 @@ namespace GamingCenterManagementSystem
             }
 
             SetActionButtonsEnabled(false);
-            SetStatus("Đang kiểm tra kết nối tới máy chủ SQL...", isError: false, isSuccess: false);
+            SetStatus("Testing connection to SQL Server...", isError: false, isSuccess: false);
 
             try
             {
@@ -471,7 +471,7 @@ namespace GamingCenterManagementSystem
             {
                 if (!IsDisposed)
                 {
-                    SetStatus($"Lỗi kiểm tra kết nối: {ex.Message}", isError: true, isSuccess: false);
+                    SetStatus($"Connection test error: {ex.Message}", isError: true, isSuccess: false);
                 }
             }
             finally
@@ -491,7 +491,7 @@ namespace GamingCenterManagementSystem
                 Database.SaveConnectionString(connStr, _customConfigPath);
                 SavedConnectionString = connStr;
                 ConfigurationChanged = true;
-                SetStatus("Đã lưu cấu hình kết nối SQL thành công.", isError: false, isSuccess: true);
+                SetStatus("SQL connection settings saved successfully.", isError: false, isSuccess: true);
             }
             catch (Exception ex)
             {
@@ -507,11 +507,11 @@ namespace GamingCenterManagementSystem
                 PopulateFieldsFromConnectionString(Database.DefaultConnectionString);
                 SavedConnectionString = Database.DefaultConnectionString;
                 ConfigurationChanged = true;
-                SetStatus(@"Đã khôi phục cấu hình mặc định (.\SQLEXPRESS / GamingCenterDB).", isError: false, isSuccess: true);
+                SetStatus(@"Restored default settings (.\SQLEXPRESS / GamingCenterDB).", isError: false, isSuccess: true);
             }
             catch (Exception ex)
             {
-                SetStatus($"Không thể khôi phục mặc định: {ex.Message}", isError: true, isSuccess: false);
+                SetStatus($"Unable to restore defaults: {ex.Message}", isError: true, isSuccess: false);
             }
         }
 

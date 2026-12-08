@@ -20,13 +20,13 @@ namespace GamingCenterManagementSystem.OOP
         public MemberTierTariff(string? memberTier, decimal discountRate)
         {
             if (discountRate < 0m || discountRate > 1m)
-                throw new ArgumentOutOfRangeException(nameof(discountRate), "Tỉ lệ chiết khấu phải nằm trong khoảng từ 0 đến 1.");
+                throw new ArgumentOutOfRangeException(nameof(discountRate), "Discount rate must be between 0 and 1.");
 
             MemberTier = NormalizeTier(memberTier);
             DiscountRate = discountRate;
         }
 
-        public override string TariffName => $"Gói Ưu Đãi Hội Viên ({MemberTier} - Giảm {DiscountRate * 100m:0.##}%)";
+        public override string TariffName => $"Member Tier Rate ({MemberTier} - {DiscountRate * 100m:0.##}% Off)";
 
         public static string NormalizeTier(string? memberTier)
         {
@@ -41,7 +41,7 @@ namespace GamingCenterManagementSystem.OOP
             if (trimmed.Equals("Standard", StringComparison.OrdinalIgnoreCase))
                 return "Standard";
 
-            throw new ArgumentException("Hạng hội viên không hợp lệ (Standard, Silver, Gold).", nameof(memberTier));
+            throw new ArgumentException("Invalid member tier (Standard, Silver, Gold).", nameof(memberTier));
         }
 
         public static decimal GetDefaultDiscountRate(string? memberTier)
@@ -57,7 +57,7 @@ namespace GamingCenterManagementSystem.OOP
         public override decimal CalculateCost(DateTime startTime, DateTime endTime, decimal basePricePerHour)
         {
             if (basePricePerHour < 0m)
-                throw new ArgumentOutOfRangeException(nameof(basePricePerHour), "Đơn giá giờ không được âm.");
+                throw new ArgumentOutOfRangeException(nameof(basePricePerHour), "Hourly base rate cannot be negative.");
 
             double totalHours = CalculateTotalHours(startTime, endTime);
             decimal standardCost = (decimal)totalHours * basePricePerHour;

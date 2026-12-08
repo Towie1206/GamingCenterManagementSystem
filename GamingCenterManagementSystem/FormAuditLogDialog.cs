@@ -11,8 +11,8 @@ using GamingCenterManagementSystem.Models;
 namespace GamingCenterManagementSystem
 {
     /// <summary>
-    /// Màn hình tra cứu Nhật ký hệ thống &amp; Bảo mật (Audit Log) dành riêng cho Quản trị viên (Admin).
-    /// Hỗ trợ lọc theo nhân viên, loại hành động, mức độ, khoảng ngày và xuất Excel CSV (UTF-8 BOM).
+    /// System &amp; Security Audit Log viewer restricted to Administrators (Admin).
+    /// Supports filtering by staff/keyword, action type, severity, date range, and Excel CSV export (UTF-8 BOM).
     /// </summary>
     public sealed class FormAuditLogDialog : Form
     {
@@ -60,8 +60,8 @@ namespace GamingCenterManagementSystem
                 {
                     MessageBox.Show(
                         this,
-                        "Chỉ tài khoản Quản trị viên (Admin) mới được phép xem Nhật ký hệ thống (Audit Log)!",
-                        "Giới hạn phân quyền",
+                        "Only Administrators (Admin) are permitted to view the System Audit Log!",
+                        "Access Restricted",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     DialogResult = DialogResult.Cancel;
@@ -74,7 +74,7 @@ namespace GamingCenterManagementSystem
 
         private void InitializeLayout()
         {
-            Text = "Nhật Ký Hệ Thống & Bảo Mật (Audit Log)";
+            Text = "System & Security Audit Log";
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1080, 650);
@@ -91,7 +91,7 @@ namespace GamingCenterManagementSystem
             };
             var lblTitle = new Label
             {
-                Text = "NHẬT KÝ HỆ THỐNG & KIỂM SOÁT THAO TÁC NHẠY CẢM (AUDIT LOG)",
+                Text = "SYSTEM & SECURITY AUDIT LOG",
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 ForeColor = Color.White,
                 AutoSize = true,
@@ -99,7 +99,7 @@ namespace GamingCenterManagementSystem
             };
             var lblSub = new Label
             {
-                Text = "Ghi nhận tự động đăng nhập, nạp/trừ ví, chốt phiên, thay đổi bảng giá, khóa tài khoản, cấp lại mật khẩu, chốt ca và sao lưu CSDL",
+                Text = "Automatically tracks logins, wallet top-ups/deductions, checkouts, pricing changes, account locks, password resets, shift handovers, and DB backups",
                 Font = new Font("Segoe UI", 8.5F),
                 ForeColor = Color.FromArgb(148, 163, 184),
                 AutoSize = true,
@@ -116,55 +116,55 @@ namespace GamingCenterManagementSystem
                 Padding = new Padding(12, 8, 12, 8)
             };
 
-            var lblFrom = new Label { Text = "Từ ngày:", Location = new Point(12, 14), AutoSize = true };
+            var lblFrom = new Label { Text = "From:", Location = new Point(12, 14), AutoSize = true };
             _dtpFrom.Name = "dtpAuditFrom";
             _dtpFrom.Format = DateTimePickerFormat.Short;
             _dtpFrom.Location = new Point(72, 10);
             _dtpFrom.Width = 115;
             _dtpFrom.Value = DateTime.Today.AddDays(-7);
 
-            var lblTo = new Label { Text = "Đến ngày:", Location = new Point(198, 14), AutoSize = true };
+            var lblTo = new Label { Text = "To:", Location = new Point(198, 14), AutoSize = true };
             _dtpTo.Name = "dtpAuditTo";
             _dtpTo.Format = DateTimePickerFormat.Short;
             _dtpTo.Location = new Point(265, 10);
             _dtpTo.Width = 115;
             _dtpTo.Value = DateTime.Today;
 
-            var lblActor = new Label { Text = "Nhân viên / Từ khóa:", Location = new Point(392, 14), AutoSize = true };
+            var lblActor = new Label { Text = "Staff / Keyword:", Location = new Point(392, 14), AutoSize = true };
             _txtActor.Name = "txtAuditActor";
             _txtActor.Location = new Point(518, 10);
             _txtActor.Width = 175;
-            _txtActor.PlaceholderText = "admin, staff01, chi tiết...";
+            _txtActor.PlaceholderText = "admin, staff01, details...";
 
-            var lblAction = new Label { Text = "Hành động:", Location = new Point(12, 49), AutoSize = true };
+            var lblAction = new Label { Text = "Action:", Location = new Point(12, 49), AutoSize = true };
             _cboAction.Name = "cboAuditAction";
             _cboAction.DropDownStyle = ComboBoxStyle.DropDownList;
             _cboAction.Location = new Point(88, 45);
             _cboAction.Width = 230;
-            _cboAction.Items.Add(new ActionFilterItem("Tất cả", "Tất cả hành động"));
+            _cboAction.Items.Add(new ActionFilterItem("All", "All Actions"));
             foreach (string action in AuditActionType.All)
             {
                 _cboAction.Items.Add(new ActionFilterItem(action, $"{AuditActionType.GetDisplayLabel(action)} ({action})"));
             }
             _cboAction.SelectedIndex = 0;
 
-            var lblSeverity = new Label { Text = "Mức độ:", Location = new Point(332, 49), AutoSize = true };
+            var lblSeverity = new Label { Text = "Severity:", Location = new Point(332, 49), AutoSize = true };
             _cboSeverity.Name = "cboAuditSeverity";
             _cboSeverity.DropDownStyle = ComboBoxStyle.DropDownList;
             _cboSeverity.Location = new Point(392, 45);
             _cboSeverity.Width = 115;
-            _cboSeverity.Items.AddRange(new object[] { "Tất cả", "Info", "Warning", "Critical" });
+            _cboSeverity.Items.AddRange(new object[] { "All", "Info", "Warning", "Critical" });
             _cboSeverity.SelectedIndex = 0;
 
             _btnFilter.Name = "btnAuditFilter";
-            _btnFilter.Text = "Lọc nhật ký";
+            _btnFilter.Text = "Filter Logs";
             _btnFilter.Location = new Point(518, 43);
             _btnFilter.Size = new Size(105, 29);
             _btnFilter.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             _btnFilter.Click += (_, _) => ReloadLogs();
 
             _btnReset.Name = "btnAuditReset";
-            _btnReset.Text = "Đặt lại";
+            _btnReset.Text = "Reset";
             _btnReset.Location = new Point(630, 43);
             _btnReset.Size = new Size(78, 29);
             _btnReset.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
@@ -185,7 +185,7 @@ namespace GamingCenterManagementSystem
             _lblCount.TextAlign = ContentAlignment.MiddleRight;
             _lblCount.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             _lblCount.ForeColor = UiThemeHelper.AccentBlue;
-            _lblCount.Text = "0 bản ghi";
+            _lblCount.Text = "0 records";
 
             pnlFilters.Controls.AddRange(new Control[]
             {
@@ -203,14 +203,14 @@ namespace GamingCenterManagementSystem
             };
 
             _btnExportCsv.Name = "btnExportAuditCsv";
-            _btnExportCsv.Text = "Xuất Nhật Ký Excel (.csv)";
+            _btnExportCsv.Text = "Export Excel CSV (.csv)";
             _btnExportCsv.Location = new Point(12, 10);
             _btnExportCsv.Size = new Size(195, 36);
             _btnExportCsv.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             _btnExportCsv.Click += (_, _) => ExportCsvFromUi();
 
             _btnClose.Name = "btnCloseAudit";
-            _btnClose.Text = "Đóng";
+            _btnClose.Text = "Close";
             _btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             _btnClose.Location = new Point(968, 10);
             _btnClose.Size = new Size(100, 36);
@@ -247,7 +247,7 @@ namespace GamingCenterManagementSystem
         {
             if (_dtpFrom.Value.Date > _dtpTo.Value.Date)
             {
-                MessageBox.Show(this, "Từ ngày không được sau Đến ngày.", "Khoảng ngày không hợp lệ",
+                MessageBox.Show(this, "From date cannot be later than To date.", "Invalid Date Range",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -275,14 +275,14 @@ namespace GamingCenterManagementSystem
                     ChiTiet = x.Details
                 }).ToList();
 
-                SetHeader("MaLog", "Mã", 45);
-                SetHeader("ThoiGian", "Thời gian", 125);
-                SetHeader("TaiKhoan", "Tài khoản", 90);
-                SetHeader("VaiTro", "Vai trò", 70);
-                SetHeader("HanhDong", "Hành động", 145);
-                SetHeader("MucDo", "Mức độ", 70);
-                SetHeader("DoiTuong", "Đối tượng", 110);
-                SetHeader("ChiTiet", "Chi tiết thao tác", 280);
+                SetHeader("MaLog", "ID", 45);
+                SetHeader("ThoiGian", "Timestamp", 125);
+                SetHeader("TaiKhoan", "Username", 90);
+                SetHeader("VaiTro", "Role", 70);
+                SetHeader("HanhDong", "Action", 145);
+                SetHeader("MucDo", "Severity", 70);
+                SetHeader("DoiTuong", "Target", 110);
+                SetHeader("ChiTiet", "Operation Details", 280);
 
                 foreach (DataGridViewRow row in _dgvLogs.Rows)
                 {
@@ -301,11 +301,11 @@ namespace GamingCenterManagementSystem
 
                 int crit = _currentLogs.Count(x => string.Equals(x.Severity, "Critical", StringComparison.OrdinalIgnoreCase));
                 int warn = _currentLogs.Count(x => string.Equals(x.Severity, "Warning", StringComparison.OrdinalIgnoreCase));
-                _lblCount.Text = $"Hiển thị {_currentLogs.Count} bản ghi (Critical: {crit} | Warning: {warn})";
+                _lblCount.Text = $"Showing {_currentLogs.Count} records (Critical: {crit} | Warning: {warn})";
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Lỗi tải Nhật ký hệ thống: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, $"Error loading Audit Log: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -324,13 +324,13 @@ namespace GamingCenterManagementSystem
         {
             if (_currentLogs.Count == 0)
             {
-                MessageBox.Show(this, "Không có dữ liệu nhật ký để xuất.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "No audit log records available to export.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
             using var sfd = new SaveFileDialog
             {
-                Title = "Xuất Nhật ký hệ thống ra tệp Excel CSV",
+                Title = "Export Audit Log to Excel CSV",
                 Filter = "Excel CSV (*.csv)|*.csv",
                 DefaultExt = "csv",
                 FileName = $"AuditLog_{DateTime.Now:yyyyMMdd_HHmmss}.csv"
@@ -341,12 +341,12 @@ namespace GamingCenterManagementSystem
             try
             {
                 File.WriteAllText(sfd.FileName, ExportCurrentLogsToCsv(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
-                MessageBox.Show(this, $"Đã xuất {_currentLogs.Count} dòng nhật ký thành công tại:\n{sfd.FileName}",
-                    "Xuất CSV thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, $"Exported {_currentLogs.Count} audit log records to:\n{sfd.FileName}",
+                    "Export Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                MessageBox.Show(this, $"Không thể lưu tệp CSV: {ex.Message}", "Lỗi lưu tệp", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, $"Unable to save CSV file: {ex.Message}", "File Save Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

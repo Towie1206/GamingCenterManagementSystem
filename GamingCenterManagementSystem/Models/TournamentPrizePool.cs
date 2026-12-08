@@ -23,13 +23,13 @@ namespace GamingCenterManagementSystem.Models
             double top3Pct = 20.0)
         {
             if (totalPrizePool <= 0)
-                throw new ArgumentException("Tổng quỹ giải thưởng phải lớn hơn 0 VNĐ.");
+                throw new ArgumentException("Total prize pool must be greater than 0 VND.");
 
             if (top1Pct < 0 || top2Pct < 0 || top3Pct < 0)
-                throw new ArgumentException("Tỷ lệ phần trăm phân bổ không được âm.");
+                throw new ArgumentException("Allocation percentages cannot be negative.");
 
             if (Math.Abs((top1Pct + top2Pct + top3Pct) - 100.0) > 0.001)
-                throw new ArgumentException("Tổng tỷ lệ phần trăm phân bổ phải bằng đúng 100%.");
+                throw new ArgumentException("Allocation percentages must sum to exactly 100%.");
 
             decimal a1 = Math.Round(totalPrizePool * (decimal)(top1Pct / 100.0), 0, MidpointRounding.AwayFromZero);
             decimal a2 = Math.Round(totalPrizePool * (decimal)(top2Pct / 100.0), 0, MidpointRounding.AwayFromZero);
@@ -42,9 +42,9 @@ namespace GamingCenterManagementSystem.Models
 
             return new List<TournamentPrizeAllocation>
             {
-                new() { Placement = 1, Title = "Quán Quân (Vô Địch)", Percentage = top1Pct, Amount = a1 },
-                new() { Placement = 2, Title = "Á Quân (Hạng Nhì)", Percentage = top2Pct, Amount = a2 },
-                new() { Placement = 3, Title = "Quý Quân (Hạng Ba)", Percentage = top3Pct, Amount = a3 }
+                new() { Placement = 1, Title = "1st Place (Champion)", Percentage = top1Pct, Amount = a1 },
+                new() { Placement = 2, Title = "2nd Place (Runner-Up)", Percentage = top2Pct, Amount = a2 },
+                new() { Placement = 3, Title = "3rd Place", Percentage = top3Pct, Amount = a3 }
             };
         }
     }

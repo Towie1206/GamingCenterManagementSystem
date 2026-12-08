@@ -66,7 +66,7 @@ namespace GamingCenterManagementSystem
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new System.Drawing.Size(430, 25);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "TRUNG TÂM CHAT & HỖ TRỢ MÁY TRẠM";
+            lblTitle.Text = "STATION CHAT & SUPPORT HUB";
             // 
             // lblSubtitle
             // 
@@ -77,7 +77,7 @@ namespace GamingCenterManagementSystem
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new System.Drawing.Size(415, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Tương tác trực tiếp 2 chiều giữa quầy thu ngân và khách hàng tại máy";
+            lblSubtitle.Text = "Real-time two-way messaging between cashier desk and gaming stations";
             // 
             // lblUnreadTotal
             // 
@@ -89,7 +89,7 @@ namespace GamingCenterManagementSystem
             lblUnreadTotal.Name = "lblUnreadTotal";
             lblUnreadTotal.Size = new System.Drawing.Size(165, 32);
             lblUnreadTotal.TabIndex = 2;
-            lblUnreadTotal.Text = "0 tin chưa đọc";
+            lblUnreadTotal.Text = "0 unread";
             lblUnreadTotal.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // pnlStationSelect
@@ -115,7 +115,7 @@ namespace GamingCenterManagementSystem
             lblSelectPrompt.Name = "lblSelectPrompt";
             lblSelectPrompt.Size = new System.Drawing.Size(107, 17);
             lblSelectPrompt.TabIndex = 0;
-            lblSelectPrompt.Text = "Chọn máy trạm:";
+            lblSelectPrompt.Text = "Select Station:";
             // 
             // cboStation
             // 
@@ -138,7 +138,7 @@ namespace GamingCenterManagementSystem
             btnRefresh.Name = "btnRefresh";
             btnRefresh.Size = new System.Drawing.Size(75, 27);
             btnRefresh.TabIndex = 2;
-            btnRefresh.Text = "Tải lại";
+            btnRefresh.Text = "Refresh";
             btnRefresh.UseVisualStyleBackColor = false;
             // 
             // lblSelectedStationDetails
@@ -150,7 +150,7 @@ namespace GamingCenterManagementSystem
             lblSelectedStationDetails.Name = "lblSelectedStationDetails";
             lblSelectedStationDetails.Size = new System.Drawing.Size(185, 15);
             lblSelectedStationDetails.TabIndex = 3;
-            lblSelectedStationDetails.Text = "Trạng thái: Sẵn sàng tương tác";
+            lblSelectedStationDetails.Text = "Status: Ready to chat";
             // 
             // btnQuickQr
             // 
@@ -164,7 +164,7 @@ namespace GamingCenterManagementSystem
             btnQuickQr.Name = "btnQuickQr";
             btnQuickQr.Size = new System.Drawing.Size(140, 28);
             btnQuickQr.TabIndex = 4;
-            btnQuickQr.Text = "VietQR Nạp Ví";
+            btnQuickQr.Text = "VietQR Top-Up";
             btnQuickQr.UseVisualStyleBackColor = false;
             // 
             // pnlChatContainer
@@ -215,7 +215,7 @@ namespace GamingCenterManagementSystem
             lblQuickPrompt.Name = "lblQuickPrompt";
             lblQuickPrompt.Size = new System.Drawing.Size(86, 15);
             lblQuickPrompt.TabIndex = 0;
-            lblQuickPrompt.Text = "Trả lời nhanh:";
+            lblQuickPrompt.Text = "Quick Replies:";
             // 
             // btnQuickBring
             // 
@@ -228,7 +228,7 @@ namespace GamingCenterManagementSystem
             btnQuickBring.Name = "btnQuickBring";
             btnQuickBring.Size = new System.Drawing.Size(175, 28);
             btnQuickBring.TabIndex = 1;
-            btnQuickBring.Text = "Nhân viên đang mang qua ngay";
+            btnQuickBring.Text = "Staff is on the way";
             btnQuickBring.UseVisualStyleBackColor = false;
             // 
             // btnQuickDeposit
@@ -242,7 +242,7 @@ namespace GamingCenterManagementSystem
             btnQuickDeposit.Name = "btnQuickDeposit";
             btnQuickDeposit.Size = new System.Drawing.Size(165, 28);
             btnQuickDeposit.TabIndex = 2;
-            btnQuickDeposit.Text = "Đã nạp tiền thành công nhé";
+            btnQuickDeposit.Text = "Wallet top-up completed";
             btnQuickDeposit.UseVisualStyleBackColor = false;
             // 
             // btnQuickTech
@@ -256,7 +256,7 @@ namespace GamingCenterManagementSystem
             btnQuickTech.Name = "btnQuickTech";
             btnQuickTech.Size = new System.Drawing.Size(155, 28);
             btnQuickTech.TabIndex = 3;
-            btnQuickTech.Text = "Kỹ thuật đang đến hỗ trợ";
+            btnQuickTech.Text = "Tech support is coming";
             btnQuickTech.UseVisualStyleBackColor = false;
             // 
             // btnQuickKitchen
@@ -270,7 +270,7 @@ namespace GamingCenterManagementSystem
             btnQuickKitchen.Name = "btnQuickKitchen";
             btnQuickKitchen.Size = new System.Drawing.Size(180, 28);
             btnQuickKitchen.TabIndex = 4;
-            btnQuickKitchen.Text = "Bếp đang làm đồ, đợi 2 phút nhé";
+            btnQuickKitchen.Text = "Kitchen preparing, ~2 mins";
             btnQuickKitchen.UseVisualStyleBackColor = false;
             // 
             // pnlInputBar
@@ -294,7 +294,7 @@ namespace GamingCenterManagementSystem
             txtMessage.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             txtMessage.Location = new System.Drawing.Point(15, 14);
             txtMessage.Name = "txtMessage";
-            txtMessage.PlaceholderText = "Nhập tin nhắn phản hồi tới máy trạm... (Nhấn Enter để gửi)";
+            txtMessage.PlaceholderText = "Type a reply to the station... (Press Enter to send)";
             txtMessage.Size = new System.Drawing.Size(710, 25);
             txtMessage.TabIndex = 0;
             // 
@@ -310,7 +310,7 @@ namespace GamingCenterManagementSystem
             btnSend.Name = "btnSend";
             btnSend.Size = new System.Drawing.Size(110, 32);
             btnSend.TabIndex = 1;
-            btnSend.Text = "Gửi tin";
+            btnSend.Text = "Send";
             btnSend.UseVisualStyleBackColor = false;
             // 
             // FormCashierChatHub
@@ -327,7 +327,7 @@ namespace GamingCenterManagementSystem
             MinimumSize = new System.Drawing.Size(780, 480);
             Name = "FormCashierChatHub";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            Text = "Trung Tâm Chat Thu Ngân & Máy Trạm";
+            Text = "Cashier & Station Chat Hub";
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlStationSelect.ResumeLayout(false);

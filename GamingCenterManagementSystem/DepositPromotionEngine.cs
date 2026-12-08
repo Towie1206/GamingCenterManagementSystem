@@ -4,10 +4,10 @@ using System.Globalization;
 namespace GamingCenterManagementSystem
 {
     /// <summary>
-    /// Kết quả tính khuyến mãi cho một lần nạp ví.
-    /// CashAmount     = tiền mặt thu ngân nhận (GiaTriNap).
-    /// BonusAmount    = tiền quán tặng thêm (TienKhuyenMai).
-    /// TotalCredited  = tổng tiền thực tế vào ví hội viên.
+    /// Promotional bonus calculation result for a wallet top-up.
+    /// CashAmount     = actual amount paid by the member.
+    /// BonusAmount    = promotional bonus credited by the center.
+    /// TotalCredited  = total amount credited to the member wallet.
     /// </summary>
     public readonly record struct DepositPromotionResult(
         decimal CashAmount,
@@ -19,11 +19,11 @@ namespace GamingCenterManagementSystem
     }
 
     /// <summary>
-    /// Chính sách thưởng nạp ví của Master Game:
-    ///   &lt; 500.000đ            : 0%
-    ///   500.000đ  - 999.999đ    : +20%
-    ///   1.000.000đ - 1.999.999đ : +50%
-    ///   &gt;= 2.000.000đ          : +100%
+    /// Wallet top-up promotional bonus tiers:
+    ///   &lt; 500,000 VND              : 0%
+    ///   500,000 - 999,999 VND      : +20%
+    ///   1,000,000 - 1,999,999 VND  : +50%
+    ///   &gt;= 2,000,000 VND           : +100%
     /// </summary>
     public static class DepositPromotionEngine
     {
@@ -31,10 +31,10 @@ namespace GamingCenterManagementSystem
         public const decimal Tier50Minimum = 1_000_000m;
         public const decimal Tier100Minimum = 2_000_000m;
 
-        /// <summary>Tên hình thức ghi vào giao dịch ví cho phần tiền khuyến mãi.</summary>
-        public const string BonusPaymentMethod = "Khuyến mãi nạp ví";
+        /// <summary>Payment method label stored on wallet transactions for promotional bonuses.</summary>
+        public const string BonusPaymentMethod = "Top-Up Promotion Bonus";
 
-        // Sắp xếp tăng dần theo mốc tiền.
+        // Sorted in ascending threshold order.
         private static readonly (decimal Minimum, decimal Percent)[] Tiers =
         {
             (Tier20Minimum, 20m),
@@ -42,7 +42,7 @@ namespace GamingCenterManagementSystem
             (Tier100Minimum, 100m)
         };
 
-        /// <summary>Trả về % thưởng áp dụng cho số tiền nạp (0 nếu chưa đạt mốc).</summary>
+        /// <summary>Returns the bonus percentage for the given deposit amount (0 if below the first tier).</summary>
         public static decimal GetBonusPercent(decimal cashAmount)
         {
             if (cashAmount <= 0)
@@ -57,7 +57,7 @@ namespace GamingCenterManagementSystem
             return 0m;
         }
 
-        /// <summary>Tính tiền thưởng và tổng tiền vào ví cho số tiền nạp.</summary>
+        /// <summary>Calculates bonus amount and total credited amount for a wallet top-up.</summary>
         public static DepositPromotionResult Calculate(decimal cashAmount)
         {
             if (cashAmount <= 0)
@@ -69,21 +69,21 @@ namespace GamingCenterManagementSystem
         }
 
         /// <summary>
-        /// Nhãn preview hiển thị trên giao diện nạp tiền:
-        /// "Thưởng khuyến mãi: +X đ (Tỷ lệ: Y%) => Tổng tiền vào ví: Z đ".
+        /// Preview label displayed in the top-up UI:
+        /// "Bonus: +X VND (Y%) | Total: Z VND".
         /// </summary>
         public static string BuildPreviewText(decimal cashAmount, IFormatProvider? provider = null)
         {
             provider ??= CultureInfo.CurrentCulture;
             var result = Calculate(cashAmount);
-            return $"Thưởng khuyến mãi: +{result.BonusAmount.ToString("N0", provider)} đ " +
-                   $"(Tỷ lệ: {result.BonusPercent.ToString("0.##", provider)}%) => " +
-                   $"Tổng tiền vào ví: {result.TotalCredited.ToString("N0", provider)} đ";
+            return $"Bonus: +{result.BonusAmount.ToString("N0", provider)} VND " +
+                   $"({result.BonusPercent.ToString("0.##", provider)}%) | " +
+                   $"Total: {result.TotalCredited.ToString("N0", provider)} VND";
         }
 
         /// <summary>
-        /// Gợi ý cho thu ngân: cần nạp thêm bao nhiêu để lên mốc thưởng kế tiếp.
-        /// Trả về chuỗi rỗng nếu số tiền không hợp lệ.
+        /// Cashier hint showing how much more is needed to reach the next bonus tier.
+        /// Returns an empty string for invalid amounts.
         /// </summary>
         public static string BuildNextTierHint(decimal cashAmount, IFormatProvider? provider = null)
         {
@@ -96,12 +96,12 @@ namespace GamingCenterManagementSystem
             {
                 if (cashAmount < minimum)
                 {
-                    return $"Nạp thêm {(minimum - cashAmount).ToString("N0", provider)} đ " +
-                           $"để nhận thưởng {percent.ToString("0.##", provider)}%";
+                    return $"Add {(minimum - cashAmount).ToString("N0", provider)} VND more " +
+                           $"for {percent.ToString("0.##", provider)}% bonus";
                 }
             }
 
-            return $"Đã đạt mốc thưởng cao nhất ({Tiers[^1].Percent.ToString("0.##", provider)}%)";
+            return $"Maximum bonus tier reached ({Tiers[^1].Percent.ToString("0.##", provider)}%)";
         }
     }
 }

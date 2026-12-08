@@ -19,8 +19,8 @@ namespace GamingCenterManagementSystem
         private Func<string, string, MessageBoxButtons, MessageBoxIcon, DialogResult>? _promptHandler;
 
         private ServiceItem? _selectedFoodItem;
-        private string _currentGameCategory = "Tất cả";
-        private string _currentFoodCategory = "Tất cả";
+        private string _currentGameCategory = "All";
+        private string _currentFoodCategory = "All";
 
         public bool IsLogoutRequested { get; private set; }
         public bool IsScreenLocked { get; private set; }
@@ -87,6 +87,7 @@ namespace GamingCenterManagementSystem
 
             InitializeComponent();
             ApplyClientBranding();
+            UiThemeHelper.DisableMnemonics(this);
             InitializeDefaultSessionAndStation(stationId);
             InitializeGameCatalog();
             SetupEventHandlers();
@@ -99,7 +100,7 @@ namespace GamingCenterManagementSystem
 
             if (StationRemoteControlService.IsStationLocked(CurrentStation?.StationId ?? 1, out string? serverLockReason))
             {
-                ForceLockByServer(serverLockReason ?? "Khóa cưỡng chế từ Máy Tổng");
+                ForceLockByServer(serverLockReason ?? "Force-locked by Server");
             }
 
             tmrRealtime.Tick += (s, e) => UpdateRealtimeHud();
@@ -121,8 +122,8 @@ namespace GamingCenterManagementSystem
                 {
                     e.Cancel = true;
                     ShowNotification(
-                        "Máy trạm đang bị khóa màn hình. Vui lòng nhập mật khẩu mở khóa trước khi thao tác!",
-                        "Máy đang khóa",
+                        "This workstation is currently locked. Please enter your password to unlock first.",
+                        "Station Locked",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     return;
@@ -131,8 +132,8 @@ namespace GamingCenterManagementSystem
                 if (CurrentUserSession.IsMember && !IsLogoutRequested && e.CloseReason == CloseReason.UserClosing)
                 {
                     var confirm = ShowNotification(
-                        $"Bạn có muốn kết thúc phiên chơi và đăng xuất khỏi máy {CurrentStation?.StationName ?? "PC"}?",
-                        "Xác nhận kết thúc phiên",
+                        $"Do you want to end your session and sign out of {CurrentStation?.StationName ?? "PC"}?",
+                        "Confirm End Session",
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Question);
 
@@ -174,7 +175,7 @@ namespace GamingCenterManagementSystem
                     userId: 2,
                     username: "gamer01",
                     role: "Member",
-                    fullName: "Nguyễn Văn A",
+                    fullName: "Demo Member",
                     balance: 100000m,
                     tier: "Standard",
                     citizenId: "001099000002");
@@ -314,7 +315,7 @@ namespace GamingCenterManagementSystem
                     // Admin preview without existing active member
                     MemberUserId = 2;
                     MemberUsername = "gamer01";
-                    MemberFullName = "Nguyễn Văn A (Mô phỏng)";
+                    MemberFullName = "Demo Member (Preview)";
                     MemberTier = "Gold";
                     CurrentBalance = 150000m;
                 }
@@ -327,10 +328,10 @@ namespace GamingCenterManagementSystem
 
             // Update Station Info Card
             string stName = CurrentStation?.StationName ?? "PC-01";
-            string zName = CurrentZone?.ZoneName ?? "Khu Tiêu Chuẩn";
+            string zName = CurrentZone?.ZoneName ?? "Standard Zone";
             string ip = string.IsNullOrWhiteSpace(CurrentStation?.IpAddress) ? "192.168.1.101" : CurrentStation.IpAddress;
-            string previewTag = IsPreviewMode ? " [Xem thử / Preview]" : "";
-            lblStationInfo.Text = $"Máy: {stName}{previewTag}\nKhu: {zName} ({BasePricePerHour:N0}đ/h)\nIP: {ip}";
+            string previewTag = IsPreviewMode ? " [Preview]" : "";
+            lblStationInfo.Text = $"Station: {stName}{previewTag}\nZone: {zName} ({BasePricePerHour:N0} VND/h)\nIP: {ip}";
 
             // Update Account Info
             lblAccountInfo.Text = $"{MemberFullName} ({MemberUsername})";
@@ -338,9 +339,9 @@ namespace GamingCenterManagementSystem
             decimal discount = MemberTierTariff.GetDefaultDiscountRate(tier);
             lblMemberTier.Text = tier switch
             {
-                "Gold" => $"Hạng Vàng (-{discount * 100m:0.##}%)",
-                "Silver" => $"Hạng Bạc (-{discount * 100m:0.##}%)",
-                _ => "Tiêu chuẩn (0%)"
+                "Gold" => $"Gold Tier (-{discount * 100m:0.##}%)",
+                "Silver" => $"Silver Tier (-{discount * 100m:0.##}%)",
+                _ => "Standard (0%)"
             };
             lblMemberTier.ForeColor = tier switch
             {
@@ -348,7 +349,7 @@ namespace GamingCenterManagementSystem
                 "Silver" => Color.FromArgb(0, 210, 255),
                 _ => Color.FromArgb(200, 215, 230)
             };
-            lblWalletBalance.Text = $"Ví: {CurrentBalance:N0} VNĐ";
+            lblWalletBalance.Text = $"Wallet: {CurrentBalance:N0} VND";
         }
 
         private void InitializeGameCatalog()
@@ -359,11 +360,11 @@ namespace GamingCenterManagementSystem
                 new GameItem
                 {
                     GameId = "lol",
-                    Name = "Liên Minh Huyền Thoại",
+                    Name = "League of Legends",
                     Category = "Esports / MOBA",
                     Publisher = "Riot Games / VNG",
                     Version = "v14.22",
-                    Description = "Đấu trường công lý MOBA 5v5 đỉnh cao, giao tranh đồng đội rực lửa.",
+                    Description = "Premier 5v5 competitive MOBA arena featuring fast-paced team strategy.",
                     IconEmoji = "LOL",
                     Aliases = "lol lmht league of legends"
                 },
@@ -374,7 +375,7 @@ namespace GamingCenterManagementSystem
                     Category = "Esports / MOBA",
                     Publisher = "Valve Corporation",
                     Version = "v7.37",
-                    Description = "Chiến thuật thời gian thực MOBA chuyên nghiệp với hơn 120 vị tướng.",
+                    Description = "Deep real-time tactical MOBA featuring over 120 unique heroes.",
                     IconEmoji = "DOTA",
                     Aliases = "dota dota2 defense of the ancients"
                 },
@@ -382,10 +383,10 @@ namespace GamingCenterManagementSystem
                 {
                     GameId = "cs2",
                     Name = "Counter-Strike 2",
-                    Category = "Bắn súng FPS",
+                    Category = "FPS Shooter",
                     Publisher = "Valve Corporation",
                     Version = "Source 2",
-                    Description = "Tựa game bắn súng chiến thuật góc nhìn thứ nhất số 1 thế giới.",
+                    Description = "The world's leading competitive tactical first-person shooter.",
                     IconEmoji = "CS2",
                     Aliases = "cs csgo cs2 counter strike shooter"
                 },
@@ -393,10 +394,10 @@ namespace GamingCenterManagementSystem
                 {
                     GameId = "valorant",
                     Name = "Valorant",
-                    Category = "Bắn súng FPS",
+                    Category = "FPS Shooter",
                     Publisher = "Riot Games / VNG",
                     Version = "Episode 9",
-                    Description = "Bắn súng đặc vụ 5v5 phối hợp kỹ năng và kỹ thuật ngắm bắn tinh chuẩn.",
+                    Description = "5v5 character-based tactical shooter blending precision gunplay and agent abilities.",
                     IconEmoji = "VAL",
                     Aliases = "valo val valorant riot shooter"
                 },
@@ -404,59 +405,60 @@ namespace GamingCenterManagementSystem
                 {
                     GameId = "pubg",
                     Name = "PUBG: Battlegrounds",
-                    Category = "Sinh tồn / Nhập vai",
+                    Category = "Survival / RPG",
                     Publisher = "KRAFTON",
                     Version = "Season 32",
-                    Description = "Đấu trường sinh tồn 100 người nghẹt thở, nhảy dù lượn nhặt đồ súng đạn.",
+                    Description = "Intense 100-player battle royale survival: land, loot, and outlast every squad.",
                     IconEmoji = "PUBG",
-                    Aliases = "pubg battlegrounds nhay du ban sung sinh ton"
+                    Aliases = "pubg battlegrounds battle royale survival"
                 },
                 new GameItem
                 {
                     GameId = "gtav",
                     Name = "Grand Theft Auto V",
-                    Category = "Sinh tồn / Nhập vai",
+                    Category = "Survival / RPG",
                     Publisher = "Rockstar Games",
                     Version = "v1.68 Online",
-                    Description = "Thế giới mở Los Santos tự do, cướp ngân hàng và đua xe cùng chiến hữu.",
+                    Description = "Open-world Los Santos adventure with heists, street racing, and co-op missions.",
                     IconEmoji = "GTA",
-                    Aliases = "gta gtav gta5 grand theft auto cuop duong pho"
+                    Aliases = "gta gtav gta5 grand theft auto"
                 },
                 new GameItem
                 {
                     GameId = "wukong",
                     Name = "Black Myth: Wukong",
-                    Category = "Sinh tồn / Nhập vai",
+                    Category = "Survival / RPG",
                     Publisher = "Game Science",
                     Version = "v1.0.9",
-                    Description = "Siêu phẩm hành động nhập vai Tôn Ngộ Không đồ họa Unreal Engine 5 đỉnh cao.",
+                    Description = "Mythological action RPG powered by Unreal Engine 5 with cinematic boss combat.",
                     IconEmoji = "BMW",
-                    Aliases = "wukong ngo khong black myth hac ngo khong ton ngo khong"
+                    Aliases = "wukong black myth monkey king"
                 },
                 new GameItem
                 {
                     GameId = "fconline",
                     Name = "EA SPORTS FC Online",
-                    Category = "Thể thao",
+                    Category = "Sports",
                     Publisher = "Nexon / Garena",
                     Version = "Update 2024",
-                    Description = "Bóng đá điện tử đỉnh cao với hàng ngàn cầu thủ và giải đấu bản quyền.",
+                    Description = "Competitive online football with thousands of licensed players and leagues.",
                     IconEmoji = "FCO",
-                    Aliases = "fco fconline fo4 fifa ea fc bong da"
+                    Aliases = "fco fconline fo4 fifa ea fc football soccer"
                 }
             });
 
             RenderGameCards();
         }
 
-        public List<GameItem> GetFilteredGames(string category = "Tất cả", string searchQuery = "")
+        public List<GameItem> GetFilteredGames(string category = "All", string searchQuery = "")
         {
             var query = AvailableGames.AsEnumerable();
 
-            if (!string.Equals(category, "Tất cả", StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(category, "All", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(category, "Tất cả", StringComparison.OrdinalIgnoreCase))
             {
-                query = query.Where(g => g.Category.Contains(category, StringComparison.OrdinalIgnoreCase) ||
-                                         category.Contains(g.Category, StringComparison.OrdinalIgnoreCase));
+                query = query.Where(g => g.Category.Equals(category, StringComparison.OrdinalIgnoreCase) ||
+                                         g.Category.Contains(category, StringComparison.OrdinalIgnoreCase));
             }
 
             if (!string.IsNullOrWhiteSpace(searchQuery))
@@ -508,7 +510,7 @@ namespace GamingCenterManagementSystem
 
             var lblCat = new Label
             {
-                Text = $"Thể loại: {game.Category}",
+                Text = $"Genre: {game.Category}",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(0, 210, 255),
                 Location = new Point(12, 38),
@@ -535,7 +537,7 @@ namespace GamingCenterManagementSystem
 
             var btnPlay = new Button
             {
-                Text = (RunningGame?.GameId == game.GameId) ? "ĐANG CHƠI" : "CHƠI NGAY",
+                Text = (RunningGame?.GameId == game.GameId) ? "PLAYING" : "PLAY NOW",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 ForeColor = Color.White,
                 BackColor = (RunningGame?.GameId == game.GameId)
@@ -568,16 +570,16 @@ namespace GamingCenterManagementSystem
 
             if (RunningGame != null && !RunningGame.GameId.Equals(game.GameId, StringComparison.OrdinalIgnoreCase))
             {
-                RunningGame.Status = "Sẵn sàng";
+                RunningGame.Status = "Ready";
             }
 
             RunningGame = game;
-            game.Status = "Đang chạy";
+            game.Status = "Running";
             game.LastPlayed = DateTime.Now;
 
             pnlActiveGame.Visible = true;
-            lblActiveGameTitle.Text = $"Đang chạy: {game.Name} ({game.Version}) | Khởi chạy máy trạm thành công";
-            lblLauncherStatus.Text = $"[Thành công] Đã khởi chạy tựa game {game.Name}. Tối ưu hóa cấu hình đồ họa 144Hz & đồng bộ tài nguyên máy trạm.";
+            lblActiveGameTitle.Text = $"Running: {game.Name} ({game.Version}) | Workstation launched successfully";
+            lblLauncherStatus.Text = $"[Launched] {game.Name} is running. Display optimized for 144Hz & workstation resources synced.";
 
             RenderGameCards();
             return true;
@@ -588,11 +590,11 @@ namespace GamingCenterManagementSystem
             if (RunningGame == null) return false;
 
             string stoppedGameName = RunningGame.Name;
-            RunningGame.Status = "Sẵn sàng";
+            RunningGame.Status = "Ready";
             RunningGame = null;
 
             pnlActiveGame.Visible = false;
-            lblLauncherStatus.Text = $"Đã đóng tựa game {stoppedGameName}. Sẵn sàng cho lượt chơi tiếp theo.";
+            lblLauncherStatus.Text = $"Closed {stoppedGameName}. Ready for your next game.";
 
             RenderGameCards();
             return true;
@@ -601,19 +603,19 @@ namespace GamingCenterManagementSystem
         private void SetupEventHandlers()
         {
             // Game filter buttons
-            btnCatAll.Click += (s, e) => SwitchGameCategory("Tất cả", btnCatAll);
+            btnCatAll.Click += (s, e) => SwitchGameCategory("All", btnCatAll);
             btnCatMoba.Click += (s, e) => SwitchGameCategory("Esports / MOBA", btnCatMoba);
-            btnCatFps.Click += (s, e) => SwitchGameCategory("Bắn súng FPS", btnCatFps);
-            btnCatRpg.Click += (s, e) => SwitchGameCategory("Sinh tồn / Nhập vai", btnCatRpg);
-            btnCatSports.Click += (s, e) => SwitchGameCategory("Thể thao", btnCatSports);
+            btnCatFps.Click += (s, e) => SwitchGameCategory("FPS Shooter", btnCatFps);
+            btnCatRpg.Click += (s, e) => SwitchGameCategory("Survival / RPG", btnCatRpg);
+            btnCatSports.Click += (s, e) => SwitchGameCategory("Sports", btnCatSports);
             txtSearchGame.TextChanged += (s, e) => RenderGameCards();
             btnStopGame.Click += (s, e) => StopGame();
 
             // Food filter buttons
-            btnFoodAll.Click += (s, e) => SwitchFoodCategory("Tất cả", btnFoodAll);
-            btnFoodDrink.Click += (s, e) => SwitchFoodCategory("Đồ uống", btnFoodDrink);
-            btnFoodMeal.Click += (s, e) => SwitchFoodCategory("Món ăn", btnFoodMeal);
-            btnFoodSnack.Click += (s, e) => SwitchFoodCategory("Ăn vặt", btnFoodSnack);
+            btnFoodAll.Click += (s, e) => SwitchFoodCategory("All", btnFoodAll);
+            btnFoodDrink.Click += (s, e) => SwitchFoodCategory("Drinks", btnFoodDrink);
+            btnFoodMeal.Click += (s, e) => SwitchFoodCategory("Food", btnFoodMeal);
+            btnFoodSnack.Click += (s, e) => SwitchFoodCategory("Snacks", btnFoodSnack);
             txtSearchFood.TextChanged += (s, e) => FilterFoodGrid();
 
             dgvFoodItems.SelectionChanged += DgvFoodItems_SelectionChanged;
@@ -656,8 +658,8 @@ namespace GamingCenterManagementSystem
                 {
                     int stId = CurrentStation?.StationId ?? 1;
                     StationChatService.MarkAsReadByMember(stId);
-                    tabChat.Text = "HỖ TRỢ & CHAT QUẦY";
-                    btnCallStaff.Text = "Gọi quầy";
+                    tabChat.Text = "SUPPORT & DESK CHAT";
+                    btnCallStaff.Text = "Call Desk";
                     btnCallStaff.BackColor = Color.FromArgb(217, 119, 6);
                     if (flpClientChat.Controls.Count > 0)
                     {
@@ -678,16 +680,16 @@ namespace GamingCenterManagementSystem
             };
 
             // Quick chips
-            btnChipWater.Click += (s, e) => SendClientChatMessage("Xin thêm nước lọc/đá", "Water");
+            btnChipWater.Click += (s, e) => SendClientChatMessage("Request water / ice", "Water");
             btnChipDeposit.Click += (s, e) =>
             {
-                SendClientChatMessage("Nạp 50k ví", "Deposit");
+                SendClientChatMessage("Top up 50,000 VND wallet", "Deposit");
                 pnlVietQrDrawer.Visible = true;
                 RefreshVietQrDrawer(50000m);
             };
-            btnChipHardware.Click += (s, e) => SendClientChatMessage("Kẹt phím/chuột", "Hardware");
-            btnChipAC.Click += (s, e) => SendClientChatMessage("Chỉnh điều hòa", "AC");
-            btnChipFood.Click += (s, e) => SendClientChatMessage("Bao lâu nữa có đồ ăn ạ?", "Food");
+            btnChipHardware.Click += (s, e) => SendClientChatMessage("Keyboard / mouse issue", "Hardware");
+            btnChipAC.Click += (s, e) => SendClientChatMessage("Please adjust AC temperature", "AC");
+            btnChipFood.Click += (s, e) => SendClientChatMessage("How long until my food order arrives?", "Food");
 
             // VietQR Drawer
             btnOpenVietQrTopUp.Click += (s, e) =>
@@ -748,12 +750,12 @@ namespace GamingCenterManagementSystem
         public ChatMessage SendClientChatMessage(string text, string? quickTag = null)
         {
             if (string.IsNullOrWhiteSpace(text))
-                throw new ArgumentException("Nội dung tin nhắn không được để trống.", nameof(text));
+                throw new ArgumentException("Message cannot be empty.", nameof(text));
 
             int stId = CurrentStation?.StationId ?? 1;
             string stName = CurrentStation?.StationName ?? $"PC-{stId:D2}";
             string displayName = string.IsNullOrWhiteSpace(MemberFullName)
-                ? (string.IsNullOrWhiteSpace(MemberUsername) ? "Khách trạm" : MemberUsername)
+                ? (string.IsNullOrWhiteSpace(MemberUsername) ? "Guest" : MemberUsername)
                 : MemberFullName;
 
             return StationChatService.SendMessage(
@@ -853,8 +855,8 @@ namespace GamingCenterManagementSystem
                     else
                     {
                         int unread = StationChatService.GetUnreadCountForStation(currentStId);
-                        tabChat.Text = $"HỖ TRỢ & CHAT QUẦY ({unread})";
-                        btnCallStaff.Text = $"Chat Quầy ({unread})";
+                        tabChat.Text = $"SUPPORT & DESK CHAT ({unread})";
+                        btnCallStaff.Text = $"Desk Chat ({unread})";
                         btnCallStaff.BackColor = Color.FromArgb(234, 88, 12);
                     }
                 }
@@ -882,14 +884,14 @@ namespace GamingCenterManagementSystem
                 int unread = StationChatService.GetUnreadCountForStation(currentStId);
                 if (unread > 0 && tabMain.SelectedTab != tabChat)
                 {
-                    tabChat.Text = $"HỖ TRỢ & CHAT QUẦY ({unread})";
-                    btnCallStaff.Text = $"Chat Quầy ({unread})";
+                    tabChat.Text = $"SUPPORT & DESK CHAT ({unread})";
+                    btnCallStaff.Text = $"Desk Chat ({unread})";
                     btnCallStaff.BackColor = Color.FromArgb(234, 88, 12);
                 }
                 else if (unread == 0)
                 {
-                    tabChat.Text = "HỖ TRỢ & CHAT QUẦY";
-                    btnCallStaff.Text = "Gọi quầy";
+                    tabChat.Text = "SUPPORT & DESK CHAT";
+                    btnCallStaff.Text = "Call Desk";
                     btnCallStaff.BackColor = Color.FromArgb(217, 119, 6);
                 }
             };
@@ -938,7 +940,7 @@ namespace GamingCenterManagementSystem
 
             string stName = CurrentStation?.StationName ?? "PC-01";
             string syntax = VietQrHelper.BuildTransferSyntax(stName, user);
-            lblDrawerSyntax.Text = $"Cú pháp: {syntax}\nSố tiền: {amt:N0} VNĐ";
+            lblDrawerSyntax.Text = $"Memo: {syntax}\nAmount: {amt:N0} VND";
 
             string payload = VietQrHelper.GenerateWalletTopUpPayload(stName, user, amt);
             var oldImg = picDrawerQr.Image;
@@ -980,11 +982,11 @@ namespace GamingCenterManagementSystem
                 // Fallback in-memory items
                 AvailableServiceItems = new List<ServiceItem>
                 {
-                    new() { ServiceId = 1, ServiceName = "Sting dâu tây lon 330ml", Category = "Đồ uống", UnitPrice = 15000m, StockQuantity = 50, IsActive = true },
-                    new() { ServiceId = 2, ServiceName = "Red Bull Thái lon 250ml", Category = "Đồ uống", UnitPrice = 20000m, StockQuantity = 40, IsActive = true },
-                    new() { ServiceId = 3, ServiceName = "Mì tôm xào trứng xúc xích", Category = "Món ăn", UnitPrice = 30000m, StockQuantity = 25, IsActive = true },
-                    new() { ServiceId = 4, ServiceName = "Cơm đùi gà chiên mắm", Category = "Món ăn", UnitPrice = 45000m, StockQuantity = 20, IsActive = true },
-                    new() { ServiceId = 5, ServiceName = "Khoai tây chiên lắc phô mai", Category = "Ăn vặt", UnitPrice = 25000m, StockQuantity = 30, IsActive = true }
+                    new() { ServiceId = 1, ServiceName = "Sting Strawberry Can 330ml", Category = "Drinks", UnitPrice = 15000m, StockQuantity = 50, IsActive = true },
+                    new() { ServiceId = 2, ServiceName = "Red Bull Energy Can 250ml", Category = "Drinks", UnitPrice = 20000m, StockQuantity = 40, IsActive = true },
+                    new() { ServiceId = 3, ServiceName = "Stir-Fried Noodles with Egg & Sausage", Category = "Food", UnitPrice = 30000m, StockQuantity = 25, IsActive = true },
+                    new() { ServiceId = 4, ServiceName = "Crispy Chicken Leg Rice", Category = "Food", UnitPrice = 45000m, StockQuantity = 20, IsActive = true },
+                    new() { ServiceId = 5, ServiceName = "Cheese Shaker French Fries", Category = "Snacks", UnitPrice = 25000m, StockQuantity = 30, IsActive = true }
                 };
             }
 
@@ -1000,28 +1002,28 @@ namespace GamingCenterManagementSystem
             dgvFoodItems.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "ServiceId",
-                HeaderText = "Mã",
+                HeaderText = "ID",
                 DataPropertyName = "ServiceId",
                 FillWeight = 30
             });
             dgvFoodItems.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "ServiceName",
-                HeaderText = "Tên món / đồ uống",
+                HeaderText = "Item Name",
                 DataPropertyName = "ServiceName",
                 FillWeight = 140
             });
             dgvFoodItems.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "Category",
-                HeaderText = "Thể loại",
+                HeaderText = "Category",
                 DataPropertyName = "Category",
                 FillWeight = 60
             });
             dgvFoodItems.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "UnitPrice",
-                HeaderText = "Đơn giá (VNĐ)",
+                HeaderText = "Unit Price (VND)",
                 DataPropertyName = "UnitPrice",
                 DefaultCellStyle = new DataGridViewCellStyle { Format = "N0" },
                 FillWeight = 60
@@ -1029,19 +1031,45 @@ namespace GamingCenterManagementSystem
             dgvFoodItems.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "StockQuantity",
-                HeaderText = "Tồn kho",
+                HeaderText = "Stock",
                 DataPropertyName = "StockQuantity",
                 FillWeight = 40
             });
+        }
+
+        private static bool MatchesFoodCategory(string? itemCategory, string selectedCategory)
+        {
+            if (string.Equals(selectedCategory, "All", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(selectedCategory, "Tất cả", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            string cat = itemCategory ?? string.Empty;
+            if (cat.Contains(selectedCategory, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            return selectedCategory switch
+            {
+                "Drinks" => cat.Contains("Drink", StringComparison.OrdinalIgnoreCase)
+                            || cat.Contains("Beverage", StringComparison.OrdinalIgnoreCase)
+                            || cat.Contains("Đồ uống", StringComparison.OrdinalIgnoreCase),
+                "Food" => cat.Contains("Food", StringComparison.OrdinalIgnoreCase)
+                          || cat.Contains("Meal", StringComparison.OrdinalIgnoreCase)
+                          || cat.Contains("Đồ ăn", StringComparison.OrdinalIgnoreCase)
+                          || cat.Contains("Món ăn", StringComparison.OrdinalIgnoreCase),
+                "Snacks" => cat.Contains("Snack", StringComparison.OrdinalIgnoreCase)
+                            || cat.Contains("Ăn vặt", StringComparison.OrdinalIgnoreCase),
+                _ => false
+            };
         }
 
         private void FilterFoodGrid()
         {
             var query = AvailableServiceItems.AsEnumerable();
 
-            if (!string.Equals(_currentFoodCategory, "Tất cả", StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(_currentFoodCategory, "All", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(_currentFoodCategory, "Tất cả", StringComparison.OrdinalIgnoreCase))
             {
-                query = query.Where(i => i.Category.Contains(_currentFoodCategory, StringComparison.OrdinalIgnoreCase));
+                query = query.Where(i => MatchesFoodCategory(i.Category, _currentFoodCategory));
             }
 
             string search = txtSearchFood.Text.Trim();
@@ -1079,18 +1107,18 @@ namespace GamingCenterManagementSystem
             _selectedFoodItem = item;
             if (item == null)
             {
-                lblSelectedFoodName.Text = "Chưa chọn món nào";
-                lblSelectedFoodPrice.Text = "Đơn giá: 0 VNĐ | Còn kho: 0";
+                lblSelectedFoodName.Text = "No item selected";
+                lblSelectedFoodPrice.Text = "Unit Price: 0 VND | Stock: 0";
                 nudFoodQty.Maximum = 1;
                 nudFoodQty.Value = 1;
                 nudFoodQty.Enabled = false;
                 btnOrderFood.Enabled = false;
-                lblOrderTotal.Text = "TỔNG TIỀN TÍNH: 0 VNĐ";
+                lblOrderTotal.Text = "ORDER TOTAL: 0 VND";
                 return;
             }
 
             lblSelectedFoodName.Text = item.ServiceName;
-            lblSelectedFoodPrice.Text = $"Đơn giá: {item.UnitPrice:N0} VNĐ | Danh mục: {item.Category} | Còn kho: {item.StockQuantity}";
+            lblSelectedFoodPrice.Text = $"Unit Price: {item.UnitPrice:N0} VND | Category: {item.Category} | Stock: {item.StockQuantity}";
             nudFoodQty.Enabled = item.StockQuantity > 0;
             nudFoodQty.Maximum = Math.Max(1, item.StockQuantity);
             nudFoodQty.Value = 1;
@@ -1102,19 +1130,19 @@ namespace GamingCenterManagementSystem
         {
             if (_selectedFoodItem == null)
             {
-                lblOrderTotal.Text = "TỔNG TIỀN TÍNH: 0 VNĐ";
+                lblOrderTotal.Text = "ORDER TOTAL: 0 VND";
                 return;
             }
 
             decimal total = _selectedFoodItem.UnitPrice * nudFoodQty.Value;
-            lblOrderTotal.Text = $"TỔNG TIỀN TÍNH: {total:N0} VNĐ";
+            lblOrderTotal.Text = $"ORDER TOTAL: {total:N0} VND";
         }
 
         private void BtnOrderFood_Click(object? sender, EventArgs e)
         {
             if (_selectedFoodItem == null)
             {
-                ShowNotification("Vui lòng chọn món F&B cần gọi từ danh mục!", "Chưa chọn món", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowNotification("Please select an F&B item from the menu first.", "No Item Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -1123,12 +1151,12 @@ namespace GamingCenterManagementSystem
 
             if (TryOrderFood(_selectedFoodItem.ServiceId, qty, note, out string message))
             {
-                ShowNotification(message, "Gọi món F&B thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowNotification(message, "F&B Order Placed", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtFoodNote.Clear();
             }
             else
             {
-                ShowNotification(message, "Không thể gọi món", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowNotification(message, "Order Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -1151,26 +1179,26 @@ namespace GamingCenterManagementSystem
         {
             if (CurrentSession == null)
             {
-                message = "Phiên chơi chưa được khởi tạo.";
+                message = "Session has not been initialized.";
                 return false;
             }
 
             var item = AvailableServiceItems.FirstOrDefault(i => i.ServiceId == serviceId);
             if (item == null)
             {
-                message = "Món F&B không tồn tại.";
+                message = "F&B item does not exist.";
                 return false;
             }
 
             if (quantity <= 0)
             {
-                message = "Số lượng gọi phải lớn hơn 0.";
+                message = "Order quantity must be greater than 0.";
                 return false;
             }
 
             if (quantity > item.StockQuantity)
             {
-                message = $"Món '{item.ServiceName}' chỉ còn {item.StockQuantity} trong kho.";
+                message = $"Only {item.StockQuantity} of '{item.ServiceName}' remaining in stock.";
                 return false;
             }
 
@@ -1178,7 +1206,7 @@ namespace GamingCenterManagementSystem
             decimal remainingBal = CalculateCurrentRemainingBalance();
             if (CurrentBalance > 0m && lineTotal > remainingBal)
             {
-                message = $"Số dư ví không đủ để gọi món (cần thêm {(lineTotal - remainingBal):N0} VNĐ). Vui lòng nạp thêm tiền tại quầy thu ngân!";
+                message = $"Insufficient wallet balance to place order (need {(lineTotal - remainingBal):N0} VND more). Please top up at the cashier desk.";
                 return false;
             }
 
@@ -1230,17 +1258,17 @@ namespace GamingCenterManagementSystem
                     FilterFoodGrid();
                     SelectFoodItem(item);
 
-                    string noteText = string.IsNullOrEmpty(note) ? string.Empty : $"\nGhi chú: {note}";
-                    message = $"Đã gọi thành công {quantity}x {item.ServiceName}!\nTổng tiền F&B: {lineTotal:N0} VNĐ.{noteText}\nMón đang được chuẩn bị tại quầy!";
+                    string noteText = string.IsNullOrEmpty(note) ? string.Empty : $"\nNote: {note}";
+                    message = $"Successfully ordered {quantity}x {item.ServiceName}!\nF&B Total: {lineTotal:N0} VND.{noteText}\nYour order is being prepared at the counter!";
                     return true;
                 }
 
-                message = "Hệ thống quầy không chấp nhận đơn gọi món này.";
+                message = "The counter system could not accept this order.";
                 return false;
             }
             catch (Exception ex)
             {
-                message = $"Lỗi gọi món: {ex.Message}";
+                message = $"Order error: {ex.Message}";
                 return false;
             }
         }
@@ -1270,21 +1298,21 @@ namespace GamingCenterManagementSystem
             dgvSessionOrders.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "ServiceName",
-                HeaderText = "Tên món",
+                HeaderText = "Item",
                 DataPropertyName = "ServiceName",
                 FillWeight = 110
             });
             dgvSessionOrders.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "Quantity",
-                HeaderText = "SL",
+                HeaderText = "Qty",
                 DataPropertyName = "Quantity",
                 FillWeight = 30
             });
             dgvSessionOrders.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "TotalPrice",
-                HeaderText = "Tổng (VNĐ)",
+                HeaderText = "Total (VND)",
                 DataPropertyName = "TotalPrice",
                 DefaultCellStyle = new DataGridViewCellStyle { Format = "N0" },
                 FillWeight = 60
@@ -1292,7 +1320,7 @@ namespace GamingCenterManagementSystem
             dgvSessionOrders.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "OrderedAt",
-                HeaderText = "Thời gian",
+                HeaderText = "Time",
                 DataPropertyName = "OrderedAt",
                 DefaultCellStyle = new DataGridViewCellStyle { Format = "HH:mm" },
                 FillWeight = 50
@@ -1300,14 +1328,14 @@ namespace GamingCenterManagementSystem
             dgvSessionOrders.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "Note",
-                HeaderText = "Ghi chú",
+                HeaderText = "Note",
                 DataPropertyName = "Note",
                 FillWeight = 70
             });
             dgvSessionOrders.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "OrderStatus",
-                HeaderText = "Trạng thái",
+                HeaderText = "Status",
                 DataPropertyName = "OrderStatusDisplay",
                 FillWeight = 55
             });
@@ -1318,7 +1346,7 @@ namespace GamingCenterManagementSystem
         public void UpdateRealtimeHud()
         {
             // Update Hardware Specs and Network Latency HUD
-            string pingLabel = NetworkPingMs < 30 ? "Ổn định" : (NetworkPingMs < 80 ? "Trung bình" : "Cao");
+            string pingLabel = NetworkPingMs < 30 ? "Stable" : (NetworkPingMs < 80 ? "Moderate" : "High");
             lblHardwareLatencyHud.Text = $"{HardwareSpecs} | Ping {NetworkPingMs}ms ({pingLabel})";
 
             if (CurrentSession == null) return;
@@ -1328,21 +1356,21 @@ namespace GamingCenterManagementSystem
             if (now < start) now = start;
 
             TimeSpan elapsed = now - start;
-            lblPlayedTime.Text = $"Đã chơi: {(int)elapsed.TotalHours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2}";
+            lblPlayedTime.Text = $"Elapsed: {(int)elapsed.TotalHours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2}";
 
-            // Calculate Play Cost (đồng bộ Happy Hours & TariffCalculator giống POS và CloseStationSession)
+            // Calculate Play Cost (synced with Happy Hours & TariffCalculator in POS and CloseStationSession)
             string memberTier = MemberTier;
             decimal effectiveRate = DBBilling.ResolveEffectiveHourlyRate(CurrentSession.TariffType, BasePricePerHour, now, out _);
             TariffCalculatorBase calculator = DBBilling.CreateTariffCalculator(CurrentSession.TariffType, memberTier, configuredPlan: null, referenceTime: now);
             decimal estimatedPlayCost = calculator.CalculateCost(start, now, effectiveRate);
 
-            lblPlayCost.Text = $"Tiền giờ: {estimatedPlayCost:N0} VNĐ";
-            lblServiceCost.Text = $"Dịch vụ F&B: {CurrentSession.ServiceCost:N0} VNĐ";
+            lblPlayCost.Text = $"Play Fee: {estimatedPlayCost:N0} VND";
+            lblServiceCost.Text = $"F&B Services: {CurrentSession.ServiceCost:N0} VND";
 
             decimal totalCost = estimatedPlayCost + CurrentSession.ServiceCost;
             decimal remainingBalance = Math.Max(0m, CurrentBalance - totalCost);
-            lblRemainingBalance.Text = $"Số dư ví tạm tính: {remainingBalance:N0} VNĐ";
-            lblWalletBalance.Text = $"Ví: {CurrentBalance:N0} VNĐ";
+            lblRemainingBalance.Text = $"Est. Remaining Balance: {remainingBalance:N0} VND";
+            lblWalletBalance.Text = $"Wallet: {CurrentBalance:N0} VND";
 
             // Estimate Remaining Time
             decimal discount = MemberTierTariff.GetDefaultDiscountRate(memberTier);
@@ -1354,12 +1382,12 @@ namespace GamingCenterManagementSystem
                 _isOutOfTimeLocked = false;
                 double remainingHours = (double)(remainingBalance / hourlyRate);
                 TimeSpan remainingTime = TimeSpan.FromHours(remainingHours);
-                lblRemainingTime.Text = $"Còn lại: {(int)remainingTime.TotalHours:D2}:{remainingTime.Minutes:D2}:{remainingTime.Seconds:D2}";
+                lblRemainingTime.Text = $"Remaining: {(int)remainingTime.TotalHours:D2}:{remainingTime.Minutes:D2}:{remainingTime.Seconds:D2}";
                 lblRemainingTime.ForeColor = Color.FromArgb(0, 220, 255);
             }
             else
             {
-                lblRemainingTime.Text = "Còn lại: 00:00:00 (Hết giờ / Nạp ví)";
+                lblRemainingTime.Text = "Remaining: 00:00:00 (Out of Time / Top Up)";
                 lblRemainingTime.ForeColor = Color.FromArgb(255, 99, 99);
 
                 // Enforce out-of-time protection
@@ -1372,8 +1400,8 @@ namespace GamingCenterManagementSystem
                 {
                     _isOutOfTimeLocked = true;
                     LockStation();
-                    lblLockSubtitle.Text = $"HẾT THỜI GIAN CHƠI!\nKhách hàng: {MemberFullName} ({MemberUsername}) | Máy: {CurrentStation?.StationName ?? "PC-01"}\nSố dư tài khoản đã hết (0 VNĐ). Vui lòng nạp thêm tiền tại quầy thu ngân để tiếp tục sử dụng!";
-                    lblUnlockError.Text = "Hết thời gian chơi! Vui lòng nạp thêm tiền tại quầy thu ngân.";
+                    lblLockSubtitle.Text = $"OUT OF PLAY TIME!\nCustomer: {MemberFullName} ({MemberUsername}) | Station: {CurrentStation?.StationName ?? "PC-01"}\nAccount balance is depleted (0 VND). Please top up at the cashier desk to continue!";
+                    lblUnlockError.Text = "Out of play time! Please top up your wallet at the cashier desk.";
                     lblUnlockError.Visible = true;
                 }
             }
@@ -1384,7 +1412,7 @@ namespace GamingCenterManagementSystem
             IsScreenLocked = true;
             pnlLockOverlay.Visible = true;
             pnlLockOverlay.BringToFront();
-            lblLockSubtitle.Text = $"Khách hàng: {MemberFullName} ({MemberUsername}) | Máy: {CurrentStation?.StationName ?? "PC-01"}\nPhiên chơi vẫn đang được tính giờ và dữ liệu tài khoản được bảo vệ an toàn.";
+            lblLockSubtitle.Text = $"Customer: {MemberFullName} ({MemberUsername}) | Station: {CurrentStation?.StationName ?? "PC-01"}\nYour session timer is still running and your account data is safely protected.";
             lblUnlockError.Visible = false;
             txtUnlockPassword.Clear();
             txtUnlockPassword.Focus();
@@ -1394,13 +1422,13 @@ namespace GamingCenterManagementSystem
         {
             if (_isServerForceLocked)
             {
-                message = "Máy trạm đang bị khóa cưỡng chế từ Máy Tổng Quầy Thu Ngân. Vui lòng liên hệ nhân viên để được mở khóa!";
+                message = "This workstation was force-locked by the Cashier Server. Please contact front desk staff to unlock.";
                 return false;
             }
 
             if (string.IsNullOrWhiteSpace(password))
             {
-                message = "Vui lòng nhập mật khẩu mở khóa.";
+                message = "Please enter your password to unlock.";
                 return false;
             }
 
@@ -1424,7 +1452,7 @@ namespace GamingCenterManagementSystem
                         }
                         else
                         {
-                            message = "Số dư ví vẫn là 0 VNĐ. Vui lòng nạp thêm tiền tại quầy thu ngân trước khi mở khóa máy!";
+                            message = "Wallet balance is still 0 VND. Please top up at the cashier desk before unlocking.";
                             return false;
                         }
                     }
@@ -1434,17 +1462,17 @@ namespace GamingCenterManagementSystem
                     pnlLockOverlay.Visible = false;
                     txtUnlockPassword.Clear();
                     lblUnlockError.Visible = false;
-                    message = "Mở khóa máy thành công!";
+                    message = "Station unlocked successfully!";
                     UpdateRealtimeHud();
                     return true;
                 }
 
-                message = string.IsNullOrWhiteSpace(authError) ? "Mật khẩu không chính xác." : authError;
+                message = string.IsNullOrWhiteSpace(authError) ? "Incorrect password." : authError;
                 return false;
             }
             catch (Exception ex)
             {
-                message = $"Lỗi xác thực: {ex.Message}";
+                message = $"Authentication error: {ex.Message}";
                 return false;
             }
         }
@@ -1468,7 +1496,7 @@ namespace GamingCenterManagementSystem
         {
             var profile = CenterProfileService.Current;
             lblCenterBranding.Text = $"{profile.DisplayCenterName.ToUpperInvariant()} CLIENT";
-            Text = $"{profile.DisplayCenterName} Client HUD - Màn Hình Máy Trạm Khách Chơi";
+            Text = $"{profile.DisplayCenterName} Client HUD — Workstation Dashboard";
         }
 
         public void ForceLockByServer(string reason)
@@ -1477,13 +1505,13 @@ namespace GamingCenterManagementSystem
             IsScreenLocked = true;
             pnlLockOverlay.Visible = true;
             pnlLockOverlay.BringToFront();
-            lblLockTitle.Text = "MÁY TRẠM ĐÃ BỊ KHÓA BỞI MÁY CHỦ";
-            lblLockSubtitle.Text = $"Khách hàng: {MemberFullName} ({MemberUsername}) | Máy: {CurrentStation?.StationName ?? "PC-01"}\n" +
-                                  $"Lý do khóa: {(string.IsNullOrWhiteSpace(reason) ? "Vi phạm quy định phòng máy" : reason)}\n" +
-                                  $"Vui lòng liên hệ Quầy Thu Ngân ({CenterProfileService.Current.FullVenueLabel}) để giải quyết.";
+            lblLockTitle.Text = "STATION LOCKED BY SERVER";
+            lblLockSubtitle.Text = $"Customer: {MemberFullName} ({MemberUsername}) | Station: {CurrentStation?.StationName ?? "PC-01"}\n" +
+                                  $"Reason: {(string.IsNullOrWhiteSpace(reason) ? "Gaming center policy violation" : reason)}\n" +
+                                  $"Please contact the Cashier Desk ({CenterProfileService.Current.FullVenueLabel}) for assistance.";
             txtUnlockPassword.Visible = false;
             btnUnlock.Visible = false;
-            lblUnlockError.Text = "Khóa cưỡng chế từ Máy Chủ. Khách hàng không thể tự mở khóa.";
+            lblUnlockError.Text = "Force-locked by Server. Self-unlock is disabled.";
             lblUnlockError.ForeColor = Color.FromArgb(239, 68, 68);
             lblUnlockError.Visible = true;
         }
@@ -1496,7 +1524,7 @@ namespace GamingCenterManagementSystem
             pnlLockOverlay.Visible = false;
             txtUnlockPassword.Visible = true;
             btnUnlock.Visible = true;
-            lblLockTitle.Text = "MÁY TRẠM ĐANG TẠM KHÓA";
+            lblLockTitle.Text = "STATION LOCKED — AWAY FROM KEYBOARD";
             lblUnlockError.Visible = false;
             UpdateRealtimeHud();
         }
@@ -1508,8 +1536,8 @@ namespace GamingCenterManagementSystem
                 string stoppedName = RunningGame.Name;
                 StopGame();
                 ShowNotification(
-                    $"Tựa game [{stoppedName}] đã bị buộc đóng từ xa bởi Máy Tổng Quầy Thu Ngân!",
-                    "Cưỡng chế tắt ứng dụng",
+                    $"Game [{stoppedName}] was remotely closed by the Cashier Server!",
+                    "Remote App Termination",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
             }
@@ -1571,7 +1599,7 @@ namespace GamingCenterManagementSystem
                 case RemoteCommandType.BroadcastPopup:
                     ShowNotification(
                         cmd.Payload,
-                        string.IsNullOrWhiteSpace(cmd.AdditionalInfo) ? "THÔNG BÁO TỪ QUẦY THU NGÂN" : cmd.AdditionalInfo,
+                        string.IsNullOrWhiteSpace(cmd.AdditionalInfo) ? "MESSAGE FROM CASHIER DESK" : cmd.AdditionalInfo,
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     break;
@@ -1580,8 +1608,8 @@ namespace GamingCenterManagementSystem
                     if (cmd.TargetStationId == myStationId)
                     {
                         ShowNotification(
-                            $"Phiên chơi của bạn đã được chuyển sang máy [{cmd.AdditionalInfo}]. Hệ thống sẽ tự động đăng xuất máy này.",
-                            "Chuyển máy chơi",
+                            $"Your session has been transferred to [{cmd.AdditionalInfo}]. This station will now sign out automatically.",
+                            "Station Transferred",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Information);
                         IsLogoutRequested = true;
@@ -1591,10 +1619,10 @@ namespace GamingCenterManagementSystem
 
                 case RemoteCommandType.Shutdown:
                 case RemoteCommandType.Restart:
-                    string actionText = (cmd.CommandType == RemoteCommandType.Restart) ? "Khởi động lại" : "Tắt máy";
+                    string actionText = (cmd.CommandType == RemoteCommandType.Restart) ? "Restart" : "Shutdown";
                     ShowNotification(
-                        $"Máy trạm nhận lệnh {actionText} từ Quầy Thu Ngân. Đang đóng phiên chơi...",
-                        "Lệnh máy chủ",
+                        $"This station received a {actionText} command from the Cashier Desk. Closing session...",
+                        "Server Command",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     IsLogoutRequested = true;
@@ -1634,12 +1662,12 @@ namespace GamingCenterManagementSystem
                 "Member",
                 MemberUsername,
                 MemberFullName,
-                $"[Yêu cầu gọi quầy]: {reason}",
+                $"[Desk Call Request]: {reason}",
                 "CallStaff");
 
             ShowNotification(
-                $"Đã gửi yêu cầu hỗ trợ tới quầy thu ngân cho máy {stName}!\nNội dung: {reason}\nNhân viên quầy sẽ hỗ trợ bạn trong giây lát.",
-                "Đã gọi nhân viên quầy",
+                $"Support request sent to the cashier desk for {stName}!\nDetails: {reason}\nStaff will assist you shortly.",
+                "Desk Notified",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
         }
@@ -1647,7 +1675,7 @@ namespace GamingCenterManagementSystem
         private void PromptCallStaff()
         {
             using var dlg = new Form();
-            dlg.Text = "Gọi nhân viên / Hỗ trợ quầy";
+            dlg.Text = "Call Staff / Desk Support";
             dlg.Size = new Size(420, 310);
             dlg.StartPosition = FormStartPosition.CenterParent;
             dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -1658,7 +1686,7 @@ namespace GamingCenterManagementSystem
 
             var lblPrompt = new Label
             {
-                Text = "Chọn nội dung yêu cầu hỗ trợ gửi tới quầy thu ngân:",
+                Text = "Select a support request to send to the cashier desk:",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = Color.White,
                 Location = new Point(20, 15),
@@ -1676,11 +1704,11 @@ namespace GamingCenterManagementSystem
             };
             cboReason.Items.AddRange(new object[]
             {
-                "Nạp thêm tiền ví hội viên tại máy",
-                "Hỗ trợ kiểm tra đơn gọi món F&B",
-                "Lỗi phần cứng (Chuột / Phím / Tai nghe / Màn hình)",
-                "Lỗi game / Cần cập nhật bản vá game",
-                "Hỗ trợ dịch vụ khác"
+                "Top up member wallet at station",
+                "Check F&B order status",
+                "Hardware issue (Mouse / Keyboard / Headset / Monitor)",
+                "Game error / Patch update needed",
+                "Other support request"
             });
             cboReason.SelectedIndex = 0;
 
@@ -1691,12 +1719,12 @@ namespace GamingCenterManagementSystem
                 Size = new Size(360, 26),
                 BackColor = Color.FromArgb(30, 38, 52),
                 ForeColor = Color.White,
-                PlaceholderText = "Ghi chú thêm (không bắt buộc)..."
+                PlaceholderText = "Additional notes (optional)..."
             };
 
             var btnOpenChatDirectly = new Button
             {
-                Text = "MỞ TAB TRÒ CHUYỆN 2 CHIỀU",
+                Text = "OPEN LIVE TWO-WAY CHAT TAB",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 BackColor = Color.FromArgb(13, 148, 136),
                 ForeColor = Color.White,
@@ -1713,7 +1741,7 @@ namespace GamingCenterManagementSystem
 
             var btnSend = new Button
             {
-                Text = "GỬI YÊU CẦU",
+                Text = "SEND REQUEST",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 BackColor = Color.FromArgb(217, 119, 6),
                 ForeColor = Color.White,
@@ -1725,7 +1753,7 @@ namespace GamingCenterManagementSystem
 
             var btnCancel = new Button
             {
-                Text = "HỦY",
+                Text = "CANCEL",
                 Font = new Font("Segoe UI", 9.5F),
                 BackColor = Color.FromArgb(50, 60, 80),
                 ForeColor = Color.White,
@@ -1747,7 +1775,7 @@ namespace GamingCenterManagementSystem
             var result = dlg.ShowDialog(this);
             if (result == DialogResult.OK)
             {
-                string baseReason = cboReason.SelectedItem?.ToString() ?? "Hỗ trợ khách hàng tại máy";
+                string baseReason = cboReason.SelectedItem?.ToString() ?? "Station customer support";
                 string extra = txtCustom.Text.Trim();
                 string finalReason = string.IsNullOrEmpty(extra) ? baseReason : $"{baseReason} - {extra}";
                 CallStaff(finalReason);
@@ -1765,7 +1793,7 @@ namespace GamingCenterManagementSystem
 
             if (IsPreviewMode)
             {
-                ShowNotification("Đã đóng màn hình xem thử giao diện máy trạm.", "Kết thúc xem thử", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowNotification("Closed client workstation preview.", "Preview Closed", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 IsLogoutRequested = true;
                 Close();
                 return true;
@@ -1793,22 +1821,22 @@ namespace GamingCenterManagementSystem
                     processedByUserId: MemberUserId);
 
                 string msg =
-                    $"HÓA ĐƠN KẾT THÚC PHIÊN CHƠI - MÁY {result.StationName}\n" +
-                    $"────────────────────────────────────────\n" +
-                    $"• Khách hàng: {MemberFullName} ({MemberUsername})\n" +
-                    $"• Thời gian chơi: {result.StartTime:HH:mm:ss} -> {result.EndTime:HH:mm:ss} ({(int)elapsed.TotalHours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2})\n" +
-                    $"• Tiền giờ: {result.PlayCost:N0} VNĐ\n" +
-                    $"• Tiền F&B ăn uống: {result.ServiceCost:N0} VNĐ\n" +
-                    $"• TỔNG KHẤU TRỪ VÍ: {result.TotalCost:N0} VNĐ\n" +
-                    $"• SỐ DƯ VÍ CÒN LẠI: {(result.RemainingBalance.HasValue ? result.RemainingBalance.Value.ToString("N0") : "0")} VNĐ\n" +
-                    $"────────────────────────────────────────\n" +
-                    $"Cảm ơn bạn đã trải nghiệm tại Cyber Gaming Center!";
+                    $"SESSION CHECKOUT SUMMARY — STATION {result.StationName}\n" +
+                    $"----------------------------------------\n" +
+                    $"• Customer: {MemberFullName} ({MemberUsername})\n" +
+                    $"• Session Time: {result.StartTime:HH:mm:ss} -> {result.EndTime:HH:mm:ss} ({(int)elapsed.TotalHours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2})\n" +
+                    $"• Play Fee: {result.PlayCost:N0} VND\n" +
+                    $"• F&B Services: {result.ServiceCost:N0} VND\n" +
+                    $"• TOTAL DEDUCTED: {result.TotalCost:N0} VND\n" +
+                    $"• REMAINING WALLET: {(result.RemainingBalance.HasValue ? result.RemainingBalance.Value.ToString("N0") : "0")} VND\n" +
+                    $"----------------------------------------\n" +
+                    $"Thank you for gaming at {CenterProfileService.Current.DisplayCenterName}!";
 
-                ShowNotification(msg, "Kết thúc phiên chơi thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowNotification(msg, "Session Ended", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                ShowNotification($"Đóng phiên chơi với số dư ước tính: {ex.Message}", "Kết thúc phiên", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowNotification($"Session closed with estimated balance: {ex.Message}", "Session Ended", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
 
             IsLogoutRequested = true;
@@ -1819,8 +1847,8 @@ namespace GamingCenterManagementSystem
         private void ConfirmEndSessionAndLogout()
         {
             var confirm = ShowNotification(
-                $"Bạn có chắc chắn muốn kết thúc phiên chơi và đăng xuất khỏi máy {CurrentStation?.StationName ?? "PC"}?",
-                "Xác nhận đăng xuất",
+                $"Are you sure you want to end your session and sign out of {CurrentStation?.StationName ?? "PC"}?",
+                "Confirm Sign Out",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
 

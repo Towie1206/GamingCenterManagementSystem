@@ -10,7 +10,7 @@ using Microsoft.Data.SqlClient;
 namespace GamingCenterManagementSystem.DAL
 {
     /// <summary>
-    /// Lớp truy cập dữ liệu Nhật ký hệ thống & Bảo mật (dbo.AuditLog), hỗ trợ Fallback Offline và xuất Excel CSV.
+    /// Data access layer for System &amp; Security Audit Log (dbo.AuditLog), supporting Offline Fallback and Excel CSV export.
     /// </summary>
     public sealed class DBAuditLog
     {
@@ -62,8 +62,8 @@ namespace GamingCenterManagementSystem.DAL
         }
 
         /// <summary>
-        /// Ghi nhật ký an toàn không bao giờ ném ngoại lệ ra luồng nghiệp vụ chính.
-        /// Tự động điền thông tin người thao tác từ CurrentUserSession nếu không truyền tường minh.
+        /// Safely records an audit entry without ever throwing exceptions into core workflows.
+        /// Automatically populates actor details from CurrentUserSession when not explicitly supplied.
         /// </summary>
         public static void RecordSafe(
             string actionType,
@@ -141,7 +141,7 @@ namespace GamingCenterManagementSystem.DAL
         {
             ArgumentNullException.ThrowIfNull(entry);
             if (string.IsNullOrWhiteSpace(entry.ActionType))
-                throw new ArgumentException("Loại hành động nhật ký không được để trống.", nameof(entry));
+                throw new ArgumentException("Audit log action type cannot be empty.", nameof(entry));
 
             entry.ActorUsername = Truncate(string.IsNullOrWhiteSpace(entry.ActorUsername) ? "system" : entry.ActorUsername.Trim(), 50);
             entry.ActorRole = Truncate(string.IsNullOrWhiteSpace(entry.ActorRole) ? "System" : entry.ActorRole.Trim(), 20);
@@ -208,6 +208,11 @@ namespace GamingCenterManagementSystem.DAL
             }
         }
 
+        private static bool IsAllFilter(string? value) =>
+            string.IsNullOrWhiteSpace(value)
+            || string.Equals(value.Trim(), "All", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(value.Trim(), "Tất cả", StringComparison.OrdinalIgnoreCase);
+
         public List<AuditLogEntry> QueryLogs(
             DateTime? fromDate = null,
             DateTime? toDate = null,
@@ -217,7 +222,7 @@ namespace GamingCenterManagementSystem.DAL
             int maxRows = 500)
         {
             if (fromDate.HasValue && toDate.HasValue && fromDate.Value.Date > toDate.Value.Date)
-                throw new ArgumentException("Từ ngày không được sau Đến ngày.");
+                throw new ArgumentException("From date cannot be later than To date.");
 
             int safeLimit = Math.Clamp(maxRows, 1, 2000);
             bool opened = false;
@@ -246,15 +251,15 @@ namespace GamingCenterManagementSystem.DAL
                     whereClauses.Add("(ActorUsername LIKE @Actor OR Details LIKE @Actor OR ISNULL(TargetId, N'') LIKE @Actor)");
                     cmd.Parameters.Add("@Actor", SqlDbType.NVarChar, 120).Value = $"%{actorKeyword.Trim()}%";
                 }
-                if (!string.IsNullOrWhiteSpace(actionType) && !string.Equals(actionType, "Tất cả", StringComparison.OrdinalIgnoreCase))
+                if (!IsAllFilter(actionType))
                 {
                     whereClauses.Add("ActionType = @ActionType");
-                    cmd.Parameters.Add("@ActionType", SqlDbType.NVarChar, 50).Value = actionType.Trim();
+                    cmd.Parameters.Add("@ActionType", SqlDbType.NVarChar, 50).Value = actionType!.Trim();
                 }
-                if (!string.IsNullOrWhiteSpace(severity) && !string.Equals(severity, "Tất cả", StringComparison.OrdinalIgnoreCase))
+                if (!IsAllFilter(severity))
                 {
                     whereClauses.Add("Severity = @Severity");
-                    cmd.Parameters.Add("@Severity", SqlDbType.NVarChar, 20).Value = severity.Trim();
+                    cmd.Parameters.Add("@Severity", SqlDbType.NVarChar, 20).Value = severity!.Trim();
                 }
 
                 string whereSql = whereClauses.Count > 0 ? "WHERE " + string.Join(" AND ", whereClauses) : string.Empty;
@@ -304,7 +309,7 @@ namespace GamingCenterManagementSystem.DAL
         {
             ArgumentNullException.ThrowIfNull(logs);
             if (fromDate.HasValue && toDate.HasValue && fromDate.Value.Date > toDate.Value.Date)
-                throw new ArgumentException("Từ ngày không được sau Đến ngày.");
+                throw new ArgumentException("From date cannot be later than To date.");
 
             IEnumerable<AuditLogEntry> q = logs;
 
@@ -320,14 +325,14 @@ namespace GamingCenterManagementSystem.DAL
                     || x.Details.Contains(kw, StringComparison.OrdinalIgnoreCase)
                     || (!string.IsNullOrEmpty(x.TargetId) && x.TargetId.Contains(kw, StringComparison.OrdinalIgnoreCase)));
             }
-            if (!string.IsNullOrWhiteSpace(actionType) && !string.Equals(actionType, "Tất cả", StringComparison.OrdinalIgnoreCase))
+            if (!IsAllFilter(actionType))
             {
-                string at = actionType.Trim();
+                string at = actionType!.Trim();
                 q = q.Where(x => string.Equals(x.ActionType, at, StringComparison.OrdinalIgnoreCase));
             }
-            if (!string.IsNullOrWhiteSpace(severity) && !string.Equals(severity, "Tất cả", StringComparison.OrdinalIgnoreCase))
+            if (!IsAllFilter(severity))
             {
-                string sv = severity.Trim();
+                string sv = severity!.Trim();
                 q = q.Where(x => string.Equals(x.Severity, sv, StringComparison.OrdinalIgnoreCase));
             }
 
@@ -338,7 +343,7 @@ namespace GamingCenterManagementSystem.DAL
         {
             ArgumentNullException.ThrowIfNull(logs);
             var sb = new StringBuilder();
-            sb.AppendLine("Mã log,Thời gian,Tài khoản thao tác,Vai trò,Loại hành động,Mô tả hành động,Đối tượng,Mã đối tượng,Mức độ,Chi tiết");
+            sb.AppendLine("Log ID,Timestamp,Actor Username,Role,Action Type,Action Label,Target Entity,Target ID,Severity,Details");
 
             foreach (var item in logs)
             {

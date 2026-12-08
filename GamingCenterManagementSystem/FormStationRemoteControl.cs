@@ -36,9 +36,9 @@ namespace GamingCenterManagementSystem
                 },
                 new List<StationZone>
                 {
-                    new() { ZoneId = 1, ZoneName = "Dàn Máy Standard", BasePricePerHour = 10000m },
-                    new() { ZoneId = 2, ZoneName = "Dàn Máy Master", BasePricePerHour = 13000m },
-                    new() { ZoneId = 3, ZoneName = "Dàn Máy Maximum", BasePricePerHour = 15000m }
+                    new() { ZoneId = 1, ZoneName = "Standard Zone", BasePricePerHour = 10000m },
+                    new() { ZoneId = 2, ZoneName = "Master Zone", BasePricePerHour = 13000m },
+                    new() { ZoneId = 3, ZoneName = "Maximum Zone", BasePricePerHour = 15000m }
                 },
                 new DBBilling(),
                 new DBStation())
@@ -53,6 +53,8 @@ namespace GamingCenterManagementSystem
             DBStation dbStation)
         {
             InitializeComponent();
+            UiThemeHelper.ApplyAppIcon(this);
+            UiThemeHelper.DisableMnemonics(this);
 
             _station = station ?? throw new ArgumentNullException(nameof(station));
             _allStations = allStations ?? new List<ComputerStation>();
@@ -85,15 +87,15 @@ namespace GamingCenterManagementSystem
 
             string statusText = _station.Status switch
             {
-                "InUse" => "Đang có khách chơi",
-                "Available" => "Đang trống",
-                "Maintenance" => "Đang bảo trì",
+                "InUse" => "In Use",
+                "Available" => "Available",
+                "Maintenance" => "Maintenance",
                 _ => _station.Status
             };
 
-            lblStationInfo.Text = $"Máy trạm: {_station.StationName} • Khu vực: {zoneName} ({price:N0} đ/h) • Trạng thái: {statusText}";
-            lblSourceInfo.Text = $"Máy nguồn: {_station.StationName} (Khu vực: {zoneName} • {price:N0} đ/h)";
-            Text = $"Trung Tâm Điều Khiển & Quản Trị Máy Trạm Từ Xa - {_station.StationName} - {CenterProfileService.Current.DisplayCenterName}";
+            lblStationInfo.Text = $"Station: {_station.StationName} | Zone: {zoneName} ({price:N0} VND/h) | Status: {statusText}";
+            lblSourceInfo.Text = $"Source Station: {_station.StationName} (Zone: {zoneName} | {price:N0} VND/h)";
+            Text = $"Remote Station Control - {_station.StationName} - {CenterProfileService.Current.DisplayCenterName}";
 
             UpdateLockStatusBadge();
         }
@@ -103,18 +105,18 @@ namespace GamingCenterManagementSystem
             bool isLocked = StationRemoteControlService.IsStationLocked(_station.StationId, out string? reason);
             if (isLocked)
             {
-                lblStationStatusBadge.Text = "ĐANG BỊ KHÓA BỞI MÁY TỔNG";
+                lblStationStatusBadge.Text = "FORCE LOCKED BY SERVER";
                 lblStationStatusBadge.BackColor = Color.FromArgb(220, 38, 38);
-                lblStatusFooter.Text = $"Máy {_station.StationName} đang bị máy tổng khóa cưỡng chế. Lý do: {reason}";
+                lblStatusFooter.Text = $"Station {_station.StationName} is force locked by server. Reason: {reason}";
                 lblStatusFooter.ForeColor = Color.FromArgb(220, 38, 38);
                 btnForceLock.Enabled = false;
                 btnUnlock.Enabled = true;
             }
             else
             {
-                lblStationStatusBadge.Text = "TRẠNG THÁI: BÌNH THƯỜNG";
+                lblStationStatusBadge.Text = "STATUS: NORMAL";
                 lblStationStatusBadge.BackColor = Color.FromArgb(16, 185, 129);
-                lblStatusFooter.Text = $"Máy {_station.StationName} hoạt động bình thường.";
+                lblStatusFooter.Text = $"Station {_station.StationName} is operating normally.";
                 lblStatusFooter.ForeColor = Color.FromArgb(30, 41, 59);
                 btnForceLock.Enabled = true;
                 btnUnlock.Enabled = false;
@@ -124,12 +126,12 @@ namespace GamingCenterManagementSystem
         private void SetupLockTab()
         {
             cboLockTemplates.Items.Clear();
-            cboLockTemplates.Items.Add("-- Chọn mẫu lý do vi phạm hoặc gõ tay bên dưới --");
-            cboLockTemplates.Items.Add("Vi phạm quy định: Hút thuốc lá trong phòng máy lạnh");
-            cboLockTemplates.Items.Add("Vi phạm quy định: Gây mất trật tự / chửi bậy / đập phá linh kiện");
-            cboLockTemplates.Items.Add("Tài khoản nghi vấn sử dụng phần mềm gian lận (Hack / Cheat)");
-            cboLockTemplates.Items.Add("Hết tiền trong tài khoản nhưng chưa thanh toán dịch vụ");
-            cboLockTemplates.Items.Add("Tạm khóa theo yêu cầu kiểm tra kỹ thuật phòng máy");
+            cboLockTemplates.Items.Add("-- Select violation template or type custom reason below --");
+            cboLockTemplates.Items.Add("Policy violation: Smoking in air-conditioned gaming room");
+            cboLockTemplates.Items.Add("Policy violation: Disruptive behavior / profanity / damaging gear");
+            cboLockTemplates.Items.Add("Account suspected of unauthorized software (Hack / Cheat)");
+            cboLockTemplates.Items.Add("Insufficient balance with unpaid service charges");
+            cboLockTemplates.Items.Add("Temporarily locked for technical inspection");
             cboLockTemplates.SelectedIndex = 0;
 
             cboLockTemplates.SelectedIndexChanged += (s, e) =>
@@ -149,7 +151,7 @@ namespace GamingCenterManagementSystem
             string reason = txtLockReason.Text.Trim();
             if (string.IsNullOrWhiteSpace(reason))
             {
-                reason = $"Vi phạm quy định phòng máy {CenterProfileService.Current.DisplayCenterName}";
+                reason = $"Gaming center policy violation ({CenterProfileService.Current.DisplayCenterName})";
             }
 
             string operatorName = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "Admin";
@@ -157,8 +159,8 @@ namespace GamingCenterManagementSystem
 
             UpdateLockStatusBadge();
             MessageBox.Show(
-                $"Đã gửi lệnh KHÓA CƯỠNG CHẾ đến máy {_station.StationName} thành công!\nLý do: {reason}",
-                "Đã khóa máy con",
+                $"FORCE LOCK command sent to {_station.StationName} successfully!\nReason: {reason}",
+                "Station Locked",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
         }
@@ -170,8 +172,8 @@ namespace GamingCenterManagementSystem
 
             UpdateLockStatusBadge();
             MessageBox.Show(
-                $"Đã gửi lệnh MỞ KHÓA MÁY đến {_station.StationName} thành công!",
-                "Đã mở khóa máy con",
+                $"UNLOCK command sent to {_station.StationName} successfully!",
+                "Station Unlocked",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
         }
@@ -181,8 +183,8 @@ namespace GamingCenterManagementSystem
             btnShutdown.Click += (s, e) =>
             {
                 var dr = MessageBox.Show(
-                    $"Bạn có chắc chắn muốn TẮT MÁY {_station.StationName} từ xa?\n(Máy con sẽ đếm ngược 10 giây lưu dữ liệu rồi tự tắt)",
-                    "Xác nhận tắt máy từ xa",
+                    $"Are you sure you want to remotely SHUT DOWN {_station.StationName}?\n(The client will count down 10 seconds to save work before shutting down.)",
+                    "Confirm Remote Shutdown",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
 
@@ -190,15 +192,15 @@ namespace GamingCenterManagementSystem
                 {
                     string operatorName = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "Admin";
                     StationRemoteControlService.SendShutdownOrRestart(_station.StationId, _station.StationName, false, 10, operatorName);
-                    MessageBox.Show($"Đã gửi lệnh tắt máy đến {_station.StationName}!", "Lệnh hoàn tất", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show($"Shutdown command sent to {_station.StationName}!", "Command Sent", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             };
 
             btnRestart.Click += (s, e) =>
             {
                 var dr = MessageBox.Show(
-                    $"Bạn có chắc chắn muốn KHỞI ĐỘNG LẠI máy {_station.StationName} từ xa?",
-                    "Xác nhận khởi động lại",
+                    $"Are you sure you want to remotely RESTART {_station.StationName}?",
+                    "Confirm Remote Restart",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
 
@@ -206,12 +208,12 @@ namespace GamingCenterManagementSystem
                 {
                     string operatorName = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "Admin";
                     StationRemoteControlService.SendShutdownOrRestart(_station.StationId, _station.StationName, true, 10, operatorName);
-                    MessageBox.Show($"Đã gửi lệnh khởi động lại đến {_station.StationName}!", "Lệnh hoàn tất", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show($"Restart command sent to {_station.StationName}!", "Command Sent", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             };
 
             cboAlertTemplates.Items.Clear();
-            cboAlertTemplates.Items.Add("-- Chọn thông báo mẫu nhanh hoặc nhập nội dung bên dưới --");
+            cboAlertTemplates.Items.Add("-- Select quick alert template or type custom message below --");
             foreach (var template in StationRemoteControlService.QuickAlertTemplates)
             {
                 cboAlertTemplates.Items.Add(template);
@@ -228,30 +230,30 @@ namespace GamingCenterManagementSystem
 
             int totalCount = _allStations.Count;
             chkBroadcast.Text = totalCount > 0
-                ? $"Gửi cho toàn bộ {totalCount} máy trong quán (Broadcast)"
-                : "Gửi cho toàn bộ máy trong quán (Broadcast)";
+                ? $"Broadcast to all {totalCount} stations"
+                : "Broadcast to all stations in center";
 
             btnSendAlert.Click += (s, e) =>
             {
                 string message = txtAlertMessage.Text.Trim();
                 if (string.IsNullOrWhiteSpace(message))
                 {
-                    MessageBox.Show("Vui lòng nhập nội dung cảnh báo / thông báo trước khi gửi!", "Thiếu nội dung", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Please enter an alert message before sending!", "Missing Message", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 bool isBroadcast = chkBroadcast.Checked;
                 string operatorName = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "Admin";
                 int targetId = isBroadcast ? 0 : _station.StationId;
-                string targetName = isBroadcast ? "Toàn bộ phòng máy" : _station.StationName;
+                string targetName = isBroadcast ? "All Stations" : _station.StationName;
 
-                StationRemoteControlService.SendAlertPopup(targetId, targetName, message, "THÔNG BÁO TỪ QUẦY THU NGÂN", operatorName, isBroadcast);
+                StationRemoteControlService.SendAlertPopup(targetId, targetName, message, "CASHIER DESK ALERT", operatorName, isBroadcast);
 
                 int broadcastCount = _allStations.Count;
                 string destStr = isBroadcast
-                    ? (broadcastCount > 0 ? $"toàn bộ {broadcastCount} máy" : "toàn bộ phòng máy")
-                    : $"máy {_station.StationName}";
-                MessageBox.Show($"Đã phát thông báo pop-up trực tiếp tới {destStr}!", "Gửi thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ? (broadcastCount > 0 ? $"all {broadcastCount} stations" : "all stations")
+                    : $"station {_station.StationName}";
+                MessageBox.Show($"Popup alert delivered to {destStr}!", "Alert Sent", MessageBoxButtons.OK, MessageBoxIcon.Information);
             };
         }
 
@@ -265,7 +267,7 @@ namespace GamingCenterManagementSystem
 
             if (availableStations.Count == 0)
             {
-                cboTargetStation.Items.Add("-- Hiện không có máy nào khác đang trống --");
+                cboTargetStation.Items.Add("-- No other available stations right now --");
                 cboTargetStation.SelectedIndex = 0;
                 btnTransferStation.Enabled = false;
             }
@@ -276,7 +278,7 @@ namespace GamingCenterManagementSystem
                     var zone = _zones.FirstOrDefault(z => z.ZoneId == st.ZoneId);
                     string zName = zone?.ZoneName ?? "Standard";
                     decimal pr = zone?.BasePricePerHour ?? 10000m;
-                    cboTargetStation.Items.Add($"{st.StationName} — {zName} ({pr:N0} đ/h)");
+                    cboTargetStation.Items.Add($"{st.StationName} - {zName} ({pr:N0} VND/h)");
                 }
                 cboTargetStation.SelectedIndex = 0;
                 btnTransferStation.Enabled = true;
@@ -290,10 +292,10 @@ namespace GamingCenterManagementSystem
                 var target = availableStations[cboTargetStation.SelectedIndex];
 
                 var dr = MessageBox.Show(
-                    $"Bạn có chắc chắn muốn CHUYỂN TOÀN BỘ PHIÊN CHƠI từ [{_station.StationName}] sang [{target.StationName}] không?\n" +
-                    $"• Máy {_station.StationName} sẽ tự động đóng lại.\n" +
-                    $"• Máy {target.StationName} sẽ mở phiên chơi mới với đầy đủ số dư và thời gian của khách.",
-                    "Xác nhận chuyển máy",
+                    $"Transfer active session from [{_station.StationName}] to [{target.StationName}]?\n" +
+                    $"- Station {_station.StationName} will close automatically.\n" +
+                    $"- Station {target.StationName} will continue with the player's balance and session time.",
+                    "Confirm Station Transfer",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
 
@@ -308,8 +310,8 @@ namespace GamingCenterManagementSystem
                         TargetStationId = target.StationId;
 
                         MessageBox.Show(
-                            $"Chuyển phiên chơi từ {_station.StationName} sang {target.StationName} thành công!",
-                            "Chuyển máy hoàn tất",
+                            $"Session transferred from {_station.StationName} to {target.StationName} successfully!",
+                            "Transfer Complete",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Information);
 
@@ -318,7 +320,7 @@ namespace GamingCenterManagementSystem
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Lỗi khi chuyển máy: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show($"Error transferring station: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
             };
@@ -327,11 +329,11 @@ namespace GamingCenterManagementSystem
         private void SetupProcessManagerTab()
         {
             dgvRunningApps.Columns.Clear();
-            dgvRunningApps.Columns.Add("DisplayName", "Tên Ứng Dụng / Game");
-            dgvRunningApps.Columns.Add("ProcessName", "Tên Tiến Trình (.exe)");
-            dgvRunningApps.Columns.Add("MemoryMb", "Bộ Nhớ RAM (MB)");
-            dgvRunningApps.Columns.Add("StartTime", "Thời Gian Chạy");
-            dgvRunningApps.Columns.Add("AppType", "Phân Loại");
+            dgvRunningApps.Columns.Add("DisplayName", "Application / Game");
+            dgvRunningApps.Columns.Add("ProcessName", "Process (.exe)");
+            dgvRunningApps.Columns.Add("MemoryMb", "RAM Usage (MB)");
+            dgvRunningApps.Columns.Add("StartTime", "Started At");
+            dgvRunningApps.Columns.Add("AppType", "Category");
 
             var colDisplay = dgvRunningApps.Columns["DisplayName"];
             if (colDisplay != null) colDisplay.Width = 240;
@@ -352,18 +354,18 @@ namespace GamingCenterManagementSystem
             {
                 if (dgvRunningApps.SelectedRows.Count == 0)
                 {
-                    MessageBox.Show("Vui lòng chọn một ứng dụng / game trong danh sách để tắt!", "Chưa chọn ứng dụng", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Please select an application or game from the list to terminate!", "No App Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 var row = dgvRunningApps.SelectedRows[0];
-                string displayName = row.Cells["DisplayName"].Value?.ToString() ?? "Ứng dụng";
+                string displayName = row.Cells["DisplayName"].Value?.ToString() ?? "Application";
                 string processName = row.Cells["ProcessName"].Value?.ToString() ?? string.Empty;
 
                 var dr = MessageBox.Show(
-                    $"Bạn có chắc chắn muốn CƯỠNG CHẾ TẮT ứng dụng [{displayName}] ({processName}.exe) trên máy {_station.StationName} từ xa?\n" +
-                    "Ứng dụng sẽ bị đóng ngay lập tức trên máy con!",
-                    "Xác nhận tắt ứng dụng từ xa",
+                    $"Force terminate [{displayName}] ({processName}.exe) on {_station.StationName}?\n" +
+                    "The application will close immediately on the client PC!",
+                    "Confirm Terminate App",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Warning);
 
@@ -374,7 +376,7 @@ namespace GamingCenterManagementSystem
 
                     // Remove from grid
                     dgvRunningApps.Rows.Remove(row);
-                    MessageBox.Show($"Đã gửi lệnh ép đóng tiến trình [{processName}.exe] đến máy {_station.StationName}!", "Lệnh hoàn tất", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show($"Terminate command for [{processName}.exe] sent to {_station.StationName}!", "Command Sent", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             };
         }
@@ -390,7 +392,7 @@ namespace GamingCenterManagementSystem
                     app.ProcessName,
                     $"{app.MemoryMb:N0} MB",
                     app.StartTime.ToString("HH:mm:ss"),
-                    app.IsGame ? "Trò chơi" : "Tiện ích");
+                    app.IsGame ? "Game" : "Utility");
             }
         }
 
@@ -403,14 +405,14 @@ namespace GamingCenterManagementSystem
                 string opName = CurrentUserSession.IsLoggedIn ? CurrentUserSession.Username : "Admin";
                 StationRemoteControlService.SendCaptureScreenshotRequest(_station.StationId, _station.StationName, opName);
                 RefreshScreenshotDisplay();
-                MessageBox.Show($"Đã chụp màn hình máy {_station.StationName} thời gian thực!", "Chụp thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show($"Live screenshot captured from {_station.StationName}!", "Capture Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
             };
 
             btnSaveScreenshot.Click += (s, e) =>
             {
                 if (picScreenshot.Image == null)
                 {
-                    MessageBox.Show("Chưa có ảnh chụp màn hình để lưu!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("No screenshot available to save!", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
@@ -423,7 +425,7 @@ namespace GamingCenterManagementSystem
                 if (sfd.ShowDialog() == DialogResult.OK)
                 {
                     picScreenshot.Image.Save(sfd.FileName, ImageFormat.Png);
-                    MessageBox.Show($"Đã lưu ảnh chụp màn hình vào:\n{sfd.FileName}", "Lưu thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show($"Screenshot saved to:\n{sfd.FileName}", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             };
         }
@@ -435,7 +437,7 @@ namespace GamingCenterManagementSystem
             {
                 picScreenshot.Image?.Dispose();
                 picScreenshot.Image = img;
-                lblScreenshotMeta.Text = $"Chụp lúc: {DateTime.Now:HH:mm:ss} • 1920x1080 • Vanguard Anti-Cheat: Active";
+                lblScreenshotMeta.Text = $"Captured: {DateTime.Now:HH:mm:ss} | 1920x1080 | Vanguard Anti-Cheat: Active";
             }
         }
 

@@ -43,7 +43,7 @@ namespace GamingCenterManagementSystem.Models
     public sealed class RemoteCommand
     {
         public Guid CommandId { get; set; } = Guid.NewGuid();
-        public int TargetStationId { get; set; } // 0 = Broadcast toàn phòng máy
+        public int TargetStationId { get; set; } // 0 = Broadcast to all stations
         public string TargetStationName { get; set; } = string.Empty;
         public string SenderUsername { get; set; } = "Admin";
         public RemoteCommandType CommandType { get; set; }
@@ -73,8 +73,8 @@ namespace GamingCenterManagementSystem.Models
     }
 
     /// <summary>
-    /// Service quản lý hệ thống điều khiển & cưỡng chế máy trạm từ xa thời gian thực giữa Máy Tổng (Cashier/Admin) và Máy Con (Member/Client).
-    /// Hỗ trợ khóa/mở khóa cưỡng chế, chuyển phiên máy, gửi popup cảnh báo, đóng game từ xa, tắt/reboot và chụp màn hình anti-cheat.
+    /// Real-time remote station control and enforcement service between Master Server (Cashier/Admin) and Client PCs (Member/Client).
+    /// Supports force lock/unlock, session transfer, popup alerts, remote app termination, shutdown/reboot, and anti-cheat screenshots.
     /// </summary>
     public static class StationRemoteControlService
     {
@@ -91,12 +91,12 @@ namespace GamingCenterManagementSystem.Models
 
         public static readonly IReadOnlyList<string> QuickAlertTemplates = new List<string>
         {
-            "Yêu cầu giữ trật tự và không nói tục chửi bậy trong phòng máy!",
-            "Nghiêm cấm hút thuốc lá trong phòng điều hòa (Khu vực cấm hút thuốc)!",
-            "Tài khoản của bạn sắp hết tiền, vui lòng nạp thêm để không bị gián đoạn!",
-            "Nhân viên đang mang đồ ăn / nước uống đến máy của bạn, vui lòng đợi 1 phút!",
-            "Phòng máy sẽ tạm bảo trì đường truyền trong 15 phút tới, quý khách vui lòng lưu game!",
-            "Phát hiện tiến trình bất thường nghi vấn gian lận (Cheat/Hack). Vui lòng dừng ngay!"
+            "Please keep noise down and avoid profanity in the gaming room!",
+            "Smoking is strictly prohibited in the air-conditioned gaming area!",
+            "Your wallet balance is running low. Please top up to avoid interruption!",
+            "Staff is delivering your food/drinks shortly. Please wait 1 minute!",
+            "Network maintenance is scheduled in 15 minutes. Please save your game!",
+            "Suspicious process detected (Cheat/Hack). Please stop immediately!"
         }.AsReadOnly();
 
         public static RemoteCommand DispatchCommand(RemoteCommand command)
@@ -110,7 +110,7 @@ namespace GamingCenterManagementSystem.Models
                 if (command.CommandType == RemoteCommandType.ForceLock)
                 {
                     _lockedStations[command.TargetStationId] = string.IsNullOrWhiteSpace(command.Payload)
-                        ? "Khóa cưỡng chế từ Máy Chủ Quầy Thu Ngân"
+                        ? "Force locked by Cashier Server"
                         : command.Payload;
                 }
                 else if (command.CommandType == RemoteCommandType.Unlock)
@@ -159,7 +159,7 @@ namespace GamingCenterManagementSystem.Models
                 stationName,
                 operatorName,
                 RemoteCommandType.ForceLock,
-                string.IsNullOrWhiteSpace(reason) ? "Vi phạm quy định phòng máy" : reason);
+                string.IsNullOrWhiteSpace(reason) ? "Gaming center policy violation" : reason);
 
             return DispatchCommand(cmd);
         }
@@ -171,7 +171,7 @@ namespace GamingCenterManagementSystem.Models
                 stationName,
                 operatorName,
                 RemoteCommandType.Unlock,
-                "Mở khóa từ Máy Tổng");
+                "Unlocked by Master Server");
 
             return DispatchCommand(cmd);
         }
@@ -197,7 +197,7 @@ namespace GamingCenterManagementSystem.Models
                 operatorName,
                 isBroadcast ? RemoteCommandType.BroadcastPopup : RemoteCommandType.AlertPopup,
                 message,
-                string.IsNullOrWhiteSpace(title) ? "CẢNH BÁO TỪ QUẦY THU NGÂN" : title);
+                string.IsNullOrWhiteSpace(title) ? "CASHIER DESK ALERT" : title);
 
             return DispatchCommand(cmd);
         }
@@ -297,7 +297,7 @@ namespace GamingCenterManagementSystem.Models
 
                 return new List<RunningAppInfo>
                 {
-                    new("LeagueClient", "Liên Minh Huyền Thoại (LoL)", 1850, true),
+                    new("LeagueClient", "League of Legends (LoL)", 1850, true),
                     new("Valorant", "Valorant", 2200, true),
                     new("chrome", "Google Chrome (YouTube Music)", 680, false),
                     new("Discord", "Discord", 340, false)
@@ -358,9 +358,9 @@ namespace GamingCenterManagementSystem.Models
             using var brushSub = new SolidBrush(Color.FromArgb(148, 163, 184));
 
             g.DrawString($"{CenterProfileService.Current.ReceiptHeader} - PC-{stationId:00}", titleFont, brushTitle, 25, 25);
-            g.DrawString($"Ảnh chụp màn hình từ xa (Remote Live Capture) • Thời gian: {DateTime.Now:HH:mm:ss dd/MM/yyyy}", subFont, brushSub, 25, 60);
+            g.DrawString($"Remote Live Capture | Time: {DateTime.Now:HH:mm:ss dd/MM/yyyy}", subFont, brushSub, 25, 60);
 
-            // Giả lập giao diện game đang chạy
+            // Simulated active game viewport
             using var gameBrush = new SolidBrush(Color.FromArgb(30, 58, 138));
             g.FillRectangle(gameBrush, 30, 95, 580, 200);
 
@@ -369,7 +369,7 @@ namespace GamingCenterManagementSystem.Models
 
             using var hudFont = new Font("Segoe UI", 9F, FontStyle.Regular);
             g.DrawString("Ping: 9ms | FPS: 360 FPS | Anti-Cheat Vanguard: Active (Normal)", hudFont, brushSub, 45, 145);
-            g.DrawString("Khách chơi: Member | Trạng thái hệ thống: Ổn định", hudFont, brushSub, 45, 170);
+            g.DrawString("Player: Member | System Status: Stable", hudFont, brushSub, 45, 170);
 
             // Watermark
             using var wmBrush = new SolidBrush(Color.FromArgb(234, 88, 12));

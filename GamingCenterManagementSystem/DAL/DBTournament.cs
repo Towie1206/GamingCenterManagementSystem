@@ -153,9 +153,9 @@ namespace GamingCenterManagementSystem.DAL
         {
             ArgumentNullException.ThrowIfNull(entity);
             ValidateTournament(entity.Title, entity.PrizePool, entity.StartDate);
-            ValidateText(entity.GameTitle, 100, "Tên trò chơi");
+            ValidateText(entity.GameTitle, 100, "Game Title");
             if (!string.IsNullOrWhiteSpace(entity.FormatType))
-                ValidateText(entity.FormatType, 50, "Thể thức");
+                ValidateText(entity.FormatType, 50, "Format");
 
             try
             {
@@ -200,19 +200,19 @@ namespace GamingCenterManagementSystem.DAL
             ArgumentNullException.ThrowIfNull(entity);
             if (entity.StartDate.Date < DateTime.Today && (entity.Status == "Ongoing" || entity.Status == "Finished"))
             {
-                ValidateText(entity.Title, 150, "Tên giải đấu");
+                ValidateText(entity.Title, 150, "Tournament Title");
                 if (entity.PrizePool <= 0 || entity.PrizePool > MaximumPrizePool)
-                    throw new ArgumentException("Tổng giải thưởng phải lớn hơn 0 và không vượt quá 9.999.999.999.999.999,99.", nameof(entity.PrizePool));
+                    throw new ArgumentException("Prize pool must be greater than 0 and not exceed 9,999,999,999,999,999.99.", nameof(entity.PrizePool));
                 if (decimal.Round(entity.PrizePool, 2) != entity.PrizePool)
-                    throw new ArgumentException("Tổng giải thưởng chỉ được có tối đa 2 chữ số thập phân.", nameof(entity.PrizePool));
+                    throw new ArgumentException("Prize pool can have at most 2 decimal places.", nameof(entity.PrizePool));
             }
             else
             {
                 ValidateTournament(entity.Title, entity.PrizePool, entity.StartDate);
             }
-            ValidateText(entity.GameTitle, 100, "Tên trò chơi");
+            ValidateText(entity.GameTitle, 100, "Game Title");
             if (!string.IsNullOrWhiteSpace(entity.FormatType))
-                ValidateText(entity.FormatType, 50, "Thể thức");
+                ValidateText(entity.FormatType, 50, "Format");
 
             try
             {
@@ -339,7 +339,7 @@ namespace GamingCenterManagementSystem.DAL
             if (match.Status == "Finished" || !string.IsNullOrWhiteSpace(match.WinnerTeamName))
             {
                 if (!TryParseScore(match.Score, out int s1, out int s2))
-                    throw new ArgumentException("Tỉ số không hợp lệ. Vui lòng nhập theo định dạng 'Đội1 - Đội2' (ví dụ: 2-1).");
+                    throw new ArgumentException("Invalid score format. Please enter as 'Team1 - Team2' (e.g. 2-1).");
                 ValidateMatchScore(match.Team1Name, match.Team2Name, s1, s2, match.WinnerTeamName ?? "");
                 match.Score = FormatScore(s1, s2);
                 match.WinnerTeamName = (s1 > s2 ? match.Team1Name : match.Team2Name).Trim();
@@ -383,7 +383,7 @@ namespace GamingCenterManagementSystem.DAL
             {
                 var tourney = _fallbackTournaments.Find(t => t.TournamentId == match.TournamentId);
                 if (tourney != null && tourney.Status == "Finished")
-                    throw new InvalidOperationException("Giải đấu đã kết thúc, không thể thay đổi trận đấu hoặc khóa máy.");
+                    throw new InvalidOperationException("This tournament has finished; matches and station locks can no longer be modified.");
 
                 match.MatchId = _fallbackMatches.Count > 0 ? _fallbackMatches.Max(m => m.MatchId) + 1 : 1;
                 _fallbackMatches.Add(match);
@@ -399,7 +399,7 @@ namespace GamingCenterManagementSystem.DAL
             if (match.Status == "Finished" || !string.IsNullOrWhiteSpace(match.WinnerTeamName))
             {
                 if (!TryParseScore(match.Score, out int s1, out int s2))
-                    throw new ArgumentException("Tỉ số không hợp lệ. Vui lòng nhập theo định dạng 'Đội1 - Đội2' (ví dụ: 2-1).");
+                    throw new ArgumentException("Invalid score format. Please enter as 'Team1 - Team2' (e.g. 2-1).");
                 ValidateMatchScore(match.Team1Name, match.Team2Name, s1, s2, match.WinnerTeamName ?? "");
                 match.Score = FormatScore(s1, s2);
                 match.WinnerTeamName = (s1 > s2 ? match.Team1Name : match.Team2Name).Trim();
@@ -410,9 +410,9 @@ namespace GamingCenterManagementSystem.DAL
                 if (TryParseScore(match.Score, out int s1, out int s2))
                 {
                     if (s1 < 0 || s2 < 0)
-                        throw new ArgumentException("Tỉ số không được âm.");
+                        throw new ArgumentException("Score cannot be negative.");
                     if (FormatScore(s1, s2).Length > 20)
-                        throw new ArgumentException("Tỉ số vượt quá độ dài lưu trữ cho phép (20 ký tự).");
+                        throw new ArgumentException("Score exceeds the maximum allowed length (20 characters).");
                     match.Score = FormatScore(s1, s2);
                 }
             }
@@ -450,7 +450,7 @@ namespace GamingCenterManagementSystem.DAL
             {
                 var tourney = _fallbackTournaments.Find(t => t.TournamentId == match.TournamentId);
                 if (tourney != null && tourney.Status == "Finished")
-                    throw new InvalidOperationException("Giải đấu đã kết thúc, không thể thay đổi trận đấu hoặc khóa máy.");
+                    throw new InvalidOperationException("This tournament has finished; matches and station locks can no longer be modified.");
 
                 var idx = _fallbackMatches.FindIndex(m => m.MatchId == match.MatchId);
                 if (idx >= 0)
@@ -551,54 +551,54 @@ namespace GamingCenterManagementSystem.DAL
         /// <summary>Checks the required tournament fields before creating or updating a tournament.</summary>
         public static void ValidateTournament(string title, decimal prizePool, DateTime startDate)
         {
-            ValidateText(title, 150, "Tên giải đấu");
+            ValidateText(title, 150, "Tournament Title");
             if (prizePool <= 0 || prizePool > MaximumPrizePool)
-                throw new ArgumentException("Tổng giải thưởng phải lớn hơn 0 và không vượt quá 9.999.999.999.999.999,99.", nameof(prizePool));
+                throw new ArgumentException("Prize pool must be greater than 0 and not exceed 9,999,999,999,999,999.99.", nameof(prizePool));
             if (decimal.Round(prizePool, 2) != prizePool)
-                throw new ArgumentException("Tổng giải thưởng chỉ được có tối đa 2 chữ số thập phân.", nameof(prizePool));
+                throw new ArgumentException("Prize pool can have at most 2 decimal places.", nameof(prizePool));
             if (startDate.Date < DateTime.Today)
-                throw new ArgumentException("Ngày bắt đầu phải từ ngày hiện tại trở đi.", nameof(startDate));
+                throw new ArgumentException("Start date must be today or later.", nameof(startDate));
         }
 
         /// <summary>Rejects invalid scores, ties, and winners inconsistent with the participating teams or score.</summary>
         public static void ValidateMatchScore(string team1Name, string team2Name,
             int team1Score, int team2Score, string winnerTeamName)
         {
-            ValidateText(team1Name, 100, "Tên đội 1");
-            ValidateText(team2Name, 100, "Tên đội 2");
-            ValidateText(winnerTeamName, 100, "Đội thắng");
+            ValidateText(team1Name, 100, "Team 1 Name");
+            ValidateText(team2Name, 100, "Team 2 Name");
+            ValidateText(winnerTeamName, 100, "Winner Team");
             if (string.Equals(team1Name.Trim(), team2Name.Trim(), StringComparison.OrdinalIgnoreCase))
-                throw new ArgumentException("Hai đội thi đấu phải có tên khác nhau.");
+                throw new ArgumentException("Competing teams must have different names.");
             if (team1Score < 0 || team2Score < 0)
-                throw new ArgumentException("Tỉ số không được âm.");
+                throw new ArgumentException("Score cannot be negative.");
             if (team1Score == team2Score)
-                throw new ArgumentException("Trận đấu phải có đội thắng; tỉ số không được hòa.");
+                throw new ArgumentException("A match must have a winner; tie scores are not allowed.");
             if (FormatScore(team1Score, team2Score).Length > 20)
-                throw new ArgumentException("Tỉ số vượt quá độ dài lưu trữ cho phép (20 ký tự).");
+                throw new ArgumentException("Score exceeds the maximum allowed length (20 characters).");
 
             string expectedWinner = team1Score > team2Score ? team1Name : team2Name;
             if (!string.Equals(winnerTeamName.Trim(), expectedWinner.Trim(), StringComparison.OrdinalIgnoreCase))
-                throw new ArgumentException("Đội thắng phải là đội tham gia trận đấu và có tỉ số cao hơn.", nameof(winnerTeamName));
+                throw new ArgumentException("Winner must be a participating team with the higher score.", nameof(winnerTeamName));
         }
 
         /// <summary>Validates team names and round number for a match.</summary>
         public static void ValidateMatch(string team1Name, string team2Name, int roundNumber)
         {
-            ValidateText(team1Name, 100, "Tên đội 1");
-            ValidateText(team2Name, 100, "Tên đội 2");
+            ValidateText(team1Name, 100, "Team 1 Name");
+            ValidateText(team2Name, 100, "Team 2 Name");
             if (string.Equals(team1Name.Trim(), team2Name.Trim(), StringComparison.OrdinalIgnoreCase))
-                throw new ArgumentException("Hai đội thi đấu phải có tên khác nhau.");
+                throw new ArgumentException("Competing teams must have different names.");
             if (roundNumber <= 0)
-                throw new ArgumentException("Vòng đấu phải lớn hơn 0.", nameof(roundNumber));
+                throw new ArgumentException("Round number must be greater than 0.", nameof(roundNumber));
         }
 
         /// <summary>Validates that text is not null, whitespace, or exceeding maximum length.</summary>
         public static void ValidateText(string value, int maximumLength, string fieldName)
         {
             if (string.IsNullOrWhiteSpace(value))
-                throw new ArgumentException($"{fieldName} không được để trống.");
+                throw new ArgumentException($"{fieldName} cannot be empty.");
             if (value.Trim().Length > maximumLength)
-                throw new ArgumentException($"{fieldName} không được dài quá {maximumLength} ký tự.");
+                throw new ArgumentException($"{fieldName} cannot exceed {maximumLength} characters.");
         }
 
         /// <summary>Formats match score as team1Score-team2Score.</summary>
@@ -672,7 +672,7 @@ namespace GamingCenterManagementSystem.DAL
                 ownerCmd.Parameters.Add("@MatchId", SqlDbType.Int).Value = matchId;
                 object? tournamentIdObj = ownerCmd.ExecuteScalar();
                 if (tournamentIdObj is null)
-                    throw new InvalidOperationException("Không tìm thấy trận đấu đã chọn. Vui lòng tải lại danh sách.");
+                    throw new InvalidOperationException("Selected match not found. Please refresh the list.");
                 int tournamentId = Convert.ToInt32(tournamentIdObj, CultureInfo.InvariantCulture);
                 RequireTournament(conn, trans, tournamentId);
 
@@ -686,11 +686,11 @@ namespace GamingCenterManagementSystem.DAL
                     matchCmd.Parameters.Add("@MatchId", SqlDbType.Int).Value = matchId;
                     using var reader = matchCmd.ExecuteReader();
                     if (!reader.Read())
-                        throw new InvalidOperationException("Không tìm thấy trận đấu đã chọn. Vui lòng tải lại danh sách.");
+                        throw new InvalidOperationException("Selected match not found. Please refresh the list.");
                     team1Name = reader.GetString(0);
                     team2Name = reader.GetString(1);
                     if (reader.GetString(2) == "Finished")
-                        throw new InvalidOperationException("Trận đấu đã kết thúc và đã có kết quả. Vui lòng tải lại danh sách.");
+                        throw new InvalidOperationException("This match is already finished with a recorded result. Please refresh the list.");
                 }
 
                 ValidateMatchScore(team1Name, team2Name, team1Score, team2Score, winnerTeamName);
@@ -710,14 +710,14 @@ namespace GamingCenterManagementSystem.DAL
             {
                 var existing = _fallbackMatches.Find(m => m.MatchId == matchId);
                 if (existing == null)
-                    throw new InvalidOperationException("Không tìm thấy trận đấu đã chọn. Vui lòng tải lại danh sách.");
+                    throw new InvalidOperationException("Selected match not found. Please refresh the list.");
 
                 var tourney = _fallbackTournaments.Find(t => t.TournamentId == existing.TournamentId);
                 if (tourney != null && tourney.Status == "Finished")
-                    throw new InvalidOperationException("Giải đấu đã kết thúc, không thể thay đổi trận đấu hoặc khóa máy.");
+                    throw new InvalidOperationException("This tournament has finished; matches and station locks can no longer be modified.");
 
                 if (existing.Status == "Finished")
-                    throw new InvalidOperationException("Trận đấu đã kết thúc và đã có kết quả. Vui lòng tải lại danh sách.");
+                    throw new InvalidOperationException("This match is already finished with a recorded result. Please refresh the list.");
 
                 ValidateMatchScore(existing.Team1Name, existing.Team2Name, team1Score, team2Score, winnerTeamName);
                 existing.Score = FormatScore(team1Score, team2Score);
@@ -735,7 +735,7 @@ namespace GamingCenterManagementSystem.DAL
             ArgumentNullException.ThrowIfNull(stationIds);
             int[] ids = stationIds.OrderBy(id => id).ToArray();
             if (ids.Length == 0 || ids.Distinct().Count() != ids.Length || ids.Any(id => id <= 0))
-                throw new ArgumentException("Vui lòng chọn ít nhất 1 máy thi đấu hợp lệ và không trùng lặp.", nameof(stationIds));
+                throw new ArgumentException("Please select at least one valid, unique station to lock.", nameof(stationIds));
 
             bool opened = false;
             try
@@ -755,11 +755,11 @@ namespace GamingCenterManagementSystem.DAL
                     matchCmd.Parameters.Add("@TournamentId", SqlDbType.Int).Value = tournamentId;
                     using var reader = matchCmd.ExecuteReader();
                     if (!reader.Read())
-                        throw new InvalidOperationException("Trận đấu không thuộc giải đấu đã chọn hoặc không còn tồn tại.");
+                        throw new InvalidOperationException("Match does not belong to the selected tournament or no longer exists.");
                     if (reader.GetString(0) == "Finished")
-                        throw new InvalidOperationException("Trận đấu đã kết thúc, không thể gán máy.");
+                        throw new InvalidOperationException("Match is already finished and cannot be assigned stations.");
                     if (!reader.IsDBNull(1) && !string.IsNullOrWhiteSpace(reader.GetString(1)))
-                        throw new InvalidOperationException("Trận đấu đã được xếp cụm máy thi đấu từ trước.");
+                        throw new InvalidOperationException("Match already has stations assigned.");
                 }
 
                 string parameterNames = string.Join(", ", Enumerable.Range(0, ids.Length).Select(i => $"@Station{i}"));
@@ -793,11 +793,11 @@ namespace GamingCenterManagementSystem.DAL
                             unavailable.Add(stationName);
                     }
                     if (occupied.Count > 0)
-                        throw new InvalidOperationException($"Máy {string.Join(", ", occupied)} đang có khách. Vui lòng chuyển khách sang máy khác trước khi khóa giải đấu.");
+                        throw new InvalidOperationException($"Station(s) {string.Join(", ", occupied)} are currently in use. Please move customers before locking for a tournament.");
                     if (count != ids.Length)
-                        throw new InvalidOperationException($"Có máy thi đấu không còn tồn tại. Vui lòng tải lại danh sách và chọn đủ {ids.Length} máy.");
+                        throw new InvalidOperationException($"One or more selected stations no longer exist. Please refresh and select {ids.Length} valid station(s).");
                     if (unavailable.Count > 0)
-                        throw new InvalidOperationException($"Máy {string.Join(", ", unavailable)} không sẵn sàng (đang bảo trì hoặc đã khóa). Vui lòng chọn máy khác.");
+                        throw new InvalidOperationException($"Station(s) {string.Join(", ", unavailable)} are not ready (under maintenance or already locked). Please choose different stations.");
                 }
 
                 using (var lockCmd = new SqlCommand($"""
@@ -809,7 +809,7 @@ namespace GamingCenterManagementSystem.DAL
                         lockCmd.Parameters.Add($"@Station{i}", SqlDbType.Int).Value = ids[i];
 
                     if (lockCmd.ExecuteNonQuery() != ids.Length)
-                        throw new InvalidOperationException($"Không thể khóa đủ {ids.Length} máy. Chưa có thay đổi nào được lưu.");
+                        throw new InvalidOperationException($"Unable to lock all {ids.Length} station(s). No changes were saved.");
                 }
 
                 string assignedLabel = FormatStationAssignmentForStorage(resolvedNames);
@@ -829,17 +829,17 @@ namespace GamingCenterManagementSystem.DAL
             {
                 var tourney = _fallbackTournaments.Find(t => t.TournamentId == tournamentId);
                 if (tourney is null)
-                    throw new InvalidOperationException("Không tìm thấy giải đấu đã chọn. Vui lòng tải lại danh sách.");
+                    throw new InvalidOperationException("Selected tournament not found. Please refresh the list.");
                 if (tourney.Status == "Finished")
-                    throw new InvalidOperationException("Giải đấu đã kết thúc, không thể thay đổi trận đấu hoặc khóa máy.");
+                    throw new InvalidOperationException("This tournament has finished; matches and station locks can no longer be modified.");
 
                 var match = _fallbackMatches.Find(m => m.MatchId == matchId && m.TournamentId == tournamentId);
                 if (match is null)
-                    throw new InvalidOperationException("Trận đấu không thuộc giải đấu đã chọn hoặc không còn tồn tại.");
+                    throw new InvalidOperationException("Match does not belong to the selected tournament or no longer exists.");
                 if (match.Status == "Finished")
-                    throw new InvalidOperationException("Trận đấu đã kết thúc, không thể gán máy.");
+                    throw new InvalidOperationException("Match is already finished and cannot be assigned stations.");
                 if (!string.IsNullOrWhiteSpace(match.AssignedStationIds))
-                    throw new InvalidOperationException("Trận đấu đã được xếp cụm máy thi đấu từ trước.");
+                    throw new InvalidOperationException("Match already has stations assigned.");
 
                 var stationMap = DBStation.GetFallbackStationsSnapshot().ToDictionary(s => s.StationId, s => s);
                 var names = new List<string>(ids.Length);
@@ -848,9 +848,9 @@ namespace GamingCenterManagementSystem.DAL
                     if (stationMap.TryGetValue(id, out var st))
                     {
                         if (string.Equals(st.Status, "InUse", StringComparison.OrdinalIgnoreCase))
-                            throw new InvalidOperationException($"Máy {st.StationName} đang có khách. Vui lòng chuyển khách sang máy khác trước khi khóa giải đấu.");
+                            throw new InvalidOperationException($"Station {st.StationName} is currently in use. Please move the customer before locking for a tournament.");
                         if (!string.Equals(st.Status, "Available", StringComparison.OrdinalIgnoreCase))
-                            throw new InvalidOperationException($"Máy {st.StationName} không sẵn sàng ({st.Status}). Vui lòng chọn máy khác.");
+                            throw new InvalidOperationException($"Station {st.StationName} is not ready ({st.Status}). Please choose a different station.");
                         names.Add(st.StationName);
                     }
                     else
@@ -878,7 +878,7 @@ namespace GamingCenterManagementSystem.DAL
             if (compact.Length <= 100)
                 return compact;
 
-            return $"{stationNames[0]}..{stationNames[^1]} ({stationNames.Count} máy)";
+            return $"{stationNames[0]}..{stationNames[^1]} ({stationNames.Count} PCs)";
         }
 
         /// <summary>
@@ -887,12 +887,12 @@ namespace GamingCenterManagementSystem.DAL
         public static string FormatAssignedStationsForDisplay(string? rawAssignedStations, IReadOnlyDictionary<int, string>? stationNameById = null)
         {
             if (string.IsNullOrWhiteSpace(rawAssignedStations))
-                return "Chưa gán";
+                return "Unassigned";
 
             var tokens = rawAssignedStations
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             if (tokens.Length == 0)
-                return "Chưa gán";
+                return "Unassigned";
 
             var formatted = new List<string>(tokens.Length);
             foreach (string token in tokens)
@@ -936,7 +936,7 @@ namespace GamingCenterManagementSystem.DAL
                     tournamentCmd.Parameters.Add("@TournamentId", SqlDbType.Int).Value = tournamentId;
                     using var reader = tournamentCmd.ExecuteReader();
                     if (!reader.Read())
-                        throw new InvalidOperationException("Không tìm thấy giải đấu đã chọn. Vui lòng tải lại danh sách.");
+                        throw new InvalidOperationException("Selected tournament not found. Please refresh the list.");
                     status = reader.IsDBNull(0) ? string.Empty : reader.GetString(0);
                     formatType = reader.IsDBNull(1) ? string.Empty : reader.GetString(1);
                 }
@@ -1009,13 +1009,13 @@ namespace GamingCenterManagementSystem.DAL
                 lock (_fallbackTournaments)
                 {
                     var tournament = _fallbackTournaments.Find(t => t.TournamentId == tournamentId)
-                        ?? throw new InvalidOperationException("Không tìm thấy giải đấu đã chọn. Vui lòng tải lại danh sách.");
+                        ?? throw new InvalidOperationException("Selected tournament not found. Please refresh the list.");
                     ValidateAdvanceRoundTournament(tournament.Status, tournament.FormatType);
                     var result = BuildAdvanceRoundResult(tournamentId,
                         _fallbackMatches.Where(m => m.TournamentId == tournamentId).ToList());
                     int lastMatchId = _fallbackMatches.Count == 0 ? 0 : _fallbackMatches.Max(m => m.MatchId);
                     if ((long)lastMatchId + result.CreatedMatches.Count > int.MaxValue)
-                        throw new InvalidOperationException("Không thể tạo thêm mã trận đấu. Vui lòng kiểm tra dữ liệu.");
+                        throw new InvalidOperationException("Cannot generate additional match IDs. Please check data.");
                     foreach (var match in result.CreatedMatches)
                         match.MatchId = ++lastMatchId;
                     _fallbackMatches.AddRange(result.CreatedMatches);
@@ -1031,32 +1031,32 @@ namespace GamingCenterManagementSystem.DAL
         private static void ValidateAdvanceRoundTournament(string status, string formatType)
         {
             if (string.Equals(status, "Finished", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Giải đấu đã kết thúc, không thể tạo thêm vòng đấu mới.");
+                throw new InvalidOperationException("Tournament has finished; no further rounds can be created.");
             if (string.Equals(formatType, "RoundRobin", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Tính năng tự động tạo vòng sau chỉ áp dụng cho thể thức đấu loại (SingleElimination / DoubleElimination).");
+                throw new InvalidOperationException("Auto-advance round only applies to elimination formats (SingleElimination / DoubleElimination).");
         }
 
         private static AdvanceRoundResult BuildAdvanceRoundResult(int tournamentId, List<TournamentMatch> allMatches)
         {
-            const string byeOpponent = "BYE (Miễn đấu)";
+            const string byeOpponent = "BYE";
             if (allMatches.Count == 0)
-                throw new InvalidOperationException("Giải đấu chưa có trận đấu nào. Vui lòng xếp cặp Vòng 1 trước.");
+                throw new InvalidOperationException("This tournament has no matches yet. Please schedule Round 1 first.");
 
             int currentRound = allMatches.Max(m => m.RoundNumber);
             var currentRoundMatches = allMatches.Where(m => m.RoundNumber == currentRound)
                 .OrderBy(m => m.MatchId).ToList();
             int unfinishedCount = currentRoundMatches.Count(m => !string.Equals(m.Status, "Finished", StringComparison.OrdinalIgnoreCase));
             if (unfinishedCount > 0)
-                throw new InvalidOperationException($"Vòng {currentRound} vẫn còn {unfinishedCount} trận chưa kết thúc. Vui lòng cập nhật đủ kết quả trước khi tạo Vòng {(long)currentRound + 1}.");
+                throw new InvalidOperationException($"Round {currentRound} still has {unfinishedCount} unfinished match(es). Please update all results before generating Round {(long)currentRound + 1}.");
             foreach (var match in currentRoundMatches)
             {
                 if (string.IsNullOrWhiteSpace(match.WinnerTeamName))
-                    throw new InvalidOperationException($"Trận #{match.MatchId} ở Vòng {currentRound} chưa có đội thắng.");
+                    throw new InvalidOperationException($"Match #{match.MatchId} in Round {currentRound} does not have a winner yet.");
             }
 
             var winners = currentRoundMatches.Select(m => m.WinnerTeamName!.Trim()).ToList();
             if (winners.Distinct(StringComparer.OrdinalIgnoreCase).Count() != winners.Count)
-                throw new InvalidOperationException($"Vòng {currentRound} có đội thắng bị trùng. Vui lòng kiểm tra lại kết quả trước khi tạo vòng sau.");
+                throw new InvalidOperationException($"Round {currentRound} has duplicate winning teams. Please review results before advancing.");
             if (winners.Count == 1)
             {
                 return new AdvanceRoundResult
@@ -1069,14 +1069,15 @@ namespace GamingCenterManagementSystem.DAL
                 };
             }
             if (currentRound == int.MaxValue)
-                throw new InvalidOperationException("Số vòng đấu đã đạt giới hạn, không thể tạo thêm vòng mới.");
+                throw new InvalidOperationException("Maximum round limit reached; no new rounds can be generated.");
 
             int nextRound = currentRound + 1;
             string? byeTeam = null;
             if (winners.Count % 2 != 0)
             {
                 var previousByeTeams = allMatches
-                    .Where(m => string.Equals(m.Team2Name.Trim(), byeOpponent, StringComparison.OrdinalIgnoreCase))
+                    .Where(m => string.Equals(m.Team2Name.Trim(), byeOpponent, StringComparison.OrdinalIgnoreCase) ||
+                                m.Team2Name.Trim().StartsWith("BYE", StringComparison.OrdinalIgnoreCase))
                     .Select(m => m.Team1Name.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 byeTeam = winners.LastOrDefault(w => !previousByeTeams.Contains(w)) ?? winners[^1];
                 winners.Remove(byeTeam);
@@ -1129,9 +1130,9 @@ namespace GamingCenterManagementSystem.DAL
             command.Parameters.Add("@TournamentId", SqlDbType.Int).Value = tournamentId;
             object? status = command.ExecuteScalar();
             if (status is null)
-                throw new InvalidOperationException("Không tìm thấy giải đấu đã chọn. Vui lòng tải lại danh sách.");
+                throw new InvalidOperationException("Selected tournament not found. Please refresh the list.");
             if (string.Equals(Convert.ToString(status, CultureInfo.InvariantCulture), "Finished", StringComparison.Ordinal))
-                throw new InvalidOperationException("Giải đấu đã kết thúc, không thể thay đổi trận đấu hoặc khóa máy.");
+                throw new InvalidOperationException("This tournament has finished; matches and station locks can no longer be modified.");
         }
 
         private DataTable ReadTable(string sql, params SqlParameter[] parameters)
@@ -1159,28 +1160,28 @@ namespace GamingCenterManagementSystem.DAL
         public string GeneratePrizeReport(int tournamentId, decimal totalPrizePool)
         {
             if (tournamentId <= 0)
-                throw new ArgumentException("Mã giải đấu phải là số nguyên dương.", nameof(tournamentId));
+                throw new ArgumentException("Tournament ID must be a positive integer.", nameof(tournamentId));
 
             var allocations = TournamentPrizeService.CalculatePrizeDistribution(totalPrizePool);
             var (tournament, matches) = LoadTournamentAndMatchesForReport(tournamentId);
             var (championTeam, runnerUpTeam) = ResolveTopTeams(tournament, matches);
 
             var profile = CenterProfileService.Current;
-            var viCulture = CultureInfo.GetCultureInfo("vi-VN");
+            var inv = CultureInfo.InvariantCulture;
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine($"=== BIÊN BẢN CƠ CẤU GIẢI THƯỞNG — {profile.DisplayCenterName.ToUpperInvariant()} ===");
-            sb.AppendLine($"Địa điểm: {profile.FullVenueLabel.ToUpperInvariant()}");
-            sb.AppendLine($"Mã giải đấu: #{tournamentId} | Quỹ thưởng: {totalPrizePool.ToString("N0", viCulture)} VNĐ");
+            sb.AppendLine($"=== PRIZE POOL DISTRIBUTION REPORT - {profile.DisplayCenterName.ToUpperInvariant()} ===");
+            sb.AppendLine($"Venue: {profile.FullVenueLabel.ToUpperInvariant()}");
+            sb.AppendLine($"Tournament ID: #{tournamentId} | Prize Pool: {totalPrizePool.ToString("N0", inv)} VND");
             if (tournament != null)
             {
-                sb.AppendLine($"Tên giải đấu: {tournament.Title}");
-                sb.AppendLine($"Bộ môn: {tournament.GameTitle} | Thể thức: {tournament.FormatType} | Trạng thái: {tournament.Status}");
-                sb.AppendLine($"Ngày khởi tranh: {tournament.StartDate:dd/MM/yyyy}");
+                sb.AppendLine($"Tournament: {tournament.Title}");
+                sb.AppendLine($"Game: {tournament.GameTitle} | Format: {tournament.FormatType} | Status: {tournament.Status}");
+                sb.AppendLine($"Start Date: {tournament.StartDate:dd/MM/yyyy}");
             }
-            sb.AppendLine($"Đội vô địch: {(string.IsNullOrWhiteSpace(championTeam) ? "Đang thi đấu / Chưa xác định" : championTeam)}");
+            sb.AppendLine($"Champion : {(string.IsNullOrWhiteSpace(championTeam) ? "In Progress / TBD" : championTeam)}");
             if (!string.IsNullOrWhiteSpace(runnerUpTeam))
             {
-                sb.AppendLine($"Đội á quân : {runnerUpTeam}");
+                sb.AppendLine($"Runner-Up: {runnerUpTeam}");
             }
             sb.AppendLine("-------------------------------------------------");
             foreach (var item in allocations)
@@ -1191,7 +1192,7 @@ namespace GamingCenterManagementSystem.DAL
                     2 when !string.IsNullOrWhiteSpace(runnerUpTeam) => $" [{runnerUpTeam}]",
                     _ => string.Empty
                 };
-                sb.AppendLine($"{item.Title}{recipient}: {item.Percentage}% => {item.Amount.ToString("N0", viCulture)} VNĐ");
+                sb.AppendLine($"{item.Title}{recipient}: {item.Percentage}% => {item.Amount.ToString("N0", inv)} VND");
             }
             sb.AppendLine("-------------------------------------------------");
             return sb.ToString();
@@ -1339,62 +1340,62 @@ namespace GamingCenterManagementSystem.DAL
         {
             new TournamentMvpEntry
             {
-                PlayerName = "Nguyễn Minh Quân (QuanV)",
+                PlayerName = "Nguyen Minh Quan (QuanV)",
                 TeamName = "Master Dragon",
-                TournamentTitle = "Master Game Valorant Community Cup Mùa 1",
+                TournamentTitle = "Master Game Valorant Community Cup Season 1",
                 GameTitle = "Valorant",
                 Venue = TournamentLeaderboardService.DefaultVenue,
                 MvpScore = 985,
                 PrizeAmount = 5000000m,
-                AchievementNote = "MVP Chung kết — ACS 312 | KDA 26/7/8",
+                AchievementNote = "Finals MVP - ACS 312 | KDA 26/7/8",
                 AwardedDate = new DateTime(2026, 10, 18)
             },
             new TournamentMvpEntry
             {
-                PlayerName = "Trần Đức Anh (DuckA)",
+                PlayerName = "Tran Duc Anh (DuckA)",
                 TeamName = "Alpha Cyber Gaming",
                 TournamentTitle = "Master Game LoL Championship 2026",
                 GameTitle = "League of Legends",
                 Venue = TournamentLeaderboardService.DefaultVenue,
                 MvpScore = 940,
                 PrizeAmount = 3000000m,
-                AchievementNote = "MVP Vòng Playoffs — 2 Pentakill tại dàn Maximum",
+                AchievementNote = "Playoffs MVP - 2 Pentakills in Maximum Zone",
                 AwardedDate = new DateTime(2026, 10, 25)
             },
             new TournamentMvpEntry
             {
-                PlayerName = "Lê Quang Huy (HuyCS)",
+                PlayerName = "Le Quang Huy (HuyCS)",
                 TeamName = "Nova Esports",
                 TournamentTitle = "Master Game CS2 Arena Open",
                 GameTitle = "CS2",
                 Venue = TournamentLeaderboardService.DefaultVenue,
                 MvpScore = 910,
                 PrizeAmount = 2000000m,
-                AchievementNote = "MVP Giải đấu — Rating 1.48 | 4 Clutch 1v3",
+                AchievementNote = "Tournament MVP - Rating 1.48 | 4x 1v3 Clutches",
                 AwardedDate = new DateTime(2026, 11, 2)
             },
             new TournamentMvpEntry
             {
-                PlayerName = "Phạm Tuấn Kiệt (KietFC)",
+                PlayerName = "Pham Tuan Kiet (KietFC)",
                 TeamName = "HaNoi Stars FC",
                 TournamentTitle = "Master Game FC Online Weekend Cup",
                 GameTitle = "FC Online",
                 Venue = TournamentLeaderboardService.DefaultVenue,
                 MvpScore = 865,
                 PrizeAmount = 1500000m,
-                AchievementNote = "Bất bại 6 trận liên tiếp tại dàn Master",
+                AchievementNote = "Undefeated 6-match streak in Master Zone",
                 AwardedDate = new DateTime(2026, 11, 10)
             },
             new TournamentMvpEntry
             {
-                PlayerName = "Vũ Hoàng Long (LongSniper)",
+                PlayerName = "Vu Hoang Long (LongSniper)",
                 TeamName = "Phoenix Cyber",
-                TournamentTitle = "Master Game Valorant Community Cup Mùa 1",
+                TournamentTitle = "Master Game Valorant Community Cup Season 1",
                 GameTitle = "Valorant",
                 Venue = TournamentLeaderboardService.DefaultVenue,
                 MvpScore = 840,
                 PrizeAmount = 1000000m,
-                AchievementNote = "Top Frag Tứ kết & Bán kết",
+                AchievementNote = "Top Fragger - Quarterfinals & Semifinals",
                 AwardedDate = new DateTime(2026, 10, 18)
             }
         };
@@ -1421,11 +1422,11 @@ namespace GamingCenterManagementSystem.DAL
 
                     INSERT INTO dbo.TournamentMvp (TournamentId, PlayerName, TeamName, TournamentTitle, GameTitle, Venue, MvpScore, PrizeAmount, AchievementNote, AwardedDate)
                     VALUES
-                        (1, N'Nguyễn Minh Quân (QuanV)', N'Master Dragon', N'Master Game Valorant Community Cup Mùa 1', N'Valorant', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 985, 5000000, N'MVP Chung kết — ACS 312 | KDA 26/7/8', '2026-10-18'),
-                        (2, N'Trần Đức Anh (DuckA)', N'Alpha Cyber Gaming', N'Master Game LoL Championship 2026', N'League of Legends', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 940, 3000000, N'MVP Vòng Playoffs — 2 Pentakill tại dàn Maximum', '2026-10-25'),
-                        (NULL, N'Lê Quang Huy (HuyCS)', N'Nova Esports', N'Master Game CS2 Arena Open', N'CS2', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 910, 2000000, N'MVP Giải đấu — Rating 1.48 | 4 Clutch 1v3', '2026-11-02'),
-                        (NULL, N'Phạm Tuấn Kiệt (KietFC)', N'HaNoi Stars FC', N'Master Game FC Online Weekend Cup', N'FC Online', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 865, 1500000, N'Bất bại 6 trận liên tiếp tại dàn Master', '2026-11-10'),
-                        (1, N'Vũ Hoàng Long (LongSniper)', N'Phoenix Cyber', N'Master Game Valorant Community Cup Mùa 1', N'Valorant', N'Master Game - Cơ sở Hà Nội (Khu Công nghệ Cao, Hà Nội)', 840, 1000000, N'Top Frag Tứ kết & Bán kết', '2026-10-18');
+                        (1, N'Nguyen Minh Quan (QuanV)', N'Master Dragon', N'Master Game Valorant Community Cup Season 1', N'Valorant', N'Master Game - Hanoi Branch (Hi-Tech Park, Hanoi)', 985, 5000000, N'Finals MVP - ACS 312 | KDA 26/7/8', '2026-10-18'),
+                        (2, N'Tran Duc Anh (DuckA)', N'Alpha Cyber Gaming', N'Master Game LoL Championship 2026', N'League of Legends', N'Master Game - Hanoi Branch (Hi-Tech Park, Hanoi)', 940, 3000000, N'Playoffs MVP - 2 Pentakills in Maximum Zone', '2026-10-25'),
+                        (NULL, N'Le Quang Huy (HuyCS)', N'Nova Esports', N'Master Game CS2 Arena Open', N'CS2', N'Master Game - Hanoi Branch (Hi-Tech Park, Hanoi)', 910, 2000000, N'Tournament MVP - Rating 1.48 | 4x 1v3 Clutches', '2026-11-02'),
+                        (NULL, N'Pham Tuan Kiet (KietFC)', N'HaNoi Stars FC', N'Master Game FC Online Weekend Cup', N'FC Online', N'Master Game - Hanoi Branch (Hi-Tech Park, Hanoi)', 865, 1500000, N'Undefeated 6-match streak in Master Zone', '2026-11-10'),
+                        (1, N'Vu Hoang Long (LongSniper)', N'Phoenix Cyber', N'Master Game Valorant Community Cup Season 1', N'Valorant', N'Master Game - Hanoi Branch (Hi-Tech Park, Hanoi)', 840, 1000000, N'Top Fragger - Quarterfinals & Semifinals', '2026-10-18');
                 END
                 """;
             using var cmd = new SqlCommand(sql, conn);
@@ -1555,7 +1556,7 @@ namespace GamingCenterManagementSystem.DAL
         {
             ArgumentNullException.ThrowIfNull(entry);
             if (entry.EntryId <= 0)
-                throw new ArgumentException("Mã bản ghi MVP không hợp lệ.", nameof(entry));
+                throw new ArgumentException("Invalid MVP entry ID.", nameof(entry));
             TournamentLeaderboardService.ValidateEntry(entry);
 
             string cleanPlayer = entry.PlayerName.Trim();
@@ -1675,10 +1676,10 @@ namespace GamingCenterManagementSystem.DAL
                         TournamentId = 1,
                         UserId = 3,
                         Username = "gamer01",
-                        PlayerFullName = "Nguyễn Hoàng Nam",
+                        PlayerFullName = "Nguyen Hoang Nam",
                         TeamName = "Master Dragon",
                         ContactPhone = "0981000001",
-                        Note = "Đủ 5 thành viên, có mặt trước 30 phút",
+                        Note = "Full 5-player roster, arriving 30 mins early",
                         Status = "Approved",
                         RegisteredAt = DateTime.Now.AddHours(-5)
                     },
@@ -1688,10 +1689,10 @@ namespace GamingCenterManagementSystem.DAL
                         TournamentId = 1,
                         UserId = 4,
                         Username = "gamer02",
-                        PlayerFullName = "Trần Minh Đức",
+                        PlayerFullName = "Tran Minh Duc",
                         TeamName = "Nova Esports",
                         ContactPhone = "0981000002",
-                        Note = "Đăng ký thi đấu bộ môn cộng đồng",
+                        Note = "Community tournament registration",
                         Status = "Registered",
                         RegisteredAt = DateTime.Now.AddHours(-2)
                     }
@@ -1833,9 +1834,9 @@ namespace GamingCenterManagementSystem.DAL
             string initialStatus = "Registered")
         {
             if (tournamentId <= 0)
-                throw new ArgumentException("Mã giải đấu không hợp lệ.", nameof(tournamentId));
-            ValidateText(username, 50, "Tên tài khoản");
-            ValidateText(teamName, 100, "Tên đội / Nickname thi đấu");
+                throw new ArgumentException("Invalid tournament ID.", nameof(tournamentId));
+            ValidateText(username, 50, "Username");
+            ValidateText(teamName, 100, "Team / Nickname");
 
             string cleanUser = username.Trim();
             string cleanFullName = string.IsNullOrWhiteSpace(playerFullName) ? cleanUser : playerFullName.Trim();
@@ -1861,10 +1862,10 @@ namespace GamingCenterManagementSystem.DAL
                     tourneyCmd.Parameters.Add("@Id", SqlDbType.Int).Value = tournamentId;
                     object? statusObj = tourneyCmd.ExecuteScalar();
                     if (statusObj == null || statusObj == DBNull.Value)
-                        throw new InvalidOperationException("Không tìm thấy giải đấu đã chọn.");
+                        throw new InvalidOperationException("Selected tournament not found.");
                     string status = statusObj.ToString() ?? string.Empty;
                     if (!string.Equals(status, "Upcoming", StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidOperationException("Giải đấu này đã đóng cổng đăng ký (chỉ nhận đăng ký khi giải ở trạng thái Upcoming).");
+                        throw new InvalidOperationException("Registration for this tournament is closed (only Upcoming tournaments accept registrations).");
                 }
 
                 using (var dupCmd = new SqlCommand("""
@@ -1880,7 +1881,7 @@ namespace GamingCenterManagementSystem.DAL
                     dupCmd.Parameters.Add("@CheckUser", SqlDbType.Bit).Value = checkUser;
                     dupCmd.Parameters.Add("@User", SqlDbType.NVarChar, 50).Value = cleanUser;
                     if (Convert.ToInt32(dupCmd.ExecuteScalar(), CultureInfo.InvariantCulture) > 0)
-                        throw new InvalidOperationException("Tài khoản hoặc tên đội này đã đăng ký giải đấu rồi.");
+                        throw new InvalidOperationException("This account or team name is already registered for this tournament.");
                 }
 
                 const string insertSql = """
@@ -1929,9 +1930,9 @@ namespace GamingCenterManagementSystem.DAL
             {
                 var tourney = _fallbackTournaments.Find(t => t.TournamentId == tournamentId);
                 if (tourney == null)
-                    throw new InvalidOperationException("Không tìm thấy giải đấu đã chọn.");
+                    throw new InvalidOperationException("Selected tournament not found.");
                 if (!string.Equals(tourney.Status, "Upcoming", StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException("Giải đấu này đã đóng cổng đăng ký (chỉ nhận đăng ký khi giải ở trạng thái Upcoming).");
+                    throw new InvalidOperationException("Registration for this tournament is closed (only Upcoming tournaments accept registrations).");
 
                 lock (_fallbackRegLock)
                 {
@@ -1943,7 +1944,7 @@ namespace GamingCenterManagementSystem.DAL
                         (string.Equals(r.TeamName.Trim(), cleanTeam, StringComparison.OrdinalIgnoreCase) ||
                          (checkUser && string.Equals(r.Username.Trim(), cleanUser, StringComparison.OrdinalIgnoreCase))));
                     if (duplicate)
-                        throw new InvalidOperationException("Tài khoản hoặc tên đội này đã đăng ký giải đấu rồi.");
+                        throw new InvalidOperationException("This account or team name is already registered for this tournament.");
 
                     var created = new TournamentRegistration
                     {
@@ -1969,7 +1970,7 @@ namespace GamingCenterManagementSystem.DAL
         {
             if (registrationId <= 0) return false;
             if (newStatus is not ("Registered" or "Approved" or "Cancelled"))
-                throw new ArgumentException("Trạng thái đăng ký không hợp lệ.", nameof(newStatus));
+                throw new ArgumentException("Invalid registration status.", nameof(newStatus));
 
             bool opened = false;
             try
@@ -2026,11 +2027,11 @@ namespace GamingCenterManagementSystem.DAL
         public List<TournamentMatch> CreateRound1MatchesFromRegistrations(int tournamentId)
         {
             if (tournamentId <= 0)
-                throw new ArgumentException("Mã giải đấu không hợp lệ.", nameof(tournamentId));
+                throw new ArgumentException("Invalid tournament ID.", nameof(tournamentId));
 
             var existingMatches = GetMatchesByTournament(tournamentId);
             if (existingMatches.Any(m => m.RoundNumber == 1))
-                throw new InvalidOperationException("Giải đấu đã có cặp đấu Vòng 1 rồi.");
+                throw new InvalidOperationException("Round 1 matches already exist for this tournament.");
 
             var regs = GetRegistrationsByTournament(tournamentId)
                 .Where(r => !string.Equals(r.Status, "Cancelled", StringComparison.OrdinalIgnoreCase))
@@ -2047,7 +2048,7 @@ namespace GamingCenterManagementSystem.DAL
                 .ToList();
 
             if (teams.Count < 2)
-                throw new InvalidOperationException("Cần ít nhất 2 đội đã đăng ký/duyệt để xếp cặp đấu Vòng 1.");
+                throw new InvalidOperationException("At least 2 registered/approved teams are required to pair Round 1 matches.");
 
             var created = new List<TournamentMatch>();
             for (int i = 0; i < teams.Count; i += 2)
@@ -2068,7 +2069,7 @@ namespace GamingCenterManagementSystem.DAL
                 }
                 else
                 {
-                    int matchId = CreateMatch(tournamentId, teams[i], "BYE (Miễn đấu)", 1);
+                    int matchId = CreateMatch(tournamentId, teams[i], "BYE", 1);
                     UpdateMatchScore(matchId, 1, 0, teams[i]);
                     created.Add(new TournamentMatch
                     {
@@ -2076,7 +2077,7 @@ namespace GamingCenterManagementSystem.DAL
                         TournamentId = tournamentId,
                         RoundNumber = 1,
                         Team1Name = teams[i],
-                        Team2Name = "BYE (Miễn đấu)",
+                        Team2Name = "BYE",
                         WinnerTeamName = teams[i],
                         Score = "1-0",
                         Status = "Finished"

@@ -130,7 +130,7 @@ namespace GamingCenterManagementSystem.Tests
                 "mem_empty_cccd", "Lê Văn C", "pass12345", 20000m, "Member",
                 "", out string errorEmpty, requireCitizenId: true);
             Assert.False(invalidEmpty);
-            Assert.Contains("CCCD", errorEmpty, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Citizen ID", errorEmpty, StringComparison.OrdinalIgnoreCase);
 
             // 4. Invalid format CCCD (e.g. 5 digits)
             bool invalidFormat = DBUser.ValidateMemberInput(
@@ -183,14 +183,14 @@ namespace GamingCenterManagementSystem.Tests
             // Second user with same CCCD via CreateMember returns false with error message
             bool created2 = offlineDb.CreateMember(user2, "pass123", out string err2);
             Assert.False(created2);
-            Assert.Contains("CCCD", err2, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Citizen ID", err2, StringComparison.OrdinalIgnoreCase);
 
             // And via Add(entity) throws InvalidOperationException
             var ex = Assert.Throws<InvalidOperationException>(() =>
             {
                 offlineDb.Add(user2);
             });
-            Assert.Contains("CCCD", ex.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Citizen ID", ex.Message, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
@@ -223,7 +223,7 @@ namespace GamingCenterManagementSystem.Tests
             // Attempting to update userB's CCCD to userA's CCCD must throw
             userB.CitizenId = cccdA;
             var ex = Assert.Throws<InvalidOperationException>(() => offlineDb.Update(userB));
-            Assert.Contains("CCCD", ex.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Citizen ID", ex.Message, StringComparison.OrdinalIgnoreCase);
 
             // Updating userB with its own CCCD or new unique CCCD succeeds
             userB.CitizenId = "001099555666";
@@ -270,7 +270,7 @@ namespace GamingCenterManagementSystem.Tests
                     Assert.NotNull(txtCccd);
                     Assert.NotNull(lblCccd);
                     Assert.Equal(12, txtCccd!.MaxLength);
-                    Assert.Contains("CCCD", lblCccd!.Text);
+                    Assert.Contains("Citizen ID", lblCccd!.Text);
                 }
                 catch (Exception ex)
                 {
@@ -304,7 +304,7 @@ namespace GamingCenterManagementSystem.Tests
                     var btnGoiMon = form1.GetBtnGoiMon();
 
                     Assert.NotNull(btnGoiMon);
-                    Assert.Contains("GỌI MÓN", btnGoiMon.Text.ToUpperInvariant());
+                    Assert.Contains("ORDER F&B", btnGoiMon.Text.ToUpperInvariant());
                     Assert.Equal(Color.FromArgb(230, 126, 34), btnGoiMon.BackColor);
 
                     // When no station is selected or station is Available, button is disabled
@@ -362,7 +362,7 @@ namespace GamingCenterManagementSystem.Tests
                     {
                         form1.OrderFoodForStation(999999, 1, 1);
                     });
-                    Assert.Contains("không có phiên chơi", ex.Message, StringComparison.OrdinalIgnoreCase);
+                    Assert.Contains("no active session", ex.Message, StringComparison.OrdinalIgnoreCase);
                 }
                 catch (Exception ex)
                 {
@@ -421,7 +421,7 @@ namespace GamingCenterManagementSystem.Tests
 
                     // Verify Dashboard text updated dynamically with service cost
                     string billingText = form1.GetBillingResultText();
-                    Assert.Contains("DV 30,000đ", billingText);
+                    Assert.Contains("F&B 30,000 VND", billingText);
 
                     // Order 1x Mì Tôm (ServiceId = 4, Price = 25,000đ)
                     bool orderFood2 = form1.OrderFoodForStation(stationId, serviceId: 4, quantity: 1, note: "Trứng lòng đào");
@@ -432,7 +432,7 @@ namespace GamingCenterManagementSystem.Tests
                     Assert.Equal(55000m, activeSessionAfterFood2!.ServiceCost);
 
                     string billingTextAfterFood2 = form1.GetBillingResultText();
-                    Assert.Contains("DV 55,000đ", billingTextAfterFood2);
+                    Assert.Contains("F&B 55,000 VND", billingTextAfterFood2);
 
                     // Close station session and verify final billed receipt incorporates F&B
                     var closeResult = dbBilling.CloseStationSession(stationId, basePricePerHour: 10000m, endTime: DateTime.Now.AddMinutes(15));
@@ -510,11 +510,11 @@ namespace GamingCenterManagementSystem.Tests
 
             bool syncResult = db.RegisterUser(userNoCccd, "validPass123", out string syncError);
             Assert.False(syncResult);
-            Assert.Contains("Nghị định", syncError, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Decree", syncError, StringComparison.OrdinalIgnoreCase);
 
             var (asyncSuccess, asyncError) = await db.RegisterUserAsync(userNoCccd, "validPass123");
             Assert.False(asyncSuccess);
-            Assert.Contains("Nghị định", asyncError, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Decree", asyncError, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
@@ -565,7 +565,7 @@ namespace GamingCenterManagementSystem.Tests
                     var activeSession = form1.GetActiveSession(stationId);
                     Assert.NotNull(activeSession);
                     Assert.Equal(15000m, activeSession!.ServiceCost);
-                    Assert.Contains("DV 15,000đ", form1.GetBillingResultText());
+                    Assert.Contains("F&B 15,000 VND", form1.GetBillingResultText());
                 }
                 catch (Exception ex)
                 {
@@ -635,7 +635,7 @@ namespace GamingCenterManagementSystem.Tests
 
                 bool created2 = db.CreateMember(user2, "sqlPass123", out string err2);
                 Assert.False(created2);
-                Assert.Contains("CCCD", err2, StringComparison.OrdinalIgnoreCase);
+                Assert.Contains("Citizen ID", err2, StringComparison.OrdinalIgnoreCase);
             }
             finally
             {
@@ -691,7 +691,7 @@ namespace GamingCenterManagementSystem.Tests
             anotherUser.CitizenId = cccdTest;
             bool duplicateUpdate = offlineDb.UpdateUser(anotherUser, out string dupError);
             Assert.False(duplicateUpdate);
-            Assert.Contains("CCCD", dupError, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Citizen ID", dupError, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
@@ -850,7 +850,7 @@ namespace GamingCenterManagementSystem.Tests
                     task?.GetAwaiter().GetResult();
 
                     Assert.NotNull(capturedPrompt);
-                    Assert.Contains("Nghị định", capturedPrompt);
+                    Assert.Contains("Decree", capturedPrompt);
                     Assert.True(txtCccd.Focused || string.IsNullOrEmpty(txtCccd.Text));
                 }
                 catch (Exception ex)

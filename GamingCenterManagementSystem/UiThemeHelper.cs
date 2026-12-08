@@ -7,8 +7,8 @@ using GamingCenterManagementSystem.Models;
 namespace GamingCenterManagementSystem
 {
     /// <summary>
-    /// Bảng màu và tiện ích vẽ GDI+ chuẩn phần mềm quản lý POS thương mại (KiotViet / FNet / PosApp).
-    /// Thiết kế tiết chế: 1 màu thương hiệu chủ đạo, nút phụ nền trắng viền xám, chấm trạng thái vẽ sắc nét.
+    /// Commercial POS color palette and GDI+ rendering helpers.
+    /// Restrained layout: single brand accent, clean bordered secondary buttons, crisp status indicators.
     /// </summary>
     public static class UiThemeHelper
     {
@@ -26,19 +26,19 @@ namespace GamingCenterManagementSystem
         public static readonly Color AccentBlueHover = Color.FromArgb(30, 64, 175); // Darker Blue
         public static readonly Color AccentSky = Color.FromArgb(56, 189, 248);      // Sky 400
 
-        // Màu ngữ nghĩa cho trạng thái máy trạm
+        // Semantic colors for station states
         public static readonly Color StatusAvailable = Color.FromArgb(22, 163, 74);
         public static readonly Color StatusInUse = Color.FromArgb(234, 88, 12);
         public static readonly Color StatusMaintenance = Color.FromArgb(220, 38, 38);
         public static readonly Color StatusTournament = Color.FromArgb(202, 138, 4);
         public static readonly Color StatusLocked = Color.FromArgb(185, 28, 28);
 
-        // Màu đặc trưng 3 dàn máy Master Game (theo sơ đồ thực tế)
-        public static readonly Color ZoneStandardAccent = Color.FromArgb(220, 38, 38);   // Đỏ Standard (10K/h)
+        // Signature zone accent colors
+        public static readonly Color ZoneStandardAccent = Color.FromArgb(220, 38, 38);   // Standard Red
         public static readonly Color ZoneStandardBg = Color.FromArgb(254, 242, 242);
-        public static readonly Color ZoneMasterAccent = Color.FromArgb(22, 163, 74);     // Xanh lá Master (13K/h)
+        public static readonly Color ZoneMasterAccent = Color.FromArgb(22, 163, 74);     // Master Green
         public static readonly Color ZoneMasterBg = Color.FromArgb(240, 253, 244);
-        public static readonly Color ZoneMaximumAccent = Color.FromArgb(202, 138, 4);    // Vàng Gold Maximum (15K/h)
+        public static readonly Color ZoneMaximumAccent = Color.FromArgb(202, 138, 4);    // Maximum Gold
         public static readonly Color ZoneMaximumBg = Color.FromArgb(254, 252, 232);
 
         public static GraphicsPath CreateRoundedRectPath(Rectangle bounds, int radius)
@@ -69,6 +69,7 @@ namespace GamingCenterManagementSystem
             btn.FlatAppearance.MouseOverBackColor = AccentBlueHover;
             btn.Cursor = Cursors.Hand;
             btn.UseVisualStyleBackColor = false;
+            btn.UseMnemonic = false;
         }
 
         public static void StyleSecondaryButton(Button btn)
@@ -81,6 +82,7 @@ namespace GamingCenterManagementSystem
             btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
             btn.Cursor = Cursors.Hand;
             btn.UseVisualStyleBackColor = false;
+            btn.UseMnemonic = false;
         }
 
         public static void StyleDangerButton(Button btn)
@@ -92,11 +94,11 @@ namespace GamingCenterManagementSystem
             btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(185, 28, 28);
             btn.Cursor = Cursors.Hand;
             btn.UseVisualStyleBackColor = false;
+            btn.UseMnemonic = false;
         }
 
         /// <summary>
-        /// Vẽ ô máy trạm kiểu POS chuyên nghiệp bằng GDI+ (bo góc nhẹ, vạch màu trạng thái trái, chấm tròn trạng thái,
-        /// chữ sắc nét không emoji).
+        /// Draws a commercial POS station card with GDI+ (rounded corners, left status accent bar, status dot, crisp text).
         /// </summary>
         public static void DrawStationPosCard(
             Graphics g,
@@ -238,6 +240,32 @@ namespace GamingCenterManagementSystem
             ApplyRecursiveStyles(form);
         }
 
+        public static void DisableMnemonics(Control parent)
+        {
+            if (parent == null) return;
+
+            foreach (Control ctrl in parent.Controls)
+            {
+                if (ctrl is Label lbl)
+                {
+                    lbl.UseMnemonic = false;
+                }
+                else if (ctrl is ButtonBase btn)
+                {
+                    btn.UseMnemonic = false;
+                }
+                else if (ctrl is GroupBox grp && grp.Text.Contains('&') && !grp.Text.Contains("&&"))
+                {
+                    grp.Text = grp.Text.Replace("&", "&&");
+                }
+
+                if (ctrl.HasChildren)
+                {
+                    DisableMnemonics(ctrl);
+                }
+            }
+        }
+
         private static void ApplyRecursiveStyles(Control parent)
         {
             foreach (Control ctrl in parent.Controls)
@@ -250,14 +278,27 @@ namespace GamingCenterManagementSystem
                 {
                     grp.BackColor = SurfaceWhite;
                     grp.ForeColor = TextPrimary;
+                    if (grp.Text.Contains('&') && !grp.Text.Contains("&&"))
+                    {
+                        grp.Text = grp.Text.Replace("&", "&&");
+                    }
+                }
+                else if (ctrl is Label lbl)
+                {
+                    lbl.UseMnemonic = false;
                 }
                 else if (ctrl is Button btn)
                 {
                     btn.Cursor = Cursors.Hand;
+                    btn.UseMnemonic = false;
                     if (btn.FlatStyle == FlatStyle.Flat && btn.FlatAppearance.BorderSize > 0)
                     {
                         btn.FlatAppearance.BorderColor = BorderSubtle;
                     }
+                }
+                else if (ctrl is ButtonBase btnBase)
+                {
+                    btnBase.UseMnemonic = false;
                 }
 
                 if (ctrl.HasChildren)
@@ -267,15 +308,15 @@ namespace GamingCenterManagementSystem
             }
         }
 
-        // Bảng màu phân biệt linh hoạt cho mọi khu vực / dàn máy (hỗ trợ không giới hạn số lượng khu vực)
+        // Dynamic zone accent palette supporting unlimited station zones
         private static readonly (Color Accent, Color SoftBg)[] DynamicZonePalette =
         {
-            (Color.FromArgb(29, 78, 216), Color.FromArgb(239, 246, 255)),   // Xanh dương
-            (Color.FromArgb(22, 163, 74), Color.FromArgb(240, 253, 244)),   // Xanh lá
-            (Color.FromArgb(202, 138, 4), Color.FromArgb(254, 252, 232)),   // Vàng Gold
-            (Color.FromArgb(147, 51, 234), Color.FromArgb(250, 245, 255)),  // Tím
-            (Color.FromArgb(220, 38, 38), Color.FromArgb(254, 242, 242)),   // Đỏ
-            (Color.FromArgb(14, 116, 144), Color.FromArgb(236, 254, 255))   // Xanh ngọc
+            (Color.FromArgb(29, 78, 216), Color.FromArgb(239, 246, 255)),   // Blue
+            (Color.FromArgb(22, 163, 74), Color.FromArgb(240, 253, 244)),   // Green
+            (Color.FromArgb(202, 138, 4), Color.FromArgb(254, 252, 232)),   // Gold
+            (Color.FromArgb(147, 51, 234), Color.FromArgb(250, 245, 255)),  // Purple
+            (Color.FromArgb(220, 38, 38), Color.FromArgb(254, 242, 242)),   // Red
+            (Color.FromArgb(14, 116, 144), Color.FromArgb(236, 254, 255))   // Teal
         };
 
         public static (Color Accent, Color SoftBg, string HappyHourPriceText, string ShortSpec) GetZoneVisualMeta(
@@ -290,8 +331,8 @@ namespace GamingCenterManagementSystem
                 : 1m;
             decimal happyPrice = decimal.Round(basePrice * discountFactor / 1000m, 0) * 1000m;
             string happyText = profile.HappyHourEnabled && profile.HappyHourDiscountPercent > 0m
-                ? $"{happyPrice / 1000m:0}K/h"
-                : $"{basePrice / 1000m:0}K/h";
+                ? $"{happyPrice:N0} VND/h"
+                : $"{basePrice:N0} VND/h";
 
             string spec = string.IsNullOrWhiteSpace(description) ? string.Empty : description.Trim();
             int paletteIndex = zoneId > 0
@@ -310,7 +351,7 @@ namespace GamingCenterManagementSystem
                 ? Math.Clamp(1m - (profile.HappyHourDiscountPercent / 100m), 0.1m, 1m)
                 : 1m;
             decimal happyPrice = decimal.Round(basePrice * discountFactor / 1000m, 0) * 1000m;
-            string happyText = $"{happyPrice / 1000m:0}K/h";
+            string happyText = $"{happyPrice:N0} VND/h";
 
             if (name.Contains("Maximum", StringComparison.OrdinalIgnoreCase))
                 return (ZoneMaximumAccent, ZoneMaximumBg, happyText, string.Empty);

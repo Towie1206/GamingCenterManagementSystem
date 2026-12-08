@@ -3,19 +3,19 @@ using System;
 namespace GamingCenterManagementSystem.Models
 {
     /// <summary>
-    /// Quản lý cơ chế tích điểm đổi quà và quy đổi điểm thưởng thành tiền vào ví cho hội viên.
-    /// Hỗ trợ đầy đủ cả hạng thẻ chuẩn (Standard / Silver / Gold) lẫn vai trò kế thừa (Member / VIP / Tournament).
+    /// Manages loyalty point earning and point-to-wallet redemption for members.
+    /// Supports both standard tiers (Standard / Silver / Gold) and legacy labels (Member / VIP / Tournament).
     /// </summary>
     public class LoyaltyReward
     {
-        public const decimal BasePointsRate = 1000m; // 1,000 VNĐ nạp = 1 Điểm gốc
-        public const int MinimumRedeemPoints = 50;   // Tối thiểu 50 điểm mới được quy đổi
-        public const decimal DefaultPointToCashRate = 100m; // 1 điểm = 100 VNĐ
-        public const string RedemptionPaymentMethod = "Đổi điểm thưởng";
+        public const decimal BasePointsRate = 1000m; // 1,000 VND top-up = 1 base point
+        public const int MinimumRedeemPoints = 50;   // Minimum 50 points required for redemption
+        public const decimal DefaultPointToCashRate = 100m; // 1 point = 100 VND
+        public const string RedemptionPaymentMethod = "Loyalty Points Redemption";
 
         /// <summary>
-        /// Hệ số nhân điểm theo hạng thẻ hội viên (Standard x1.0, Silver x1.5, Gold x2.0;
-        /// tương thích ngược với nhãn VIP x1.5, Tournament x2.0).
+        /// Point earning multiplier by member tier (Standard x1.0, Silver x1.5, Gold x2.0;
+        /// backward-compatible with VIP x1.5 and Tournament x2.0).
         /// </summary>
         public static double GetTierMultiplier(string? tierOrRole)
         {
@@ -29,7 +29,7 @@ namespace GamingCenterManagementSystem.Models
         }
 
         /// <summary>
-        /// Tính số điểm tích lũy được dựa trên số tiền nạp và hạng thẻ / cấp bậc thành viên.
+        /// Calculates loyalty points earned based on top-up amount and member tier.
         /// </summary>
         public static int CalculatePoints(decimal topUpAmount, string? tierOrRole)
         {
@@ -41,12 +41,12 @@ namespace GamingCenterManagementSystem.Models
         }
 
         /// <summary>
-        /// Quy đổi điểm thưởng ra tiền cộng vào ví tài khoản (mặc định 1 điểm = 100 VNĐ, tối thiểu 50 điểm).
+        /// Converts loyalty points to wallet cash credit (default 1 point = 100 VND, minimum 50 points).
         /// </summary>
         public static decimal RedeemPointsToCash(int points, decimal pointToCashRate = DefaultPointToCashRate)
         {
             if (pointToCashRate <= 0m)
-                throw new ArgumentOutOfRangeException(nameof(pointToCashRate), "Tỷ lệ quy đổi điểm phải lớn hơn 0.");
+                throw new ArgumentOutOfRangeException(nameof(pointToCashRate), "Points-to-cash conversion rate must be greater than 0.");
 
             if (points < MinimumRedeemPoints) return 0m;
             return points * pointToCashRate;

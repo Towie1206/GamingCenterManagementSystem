@@ -105,7 +105,7 @@ namespace GamingCenterManagementSystem.Tests
                     var btnClientMode = typeof(Form1).GetField("btnClientMode", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(form1) as Button;
                     Assert.NotNull(btnClientMode);
                     Assert.True(btnClientMode.Enabled);
-                    Assert.Contains("Máy Trạm", btnClientMode.Text);
+                    Assert.Contains("Client Station", btnClientMode.Text);
                 }
 
                 // Staff
@@ -152,7 +152,7 @@ namespace GamingCenterManagementSystem.Tests
                 Assert.Contains("Lê Hoàng C", lblAccountInfo.Text);
 
                 Assert.NotNull(lblMemberTier);
-                Assert.Contains("Vàng", lblMemberTier.Text);
+                Assert.Contains("Gold", lblMemberTier.Text);
                 Assert.Contains("15%", lblMemberTier.Text);
 
                 Assert.NotNull(lblStationInfo);
@@ -191,13 +191,13 @@ namespace GamingCenterManagementSystem.Tests
                 Assert.Contains("01:", lblPlayedTime.Text);
 
                 Assert.NotNull(lblPlayCost);
-                Assert.Contains("VNĐ", lblPlayCost.Text);
+                Assert.Contains("VND", lblPlayCost.Text);
 
                 Assert.NotNull(lblServiceCost);
                 Assert.Contains("25,000", lblServiceCost.Text);
 
                 Assert.NotNull(lblRemainingTime);
-                Assert.Contains("Còn lại", lblRemainingTime.Text);
+                Assert.Contains("Remaining", lblRemainingTime.Text);
 
                 CurrentUserSession.Clear();
             });
@@ -221,7 +221,7 @@ namespace GamingCenterManagementSystem.Tests
                 var lblRemainingTime = typeof(FormClientDashboard).GetField("lblRemainingTime", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(dashboard) as Label;
                 Assert.NotNull(lblRemainingTime);
                 Assert.Contains("00:00:00", lblRemainingTime.Text);
-                Assert.Contains("Hết giờ", lblRemainingTime.Text);
+                Assert.Contains("Out of Time", lblRemainingTime.Text);
 
                 CurrentUserSession.Clear();
             });
@@ -243,13 +243,13 @@ namespace GamingCenterManagementSystem.Tests
                 using var dashboard = new FormClientDashboard(dbStation, dbBilling, dbUser);
 
                 Assert.NotEmpty(dashboard.AvailableGames);
-                Assert.Contains(dashboard.AvailableGames, g => g.Category.Contains("MOBA") && g.Name.Contains("Liên Minh"));
+                Assert.Contains(dashboard.AvailableGames, g => g.Category.Contains("MOBA") && g.Name.Contains("League of Legends"));
                 Assert.Contains(dashboard.AvailableGames, g => g.Category.Contains("MOBA") && g.Name.Contains("Dota"));
                 Assert.Contains(dashboard.AvailableGames, g => g.Category.Contains("FPS") && g.Name.Contains("Counter-Strike"));
                 Assert.Contains(dashboard.AvailableGames, g => g.Category.Contains("FPS") && g.Name.Contains("Valorant"));
-                Assert.Contains(dashboard.AvailableGames, g => g.Category.Contains("Sinh tồn") && g.Name.Contains("PUBG"));
-                Assert.Contains(dashboard.AvailableGames, g => g.Category.Contains("Nhập vai") && g.Name.Contains("Wukong"));
-                Assert.Contains(dashboard.AvailableGames, g => g.Category.Contains("Thể thao") && g.Name.Contains("FC Online"));
+                Assert.Contains(dashboard.AvailableGames, g => g.Category.Contains("Survival") && g.Name.Contains("PUBG"));
+                Assert.Contains(dashboard.AvailableGames, g => g.Category.Contains("RPG") && g.Name.Contains("Wukong"));
+                Assert.Contains(dashboard.AvailableGames, g => g.Category.Contains("Sports") && g.Name.Contains("FC Online"));
             });
         }
 
@@ -264,13 +264,13 @@ namespace GamingCenterManagementSystem.Tests
 
                 using var dashboard = new FormClientDashboard(dbStation, dbBilling, dbUser);
 
-                var fpsGames = dashboard.GetFilteredGames("Bắn súng FPS");
+                var fpsGames = dashboard.GetFilteredGames("FPS Shooter");
                 Assert.All(fpsGames, g => Assert.Contains("FPS", g.Category));
 
                 var mobaGames = dashboard.GetFilteredGames("Esports / MOBA");
                 Assert.All(mobaGames, g => Assert.Contains("MOBA", g.Category));
 
-                var searchedWukong = dashboard.GetFilteredGames("Tất cả", "Wukong");
+                var searchedWukong = dashboard.GetFilteredGames("All", "Wukong");
                 Assert.Single(searchedWukong);
                 Assert.Equal("wukong", searchedWukong[0].GameId);
             });
@@ -297,7 +297,7 @@ namespace GamingCenterManagementSystem.Tests
                 Assert.True(dashboard.IsGameRunning);
                 Assert.NotNull(dashboard.RunningGame);
                 Assert.Equal("lol", dashboard.RunningGame.GameId);
-                Assert.Equal("Đang chạy", dashboard.RunningGame.Status);
+                Assert.Equal("Running", dashboard.RunningGame.Status);
 
                 var pnlActiveGame = typeof(FormClientDashboard).GetField("pnlActiveGame", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(dashboard) as Panel;
                 Assert.NotNull(pnlActiveGame);
@@ -322,24 +322,24 @@ namespace GamingCenterManagementSystem.Tests
 
                 using var dashboard = new FormClientDashboard(dbStation, dbBilling, dbUser);
 
-                // Searching "lol" should find Liên Minh Huyền Thoại
-                var lolResult = dashboard.GetFilteredGames("Tất cả", "lol");
+                // Searching "lol" should find League of Legends
+                var lolResult = dashboard.GetFilteredGames("All", "lol");
                 Assert.Contains(lolResult, g => g.GameId == "lol");
 
                 // Searching "valo" should find Valorant
-                var valoResult = dashboard.GetFilteredGames("Tất cả", "valo");
+                var valoResult = dashboard.GetFilteredGames("All", "valo");
                 Assert.Contains(valoResult, g => g.GameId == "valorant");
 
                 // Searching "cs2" should find Counter-Strike 2
-                var cs2Result = dashboard.GetFilteredGames("Tất cả", "cs2");
+                var cs2Result = dashboard.GetFilteredGames("All", "cs2");
                 Assert.Contains(cs2Result, g => g.GameId == "cs2");
 
                 // Searching "pubg" should find PUBG
-                var pubgResult = dashboard.GetFilteredGames("Tất cả", "pubg");
+                var pubgResult = dashboard.GetFilteredGames("All", "pubg");
                 Assert.Contains(pubgResult, g => g.GameId == "pubg");
 
                 // Searching "fo4" or "fifa" should find EA SPORTS FC Online
-                var fifaResult = dashboard.GetFilteredGames("Tất cả", "fo4");
+                var fifaResult = dashboard.GetFilteredGames("All", "fo4");
                 Assert.Contains(fifaResult, g => g.GameId == "fconline");
             });
         }
@@ -360,17 +360,17 @@ namespace GamingCenterManagementSystem.Tests
                 // Launch game 1
                 dashboard.LaunchGame("lol");
                 var lolGame = dashboard.AvailableGames.First(g => g.GameId == "lol");
-                Assert.Equal("Đang chạy", lolGame.Status);
+                Assert.Equal("Running", lolGame.Status);
                 Assert.Equal("lol", dashboard.RunningGame?.GameId);
 
                 // Launch game 2
                 dashboard.LaunchGame("cs2");
                 var cs2Game = dashboard.AvailableGames.First(g => g.GameId == "cs2");
-                Assert.Equal("Đang chạy", cs2Game.Status);
+                Assert.Equal("Running", cs2Game.Status);
                 Assert.Equal("cs2", dashboard.RunningGame?.GameId);
 
-                // Game 1 must be reset to "Sẵn sàng"
-                Assert.Equal("Sẵn sàng", lolGame.Status);
+                // Game 1 must be reset to "Ready"
+                Assert.Equal("Ready", lolGame.Status);
             });
         }
 
@@ -412,18 +412,18 @@ namespace GamingCenterManagementSystem.Tests
                 // Invalid service id
                 bool res1 = dashboard.TryOrderFood(999999, 1, null, out string msg1);
                 Assert.False(res1);
-                Assert.Contains("không tồn tại", msg1);
+                Assert.Contains("does not exist", msg1);
 
                 // Zero quantity
                 int firstId = dashboard.AvailableServiceItems[0].ServiceId;
                 bool res2 = dashboard.TryOrderFood(firstId, 0, null, out string msg2);
                 Assert.False(res2);
-                Assert.Contains("lớn hơn 0", msg2);
+                Assert.Contains("greater than 0", msg2);
 
                 // Exceed stock
                 bool res3 = dashboard.TryOrderFood(firstId, 99999, null, out string msg3);
                 Assert.False(res3);
-                Assert.Contains("kho", msg3);
+                Assert.Contains("stock", msg3);
             });
         }
 
@@ -446,7 +446,7 @@ namespace GamingCenterManagementSystem.Tests
 
                 bool ordered = dashboard.TryOrderFood(targetItem.ServiceId, 2, "ít đá, nhiều đường", out string orderMessage);
                 Assert.True(ordered);
-                Assert.Contains("thành công", orderMessage);
+                Assert.Contains("Successfully ordered", orderMessage);
 
                 // Stock deducted
                 Assert.Equal(initialStock - 2, targetItem.StockQuantity);
@@ -476,7 +476,7 @@ namespace GamingCenterManagementSystem.Tests
                 bool ordered = dashboard.TryOrderFood(expensiveItem.ServiceId, 1, null, out string errorMsg);
 
                 Assert.False(ordered);
-                Assert.Contains("Số dư ví không đủ", errorMsg);
+                Assert.Contains("Insufficient wallet balance", errorMsg);
 
                 CurrentUserSession.Clear();
             });
@@ -540,30 +540,30 @@ namespace GamingCenterManagementSystem.Tests
 
                 // Empty old password
                 Assert.False(dlg.TryChangePassword(out string msg1));
-                Assert.Contains("mật khẩu hiện tại", msg1);
+                Assert.Contains("current password", msg1);
 
                 // Empty new password
                 txtOld!.Text = "123456";
                 Assert.False(dlg.TryChangePassword(out string msg2));
-                Assert.Contains("mật khẩu mới", msg2);
+                Assert.Contains("new password", msg2);
 
                 // Short new password (< 6 chars)
                 txtNew!.Text = "123";
                 txtConfirm!.Text = "123";
                 Assert.False(dlg.TryChangePassword(out string msg3));
-                Assert.Contains("tối thiểu từ 6 ký tự", msg3);
+                Assert.Contains("at least 6 characters", msg3);
 
                 // Mismatched confirm password
                 txtNew.Text = "654321";
                 txtConfirm.Text = "999999";
                 Assert.False(dlg.TryChangePassword(out string msg4));
-                Assert.Contains("không khớp", msg4);
+                Assert.Contains("does not match", msg4);
 
                 // Same as old password
                 txtNew.Text = "123456";
                 txtConfirm.Text = "123456";
                 Assert.False(dlg.TryChangePassword(out string msg5));
-                Assert.Contains("không được trùng", msg5);
+                Assert.Contains("cannot be the same", msg5);
             });
         }
 
@@ -978,7 +978,7 @@ namespace GamingCenterManagementSystem.Tests
                 StaffCallQueue.ResolveCall(call.CallId, "admin");
                 Application.DoEvents();
 
-                Assert.Contains("Đã xử lý yêu cầu", lblSummary.Text);
+                Assert.Contains("Resolved request", lblSummary.Text);
 
                 CurrentUserSession.Clear();
                 StaffCallQueue.Clear();

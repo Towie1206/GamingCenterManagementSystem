@@ -18,7 +18,7 @@ namespace GamingCenterManagementSystem
         public static DepositRevenue ClassifyDeposit(DateTime createdAt, decimal amount, string? method,
             decimal? legacyCash = null, decimal? legacyBonus = null)
         {
-            if (string.Equals(method?.Trim(), DepositPromotionEngine.BonusPaymentMethod, StringComparison.OrdinalIgnoreCase))
+            if (DBUser.IsPromoBonusTransaction(method))
                 return new DepositRevenue(createdAt, 0m, amount);
             if (legacyCash >= 0m && legacyBonus >= 0m && legacyCash.Value + legacyBonus.Value == amount)
                 return new DepositRevenue(createdAt, legacyCash.Value, legacyBonus.Value);
@@ -49,12 +49,12 @@ namespace GamingCenterManagementSystem
         public static List<ShiftRevenue> Summarize(IEnumerable<GamingSession> sessions, DateTime from, DateTime to, CenterProfile? profile = null)
         {
             ArgumentNullException.ThrowIfNull(sessions);
-            if (from.Date > to.Date) throw new ArgumentException("Khoảng ngày không hợp lệ.");
+            if (from.Date > to.Date) throw new ArgumentException("Invalid date range.");
             var effective = profile ?? CenterProfileService.Current;
             return sessions.Where(s => s.EndTime.HasValue && s.EndTime.Value.Date >= from.Date
                     && s.EndTime.Value.Date <= to.Date && string.Equals(s.Status, "Completed", StringComparison.OrdinalIgnoreCase))
                 .GroupBy(s => IsHappyHour(s.EndTime!.Value, effective))
-                .Select(g => new ShiftRevenue(g.Key ? "Happy Hours" : "Giờ tiêu chuẩn", g.Count(),
+                .Select(g => new ShiftRevenue(g.Key ? "Happy Hours" : "Standard Hours", g.Count(),
                     g.Sum(s => s.PlayCost), g.Sum(s => s.ServiceCost), g.Sum(s => s.TotalCost)))
                 .OrderBy(s => s.Period).ToList();
         }
@@ -63,7 +63,7 @@ namespace GamingCenterManagementSystem
             DateTime from, DateTime to, bool? happyHour, CenterProfile? profile = null)
         {
             ArgumentNullException.ThrowIfNull(deposits);
-            if (from.Date > to.Date) throw new ArgumentException("Khoảng ngày không hợp lệ.");
+            if (from.Date > to.Date) throw new ArgumentException("Invalid date range.");
             var effective = profile ?? CenterProfileService.Current;
             var selected = deposits.Where(d => d.CreatedAt.Date >= from.Date && d.CreatedAt.Date <= to.Date
                 && (!happyHour.HasValue || IsHappyHour(d.CreatedAt, effective) == happyHour.Value)).ToList();
@@ -113,11 +113,11 @@ namespace GamingCenterManagementSystem
         private static (string HappyRange, string NormalRange) GetShiftRangeLabels(CenterProfile profile)
         {
             if (!profile.HappyHourEnabled)
-                return ("Happy Hours (Đang tắt)", "Giờ tiêu chuẩn (24/24)");
+                return ("Happy Hours (Off)", "Standard Hours (24/7)");
 
             int start = Math.Clamp(profile.HappyHourStartHour, 0, 23);
             int end = Math.Clamp(profile.HappyHourEndHour, 0, 23);
-            return ($"Happy Hours {start:D2}h–{end:D2}h", $"Giờ chuẩn {end:D2}h–{start:D2}h");
+            return ($"Happy Hours {start:D2}:00-{end:D2}:00", $"Standard {end:D2}:00-{start:D2}:00");
         }
 
         public void Reload()
@@ -127,26 +127,26 @@ namespace GamingCenterManagementSystem
             chartRows.Clear();
             chart.Invalidate();
             IsOfflineMode = false;
-            totalKpi.Text = happyKpi.Text = normalKpi.Text = "Chưa tải dữ liệu";
-            deposits.Text = "Tiền nạp / thưởng: chưa tải dữ liệu";
+            totalKpi.Text = happyKpi.Text = normalKpi.Text = "Not loaded";
+            deposits.Text = "Deposits / Bonus: not loaded";
             try
             {
-                if (from.Value.Date > to.Value.Date) throw new ArgumentException("Từ ngày phải trước hoặc bằng đến ngày.");
+                if (from.Value.Date > to.Value.Date) throw new ArgumentException("From Date must be on or before To Date.");
                 var profile = CenterProfileService.Current;
                 var (happyRange, normalRange) = GetShiftRangeLabels(profile);
 
                 var summaries = HappyHourRevenueAnalysis.Summarize(LoadRevenueSessions(), from.Value, to.Value, profile);
-                string? period = shift.SelectedIndex == 1 ? "Happy Hours" : shift.SelectedIndex == 2 ? "Giờ tiêu chuẩn" : null;
+                string? period = shift.SelectedIndex == 1 ? "Happy Hours" : shift.SelectedIndex == 2 ? "Standard Hours" : null;
                 revenue.DataSource = summaries.Where(s => period == null || s.Period == period).ToList();
                 chartRows = summaries;
-                totalKpi.Text = $"Tổng doanh thu\n{summaries.Sum(s => s.Revenue):N0} đ";
-                happyKpi.Text = $"{happyRange}\n{summaries.Where(s => s.Period == "Happy Hours").Sum(s => s.Revenue):N0} đ";
-                normalKpi.Text = $"{normalRange}\n{summaries.Where(s => s.Period == "Giờ tiêu chuẩn").Sum(s => s.Revenue):N0} đ";
+                totalKpi.Text = $"Total Revenue\n{summaries.Sum(s => s.Revenue):N0} VND";
+                happyKpi.Text = $"{happyRange}\n{summaries.Where(s => s.Period == "Happy Hours").Sum(s => s.Revenue):N0} VND";
+                normalKpi.Text = $"{normalRange}\n{summaries.Where(s => s.Period == "Standard Hours").Sum(s => s.Revenue):N0} VND";
 
-                string offlineNote = IsOfflineMode ? " [Đang dùng dữ liệu Demo Offline]" : string.Empty;
+                string offlineNote = IsOfflineMode ? " [Offline Demo Data]" : string.Empty;
                 ruleLabel.Text = profile.HappyHourEnabled
-                    ? $"Doanh thu phiên được xếp ca theo lúc thanh toán: Happy Hours [{profile.HappyHourStartHour:D2}:00–{profile.HappyHourEndHour:D2}:00) (-{profile.HappyHourDiscountPercent:0.##}%), giờ thường [{profile.HappyHourEndHour:D2}:00–{profile.HappyHourStartHour:D2}:00).{offlineNote}\nTiền nạp và tiền thưởng được thống kê riêng theo thời điểm nạp."
-                    : $"Happy Hours hiện đang tắt trong Cài đặt quán — toàn bộ phiên được tính vào Giờ tiêu chuẩn.{offlineNote}\nTiền nạp và tiền thưởng được thống kê riêng theo thời điểm nạp.";
+                    ? $"Session revenue is grouped by checkout time: Happy Hours [{profile.HappyHourStartHour:D2}:00-{profile.HappyHourEndHour:D2}:00) (-{profile.HappyHourDiscountPercent:0.##}%), Standard Hours [{profile.HappyHourEndHour:D2}:00-{profile.HappyHourStartHour:D2}:00).{offlineNote}\nDeposits and bonus credits are tracked separately by top-up timestamp."
+                    : $"Happy Hours is currently disabled in Center Settings - all sessions are counted under Standard Hours.{offlineNote}\nDeposits and bonus credits are tracked separately by top-up timestamp.";
 
                 chart.Invalidate();
                 int? previousSession = (sessions.SelectedItem as SessionChoice)?.SessionId;
@@ -159,15 +159,15 @@ namespace GamingCenterManagementSystem
                 try { LoadDeposits(); }
                 catch (Exception ex)
                 {
-                    deposits.Text = "Không tải được tiền nạp / thưởng: " + ex.Message;
+                    deposits.Text = "Unable to load deposits / bonus: " + ex.Message;
                 }
             }
             catch (Exception ex)
             {
                 sessions.DataSource = null;
                 order.Enabled = false;
-                ingredients.Text = "Chưa tải được phiên đang chơi. Bấm Lọc / làm mới để thử lại.";
-                MessageBox.Show(this, ex.Message, "Không tải được dữ liệu");
+                ingredients.Text = "Unable to load active sessions. Click Filter / Refresh to retry.";
+                MessageBox.Show(this, ex.Message, "Failed to Load Data");
             }
         }
 
@@ -212,7 +212,7 @@ namespace GamingCenterManagementSystem
                 using var cmd = new SqlCommand(@"
                     SELECT gs.SessionId, gs.StationId,
                            COALESCE(NULLIF(cs.StationName, N''), CONCAT(N'PC-', RIGHT(CONCAT('00', gs.StationId), 2))) AS StationName,
-                           COALESCE(NULLIF(u.FullName, N''), u.Username, N'Khách vãng lai') AS CustomerName
+                           COALESCE(NULLIF(u.FullName, N''), u.Username, N'Walk-in Guest') AS CustomerName
                     FROM dbo.GamingSession gs
                     LEFT JOIN dbo.ComputerStation cs ON gs.StationId = cs.StationId
                     LEFT JOIN dbo.AppUser u ON gs.UserId = u.UserId
@@ -225,8 +225,8 @@ namespace GamingCenterManagementSystem
                     int sessionId = reader.GetInt32(0);
                     int stationId = reader.GetInt32(1);
                     string stationName = reader.IsDBNull(2) ? $"PC-{stationId:D2}" : reader.GetString(2);
-                    string customer = reader.IsDBNull(3) ? "Khách vãng lai" : reader.GetString(3);
-                    result.Add(new SessionChoice(sessionId, $"Phiên #{sessionId} — {stationName} ({customer})"));
+                    string customer = reader.IsDBNull(3) ? "Walk-in Guest" : reader.GetString(3);
+                    result.Add(new SessionChoice(sessionId, $"Session #{sessionId} - {stationName} ({customer})"));
                 }
                 return result;
             }
@@ -249,8 +249,8 @@ namespace GamingCenterManagementSystem
                             : $"PC-{s.StationId:D2}";
                         string cust = s.UserId.HasValue && userMap.TryGetValue(s.UserId.Value, out string? uName)
                             ? uName
-                            : "Khách vãng lai";
-                        return new SessionChoice(s.SessionId, $"Phiên #{s.SessionId} — {stName} ({cust})");
+                            : "Walk-in Guest";
+                        return new SessionChoice(s.SessionId, $"Session #{s.SessionId} - {stName} ({cust})");
                     })
                     .ToList();
             }
@@ -260,14 +260,14 @@ namespace GamingCenterManagementSystem
         {
             var labels = new Dictionary<string, string>
             {
-                ["Period"]="Khung giờ", ["Sessions"]="Số phiên", ["PlayRevenue"]="Tiền giờ",
-                ["ServiceRevenue"]="Tiền dịch vụ", ["Revenue"]="Doanh thu",
-                ["May"]="Máy", ["SoPhien"]="Số phiên", ["DoanhThu"]="Doanh thu", ["Ngay"]="Ngày",
-                ["TienGio"]="Tiền giờ", ["TienDichVu"]="Tiền dịch vụ", ["GoiCuoc"]="Gói cước",
-                ["MaDichVu"]="Mã dịch vụ", ["TenDichVu"]="Tên món", ["PhanLoai"]="Phân loại",
-                ["DonGia"]="Đơn giá", ["TonKho"]="Tồn kho", ["TrangThai"]="Trạng thái",
-                ["MaDon"]="Mã đơn", ["TenMon"]="Tên món", ["SoLuong"]="Số lượng",
-                ["ThanhTien"]="Thành tiền", ["ThoiGian"]="Thời gian", ["GhiChu"]="Ghi chú"
+                ["Period"]="Shift", ["Sessions"]="Sessions", ["PlayRevenue"]="Playtime",
+                ["ServiceRevenue"]="F&B Services", ["Revenue"]="Revenue",
+                ["May"]="Station", ["SoPhien"]="Sessions", ["DoanhThu"]="Revenue", ["Ngay"]="Date",
+                ["TienGio"]="Playtime", ["TienDichVu"]="F&B Services", ["GoiCuoc"]="Tariff",
+                ["MaDichVu"]="ID", ["TenDichVu"]="Item Name", ["PhanLoai"]="Category",
+                ["DonGia"]="Unit Price", ["TonKho"]="Stock", ["TrangThai"]="Status",
+                ["MaDon"]="Order ID", ["TenMon"]="Item", ["SoLuong"]="Qty",
+                ["ThanhTien"]="Amount", ["ThoiGian"]="Time", ["GhiChu"]="Note"
             };
             foreach (DataGridViewColumn col in grid.Columns)
             {
@@ -290,7 +290,7 @@ namespace GamingCenterManagementSystem
             var (happyRange, normalRange) = GetShiftRangeLabels(profile);
 
             decimal happy = chartRows.Where(r => r.Period == "Happy Hours").Sum(r => r.Revenue);
-            decimal normal = chartRows.Where(r => r.Period == "Giờ tiêu chuẩn").Sum(r => r.Revenue);
+            decimal normal = chartRows.Where(r => r.Period == "Standard Hours").Sum(r => r.Revenue);
             decimal total = happy + normal;
             decimal max = Math.Max(1m, Math.Max(happy, normal));
 
@@ -313,7 +313,7 @@ namespace GamingCenterManagementSystem
             using var green = new SolidBrush(Color.FromArgb(16, 185, 129));
             using var centerFmt = new StringFormat { Alignment = StringAlignment.Center };
 
-            g.DrawString("Biểu đồ so sánh Doanh thu theo khung giờ", titleFont, titleBrush, 12, 6);
+            g.DrawString("Revenue Comparison by Shift", titleFont, titleBrush, 12, 6);
             g.DrawLine(gridPen, 16, topPad + chartHeight / 2, chart.ClientSize.Width - 16, topPad + chartHeight / 2);
             g.DrawLine(axisPen, 16, baseLineY, chart.ClientSize.Width - 16, baseLineY);
 
@@ -334,7 +334,7 @@ namespace GamingCenterManagementSystem
 
                 string pct = total > 0 ? $" ({values[i] * 100m / total:0.#}%)" : string.Empty;
                 var valRect = new RectangleF(x - 30, Math.Max(topPad - 2, barTop - 18), barWidth + 60, 18);
-                g.DrawString($"{values[i]:N0}đ{pct}", valueFont, textBrush, valRect, centerFmt);
+                g.DrawString($"{values[i]:N0} VND{pct}", valueFont, textBrush, valRect, centerFmt);
 
                 var lblRect = new RectangleF(x - 35, baseLineY + 6, barWidth + 70, 22);
                 g.DrawString(names[i], labelFont, titleBrush, lblRect, centerFmt);
@@ -359,15 +359,15 @@ namespace GamingCenterManagementSystem
                     drink.SelectedValue = previousDrink.Value;
                 UpdateOrderAvailability();
                 var selected = ServiceComboManager.Combos[combo.SelectedIndex];
-                ingredients.Text = sessions.Items.Count == 0 ? "Chưa có máy nào đang mở. Hãy mở phiên chơi trước khi gọi combo."
-                    : $"{selected.Name}: {selected.Price:N0}đ. Chọn 1 món ăn và 1 đồ uống trong danh mục.";
+                ingredients.Text = sessions.Items.Count == 0 ? "No active stations. Please start a session before ordering a combo."
+                    : $"{selected.Name}: {selected.Price:N0} VND. Select 1 food item and 1 beverage from the catalog.";
             }
             catch (Exception ex)
             {
                 food.DataSource = null;
                 drink.DataSource = null;
                 order.Enabled = false;
-                MessageBox.Show(this, ex.Message, "Không tải được món");
+                MessageBox.Show(this, ex.Message, "Failed to Load Menu");
             }
         }
 
@@ -390,19 +390,19 @@ namespace GamingCenterManagementSystem
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Chưa lưu combo");
+                MessageBox.Show(this, ex.Message, "Combo Order Failed");
                 Reload();
                 return;
             }
-            MessageBox.Show(this, "Đã lưu combo và trừ kho các món thành phần.");
+            MessageBox.Show(this, "Combo saved and ingredient stock deducted.");
             Reload();
             try { ComboOrdered?.Invoke(); }
-            catch (Exception ex) { MessageBox.Show(this, "Combo đã lưu. Cần làm mới màn hình chính: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show(this, "Combo saved. Please refresh the main dashboard: " + ex.Message); }
         }
 
         private void LoadDeposits()
         {
-            deposits.Text = "Tiền nạp thực thu / thưởng: chưa có dữ liệu tách riêng.";
+            deposits.Text = "Cash Deposits / Bonus: no separate data available.";
             var profile = CenterProfileService.Current;
             bool? happy = shift.SelectedIndex == 0 ? null : shift.SelectedIndex == 1;
             var rows = new List<DepositRevenue>();
@@ -451,7 +451,7 @@ namespace GamingCenterManagementSystem
             }
 
             var totals = HappyHourRevenueAnalysis.SumDeposits(rows, from.Value, to.Value, happy, profile);
-            deposits.Text = $"Tiền nạp thực thu: {totals.Cash:N0}đ | Thưởng vào ví: {totals.Bonus:N0}đ";
+            deposits.Text = $"Cash Deposits: {totals.Cash:N0} VND | Wallet Bonus: {totals.Bonus:N0} VND";
         }
     }
 }

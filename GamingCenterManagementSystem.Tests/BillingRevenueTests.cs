@@ -63,10 +63,10 @@ namespace GamingCenterManagementSystem.Tests
             };
             string report = DBBilling.BuildRevenueShiftReport(rows, day, day);
 
-            Assert.Contains("BÁO CÁO DOANH THU", report);
+            Assert.Contains("SHIFT REVENUE REPORT", report);
             Assert.Contains("PC-07", report);
             Assert.DoesNotContain("PC-08", report);
-            Assert.Contains("TỔNG DOANH THU: 15.000 VNĐ", report);
+            Assert.Contains("TOTAL REVENUE: 15,000 VND", report);
         }
 
         [Fact]
@@ -135,10 +135,10 @@ namespace GamingCenterManagementSystem.Tests
 
             string report = DBBilling.BuildRevenueShiftReport(sessions, day, day);
 
-            Assert.Contains("THỐNG KÊ DOANH THU THEO MÁY", report);
-            Assert.Contains("THỐNG KÊ DOANH THU THEO NGÀY", report);
-            Assert.Contains("THỐNG KÊ DOANH THU THEO GÓI CƯỚC", report);
-            Assert.Contains("TỔNG DOANH THU: 15.000 VNĐ", report);
+            Assert.Contains("REVENUE BY STATION", report);
+            Assert.Contains("REVENUE BY DAY", report);
+            Assert.Contains("REVENUE BY TARIFF", report);
+            Assert.Contains("TOTAL REVENUE: 15,000 VND", report);
             Assert.Contains("PC-07", report);
             Assert.Contains("Hourly", report);
         }
@@ -156,10 +156,10 @@ namespace GamingCenterManagementSystem.Tests
                 .Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
 
             Assert.Contains("CYBER X", lines);
-            Assert.Contains(lines, line => line.StartsWith("Mì xào bò") && line.EndsWith("60.000"));
-            Assert.Contains("Cộng tiền hàng: 75.000 đ", lines);
-            Assert.Contains("Thuế GTGT (8%): 6.000 đ", lines);
-            Assert.Contains("TỔNG CỘNG: 81.000 đ", lines);
+            Assert.Contains(lines, line => line.StartsWith("Mì xào bò") && line.EndsWith("60,000"));
+            Assert.Contains("Subtotal: 75,000 VND", lines);
+            Assert.Contains("VAT (8%): 6,000 VND", lines);
+            Assert.Contains("GRAND TOTAL: 81,000 VND", lines);
             Assert.All(lines, line => Assert.True(line.Length <= 40));
         }
 
@@ -175,11 +175,11 @@ namespace GamingCenterManagementSystem.Tests
             var lines = ThermalReceiptFormatter.FormatReceipt("Cyber X", "HD003", "Máy 01", "staff01", items)
                 .Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
 
-            Assert.Contains(lines, line => line.StartsWith("A ") && line.Contains("1.000,25") && line.EndsWith("2.000,5"));
-            Assert.Contains(lines, line => line.StartsWith("B ") && line.EndsWith("1.000,5"));
-            Assert.Contains("Cộng tiền hàng: 3.001 đ", lines);
-            Assert.Contains("Thuế GTGT (8%): 240 đ", lines);
-            Assert.Contains("TỔNG CỘNG: 3.241 đ", lines);
+            Assert.Contains(lines, line => line.StartsWith("A ") && line.Contains("1,000.25") && line.EndsWith("2,000.5"));
+            Assert.Contains(lines, line => line.StartsWith("B ") && line.EndsWith("1,000.5"));
+            Assert.Contains("Subtotal: 3,001 VND", lines);
+            Assert.Contains("VAT (8%): 240 VND", lines);
+            Assert.Contains("GRAND TOTAL: 3,241 VND", lines);
         }
 
         [Fact]
@@ -188,9 +188,9 @@ namespace GamingCenterManagementSystem.Tests
             var lines = ThermalReceiptFormatter.FormatReceipt("Cyber X", "HD002", "Mang về", "staff01",
                 new List<ReceiptItem>(), 10m).Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
 
-            Assert.Contains("Cộng tiền hàng: 0 đ", lines);
-            Assert.Contains("Thuế GTGT (10%): 0 đ", lines);
-            Assert.Contains("TỔNG CỘNG: 0 đ", lines);
+            Assert.Contains("Subtotal: 0 VND", lines);
+            Assert.Contains("VAT (10%): 0 VND", lines);
+            Assert.Contains("GRAND TOTAL: 0 VND", lines);
         }
 
         [Fact]
@@ -253,7 +253,7 @@ namespace GamingCenterManagementSystem.Tests
 
             Assert.All(lines, line => Assert.True(line.Length <= 40));
             Assert.Contains(lines, l => l.Contains("Cơm Chiên"));
-            Assert.Contains(lines, l => l.Contains("65.000"));
+            Assert.Contains(lines, l => l.Contains("65,000"));
         }
 
         [Fact]
@@ -286,15 +286,15 @@ namespace GamingCenterManagementSystem.Tests
                 var preview = Assert.Single(dialog.Controls.OfType<TextBox>());
                 Assert.True(preview.ReadOnly);
                 string text = preview.Text;
-                Assert.StartsWith("MẪU HÓA ĐƠN F&B (TẠM TÍNH)" + Environment.NewLine, text);
+                Assert.StartsWith("F&B RECEIPT PREVIEW (PROFORMA)" + Environment.NewLine, text);
                 Assert.Contains(CenterProfileService.Current.ReceiptHeader, text);
-                Assert.Contains("Số HĐ: HD99", text);
-                Assert.Contains("Khách: PC-05", text);
-                Assert.Contains("Thu ngân: staff01", text);
+                Assert.Contains("Invoice No: HD99", text);
+                Assert.Contains("Customer: PC-05", text);
+                Assert.Contains("Cashier: staff01", text);
                 Assert.Contains("Mì cay bò", text);
-                Assert.Contains("Cộng tiền hàng: 35.000 đ", text);
-                Assert.Contains("Thuế GTGT (8%): 2.800 đ", text);
-                Assert.Contains("TỔNG CỘNG: 37.800 đ", text);
+                Assert.Contains("Subtotal: 35,000 VND", text);
+                Assert.Contains("VAT (8%): 2,800 VND", text);
+                Assert.Contains("GRAND TOTAL: 37,800 VND", text);
             });
         }
 
@@ -310,10 +310,10 @@ namespace GamingCenterManagementSystem.Tests
                 using var receipt = orderForm.CreateSessionReceiptPreview();
                 Assert.NotNull(receipt);
                 var text = Assert.Single(receipt.Controls.OfType<TextBox>()).Text;
-                Assert.Contains("Số HĐ: FB-1", text);
-                Assert.Contains("Khách: PC-01", text);
-                Assert.Contains("Cộng tiền hàng: 15.000 đ", text);
-                Assert.Contains("TỔNG CỘNG: 16.200 đ", text);
+                Assert.Contains("Invoice No: FB-1", text);
+                Assert.Contains("Customer: PC-01", text);
+                Assert.Contains("Subtotal: 15,000 VND", text);
+                Assert.Contains("GRAND TOTAL: 16,200 VND", text);
 
                 using var emptyOrderForm = new FormOrderServiceDialog(offline, int.MaxValue, "PC-02");
                 using var emptyReceipt = emptyOrderForm.CreateSessionReceiptPreview();
