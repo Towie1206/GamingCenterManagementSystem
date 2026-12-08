@@ -42,7 +42,6 @@ namespace GamingCenterManagementSystem.Tests
                 Application.ThreadException += threadExceptionHandler;
                 try
                 {
-                    Application.SetHighDpiMode(HighDpiMode.SystemAware);
                     action();
                 }
                 catch (Exception ex)
@@ -1148,10 +1147,17 @@ namespace GamingCenterManagementSystem.Tests
             Assert.False(offlineUserDal.AdminResetPassword(adminUser.UserId, "NewPass123", "Staff", "staff01", 5, out string err));
             Assert.Contains("Admin", err);
 
-            // Staff CAN reset Member -> verifies via PBKDF2 + emits Critical AuditLog
-            Assert.True(offlineUserDal.AdminResetPassword(memberUser.UserId, "ResetAtCounter99", "Staff", "staff01", 5, out string okErr), okErr);
-            Assert.True(offlineUserDal.TryAuthenticate(memberUser.Username, "ResetAtCounter99", out _, out _));
-            Assert.Contains(DBAuditLog.GetFallbackSnapshot(), l => l.ActionType == AuditActionType.PasswordReset && l.Severity == "Critical" && l.ActorUsername == "staff01");
+            // Staff CAN reset Member -> verifies via PBKDF2 + emits Critical AuditLog (always restore seed password)
+            try
+            {
+                Assert.True(offlineUserDal.AdminResetPassword(memberUser.UserId, "ResetAtCounter99", "Staff", "staff01", 5, out string okErr), okErr);
+                Assert.True(offlineUserDal.TryAuthenticate(memberUser.Username, "ResetAtCounter99", out _, out _));
+                Assert.Contains(DBAuditLog.GetFallbackSnapshot(), l => l.ActionType == AuditActionType.PasswordReset && l.Severity == "Critical" && l.ActorUsername == "staff01");
+            }
+            finally
+            {
+                offlineUserDal.AdminResetPassword(memberUser.UserId, "123456", "Admin", "admin", 1, out _);
+            }
 
             // 3. Live SQL reset test with cleanup
             if (CanConnectLiveSql())
